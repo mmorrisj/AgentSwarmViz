@@ -1,0 +1,33 @@
+import { useRef } from 'react';
+import { LabelOverlay } from '../scene/labels/LabelOverlay';
+import { LabelProjector } from '../scene/labels/LabelProjector';
+import { Stage } from '../scene/Stage';
+import { StyleTile } from '../scene/tile/StyleTile';
+import { tile, tileLabels, tileObstacles } from '../scene/tile/tileLayout';
+import { EffectsToggle } from './EffectsToggle';
+import { TokenMeter } from './TokenMeter';
+
+const meterOpen = new URLSearchParams(window.location.search).get('meter') === 'open';
+
+/** The style tile from milestone 1: every visual form at once, labelled. */
+export function StyleTilePage() {
+  const overlay = useRef<HTMLDivElement>(null);
+  return (
+    <div className="stage">
+      <Stage>
+        <StyleTile />
+        <LabelProjector labels={tileLabels} obstacles={tileObstacles} overlay={overlay} />
+      </Stage>
+      <LabelOverlay labels={tileLabels} ref={overlay} />
+      <header className="panel title-panel">
+        <h1>Style tile: every visual form</h1>
+        <p>Drag to look around. Scroll to zoom.</p>
+        <EffectsToggle />
+        <a className="quiet-link" href="?">
+          See the events playing
+        </a>
+      </header>
+      <TokenMeter agents={tile.tokens} open={meterOpen} />
+    </div>
+  );
+}

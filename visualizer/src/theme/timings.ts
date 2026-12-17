@@ -20,8 +20,14 @@ export const timings = {
     failure: 1.2,
     retry: 1.6,
   },
+  /** How long an agent takes to grow in when it is spawned. */
+  spawn: 0.5,
   /** How long a context ring takes to fill after tokens arrive. */
   contextFill: 0.6,
+  /** The longest one frame may count for, so a paused tab does not leap ahead when it returns. */
+  maxFrame: 0.25,
+  /** The scrubber moves in steps of this many seconds. */
+  scrubStep: 0.02,
   /** Playback speeds offered to the learner. The second is the default. */
   speeds: [0.5, 1, 1.5, 2],
   defaultSpeed: 1,

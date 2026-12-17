@@ -18,7 +18,7 @@ export function durationOf(event: TimelineEvent): number {
 
 /** The working copy of the scene while events are applied to it. */
 interface Draft {
-  agents: Map<string, AgentView & { spawned: boolean }>;
+  agents: Map<string, AgentView & { spawnedAt: number | null }>;
   baton: { holder: string; from: string | null; start: number; duration: number } | null;
   tools: string[];
   memoryUsed: boolean;
@@ -62,7 +62,7 @@ function momentsFor(e: TimelineEvent): Moment[] {
       return [{ time: start, apply: (d) => {
         const a = d.agents.get(e.agent);
         if (!a) return;
-        a.spawned = true;
+        a.spawnedAt = start;
         a.parent = e.parent ?? null;
       } }];
     case 'agent_status_changed':
@@ -217,7 +217,7 @@ export function sceneAt(script: { layout: Layout; events: readonly TimelineEvent
     agents: new Map(
       script.layout.agents.map((a) => [
         a.id,
-        { id: a.id, name: a.name, position: a.position, orchestrator: a.orchestrator ?? false, parent: null, status: 'idle', contextUsed: 0, contextBudget: a.contextBudget, fill: 0, retries: 0, spawned: false },
+        { id: a.id, name: a.name, position: a.position, orchestrator: a.orchestrator ?? false, parent: null, status: 'idle', contextUsed: 0, contextBudget: a.contextBudget, fill: 0, appear: 0, retries: 0, spawnedAt: null },
       ]),
     ),
     baton: null,
@@ -250,8 +250,12 @@ export function sceneAt(script: { layout: Layout; events: readonly TimelineEvent
   }
 
   const agents = [...draft.agents.values()]
-    .filter((a) => a.spawned)
-    .map(({ spawned: _spawned, ...a }) => ({ ...a, fill: a.contextBudget > 0 ? a.contextUsed / a.contextBudget : 0 }));
+    .filter((a) => a.spawnedAt !== null)
+    .map(({ spawnedAt, ...a }) => ({
+      ...a,
+      fill: a.contextBudget > 0 ? a.contextUsed / a.contextBudget : 0,
+      appear: easeInOut(progressAt(t, spawnedAt!, timings.spawn)),
+    }));
   const baton: BatonView | null = draft.baton && {
     holder: draft.baton.holder,
     from: draft.baton.from,

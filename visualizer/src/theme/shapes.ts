@@ -36,9 +36,18 @@ export const shapes = {
   result: { tilt: [0.5, 0.7, 0] as const, sideFactor: 1.5 },
   coin: { thickness: 0.4 },
   shard: { innerSpread: 0.45, heightSpread: 0.45, heightSteps: 3, sizeStep: 0.5, spin: 2 },
-  peerArc: { dash: 0.18, gap: 0.12, trailShare: 0.5 },
+  peerArc: { dash: 0.18, gap: 0.12, trailShare: 0.5, /** How far back along the arc (0 to 1) a message's streak begins. */ trailBack: 0.12 },
   trail: { widthFactor: 2 },
   /** The retry badge's circular arrow, as SVG paths on a 24-unit grid. */
   retryIcon: { size: 13, box: '0 0 24 24', arc: 'M12 5a7 7 0 1 1-6.6 4.7', head: 'M12 1.2 7.4 5l4.6 3.8z', stroke: 2.6 },
   leaderDot: 2.5,
+  /** Conflict: the two writes meet by `meetAt` of the way through, then the clash grows. */
+  conflict: { lift: 0.9, /** The clash happens this far towards the front of the disc (share of its radius), clear of the agent above. */ forward: 0.5, meetAt: 0.6, burstFrom: 0.55, burstGrow: 0.2, tilePose: 0.85 },
+  /** Failure: the packet travels this far towards the parent, then breaks. */
+  failure: { breakAt: 0.4, travelShare: 0.45, lift: 0.9 },
+  badge: { packetLift: 0.45, agentCorner: 1.15 },
+  /** Memory entries rest on the disc, spaced round its inner part. */
+  entry: { ringShare: 0.3, turn: 2.4, markLift: 0.35, markScale: 0.5 },
+  /** An agent's name tag appears once it has grown in this far. */
+  nameAppearsAt: 0.5,
 } as const;

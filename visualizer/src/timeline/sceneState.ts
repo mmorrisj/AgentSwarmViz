@@ -31,6 +31,8 @@ export interface AgentView {
   contextBudget: number;
   /** contextUsed / contextBudget. Above 1 means overflow. */
   fill: number;
+  /** 0 at the moment of spawning, rising to 1 as the agent grows in. Already eased. */
+  appear: number;
   /** How many times this agent has been retried. Shown as a counter badge. */
   retries: number;
 }

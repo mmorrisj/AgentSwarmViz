@@ -1,6 +1,7 @@
 import { look, palette, shapes, sizes } from '../theme';
 import { raise, type Vec3 } from './geometry';
 import { Glow } from './Glow';
+import { Burst } from './Icons';
 import { Trail } from './Tether';
 
 /** Shared memory: a flat disc below the agents. */
@@ -45,6 +46,28 @@ export function MemoryItem({ position, direction, from }: MemoryItemProps) {
         <coneGeometry args={[p.arrowRadius, p.arrowLength, shapes.detail.arrow]} />
         <Glow colour={palette.memoryRim} strength={look.glow.active} />
       </mesh>
+    </>
+  );
+}
+
+/**
+ * Something stored in memory: a coin resting on the disc. `slot` spaces
+ * entries out. A conflicted entry carries a small clash mark.
+ */
+export function MemoryEntry({ disc, slot, conflicted }: { disc: Vec3; slot: number; conflicted: boolean }) {
+  const p = sizes.packet;
+  const e = shapes.entry;
+  const r = sizes.memory.radius * e.ringShare;
+  const at: Vec3 = [disc[0] + r * Math.cos(slot * e.turn), disc[1] + sizes.memory.height / 2 + (p.writeSize * shapes.coin.thickness) / 2, disc[2] + r * Math.sin(slot * e.turn)];
+  return (
+    <>
+      <mesh position={[...at]}>
+        <cylinderGeometry args={[p.writeSize, p.writeSize, p.writeSize * shapes.coin.thickness, shapes.detail.coin]} />
+        <Glow colour={palette.memoryRim} strength={look.glow.active} />
+      </mesh>
+      {conflicted && (
+        <Burst position={raise(at, e.markLift)} radius={sizes.conflict.burstRadius * e.markScale} points={sizes.conflict.burstPoints} inner={sizes.conflict.burstInner} colour={palette.error} />
+      )}
     </>
   );
 }
