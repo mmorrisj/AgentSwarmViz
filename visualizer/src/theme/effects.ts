@@ -21,13 +21,15 @@ export const effects: Record<EffectsMode, EffectsSettings> = {
 };
 
 export const look = {
-  bloom: { intensity: 0.55, threshold: 0.82, smoothing: 0.25, radius: 0.7 },
+  bloom: { intensity: 0.42, threshold: 0.82, smoothing: 0.25, radius: 0.7 },
   fog: { near: 16, far: 46 },
   shadow: { opacity: 0.55, blur: 2.6, scale: 26, far: 8, resolution: 512 },
   light: { ambient: 0.55, key: 1.6, keyPosition: [6, 10, 8] as const, fill: 0.5, fillPosition: [-8, 4, -6] as const },
-  camera: { fov: 34, position: [0, 9.5, 17.5] as const, target: [0.6, -0.9, 0] as const, minDistance: 8, maxDistance: 36 },
+  camera: { fov: 34, /** Narrower windows widen the view so the sides are never cut off. */ referenceAspect: 1.6, position: [-0.6, 12.2, 17.6] as const, target: [-0.6, -0.55, 0] as const, minDistance: 8, maxDistance: 36 },
   /** Emissive strength per role. Values above 1 are what bloom picks up. */
   glow: { idle: 0.12, active: 1.15, packet: 1.3, quiet: 0.25, halo: 0.16, haloIdle: 0.04 },
-  opacity: { idleAgent: 0.55, tether: 0.55, orbit: 0.12, toolBeam: 0.5, ghost: 0.35, memory: 0.9, trail: 0.5 },
+  opacity: { shell: 0.3, shellIdle: 0.1, halo: 0.1, haloIdle: 0.03, coreIdle: 0.45, errorDim: 0.35, waitPulse: 0.9, idleAgent: 0.55, tether: 0.55, orbit: 0.12, toolBeam: 0.5, ghost: 0.35, memory: 0.9, trail: 0.5 },
   material: { roughness: 0.35, metalness: 0.1 },
+  /** Low-effects mode: flat brightness = base + gain x glow strength, capped at 1. */
+  lowMode: { base: 0.3, gain: 0.7 },
 } as const;

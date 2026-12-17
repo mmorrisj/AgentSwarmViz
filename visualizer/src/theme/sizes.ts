@@ -9,12 +9,15 @@ export const sizes = {
     swirlRadiusFactor: 0.62,
     swirlTube: 0.035,
     swirlArc: Math.PI * 1.1,
-    outlineScale: 1.5,
+    outlineScale: 1.42,
     outlineWidth: 0.025,
     iconSize: 0.34,
     iconLift: 0.5,
     errorSpikes: 9,
     errorSpikeDepth: 0.22,
+    coreFactor: 0.6,
+    nameDrop: 0.16,
+    waitPulseFrom: 1.04,
   },
   ring: {
     /** Ring radius as a multiple of its agent's radius. */
@@ -25,6 +28,12 @@ export const sizes = {
     /** Overflow spills onto a second, outer ring. */
     overflowGap: 0.1,
     overflowDash: 12,
+    /** Share of the ring that counts as nearly full. A tick marks this point. */
+    warnAt: 0.8,
+    tickLength: 0.16,
+    tickWidth: 0.035,
+    /** How far past full the overflow arc can show. */
+    maxOverflow: 0.5,
   },
   tether: { width: 1.4, peerArcLift: 1.5, peerArcWidth: 1.2 },
   packet: {
@@ -51,6 +60,6 @@ export const sizes = {
   memory: { radius: 2.3, height: 0.12, rimTube: 0.03, grooves: 3, segments: 96 },
   conflict: { burstRadius: 0.34, burstPoints: 8, burstInner: 0.45, gap: 0.2 },
   retry: { badgeRadius: 0.2 },
-  ground: { size: 60 },
-  label: { gap: 6, margin: 10, anchorOffset: 14, maxPasses: 24 },
+  ground: { y: -3.3 },
+  label: { gap: 6, margin: 10, nameGap: 4, maxPasses: 60, /** Label offsets are authored for a window this tall, in pixels, and scale with it. */ referenceHeight: 1000 },
 } as const;

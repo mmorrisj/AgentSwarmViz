@@ -26,7 +26,6 @@ export type HueName = keyof typeof hues;
 export const neutrals = {
   background: '#070B14',
   fog: '#070B14',
-  ground: '#0B1220',
   /** Briefs are neutral: the document shape carries the meaning. */
   brief: '#E8EEF7',
   /** Tools stay visually quiet. */
