@@ -1,0 +1,9 @@
+{
+  "run": "capstone",
+  "shape": "...",
+  "input": "data/orders.txt",
+  "agents": [
+    {"name": "...", "budget": 100, "command": "...", "brief": "briefs/....txt"}
+  ],
+  "verify": {"name": "checker", "budget": 100, "command": "..."}
+}

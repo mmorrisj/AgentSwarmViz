@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import List, Optional
 
 from . import __version__, plan, runs, server
+from . import run as runner
 
 EPILOG = """\
 examples:
@@ -16,6 +17,8 @@ examples:
   swarm result worker-1 out.txt        worker-1 sends back the text in out.txt
   swarm finish worker-1                worker-1 is done
   swarm show                           what the run adds up to
+  swarm check plan.json                check a plan file for mistakes
+  swarm run plan.json                  run a plan file
   swarm serve                          show your runs in the browser
 
 In the labs, one token is one word.
@@ -30,6 +33,10 @@ def _text(source: str) -> str:
     if not path.is_file():
         raise runs.SwarmError(f"The file '{source}' does not exist. Check the name and the folder you are in.")
     return path.read_text(errors="replace")
+
+
+def _optional_text(source: Optional[str]) -> Optional[str]:
+    return None if source is None else _text(source)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -75,6 +82,42 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("agent")
     p.add_argument("--failed", action="store_true", help="it stopped with an error")
 
+    p = sub.add_parser("message", help="one agent sends another a message")
+    p.add_argument("sender", metavar="from")
+    p.add_argument("to")
+    p.add_argument("file", help="the message's text, or - to read it from a pipe")
+
+    p = sub.add_parser("handoff", help="the baton moves to an agent, which is now in charge")
+    p.add_argument("agent", help="who gets the baton")
+    p.add_argument("--from", dest="sender", help="who hands it over (leave out when the baton starts here)")
+
+    p = sub.add_parser("note", help="an agent writes a note to shared memory")
+    p.add_argument("agent")
+    p.add_argument("key", help="the note's name")
+
+    p = sub.add_parser("recall", help="an agent reads a note from shared memory")
+    p.add_argument("agent")
+    p.add_argument("key", help="the note's name")
+    p.add_argument("file", nargs="?", help="the note's text, or - to read it from a pipe")
+
+    p = sub.add_parser("conflict", help="two agents wrote the same note at the same moment")
+    p.add_argument("first")
+    p.add_argument("second")
+    p.add_argument("key", help="the note's name")
+
+    p = sub.add_parser("fail", help="an agent fails")
+    p.add_argument("agent")
+
+    p = sub.add_parser("retry", help="an agent is asked to try again")
+    p.add_argument("agent")
+    p.add_argument("attempt", type=int, help="which retry this is: 1 for the first")
+    p.add_argument("file", nargs="?", help="what it is sent again, or - to read it from a pipe")
+
+    p = sub.add_parser("tool", help="an agent uses a tool")
+    p.add_argument("agent")
+    p.add_argument("tool", help="the tool's name")
+    p.add_argument("file", nargs="?", help="what the tool gave back, or - to read it from a pipe")
+
     sub.add_parser("runs", help="list your runs")
 
     p = sub.add_parser("show", help="what a run adds up to: each agent and the tokens it holds")
@@ -82,6 +125,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--plain", action="store_true", help="tab-separated lines, for scripts")
 
     p = sub.add_parser("check", help="check a plan file")
+    p.add_argument("plan")
+
+    p = sub.add_parser("run", help="run a plan file: start its agents and record what they do")
     p.add_argument("plan")
 
     p = sub.add_parser("serve", help="show your runs in the browser")
@@ -130,6 +176,22 @@ def _run(args: argparse.Namespace) -> int:
         runs.status(runs.current_run(), args.agent, args.status)
     elif command == "finish":
         runs.finish(runs.current_run(), args.agent, not args.failed)
+    elif command == "message":
+        runs.message(runs.current_run(), args.sender, args.to, _text(args.file))
+    elif command == "handoff":
+        runs.handoff(runs.current_run(), args.agent, args.sender)
+    elif command == "note":
+        runs.memory_write(runs.current_run(), args.agent, args.key)
+    elif command == "recall":
+        runs.memory_read(runs.current_run(), args.agent, args.key, _optional_text(args.file))
+    elif command == "conflict":
+        runs.conflict(runs.current_run(), args.first, args.second, args.key)
+    elif command == "fail":
+        runs.fail(runs.current_run(), args.agent)
+    elif command == "retry":
+        runs.retry(runs.current_run(), args.agent, args.attempt, _optional_text(args.file))
+    elif command == "tool":
+        runs.tool(runs.current_run(), args.agent, args.tool, _optional_text(args.file))
     elif command == "runs":
         found = runs.list_runs()
         if not found:
@@ -149,6 +211,8 @@ def _run(args: argparse.Namespace) -> int:
             print("\nFix these and run the check again.")
             return 1
         print(f"{args.plan} looks good: {summary}.")
+    elif command == "run":
+        return runner.execute(Path(args.plan))
     elif command == "serve":
         return server.serve(args.port, args.all_interfaces)
     return 0

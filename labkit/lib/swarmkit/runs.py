@@ -175,6 +175,84 @@ def finish(run: str, agent: str, ok: bool = True) -> dict:
     return append(run, event)
 
 
+def message(run: str, sender: str, to: str, text: str) -> dict:
+    """One peer sends another a message. Neither has to be the other's parent."""
+    agents = agents_in(read_events(run))
+    need_agent(agents, sender, run)
+    need_agent(agents, to, run)
+    if sender == to:
+        raise SwarmError(f"'{sender}' cannot send a message to itself. Name two different agents.")
+    return append(run, {"type": "message_sent", "from": sender, "to": to, "tokens": count_words(text)})
+
+
+def handoff(run: str, to: str, sender: Optional[str] = None) -> dict:
+    """The baton moves to another agent. With no sender, the baton simply starts there."""
+    agents = agents_in(read_events(run))
+    need_agent(agents, to, run)
+    event = {"type": "handoff", "to": to}
+    if sender is not None:
+        need_agent(agents, sender, run)
+        if sender == to:
+            raise SwarmError(f"'{to}' already holds the baton. Hand it to a different agent.")
+        event["from"] = sender
+    return append(run, event)
+
+
+def check_key(key: str) -> None:
+    if not key.strip() or len(key) > 40 or "\n" in key:
+        raise SwarmError("The name of a note must be 1 to 40 characters on one line, for example: findings")
+
+
+def memory_write(run: str, agent: str, key: str) -> dict:
+    need_agent(agents_in(read_events(run)), agent, run)
+    check_key(key)
+    return append(run, {"type": "memory_write", "agent": agent, "key": key})
+
+
+def memory_read(run: str, agent: str, key: str, text: Optional[str] = None) -> dict:
+    need_agent(agents_in(read_events(run)), agent, run)
+    check_key(key)
+    event = {"type": "memory_read", "agent": agent, "key": key}
+    if text is not None:
+        event["tokens"] = count_words(text)
+    return append(run, event)
+
+
+def conflict(run: str, first: str, second: str, key: str) -> dict:
+    agents = agents_in(read_events(run))
+    need_agent(agents, first, run)
+    need_agent(agents, second, run)
+    if first == second:
+        raise SwarmError("A conflict needs two different agents.")
+    check_key(key)
+    return append(run, {"type": "conflict", "agents": [first, second], "key": key})
+
+
+def fail(run: str, agent: str) -> dict:
+    need_agent(agents_in(read_events(run)), agent, run)
+    return append(run, {"type": "failure", "agent": agent})
+
+
+def retry(run: str, agent: str, attempt: int, text: Optional[str] = None) -> dict:
+    """The agent is asked to try again. `attempt` counts the retries: the first retry is 1."""
+    need_agent(agents_in(read_events(run)), agent, run)
+    if attempt < 1:
+        raise SwarmError(f"A retry number must be 1 or more, but {attempt} was given.")
+    event = {"type": "retry", "agent": agent, "attempt": attempt}
+    if text is not None:
+        event["tokens"] = count_words(text)
+    return append(run, event)
+
+
+def tool(run: str, agent: str, name: str, text: Optional[str] = None) -> dict:
+    need_agent(agents_in(read_events(run)), agent, run)
+    check_key(name)
+    event = {"type": "tool_call", "agent": agent, "tool": name}
+    if text is not None:
+        event["tokens"] = count_words(text)
+    return append(run, event)
+
+
 def list_runs() -> List[dict]:
     """Every run, newest first, for `swarm runs` and the viewer's "My runs"."""
     folder = runs_dir()
@@ -224,6 +302,8 @@ def summarise(name: str) -> dict:
             agents[e["agent"]]["status"] = "error" if e.get("ok") is False else "done"
         elif kind == "failure" and e.get("agent") in agents:
             agents[e["agent"]]["status"] = "error"
+        elif kind == "retry" and e.get("agent") in agents:
+            agents[e["agent"]]["status"] = "idle"
 
     stamps = [e["ts"] for e in events if isinstance(e.get("ts"), (int, float))]
     seconds = round(max(stamps) - min(stamps), 1) if stamps else 0

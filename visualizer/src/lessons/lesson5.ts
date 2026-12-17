@@ -16,7 +16,7 @@ export const lesson5: LessonScript = {
   title: 'Lesson 5: Pipeline or orchestrator',
   principle: 'A pipeline follows fixed steps, while an orchestrator decides the next step as it goes.',
   takeaway: 'Use a pipeline when the steps are known in advance, and an orchestrator when the next step depends on what is found.',
-  lab: 'Lab 5: pipeline or orchestrator.',
+  lab: 'Lab 5, Rewire the shape. Go to the folder ~/swarm-labkit/labs/05-shape and follow its README.',
   duration: 80,
   layout: {
     agents: [

@@ -10,7 +10,7 @@ export const lesson8: LessonScript = {
   title: 'Lesson 8: Failure and verification',
   principle: 'Subagents fail, sometimes without showing it, so results need to be retried or checked.',
   takeaway: 'Expect subagents to fail: retry the failures you can see, and use a separate check to catch the ones you cannot.',
-  lab: 'Lab 8: failure and verification.',
+  lab: 'Lab 8, Break it, then fix it. Go to the folder ~/swarm-labkit/labs/08-failure and follow its README.',
   duration: 88,
   layout: {
     agents: [

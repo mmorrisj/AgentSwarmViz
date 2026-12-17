@@ -29,7 +29,7 @@ check_note() {
   elif wrote "$file" 4; then
     ok "You wrote $what in $file."
   else
-    todo "Write $what in $file. $how"
+    todo "Write $what in $file, in at least four words of your own. $how"
   fi
 }
 

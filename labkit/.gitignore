@@ -1,2 +1,14 @@
 dist/
 __pycache__/
+# What a developer makes while trying the labs.
+labs/*/work
+labs/*/predict.txt
+labs/*/explain.txt
+labs/*/orchestrator.json
+labs/*/peer-broken.sh
+labs/*/writer-locked.sh
+labs/*/my-team.sh
+labs/*/decision.txt
+labs/*/present.txt
+labs/capstone/plan.json
+labs/capstone/briefs/

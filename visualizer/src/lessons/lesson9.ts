@@ -12,7 +12,7 @@ export const lesson9: LessonScript = {
   title: 'Lesson 9: Cost, and when not to',
   principle: 'Every extra agent costs tokens, so a team is only worth it when the job needs one.',
   takeaway: 'Every extra agent costs tokens, so use subagents only when a job is too big, splits cleanly, or needs a separate check.',
-  lab: 'Lab 9: cost, and when not to.',
+  lab: 'Lab 9, Count the cost. Go to the folder ~/swarm-labkit/labs/09-cost and follow its README. Then do the capstone in ~/swarm-labkit/labs/capstone.',
   duration: 74,
   layout: {
     agents: [

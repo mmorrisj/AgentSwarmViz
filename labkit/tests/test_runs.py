@@ -58,6 +58,19 @@ class RecordingTest(RunsFolderTest):
         runs.result("r", "w1", "done it", raw=300)
         runs.finish("r", "w1")
         runs.finish("r", "lead", ok=False)
+        runs.spawn("r", "peer", None, False, 500)
+        runs.message("r", "w1", "peer", "have you seen this")
+        runs.handoff("r", "w1")
+        runs.handoff("r", "peer", "w1")
+        runs.memory_write("r", "w1", "findings")
+        runs.memory_read("r", "peer", "findings", "three words here")
+        runs.memory_read("r", "peer", "findings")
+        runs.conflict("r", "w1", "peer", "findings")
+        runs.fail("r", "w1")
+        runs.retry("r", "w1", 1, "find the bug in file a")
+        runs.retry("r", "w1", 2)
+        runs.tool("r", "peer", "search", "two words")
+        runs.tool("r", "peer", "search")
         events = runs.read_events("r")
         for event in events:
             self.assertIsInstance(event.pop("ts"), float)
@@ -90,6 +103,24 @@ class RecordingTest(RunsFolderTest):
         with self.assertRaisesRegex(runs.SwarmError, "not a status"):
             runs.status("r", "lead", "sleeping")
         self.assertEqual(len(runs.read_events("r")), 1)
+
+    def test_mistakes_with_the_other_events_are_explained(self):
+        runs.new_run("r")
+        runs.spawn("r", "a", None, False, 100)
+        runs.spawn("r", "b", None, False, 100)
+        for call in (
+            lambda: runs.message("r", "a", "a", "hi"),
+            lambda: runs.message("r", "a", "ghost", "hi"),
+            lambda: runs.handoff("r", "a", "a"),
+            lambda: runs.handoff("r", "ghost"),
+            lambda: runs.conflict("r", "a", "a", "notes"),
+            lambda: runs.memory_write("r", "a", " "),
+            lambda: runs.retry("r", "a", 0),
+            lambda: runs.fail("r", "ghost"),
+        ):
+            with self.assertRaises(runs.SwarmError):
+                call()
+        self.assertEqual(len(runs.read_events("r")), 2)
 
     def test_a_hand_edited_line_does_not_stop_recording(self):
         runs.new_run("r")

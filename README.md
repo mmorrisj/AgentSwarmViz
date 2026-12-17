@@ -3,10 +3,10 @@
 An interactive 3D teaching tool, plus hands-on terminal labs, about subagents
 and agent swarms. One module in a larger class on agentic development.
 
-**Status:** milestone 9 of 11 (labs 1 to 4). All ten lessons play from start
-to finish. The lab kit installs on Rocky Linux 9 without root or internet, and
-labs 1 to 4 can be done in the terminal and watched live in the viewer. Labs 5
-to 9 and the capstone are not written yet.
+**Status:** milestone 10 of 11 (labs 5 to 9 and the capstone). All ten lessons
+play from start to finish. The lab kit installs on Rocky Linux 9 without root
+or internet, and all nine labs and the capstone can be done in the terminal
+and watched live in the viewer. What is left is the final polish and handover.
 
 ## What is here
 

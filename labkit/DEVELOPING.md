@@ -7,7 +7,7 @@ python3 -m unittest discover -s . -t . -p 'test_*.py'
 ```
 
 ```bash
-shellcheck -x bin/swarm install.sh build.sh sample/sample-run.sh tests/rocky9.sh agents/*.sh labs/check-lib.sh labs/*/*.sh
+shellcheck -x bin/swarm install.sh build.sh sample/sample-run.sh tests/rocky9.sh agents/*.sh labs/check-lib.sh labs/*/*.sh labs/capstone/tools/*.sh
 ```
 
 ```bash

@@ -12,7 +12,7 @@ export const lesson6: LessonScript = {
   title: 'Lesson 6: Peer swarms and handoffs',
   principle: 'In a swarm, agents are equals that message each other and pass control between them.',
   takeaway: 'In a swarm, peers message each other directly and pass a baton to show who is in charge right now.',
-  lab: 'Lab 6: peers and handoffs.',
+  lab: 'Lab 6, Pass the baton. Go to the folder ~/swarm-labkit/labs/06-baton and follow its README.',
   duration: 82,
   layout: {
     agents: [
