@@ -12,8 +12,11 @@ const byId = (id: string) => {
 const allForms = (id: string) => formsSeen(byId(id).events, Infinity);
 
 describe('the lesson list', () => {
-  it('holds lessons 0 to 6 in order, each with its own id', () => {
-    expect(lessons.map((l) => l.id)).toEqual(['reading-the-picture', 'why-subagents', 'the-brief', 'context-isolation', 'fan-out-fan-in', 'pipeline-vs-orchestrator', 'peer-swarms']);
+  it('holds lessons 0 to 9 in order, each with its own id', () => {
+    expect(lessons.map((l) => l.id)).toEqual([
+      'reading-the-picture', 'why-subagents', 'the-brief', 'context-isolation', 'fan-out-fan-in', 'pipeline-vs-orchestrator', 'peer-swarms',
+      'shared-memory', 'failure-and-verification', 'cost',
+    ]);
     lessons.forEach((l, i) => expect(l.title.startsWith(`Lesson ${i}: `), l.title).toBe(true));
   });
 });
@@ -162,5 +165,68 @@ describe('what each lesson shows', () => {
     const used = (list: typeof before, id: string) => list.find((a) => a.id === id)?.contextUsed ?? 0;
     expect(before.find((a) => a.id === 'first')?.fill).toBeGreaterThan(0.8);
     expect(used(after, 'lead') - used(before, 'lead')).toBe(result.tokens);
+  });
+});
+
+describe('lessons 7 to 9', () => {
+  const known: FormId[] = ['agent', 'working', 'waiting', 'done', 'error', 'context', 'delegation', 'brief', 'result', 'summarising', 'message', 'handoff', 'tool', 'cost'];
+  const newIn = (id: string) => allForms(id).filter((f) => !known.includes(f));
+  const total = (id: string, agents: string[]) => {
+    const lesson = byId(id);
+    const { byAgent } = sceneAt(lesson, lesson.duration).tokens;
+    return agents.reduce((sum, a) => sum + (byAgent[a] ?? 0), 0);
+  };
+
+  it('lesson 7 adds shared memory and the conflict, and nothing else', () => {
+    expect(newIn('shared-memory')).toEqual(['memory', 'conflict']);
+  });
+
+  it('lesson 7: a note is read by an agent that did not write it, and the conflict is put right by the end', () => {
+    const lesson = byId('shared-memory');
+    const write = lesson.events.find((e) => e.type === 'memory_write');
+    const read = lesson.events.find((e) => e.type === 'memory_read');
+    if (write?.type !== 'memory_write' || read?.type !== 'memory_read') throw new Error('missing events');
+    expect(read.key).toBe(write.key);
+    expect(read.agent).not.toBe(write.agent);
+    expect(read.t).toBeGreaterThan(write.t);
+    const conflict = lesson.events.find((e) => e.type === 'conflict');
+    if (conflict?.type !== 'conflict') throw new Error('no conflict');
+    expect(sceneAt(lesson, conflict.t + 3).memory.entries.some((n) => n.conflicted)).toBe(true);
+    expect(sceneAt(lesson, lesson.duration).memory.entries.some((n) => n.conflicted)).toBe(false);
+  });
+
+  it('lesson 8 adds the failure and the retry', () => {
+    expect(newIn('failure-and-verification')).toEqual(['failure', 'retry']);
+  });
+
+  it('lesson 8: the visible failure is retried, and the hidden one is only caught by the checker', () => {
+    const lesson = byId('failure-and-verification');
+    const failure = lesson.events.find((e) => e.type === 'failure');
+    const retries = lesson.events.filter((e) => e.type === 'retry');
+    if (failure?.type !== 'failure' || retries[0]?.type !== 'retry' || retries[1]?.type !== 'retry') throw new Error('missing events');
+    expect(retries[0].agent).toBe(failure.agent);
+    expect(retries[0].t).toBeGreaterThan(failure.t);
+    // The second retry is for the other subagent, and only happens after the checker has reported.
+    const verdict = lesson.events.find((e) => e.type === 'result_returned' && e.from === 'checker');
+    expect(retries[1].agent).not.toBe(failure.agent);
+    expect(retries[1].t).toBeGreaterThan((verdict?.t ?? Infinity) + 1.6);
+    expect(sceneAt(lesson, lesson.duration).agents.filter((a) => a.status !== 'done').map((a) => a.id)).toEqual([]);
+  });
+
+  it('lesson 9 adds no new form, and the team really does cost several times what one agent does', () => {
+    expect(newIn('cost')).toEqual([]);
+    const solo = total('cost', ['solo']);
+    const team = total('cost', ['lead', 'w1', 'w2']);
+    expect(solo).toBeGreaterThan(0);
+    expect(team / solo).toBeGreaterThanOrEqual(4);
+  });
+
+  it('lesson 9 says the numbers the meter will show', () => {
+    const lesson = byId('cost');
+    const solo = total('cost', ['solo']);
+    const all = sceneAt(lesson, lesson.duration).tokens.total;
+    const text = lesson.steps.map((s) => `${s.caption} ${s.notice ?? ''}`).join(' ');
+    expect(text).toContain(`${solo} tokens`);
+    expect(text).toContain(`${all - solo} tokens`);
   });
 });

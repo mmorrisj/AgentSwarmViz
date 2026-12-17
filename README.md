@@ -3,15 +3,16 @@
 An interactive 3D teaching tool, plus hands-on terminal labs, about subagents
 and agent swarms. One module in a larger class on agentic development.
 
-**Status:** milestone 6 of 11 (lessons 4 to 6). Seven lessons play from start
-to finish, from reading the picture to peer swarms. Lessons 7 to 9, the
-landing page and the lab kit are not built yet.
+**Status:** milestone 7 of 11 (lessons 7 to 9 and the landing page). All ten
+lessons play from start to finish, and the viewer opens on a page that lists
+them. The lab kit and the labs are not built yet, so "My runs" on that page
+is empty for now.
 
 ## What is here
 
 - `visualizer/` is the 3D viewer (Vite, TypeScript, React, React Three Fiber).
-  It opens on lesson 0. Add `?lesson=2` to the address to open another lesson,
-  or use the list under the title. Add `?view=events` to the address for a
+  It opens on the landing page, which lists every lesson. Add `?lesson=2` to
+  the address to open a lesson directly, or use the list under the title. Add `?view=events` to the address for a
   test script that plays every kind of event, or `?view=tile` for the *style
   tile*, which shows every visual form at once.
 - `docs/screenshots/` holds pictures from each milestone.

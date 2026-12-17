@@ -62,6 +62,8 @@ export const sizes = {
   memory: { /** How far below the centre the disc sits. */ drop: 2.7, /** How far out from the middle a write lands, as a share of the radius. */ landing: 0.6, radius: 2.3, height: 0.12, rimTube: 0.03, grooves: 3, segments: 96 },
   conflict: { burstRadius: 0.34, burstPoints: 8, burstInner: 0.45, gap: 0.2 },
   retry: { badgeRadius: 0.2 },
+  /** The small lesson maps on the landing page, in pixels. `maxScale` is pixels per scene unit. */
+  thumbnail: { width: 160, height: 100, agent: 6, orchestrator: 10, pad: 6, maxScale: 13, memoryHeight: 10 },
   ground: { y: -3.3 },
   label: { gap: 6, margin: 10, nameGap: 4, maxPasses: 60, /** Label offsets are authored for a window this tall, in pixels, and scale with it. */ referenceHeight: 1000 },
 } as const;
