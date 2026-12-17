@@ -12,7 +12,7 @@ export const lesson4: LessonScript = {
   title: 'Lesson 4: Fan-out and fan-in',
   principle: 'Parts of a job that do not depend on each other can be handed out at once and gathered back in.',
   takeaway: 'Fan out the parts of a job that do not depend on each other, then fan the results back in to one agent that combines them.',
-  lab: 'Lab 4: fan-out and fan-in.',
+  lab: 'Lab 4, Serial versus parallel. Go to the folder ~/swarm-labkit/labs/04-parallel and follow its README.',
   duration: 70,
   layout: {
     agents: [

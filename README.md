@@ -3,10 +3,10 @@
 An interactive 3D teaching tool, plus hands-on terminal labs, about subagents
 and agent swarms. One module in a larger class on agentic development.
 
-**Status:** milestone 8 of 11 (lab kit core). All ten lessons play from start
+**Status:** milestone 9 of 11 (labs 1 to 4). All ten lessons play from start
 to finish. The lab kit installs on Rocky Linux 9 without root or internet, and
-a run made in the terminal appears live in the viewer. The labs themselves are
-not written yet.
+labs 1 to 4 can be done in the terminal and watched live in the viewer. Labs 5
+to 9 and the capstone are not written yet.
 
 ## What is here
 
@@ -16,7 +16,8 @@ not written yet.
   test script that plays every kind of event, or `?view=tile` for the *style
   tile*, which shows every visual form at once.
 - `labkit/` is what learners install on their Rocky Linux 9 machine: the
-  `swarm` command, the server for the viewer, and a sample run. It uses only
+  `swarm` command, the server for the viewer, the labs (`labkit/labs/`) and
+  the scripts that play agents in them (`labkit/agents/`). It uses only
   Bash and the Python 3.9 standard library. See `labkit/README.md`.
 - `docs/screenshots/` holds pictures from each milestone.
 - `docs/superpowers/` holds the design note and plan for each milestone.

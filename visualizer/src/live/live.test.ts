@@ -228,6 +228,11 @@ describe('scriptFromRun', () => {
     expect(script.steps[2].notice).toBe('a now holds 160 tokens, which is more than its budget of 100. Its ring overflows.');
   });
 
+  it('does not say a result has arrived while it is still on its way', () => {
+    const script = scriptFromRun([spawn(0, 'lead', undefined, { budget: 10 }), spawn(0, 'w', 'lead'), at(1, { type: 'result_returned', from: 'w', to: 'lead', tokens: 50 })]);
+    expect(script.steps[2].notice).toBe('When this arrives, lead holds 50 tokens, which is more than its budget of 10. Its ring overflows.');
+  });
+
   it('moves the camera only when the team grows', () => {
     const script = scriptFromRun(run);
     expect(script.steps[0].camera).not.toEqual(script.steps[1].camera);

@@ -1,7 +1,7 @@
 import type { Layout, Step, TimelineEvent } from '../lessons/types';
 import { view } from '../lessons/views';
 import { timings } from '../theme';
-import { agentsIn } from '../timeline/sceneAt';
+import { agentsIn, durationOf } from '../timeline/sceneAt';
 import { captionFor } from './captions';
 import { frameAgents, layoutRun } from './layout';
 import { paceRun } from './pace';
@@ -78,7 +78,11 @@ export function scriptFromRun(run: readonly RunEvent[]): RunScript {
       held.set(gain.agent, after);
       const budget = budgets.get(gain.agent) ?? Infinity;
       if (before <= budget && after > budget) {
-        step.notice = `${gain.agent} now holds ${after} tokens, which is more than its budget of ${budget}. Its ring overflows.`;
+        // Something that travels has not arrived yet when its step begins.
+        step.notice =
+          durationOf(event) > 0
+            ? `When this arrives, ${gain.agent} holds ${after} tokens, which is more than its budget of ${budget}. Its ring overflows.`
+            : `${gain.agent} now holds ${after} tokens, which is more than its budget of ${budget}. Its ring overflows.`;
       }
     }
     return step;
