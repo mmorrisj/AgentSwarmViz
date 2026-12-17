@@ -29,10 +29,12 @@ interface MemoryItemProps {
   direction: 'write' | 'read';
   /** Where the item started: the agent for a write, the disc for a read. */
   from?: Vec3;
+  /** 1 = solid. Lower while it fades in or out in reduced motion. */
+  opacity?: number;
 }
 
 /** One piece of memory in flight: a small coin with an arrow showing down (write) or up (read). */
-export function MemoryItem({ position, direction, from }: MemoryItemProps) {
+export function MemoryItem({ position, direction, from, opacity = 1 }: MemoryItemProps) {
   const p = sizes.packet;
   const sign = direction === 'write' ? -1 : 1;
   return (
@@ -40,11 +42,11 @@ export function MemoryItem({ position, direction, from }: MemoryItemProps) {
       {from && <Trail at={position} from={from} colour={palette.memoryRim} />}
       <mesh position={[...position]}>
         <cylinderGeometry args={[p.writeSize, p.writeSize, p.writeSize * shapes.coin.thickness, shapes.detail.coin]} />
-        <Glow colour={palette.memoryRim} strength={look.glow.active} />
+        <Glow colour={palette.memoryRim} strength={look.glow.active} opacity={opacity} />
       </mesh>
       <mesh position={[...raise(position, sign * p.arrowGap)]} rotation={[sign < 0 ? Math.PI : 0, 0, 0]}>
         <coneGeometry args={[p.arrowRadius, p.arrowLength, shapes.detail.arrow]} />
-        <Glow colour={palette.memoryRim} strength={look.glow.active} />
+        <Glow colour={palette.memoryRim} strength={look.glow.active} opacity={opacity} />
       </mesh>
     </>
   );

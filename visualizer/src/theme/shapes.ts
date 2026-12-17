@@ -44,7 +44,7 @@ export const shapes = {
   /** Conflict: the two writes meet by `meetAt` of the way through, then the clash grows. */
   conflict: { lift: 0.9, /** The clash happens this far towards the front of the disc (share of its radius), clear of the agent above. */ forward: 0.5, meetAt: 0.6, burstFrom: 0.55, burstGrow: 0.2, tilePose: 0.85 },
   /** Failure: the packet travels this far towards the parent, then breaks. */
-  failure: { breakAt: 0.4, travelShare: 0.45, lift: 0.9 },
+  failure: { breakAt: 0.4, travelShare: 0.45, lift: 0.9, /** How far apart the pieces sit when they are drawn still, in reduced motion. */ calmSpread: 0.6 },
   badge: { packetLift: 0.45, agentCorner: 1.15 },
   /** Memory entries rest on the disc, spaced round its inner part. */
   entry: { ringShare: 0.3, turn: 2.4, markLift: 0.35, markScale: 0.5 },

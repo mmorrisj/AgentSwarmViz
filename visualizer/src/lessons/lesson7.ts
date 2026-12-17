@@ -13,6 +13,8 @@ export const lesson7: LessonScript = {
   lab: 'Lab 7, The race. Go to the folder ~/swarm-labkit/labs/07-race and follow its README.',
   duration: 76,
   layout: {
+    // A little lower than usual, so the disc's far edge stays clear of the orchestrator's name tag.
+    memoryDrop: 3.4,
     agents: [
       { id: 'lead', name: 'orchestrator', position: [0, 0, -3], orchestrator: true, contextBudget: 1000 },
       { id: 'w1', name: 'subagent-1', position: [-4, 0, 2.6], contextBudget: 600 },

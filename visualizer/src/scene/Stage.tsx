@@ -52,6 +52,9 @@ function FitCameraToWindow({ covered }: { covered: Covered }) {
  */
 function CameraRig({ pose }: { pose: CameraPose }) {
   const free = useSettings((s) => s.cameraFree);
+  const invalidate = useThree((s) => s.invalidate);
+  // When the picture is only drawn on demand, a new view or a press of Recentre must ask for a frame.
+  useEffect(() => invalidate(), [invalidate, free, pose]);
   const controls = useThree((s) => s.controls) as { target: { set: (x: number, y: number, z: number) => void }; update: () => void } | null;
   useFrame(({ camera }) => {
     if (free) return;
@@ -118,8 +121,11 @@ export function Stage({
   children,
   pose = DEFAULT_POSE,
   covered = NOTHING_COVERED,
+  still = false,
 }: {
   children: ReactNode;
+  /** True while nothing in the scene is moving (a paused lesson). The picture is then drawn only when something changes, which matters a great deal on a machine with no graphics card. */
+  still?: boolean;
   /** The authored camera view for this moment. */
   pose?: CameraPose;
   covered?: Covered;
@@ -136,6 +142,7 @@ export function Stage({
     // The key rebuilds the canvas when the mode changes, because anti-aliasing can only be chosen at start.
     <Canvas
       key={mode}
+      frameloop={still ? 'demand' : 'always'}
       dpr={[1, fx.maxPixelRatio]}
       gl={{ antialias: fx.antialias, powerPreference: 'high-performance' }}
       // `manual` leaves the camera's shape to FitCameraToWindow.
@@ -145,7 +152,7 @@ export function Stage({
       <FitCameraToWindow covered={covered} />
       <CameraRig pose={pose} />
       <TakeHoldWatch />
-      {mode === 'full' && <FrameRateWatch />}
+      {mode === 'full' && !still && <FrameRateWatch />}
       <color attach="background" args={[palette.background]} />
       {fx.fog && <fog attach="fog" args={[palette.fog, fog.near, fog.far]} />}
       {fx.litMaterials && (

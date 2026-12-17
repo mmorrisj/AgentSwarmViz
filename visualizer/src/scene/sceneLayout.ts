@@ -19,7 +19,7 @@ export function centreOf(layout: Layout): Vec3 {
 
 export function memoryCentre(layout: Layout): Vec3 {
   const [x, y, z] = centreOf(layout);
-  return [x, y - sizes.memory.drop, z];
+  return [x, y - (layout.memoryDrop ?? sizes.memory.drop), z];
 }
 
 /** The spot on top of the disc where an agent's writes land and its reads lift off: on the agent's side. */

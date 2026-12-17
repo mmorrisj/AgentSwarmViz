@@ -1,0 +1,159 @@
+# Getting set up
+
+This page gets you ready for the lessons and labs. It takes about fifteen
+minutes. You do it once.
+
+You do not need the internet or an administrator password for any of it.
+
+## What you need
+
+- Your lab machine (it runs Rocky Linux 9) and a way to type commands on it.
+  The window you type commands into is called a *terminal*.
+- A web browser, either on the lab machine or on your own computer.
+- One file from your instructor: `swarm-labkit.tar.gz`. This is the *lab
+  kit*. It should be in your home folder on the lab machine.
+
+To check that the file is there, type this in a terminal and press Enter:
+
+```bash
+ls ~/swarm-labkit.tar.gz
+```
+
+If it answers with the file's name, you are ready. If it says "No such file",
+ask your instructor.
+
+## Step 1: Install the lab kit
+
+Run these two commands, one at a time:
+
+```bash
+tar -xzf ~/swarm-labkit.tar.gz -C ~
+```
+
+```bash
+~/swarm-labkit/install.sh
+```
+
+The first unpacks the kit into a folder called `swarm-labkit` in your home
+folder. The second sets up a command called `swarm`, which the labs use.
+
+Read what the second command prints. If it says **One more step**, it will
+show two lines. Copy each one into the terminal and press Enter. You only
+ever need to do this once.
+
+Now check that it worked:
+
+```bash
+swarm --help
+```
+
+You should see a list of things `swarm` can do. If you see `command not
+found`, do the "one more step" lines again:
+
+```bash
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
+```
+
+```bash
+source ~/.bashrc
+```
+
+## Step 2: Start the viewer
+
+The *viewer* is a web page that shows the lessons and draws your lab work.
+Start it with:
+
+```bash
+swarm serve
+```
+
+Leave this terminal alone while you work. The viewer stops when you close it
+or press Ctrl and C together.
+
+Now open the viewer in a browser:
+
+- **If your browser is on the lab machine**, open `http://localhost:8000/`.
+- **If your browser is on your own computer**, you first need to connect the
+  two. Stop the viewer (Ctrl and C), and on your own computer connect to the
+  lab machine like this, with your own user name and the lab machine's name:
+
+  ```bash
+  ssh -L 8000:localhost:8000 your-name@lab-machine
+  ```
+
+  Then run `swarm serve` in that connection, and open
+  `http://localhost:8000/` in the browser on your own computer. Keep the
+  connection open while you work.
+
+You should see a page titled **Subagents and agent swarms**, with a list of
+lessons.
+
+## Step 3: Try the sample
+
+Open a **second** terminal on the lab machine. You will use this one for the
+labs, while the first keeps the viewer running.
+
+In the viewer, under **My runs**, choose **Watch your current run live**.
+
+In the second terminal, run:
+
+```bash
+~/swarm-labkit/sample/sample-run.sh
+```
+
+Watch the viewer. You should see one large sphere start two smaller ones,
+send each a document, and get two blocks back. Lesson 0 explains what each of
+those means.
+
+If you saw that, you are set up.
+
+## Using the viewer
+
+| To do this | Do this |
+|---|---|
+| Play or pause | Press the space bar, or use the button at the bottom. |
+| Go to the next or previous step | Press the right or left arrow key. |
+| Look around | Drag the picture. Scroll to move closer or further away. |
+| Get the normal view back | Choose **Recentre view**. |
+| See what a shape means | Look at the legend in the corner, or hold the pointer over an agent. |
+
+**If the picture is slow or jerky**, tick **Low-effects mode** in the
+top-left corner. The picture becomes plainer, and nothing you need is lost.
+The viewer turns this on by itself if it notices it is running slowly.
+
+**If movement on screen bothers you**, turn on your computer's "reduce
+motion" setting. The viewer then stops moving things about: they fade out in
+one place and in at the next, and the view stays still.
+
+## Doing a lab
+
+Watch the lesson first. Its last card tells you which lab goes with it. Then,
+in your second terminal, go to that lab's folder and read its instructions.
+For lab 1:
+
+```bash
+cd ~/swarm-labkit/labs/01-overflow
+```
+
+```bash
+less README.md
+```
+
+In `less`, the arrow keys scroll and `q` leaves.
+
+At any point in a lab, this tells you what you have done and what to do next:
+
+```bash
+./check.sh
+```
+
+## If something goes wrong
+
+| What you see | What to do |
+|---|---|
+| `swarm: command not found` | Do the two "one more step" lines in step 1 again. |
+| `Address already in use` when you start the viewer | The viewer is already running in another terminal. Use that one. If you cannot find it, run `swarm serve --port 8001` and use 8001 in place of 8000 in the address. |
+| The browser says it cannot connect | Check that the terminal running `swarm serve` is still open. If your browser is on your own computer, check that your `ssh -L` connection is still open. |
+| The viewer shows no run | Choose **Watch your current run live** under **My runs**, then run the lab step again. |
+| A lab file is in a mess and you want to start over | Run the `tar` command from step 1 again. It puts the lab files back as they were. Files you made yourself, such as your answers, are kept. |
+| Anything else | Run `./check.sh` in the lab folder, read what it says, and if that does not help, ask your instructor. |

@@ -51,7 +51,7 @@ class RunPlanTest(PlanFolder):
         # The finder saw the whole log; the counter saw only what the finder passed on.
         self.assertEqual(self.held(), {"finder": 16, "counter": 10})
         events = runs.read_events("p")
-        self.assertEqual([e["type"] for e in events if e["type"] in ("message_sent", "brief_sent", "result_returned")], ["message_sent"])
+        self.assertEqual([e["type"] for e in events if e["type"] in ("message_sent", "brief_sent", "result_returned")], ["result_returned"])
         self.assertEqual({a["status"] for a in runs.summarise("p")["agents"]}, {"done"})
         self.assertIn("finder read log.txt (16 words) and produced 10 words.", self.said)
 

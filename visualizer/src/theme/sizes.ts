@@ -83,6 +83,8 @@ export const sizes = {
     camera: { min: 9, base: 6.5, perWidth: 0.8, perDepth: 1.1 },
     /** Above this many events, the transport shows a count in place of one dot per event. */
     maxDots: 12,
+    /** Shared memory sits this far below the centre in a lab run: low enough to show in front of the ring of subagents, not across it. */
+    memoryDrop: 4.1,
   },
   ground: { y: -3.3 },
   label: { gap: 6, margin: 10, nameGap: 4, maxPasses: 60, /** Label offsets are authored for a window this tall, in pixels, and scale with it. */ referenceHeight: 1000 },

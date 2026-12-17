@@ -18,6 +18,8 @@ export interface AgentLayout {
 
 export interface Layout {
   agents: readonly AgentLayout[];
+  /** How far below the centre shared memory sits, if not the usual distance. Lab runs use this to keep the disc clear of the ring of subagents. */
+  memoryDrop?: number;
   /** Show the shared memory disc from the start. Otherwise it appears on first use. */
   memory?: boolean;
 }

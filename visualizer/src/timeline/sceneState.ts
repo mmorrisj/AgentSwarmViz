@@ -59,6 +59,8 @@ export interface PacketView {
   summarising: boolean;
   /** 0 for a first attempt, otherwise the retry number. */
   retry: number;
+  /** Only in reduced motion: how solid the packet is drawn, 0 to 1, as it fades out of one place and into the next. */
+  fade?: number;
 }
 
 export interface BatonView {
@@ -81,9 +83,10 @@ export interface MemoryView {
   entries: { key: string; writer: string; conflicted: boolean }[];
 }
 
+/** `calm` is set in reduced motion: the effect is drawn still, fading away, with nothing flying. */
 export type EffectView =
-  | { id: string; kind: 'failure'; agent: string; /** The parent the lost packet was heading for, if any. */ toward: string | null; progress: number }
-  | { id: string; kind: 'conflict'; agents: readonly [string, string]; key: string; progress: number };
+  | { id: string; kind: 'failure'; calm?: boolean; agent: string; /** The parent the lost packet was heading for, if any. */ toward: string | null; progress: number }
+  | { id: string; kind: 'conflict'; calm?: boolean; agents: readonly [string, string]; key: string; progress: number };
 
 export interface TokenView {
   total: number;
