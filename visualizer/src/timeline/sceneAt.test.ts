@@ -1,0 +1,202 @@
+import { describe, expect, it } from 'vitest';
+import { everyEvent } from '../lessons/everyEvent';
+import type { LessonScript, TimelineEvent } from '../lessons/types';
+import { timings } from '../theme';
+import { MEMORY, sceneAt } from './sceneAt';
+
+const at = (t: number) => sceneAt(everyEvent, t);
+const agent = (t: number, id: string) => at(t).agents.find((a) => a.id === id);
+const FILL = timings.contextFill;
+
+describe('agents', () => {
+  it('are not shown before they are spawned', () => {
+    expect(agent(0.5, 'w1')).toBeUndefined();
+    expect(agent(0.5, 'orchestrator')).toBeDefined();
+  });
+
+  it('start idle, tethered to their parent', () => {
+    expect(agent(1, 'w1')).toMatchObject({ status: 'idle', parent: 'orchestrator', contextUsed: 0 });
+    expect(at(1).tethers).toContainEqual({ parent: 'orchestrator', child: 'w1' });
+  });
+
+  it('change status only when an event says so', () => {
+    expect(agent(3.9, 'w1')?.status).toBe('idle');
+    expect(agent(4, 'w1')?.status).toBe('working');
+    expect(agent(25, 'orchestrator')?.status).toBe('waiting');
+  });
+
+  it('finish as done, or as error when the event says it went wrong', () => {
+    expect(agent(8.5, 'w1')?.status).toBe('done');
+    expect(agent(26, 'w2')?.status).toBe('error');
+  });
+});
+
+describe('briefs and context', () => {
+  it('show a brief in flight, part of the way along', () => {
+    const [packet, ...rest] = at(2.8).packets;
+    expect(rest).toEqual([]);
+    expect(packet).toMatchObject({ kind: 'brief', from: 'orchestrator', to: 'w1', tokens: 100, retry: 0 });
+    expect(packet.progress).toBeGreaterThan(0);
+    expect(packet.progress).toBeLessThan(1);
+  });
+
+  it('count no tokens until the brief arrives', () => {
+    expect(agent(3.5, 'w1')?.contextUsed).toBe(0);
+    expect(at(3.5).tokens).toEqual({ total: 0, byAgent: {} });
+  });
+
+  it('count tokens on arrival and remove the packet', () => {
+    const s = at(3.6);
+    expect(s.packets).toEqual([]);
+    expect(s.tokens).toEqual({ total: 100, byAgent: { w1: 100 } });
+  });
+
+  it('fill the ring smoothly after arrival, then hold', () => {
+    const midway = agent(3.6 + FILL / 2, 'w1')!.contextUsed;
+    expect(midway).toBeGreaterThan(0);
+    expect(midway).toBeLessThan(100);
+    expect(agent(3.6 + FILL, 'w1')).toMatchObject({ contextUsed: 100, fill: 0.2 });
+  });
+
+  it("add an agent's own work to its context and to the meter", () => {
+    expect(agent(4.5 + FILL, 'w1')?.contextUsed).toBe(400);
+    expect(at(4.5).tokens.byAgent.w1).toBe(400);
+  });
+});
+
+describe('tool calls', () => {
+  it('are active for their duration and name the tool', () => {
+    const s = at(5.5);
+    expect(s.tools).toEqual(['search']);
+    expect(s.toolCalls).toHaveLength(1);
+    expect(s.toolCalls[0]).toMatchObject({ agent: 'w1', tool: 'search' });
+    expect(at(4.9).tools).toEqual([]);
+  });
+
+  it("add the tool's answer to the agent's context when the call ends", () => {
+    expect(at(6).toolCalls).toEqual([]);
+    expect(agent(6 + FILL, 'w1')?.contextUsed).toBe(450);
+  });
+});
+
+describe('results', () => {
+  it('shrink in flight when they are summarised', () => {
+    const early = at(6.5).packets[0];
+    const late = at(8.0).packets[0];
+    expect(early).toMatchObject({ kind: 'result', from: 'w1', to: 'orchestrator', tokens: 400 });
+    expect(late.tokens).toBeLessThan(early.tokens);
+    expect(late.tokens).toBeGreaterThanOrEqual(40);
+  });
+
+  it('add only the summary to the parent', () => {
+    expect(agent(8.1 + FILL, 'orchestrator')?.contextUsed).toBe(40);
+    expect(at(8.1).tokens.byAgent.orchestrator).toBe(40);
+  });
+});
+
+describe('failure and retry', () => {
+  it('mark the agent as in error and show the failure for its duration', () => {
+    const s = at(11.5);
+    expect(agent(11.5, 'w2')?.status).toBe('error');
+    expect(s.effects).toHaveLength(1);
+    expect(s.effects[0]).toMatchObject({ kind: 'failure', agent: 'w2', toward: 'orchestrator' });
+    expect(at(12.2).effects).toEqual([]);
+    expect(agent(12.2, 'w2')?.status).toBe('error');
+  });
+
+  it('replay the brief with a counter, then set the agent working', () => {
+    expect(agent(13, 'w2')).toMatchObject({ status: 'idle', retries: 1 });
+    expect(at(13).packets[0]).toMatchObject({ kind: 'brief', from: 'orchestrator', to: 'w2', retry: 1 });
+    expect(agent(14.1 + FILL, 'w2')).toMatchObject({ status: 'working', contextUsed: 120 });
+  });
+});
+
+describe('shared memory', () => {
+  it('appears on first use', () => {
+    expect(at(14.4).memory.visible).toBe(false);
+    expect(at(14.5).memory.visible).toBe(true);
+  });
+
+  it('stores a write when it lands', () => {
+    expect(at(15).packets[0]).toMatchObject({ kind: 'memory_write', from: 'w2', to: MEMORY });
+    expect(at(15).memory.entries).toEqual([]);
+    expect(at(15.7).memory.entries).toEqual([{ key: 'notes', writer: 'w2', conflicted: false }]);
+  });
+
+  it('adds what was read to the reader', () => {
+    expect(at(16.5).packets[0]).toMatchObject({ kind: 'memory_read', from: MEMORY, to: 'orchestrator' });
+    expect(agent(17.2 + FILL, 'orchestrator')?.contextUsed).toBe(60);
+  });
+
+  it('shows a conflict and leaves the entry marked', () => {
+    expect(at(18).effects[0]).toMatchObject({ kind: 'conflict', agents: ['w1', 'w2'], key: 'notes' });
+    expect(at(18.9).effects).toEqual([]);
+    expect(at(18.9).memory.entries[0].conflicted).toBe(true);
+  });
+
+  it('keeps the write that lands last, not the one sent last', () => {
+    const script: LessonScript = {
+      ...everyEvent,
+      events: [
+        { t: 0, type: 'agent_spawned', agent: 'w1' },
+        { t: 0, type: 'agent_spawned', agent: 'w2' },
+        { t: 1, type: 'memory_write', agent: 'w1', key: 'k', duration: 5 },
+        { t: 2, type: 'memory_write', agent: 'w2', key: 'k', duration: 1 },
+      ],
+    };
+    expect(sceneAt(script, 4).memory.entries[0].writer).toBe('w2');
+    expect(sceneAt(script, 7).memory.entries[0].writer).toBe('w1');
+  });
+});
+
+describe('peers', () => {
+  it('have no baton until the first handoff, which simply appears', () => {
+    expect(at(19.4).baton).toBeNull();
+    expect(at(19.5).baton).toEqual({ holder: 'pa', from: null, progress: 1 });
+  });
+
+  it('pass the baton so that exactly one agent holds it', () => {
+    const moving = at(23.5).baton!;
+    expect(moving).toMatchObject({ holder: 'pb', from: 'pa' });
+    expect(moving.progress).toBeGreaterThan(0);
+    expect(moving.progress).toBeLessThan(1);
+    expect(at(24.2).baton).toEqual({ holder: 'pb', from: 'pa', progress: 1 });
+  });
+
+  it('send round messages to each other', () => {
+    expect(at(21.5).packets[0]).toMatchObject({ kind: 'message', from: 'pa', to: 'pb', tokens: 30 });
+    expect(at(22.4).tokens.byAgent.pb).toBe(30);
+  });
+});
+
+describe('robustness', () => {
+  it('ignores events about agents that are not in the layout', () => {
+    const events: TimelineEvent[] = [
+      { t: 0, type: 'agent_spawned', agent: 'ghost' },
+      { t: 1, type: 'brief_sent', from: 'ghost', to: 'w1', tokens: 5 },
+      { t: 1, type: 'failure', agent: 'ghost' },
+    ];
+    const s = sceneAt({ ...everyEvent, events }, 10);
+    expect(s.agents).toEqual([]);
+    expect(s.packets).toEqual([]);
+    expect(s.effects).toEqual([]);
+  });
+
+  it('does not need events to be listed in time order', () => {
+    const reversed = { ...everyEvent, events: [...everyEvent.events].reverse() };
+    for (const t of [0, 3, 7.3, 13, 18, 23.5, 28]) expect(sceneAt(reversed, t)).toEqual(at(t));
+  });
+
+  it('copes with times before the start and after the end', () => {
+    expect(at(-5).agents).toEqual([]);
+    expect(at(999)).toEqual({ ...at(28), t: 999 });
+  });
+
+  it('shows a ring as over-full when context passes the budget', () => {
+    const events: TimelineEvent[] = [
+      { t: 0, type: 'agent_spawned', agent: 'w1' },
+      { t: 1, type: 'context_changed', agent: 'w1', delta: 650 },
+    ];
+    expect(sceneAt({ ...everyEvent, events }, 5).agents[0].fill).toBe(1.3);
+  });
+});

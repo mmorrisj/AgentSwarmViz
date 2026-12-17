@@ -3,8 +3,9 @@
 An interactive 3D teaching tool, plus hands-on terminal labs, about subagents
 and agent swarms. One module in a larger class on agentic development.
 
-**Status:** milestone 1 of 11 (style tile). The lessons and the lab kit are
-not built yet.
+**Status:** milestone 2 of 11 (timeline engine). The style tile is drawn; the
+engine that turns timed events into a scene is built and tested but not yet
+wired to the picture. The lessons and the lab kit are not built yet.
 
 ## What is here
 
@@ -37,7 +38,8 @@ npm run build
 ```
 
 `npm test` checks that the palette stays distinguishable for colour-blind
-viewers and that labels never overlap. `npm run build` type-checks and writes
+viewers, that labels never overlap, and that the scene at any time is the
+same whether you play, seek or scrub backward to it. `npm run build` type-checks and writes
 the static site to `visualizer/dist/`.
 
 ## Where things live
@@ -49,4 +51,6 @@ the static site to `visualizer/dist/`.
 | `visualizer/src/scene/tile/` | The authored layout of the style tile. |
 | `visualizer/src/scene/labels/` | Label placement and overlap avoidance. |
 | `visualizer/src/ui/` | Panels and controls outside the 3D scene. |
-| `visualizer/src/lessons/`, `timeline/`, `live/` | Empty until later milestones. |
+| `visualizer/src/lessons/` | Script types, and a test script that uses every event type. |
+| `visualizer/src/timeline/` | Pure logic: events plus a time give the whole scene state. Playback and script checks. |
+| `visualizer/src/live/` | Empty until the lab kit milestone. |

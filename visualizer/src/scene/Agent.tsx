@@ -7,7 +7,9 @@ import type { Vec3 } from './geometry';
 import { Glow } from './Glow';
 import { CheckIcon, WarningIcon } from './Icons';
 
-export type AgentState = 'idle' | 'working' | 'waiting' | 'done' | 'error';
+import type { AgentStatus } from '../lessons/types';
+
+export type AgentState = AgentStatus;
 
 export function agentRadius(orchestrator = false): number {
   return orchestrator ? sizes.agent.orchestratorRadius : sizes.agent.radius;

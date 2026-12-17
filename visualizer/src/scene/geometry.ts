@@ -1,5 +1,7 @@
 /** Small pure helpers for placing things. Positions are [x, y, z] in scene units. */
-export type Vec3 = readonly [number, number, number];
+import type { Vec3 } from '../lessons/types';
+
+export type { Vec3 };
 
 export function along(a: Vec3, b: Vec3, t: number): Vec3 {
   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];

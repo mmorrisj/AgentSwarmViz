@@ -1,0 +1,91 @@
+import { describe, expect, it } from 'vitest';
+import { everyEvent } from '../lessons/everyEvent';
+import type { LessonScript } from '../lessons/types';
+import { validateScript } from './validate';
+
+const withChanges = (changes: Partial<LessonScript>): LessonScript => ({ ...everyEvent, ...changes });
+const problems = (changes: Partial<LessonScript>) => validateScript(withChanges(changes)).join('\n');
+
+describe('validateScript', () => {
+  it('finds nothing wrong with the every-event script', () => {
+    expect(validateScript(everyEvent)).toEqual([]);
+  });
+
+  it('names the event and the agent when an event uses an agent the layout does not have', () => {
+    const text = problems({ events: [{ t: 2, type: 'agent_spawned', agent: 'ghost' }] });
+    expect(text).toContain('Event 1 (agent_spawned at 2s)');
+    expect(text).toContain('"ghost"');
+    expect(text).toContain('layout');
+  });
+
+  it('reports an agent used before it is spawned', () => {
+    const text = problems({
+      events: [
+        { t: 0, type: 'agent_spawned', agent: 'orchestrator' },
+        { t: 1, type: 'brief_sent', from: 'orchestrator', to: 'w1', tokens: 10 },
+        { t: 5, type: 'agent_spawned', agent: 'w1', parent: 'orchestrator' },
+      ],
+    });
+    expect(text).toContain('Event 2 (brief_sent at 1s)');
+    expect(text).toContain('"w1"');
+    expect(text).toContain('before it is spawned');
+  });
+
+  it('reports events that start before zero or finish after the script ends', () => {
+    expect(problems({ events: [{ t: -1, type: 'agent_spawned', agent: 'w1' }] })).toContain('starts before 0');
+    const late = problems({
+      duration: 3,
+      steps: [everyEvent.steps[0]],
+      events: [
+        { t: 0, type: 'agent_spawned', agent: 'orchestrator' },
+        { t: 0, type: 'agent_spawned', agent: 'w1', parent: 'orchestrator' },
+        { t: 2, type: 'brief_sent', from: 'orchestrator', to: 'w1', tokens: 10 },
+      ],
+    });
+    expect(late).toContain('finishes at 3.6s');
+    expect(late).toContain('duration');
+  });
+
+  it('reports a baton handed over by an agent that does not hold it', () => {
+    const text = problems({
+      events: [
+        { t: 0, type: 'agent_spawned', agent: 'pa' },
+        { t: 0, type: 'agent_spawned', agent: 'pb' },
+        { t: 1, type: 'handoff', to: 'pa' },
+        { t: 3, type: 'handoff', from: 'pb', to: 'pa' },
+      ],
+    });
+    expect(text).toContain('Event 4 (handoff at 3s)');
+    expect(text).toContain('"pb" does not hold the baton');
+  });
+
+  it('reports a retry for an agent with no parent to send the brief again', () => {
+    const text = problems({
+      events: [
+        { t: 0, type: 'agent_spawned', agent: 'w1' },
+        { t: 1, type: 'retry', agent: 'w1', attempt: 1 },
+      ],
+    });
+    expect(text).toContain('no parent');
+  });
+
+  it('reports two agents with the same id', () => {
+    const layout = { agents: [...everyEvent.layout.agents, everyEvent.layout.agents[1]] };
+    expect(problems({ layout })).toContain('more than one agent with the id "w1"');
+  });
+
+  it('checks that steps exist, start at zero, run in order and have captions', () => {
+    expect(problems({ steps: [] })).toContain('no steps');
+    const [first, second, third] = everyEvent.steps;
+    expect(problems({ steps: [{ ...first, at: 2 }] })).toContain('first step must start at 0');
+    expect(problems({ steps: [first, third, second] })).toContain('starts before the step in front of it');
+    expect(problems({ steps: [first, { ...second, at: 99 }] })).toContain('after the script ends');
+    expect(problems({ steps: [{ ...first, caption: '  ' }] })).toContain('no caption');
+  });
+
+  it('reports a step that highlights an agent the layout does not have', () => {
+    const text = problems({ steps: [{ ...everyEvent.steps[0], highlight: ['nobody'] }] });
+    expect(text).toContain('Step 1 ("delegate")');
+    expect(text).toContain('"nobody"');
+  });
+});

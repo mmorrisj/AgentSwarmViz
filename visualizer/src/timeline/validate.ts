@@ -1,0 +1,91 @@
+import type { LessonScript, TimelineEvent } from '../lessons/types';
+import { agentsIn, durationOf } from './sceneAt';
+
+/** Trims float noise so messages read "3.6s", not "3.6000000000000001s". */
+const seconds = (t: number) => `${Number(t.toFixed(3))}s`;
+
+/**
+ * Checks a script for mistakes an author could make, and explains each one in
+ * plain words: where it is and what to change. An empty list means no
+ * problems were found. Events are numbered from 1, in the order written.
+ */
+export function validateScript(script: LessonScript): string[] {
+  const out: string[] = [];
+  const ids = script.layout.agents.map((a) => a.id);
+  const known = new Set(ids);
+
+  for (const id of known) {
+    if (ids.filter((other) => other === id).length > 1) {
+      out.push(`The layout has more than one agent with the id "${id}". Give each agent its own id.`);
+    }
+  }
+
+  // Walk events in time order (the order they will play in), keeping their written numbers for messages.
+  const inOrder = script.events
+    .map((event, index) => ({ event, label: `Event ${index + 1} (${event.type} at ${seconds(event.t)})`, index }))
+    .sort((a, b) => a.event.t - b.event.t || a.index - b.index);
+
+  const spawned = new Set<string>();
+  const parentOf = new Map<string, string | undefined>();
+  let batonHolder: string | undefined;
+
+  for (const { event, label } of inOrder) {
+    const end = event.t + durationOf(event);
+    if (event.t < 0) out.push(`${label} starts before 0. Event times count up from 0.`);
+    if (end > script.duration) {
+      out.push(`${label} finishes at ${seconds(end)}, after the script's duration of ${seconds(script.duration)}. Move the event earlier or make the duration longer.`);
+    }
+
+    const unknown = agentsIn(event).filter((id) => !known.has(id));
+    for (const id of unknown) {
+      out.push(`${label} names an agent called "${id}", but the layout has no agent with that id. Add it to the layout or fix the name.`);
+    }
+    if (unknown.length > 0) continue;
+
+    if (event.type === 'agent_spawned') {
+      if (event.parent !== undefined && !spawned.has(event.parent)) out.push(notYet(label, event.parent));
+      spawned.add(event.agent);
+      parentOf.set(event.agent, event.parent);
+      continue;
+    }
+    for (const id of agentsIn(event)) if (!spawned.has(id)) out.push(notYet(label, id));
+
+    out.push(...checkRules(event, label, parentOf, batonHolder));
+    if (event.type === 'handoff') batonHolder = event.to;
+  }
+
+  out.push(...checkSteps(script, known));
+  return out;
+}
+
+const notYet = (label: string, id: string) =>
+  `${label} uses the agent "${id}" before it is spawned. Add an agent_spawned event for "${id}" at or before this time.`;
+
+function checkRules(event: TimelineEvent, label: string, parentOf: Map<string, string | undefined>, batonHolder: string | undefined): string[] {
+  if (event.type === 'handoff' && event.from !== undefined && event.from !== batonHolder) {
+    const holder = batonHolder === undefined ? 'nobody holds it yet' : `"${batonHolder}" holds it`;
+    return [`${label}: "${event.from}" does not hold the baton (${holder}). Only the agent holding the baton can hand it over.`];
+  }
+  if (event.type === 'retry' && parentOf.get(event.agent) === undefined) {
+    return [`${label}: the agent "${event.agent}" has no parent to send its brief again. Give it a parent when it is spawned.`];
+  }
+  return [];
+}
+
+function checkSteps(script: LessonScript, known: Set<string>): string[] {
+  const out: string[] = [];
+  const { steps, duration } = script;
+  if (steps.length === 0) return ['The script has no steps. Add at least one step, starting at 0, with a caption.'];
+  if (steps[0].at !== 0) out.push(`The first step must start at 0, but it starts at ${seconds(steps[0].at)}.`);
+
+  steps.forEach((step, i) => {
+    const label = `Step ${i + 1} ("${step.id}")`;
+    if (i > 0 && step.at <= steps[i - 1].at) out.push(`${label} starts before the step in front of it. List steps in the order they play.`);
+    if (step.at > duration) out.push(`${label} starts at ${seconds(step.at)}, after the script ends at ${seconds(duration)}.`);
+    if (step.caption.trim() === '') out.push(`${label} has no caption. Every step needs one or two plain sentences.`);
+    for (const id of step.highlight ?? []) {
+      if (!known.has(id)) out.push(`${label} highlights an agent called "${id}", but the layout has no agent with that id.`);
+    }
+  });
+  return out;
+}

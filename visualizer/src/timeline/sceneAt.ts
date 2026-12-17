@@ -1,0 +1,273 @@
+import type { AgentStatus, Layout, TimelineEvent } from '../lessons/types';
+import { timings } from '../theme';
+import { easeInOut, progressAt } from './easing';
+import type { AgentView, BatonView, EffectView, PacketKind, PacketView, SceneState, ToolCallView } from './sceneState';
+
+/** The name used for shared memory when it is one end of a packet's journey. */
+export const MEMORY = '@memory';
+
+type Travelling = Extract<TimelineEvent, { duration?: number }>;
+
+export function durationOf(event: TimelineEvent): number {
+  if (!(event.type in timings.travel)) return 0;
+  const travelling = event as Travelling;
+  // The first baton has nowhere to travel from: it simply appears.
+  if (travelling.type === 'handoff' && travelling.from === undefined) return 0;
+  return Math.max(0, travelling.duration ?? timings.travel[travelling.type]);
+}
+
+/** The working copy of the scene while events are applied to it. */
+interface Draft {
+  agents: Map<string, AgentView & { spawned: boolean }>;
+  baton: { holder: string; from: string | null; start: number; duration: number } | null;
+  tools: string[];
+  memoryUsed: boolean;
+  entries: Map<string, { writer: string; conflicted: boolean }>;
+  total: number;
+  byAgent: Record<string, number>;
+}
+
+/**
+ * A point in time at which the scene changes for good: an event starting, or
+ * a travelling event landing. Applying every moment up to `t`, in time order,
+ * gives the lasting state at `t`.
+ */
+interface Moment {
+  time: number;
+  apply: (draft: Draft, t: number) => void;
+}
+
+/** Tokens reaching an agent: the meter ticks at once and the ring eases up. */
+function receive(draft: Draft, agent: string, tokens: number, arrivedAt: number, t: number): void {
+  const a = draft.agents.get(agent);
+  if (!a || tokens === 0) return;
+  a.contextUsed += tokens * easeInOut(progressAt(t, arrivedAt, timings.contextFill));
+  if (tokens > 0) {
+    draft.total += tokens;
+    draft.byAgent[agent] = (draft.byAgent[agent] ?? 0) + tokens;
+  }
+}
+
+function setStatus(draft: Draft, agent: string, status: AgentStatus): void {
+  const a = draft.agents.get(agent);
+  if (a) a.status = status;
+}
+
+/** The lasting changes one event makes, as a start moment and (if it travels) an arrival moment. */
+function momentsFor(e: TimelineEvent): Moment[] {
+  const start = e.t;
+  const end = e.t + durationOf(e);
+  switch (e.type) {
+    case 'agent_spawned':
+      return [{ time: start, apply: (d) => {
+        const a = d.agents.get(e.agent);
+        if (!a) return;
+        a.spawned = true;
+        a.parent = e.parent ?? null;
+      } }];
+    case 'agent_status_changed':
+      return [{ time: start, apply: (d) => setStatus(d, e.agent, e.status) }];
+    case 'agent_finished':
+      return [{ time: start, apply: (d) => setStatus(d, e.agent, e.ok === false ? 'error' : 'done') }];
+    case 'context_changed':
+      return [{ time: start, apply: (d, t) => receive(d, e.agent, e.delta, start, t) }];
+    case 'brief_sent':
+    case 'result_returned':
+    case 'message_sent':
+      return [{ time: end, apply: (d, t) => receive(d, e.to, e.tokens, end, t) }];
+    case 'tool_call':
+      return [
+        { time: start, apply: (d) => { if (!d.tools.includes(e.tool)) d.tools.push(e.tool); } },
+        { time: end, apply: (d, t) => receive(d, e.agent, e.tokens ?? 0, end, t) },
+      ];
+    case 'handoff':
+      return [{ time: start, apply: (d) => { d.baton = { holder: e.to, from: e.from ?? null, start, duration: end - start }; } }];
+    case 'memory_write':
+      return [
+        { time: start, apply: (d) => { d.memoryUsed = true; } },
+        { time: end, apply: (d) => { d.entries.set(e.key, { writer: e.agent, conflicted: false }); } },
+      ];
+    case 'memory_read':
+      return [
+        { time: start, apply: (d) => { d.memoryUsed = true; } },
+        { time: end, apply: (d, t) => receive(d, e.agent, e.tokens ?? 0, end, t) },
+      ];
+    case 'conflict':
+      return [
+        { time: start, apply: (d) => { d.memoryUsed = true; } },
+        { time: end, apply: (d) => {
+          const entry = d.entries.get(e.key);
+          if (entry) entry.conflicted = true;
+          else d.entries.set(e.key, { writer: e.agents[1], conflicted: true });
+        } },
+      ];
+    case 'failure':
+      return [{ time: start, apply: (d) => setStatus(d, e.agent, 'error') }];
+    case 'retry':
+      return [
+        { time: start, apply: (d) => {
+          const a = d.agents.get(e.agent);
+          if (!a) return;
+          a.status = 'idle';
+          a.retries = e.attempt;
+        } },
+        { time: end, apply: (d, t) => {
+          setStatus(d, e.agent, 'working');
+          receive(d, e.agent, e.tokens ?? 0, end, t);
+        } },
+      ];
+  }
+}
+
+/** Which agents an event is about. Used to drop events that name unknown agents. */
+export function agentsIn(e: TimelineEvent): string[] {
+  switch (e.type) {
+    case 'agent_spawned':
+      return e.parent === undefined ? [e.agent] : [e.agent, e.parent];
+    case 'brief_sent':
+    case 'result_returned':
+    case 'message_sent':
+      return [e.from, e.to];
+    case 'handoff':
+      return e.from === undefined ? [e.to] : [e.from, e.to];
+    case 'conflict':
+      return [...e.agents];
+    default:
+      return [e.agent];
+  }
+}
+
+interface Compiled {
+  layout: Layout;
+  /** Usable events in time order, each with a stable id. */
+  events: { id: string; event: TimelineEvent }[];
+  moments: Moment[];
+}
+
+// Sorting and expanding events is the same work every frame, so it is kept per
+// script. This is only a cache: the result never depends on earlier calls.
+const compiledFor = new WeakMap<readonly TimelineEvent[], Compiled>();
+
+function compile(layout: Layout, events: readonly TimelineEvent[]): Compiled {
+  const cached = compiledFor.get(events);
+  if (cached && cached.layout === layout) return cached;
+
+  const known = new Set(layout.agents.map((a) => a.id));
+  const usable = events
+    .map((event, index) => ({ event, index }))
+    .filter(({ event }) => agentsIn(event).every((id) => known.has(id)))
+    // Time order; events at the same time keep the order they were written in.
+    .sort((a, b) => a.event.t - b.event.t || a.index - b.index)
+    // Ids come from the sorted position, so they do not depend on how the list was ordered.
+    .map(({ event }, position) => ({ id: `e${position}`, event }));
+  const moments = usable
+    .flatMap(({ event }, order) => momentsFor(event).map((m) => ({ ...m, order })))
+    .sort((a, b) => a.time - b.time || a.order - b.order);
+
+  const compiled = { layout, events: usable, moments };
+  compiledFor.set(events, compiled);
+  return compiled;
+}
+
+const PACKET_KIND: Partial<Record<TimelineEvent['type'], PacketKind>> = {
+  brief_sent: 'brief',
+  retry: 'brief',
+  result_returned: 'result',
+  message_sent: 'message',
+  memory_write: 'memory_write',
+  memory_read: 'memory_read',
+};
+
+/** The packet an event shows while it is in flight, if it shows one. */
+function packetFor(id: string, e: TimelineEvent, p: number, parentOf: (agent: string) => string | null): PacketView | null {
+  const kind = PACKET_KIND[e.type];
+  if (!kind) return null;
+  const base = { id, kind, progress: p, retry: 0 };
+  switch (e.type) {
+    case 'brief_sent':
+    case 'message_sent':
+      return { ...base, from: e.from, to: e.to, tokens: e.tokens };
+    case 'result_returned': {
+      const raw = Math.max(e.rawTokens ?? e.tokens, e.tokens);
+      return { ...base, from: e.from, to: e.to, tokens: raw + (e.tokens - raw) * p };
+    }
+    case 'retry': {
+      const parent = parentOf(e.agent);
+      return parent ? { ...base, from: parent, to: e.agent, tokens: e.tokens ?? 0, retry: e.attempt } : null;
+    }
+    case 'memory_write':
+      return { ...base, from: e.agent, to: MEMORY, tokens: 0 };
+    case 'memory_read':
+      return { ...base, from: MEMORY, to: e.agent, tokens: e.tokens ?? 0 };
+    default:
+      return null;
+  }
+}
+
+/**
+ * The whole scene at time `t`.
+ *
+ * Pure: the answer depends only on the script and `t`, never on what was
+ * asked before. That is what makes play, seek and scrub agree exactly.
+ */
+export function sceneAt(script: { layout: Layout; events: readonly TimelineEvent[] }, t: number): SceneState {
+  const { events, moments } = compile(script.layout, script.events);
+
+  const draft: Draft = {
+    agents: new Map(
+      script.layout.agents.map((a) => [
+        a.id,
+        { id: a.id, name: a.name, position: a.position, orchestrator: a.orchestrator ?? false, parent: null, status: 'idle', contextUsed: 0, contextBudget: a.contextBudget, fill: 0, retries: 0, spawned: false },
+      ]),
+    ),
+    baton: null,
+    tools: [],
+    memoryUsed: script.layout.memory ?? false,
+    entries: new Map(),
+    total: 0,
+    byAgent: {},
+  };
+
+  for (const moment of moments) {
+    if (moment.time > t) break;
+    moment.apply(draft, t);
+  }
+
+  const packets: PacketView[] = [];
+  const toolCalls: ToolCallView[] = [];
+  const effects: EffectView[] = [];
+  const parentOf = (agent: string) => draft.agents.get(agent)?.parent ?? null;
+  for (const { id, event: e } of events) {
+    if (e.t > t) break;
+    const duration = durationOf(e);
+    if (duration === 0 || t >= e.t + duration) continue;
+    const p = easeInOut(progressAt(t, e.t, duration));
+    const packet = packetFor(id, e, p, parentOf);
+    if (packet) packets.push(packet);
+    else if (e.type === 'tool_call') toolCalls.push({ id, agent: e.agent, tool: e.tool, progress: p });
+    else if (e.type === 'failure') effects.push({ id, kind: 'failure', agent: e.agent, toward: parentOf(e.agent), progress: p });
+    else if (e.type === 'conflict') effects.push({ id, kind: 'conflict', agents: e.agents, key: e.key, progress: p });
+  }
+
+  const agents = [...draft.agents.values()]
+    .filter((a) => a.spawned)
+    .map(({ spawned: _spawned, ...a }) => ({ ...a, fill: a.contextBudget > 0 ? a.contextUsed / a.contextBudget : 0 }));
+  const baton: BatonView | null = draft.baton && {
+    holder: draft.baton.holder,
+    from: draft.baton.from,
+    progress: easeInOut(progressAt(t, draft.baton.start, draft.baton.duration)),
+  };
+
+  return {
+    t,
+    agents,
+    tethers: agents.filter((a) => a.parent !== null).map((a) => ({ parent: a.parent!, child: a.id })),
+    packets,
+    baton,
+    tools: draft.tools,
+    toolCalls,
+    memory: { visible: draft.memoryUsed, entries: [...draft.entries].map(([key, entry]) => ({ key, ...entry })) },
+    effects,
+    tokens: { total: draft.total, byAgent: draft.byAgent },
+  };
+}
