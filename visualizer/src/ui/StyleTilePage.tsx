@@ -4,7 +4,13 @@ import { LabelProjector } from '../scene/labels/LabelProjector';
 import { Stage } from '../scene/Stage';
 import { StyleTile } from '../scene/tile/StyleTile';
 import { tile, tileLabels, tileObstacles } from '../scene/tile/tileLayout';
+import { SceneClock } from '../scene/SceneClock';
+import { timings } from '../theme';
 import { EffectsToggle } from './EffectsToggle';
+import { useReducedMotion } from './useReducedMotion';
+
+/** In reduced motion the loops that show a state stand still. */
+const STILL = { current: timings.stillAt };
 import { TokenMeter } from './TokenMeter';
 
 const meterOpen = new URLSearchParams(window.location.search).get('meter') === 'open';
@@ -12,10 +18,13 @@ const meterOpen = new URLSearchParams(window.location.search).get('meter') === '
 /** The style tile from milestone 1: every visual form at once, labelled. */
 export function StyleTilePage() {
   const overlay = useRef<HTMLDivElement>(null);
+  const calm = useReducedMotion();
   return (
     <div className="stage">
       <Stage>
-        <StyleTile />
+        <SceneClock.Provider value={calm ? STILL : null}>
+          <StyleTile />
+        </SceneClock.Provider>
         <LabelProjector labels={tileLabels} obstacles={tileObstacles} overlay={overlay} />
       </Stage>
       <LabelOverlay labels={tileLabels} ref={overlay} />

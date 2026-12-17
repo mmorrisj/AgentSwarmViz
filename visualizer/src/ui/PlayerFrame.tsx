@@ -8,7 +8,9 @@ import { SceneClock } from '../scene/SceneClock';
 import { sceneLabels, sceneObstacles } from '../scene/sceneLabels';
 import { SceneView } from '../scene/SceneView';
 import { DEFAULT_POSE, Stage } from '../scene/Stage';
+import { timings } from '../theme';
 import { cameraAt } from '../timeline/camera';
+import { calmPose, calmScene } from '../timeline/reducedMotion';
 import { emphasisAt } from '../timeline/emphasis';
 import { formsSeen } from '../timeline/forms';
 import type { Playback } from '../timeline/playback';
@@ -18,6 +20,7 @@ import { TokenMeter } from './TokenMeter';
 import { Tooltip } from './Tooltip';
 import { Transport } from './Transport';
 import { useCovered } from './useCovered';
+import { useReducedMotion } from './useReducedMotion';
 import { ViewControls } from './ViewControls';
 
 /**
@@ -43,26 +46,30 @@ export function PlayerFrame({
   noun?: string;
 }) {
   const time = useStore(playback, (s) => s.time);
+  const playing = useStore(playback, (s) => s.playing);
   const { steps, layout, events } = script;
 
-  const scene = useMemo(() => sceneAt(script, time), [script, time]);
+  const calm = useReducedMotion();
+  const scene = useMemo(() => (calm ? calmScene(sceneAt(script, time)) : sceneAt(script, time)), [script, time, calm]);
   const emphasis = (agent: string) => emphasisAt(steps, time, agent);
   const labels = sceneLabels(scene, layout, emphasis);
   const obstacles = useMemo(() => sceneObstacles(scene), [scene]);
   const forms = formsSeen(events, time);
-  const pose = cameraAt(steps, time, DEFAULT_POSE);
+  const still = useMemo(() => calmPose(layout), [layout]);
+  const pose = calm ? still : cameraAt(steps, time, DEFAULT_POSE);
   const meter = scene.agents.map((a) => ({ name: a.name, tokens: scene.tokens.byAgent[a.id] ?? 0 }));
 
   const side = useRef<HTMLDivElement>(null);
   const dock = useRef<HTMLDivElement>(null);
   const covered = useCovered(side, dock);
   const overlay = useRef<HTMLDivElement>(null);
+  // The loops that show a state (swirl, pulse, flicker) run on this clock. In reduced motion it stands still.
   const clock = useRef(time);
-  clock.current = time;
+  clock.current = calm ? timings.stillAt : time;
 
   return (
     <div className="stage">
-      <Stage pose={pose} covered={covered}>
+      <Stage pose={pose} covered={covered} still={!playing}>
         <SceneClock.Provider value={clock}>
           <SceneView scene={scene} layout={layout} emphasis={emphasis} />
         </SceneClock.Provider>
@@ -73,7 +80,7 @@ export function PlayerFrame({
       <div className="side" ref={side}>
         <header className="panel title-panel">
           {heading}
-          <ViewControls />
+          <ViewControls calm={calm} />
         </header>
         <Legend forms={forms} />
       </div>

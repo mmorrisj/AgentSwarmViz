@@ -10,10 +10,12 @@ interface TravelProps {
   position: Vec3;
   /** Where the packet came from. A short streak points back that way. */
   from?: Vec3;
+  /** 1 = solid. Lower while the packet fades in or out in reduced motion. */
+  opacity?: number;
 }
 
 /** Brief: a document with a folded corner and lines of text. */
-export function BriefPacket({ position, from }: TravelProps) {
+export function BriefPacket({ position, from, opacity = 1 }: TravelProps) {
   const p = sizes.packet;
   const b = shapes.brief;
   const page = useMemo(() => {
@@ -35,12 +37,12 @@ export function BriefPacket({ position, from }: TravelProps) {
       <Billboard position={[...position]}>
         <mesh>
           <shapeGeometry args={[page]} />
-          <meshBasicMaterial color={palette.brief} toneMapped={false} />
+          <meshBasicMaterial color={palette.brief} transparent={opacity < 1} opacity={opacity} toneMapped={false} />
         </mesh>
         {b.rows.map((row) => (
           <mesh key={row} position={[0, row * p.briefHeight * b.rowSpacing - p.briefHeight * b.rowDrop, shapes.layer]}>
             <planeGeometry args={[lineWidth, p.briefHeight * b.rowHeight]} />
-            <meshBasicMaterial color={palette.memory} toneMapped={false} />
+            <meshBasicMaterial color={palette.memory} transparent={opacity < 1} opacity={opacity} toneMapped={false} />
           </mesh>
         ))}
       </Billboard>
@@ -49,27 +51,27 @@ export function BriefPacket({ position, from }: TravelProps) {
 }
 
 /** Result or summary: a block travelling back up. Bigger block, more returned. */
-export function ResultPacket({ position, from, radius = sizes.packet.resultRadius, ghost = false }: TravelProps & { radius?: number; ghost?: boolean }) {
+export function ResultPacket({ position, from, radius = sizes.packet.resultRadius, ghost = false, opacity = 1 }: TravelProps & { radius?: number; ghost?: boolean }) {
   const side = radius * shapes.result.sideFactor;
   return (
     <>
       {from && <Trail at={position} from={from} colour={palette.result} />}
       <mesh position={[...position]} rotation={[...shapes.result.tilt]}>
         <boxGeometry args={[side, side, side]} />
-        <Glow colour={palette.result} strength={look.glow.packet} opacity={ghost ? look.opacity.ghost : 1} />
+        <Glow colour={palette.result} strength={look.glow.packet} opacity={ghost ? look.opacity.ghost : opacity} />
       </mesh>
     </>
   );
 }
 
 /** Message between peers: a round packet. */
-export function PeerPacket({ position, from }: TravelProps) {
+export function PeerPacket({ position, from, opacity = 1 }: TravelProps) {
   return (
     <>
       {from && <Trail at={position} from={from} colour={palette.peer} length={sizes.packet.trailLength * shapes.peerArc.trailShare} />}
       <mesh position={[...position]}>
         <sphereGeometry args={[sizes.packet.peerRadius, shapes.detail.peerPacket, shapes.detail.peerPacket]} />
-        <Glow colour={palette.peer} strength={look.glow.packet} />
+        <Glow colour={palette.peer} strength={look.glow.packet} opacity={opacity} />
       </mesh>
     </>
   );

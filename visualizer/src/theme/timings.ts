@@ -4,6 +4,8 @@ export const timings = {
   swirlPeriod: 4.5,
   /** Waiting: one outline pulse. */
   waitPulsePeriod: 2.4,
+  /** The one moment the state loops are drawn at when reduced motion is on: the swirl is turned enough to read as a swirl, and the waiting outline is still strong. */
+  stillAt: 0.6,
   /** Error: gap between jagged flickers. */
   errorFlickerPeriod: 0.9,
   errorFlickerOn: 0.6,

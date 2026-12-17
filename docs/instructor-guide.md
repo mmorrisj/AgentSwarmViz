@@ -1,0 +1,264 @@
+# Instructor guide
+
+This guide is for the person teaching the module. It covers how to prepare,
+how long each part takes, the answer to every predict question, and the
+mistakes learners most often make.
+
+The module has ten short lessons (0 to 9), nine labs and a capstone. Each
+lesson is a narrated 3D animation in the viewer. Each lab is done in the
+terminal and watched live in the same viewer, drawn with the same pictures.
+
+## Before the class
+
+1. Build the lab kit on a development machine (Node 20 or newer needed here
+   only): `cd labkit && ./build.sh`. This writes
+   `labkit/dist/swarm-labkit.tar.gz`.
+2. Copy that one file to every learner's home folder on their Rocky Linux 9
+   machine, and give each learner a copy of
+   [learner-setup.md](learner-setup.md), printed or on screen. They install
+   the kit themselves by following it. It needs no internet and no root.
+3. Decide how learners will see the viewer. If their browser runs on the lab
+   machine, nothing more is needed. If it runs on their own laptop, they use
+   SSH port forwarding (in the learner guide). Only if that is impossible does
+   an administrator need to open port 8000 (`labkit/README.md`, "Option 2").
+4. Check which text editor the machines have. The labs say `nano`. If the
+   machines only have `vi`, tell the class before lab 2, the first lab that
+   edits a file.
+5. Do lab 1 yourself on one learner machine, start to finish, with the viewer
+   open. It takes about fifteen minutes and proves the whole chain works.
+
+## Timings
+
+The lesson animations run 70 to 88 seconds each. The times below allow for
+stepping through with the arrow keys, reading each caption aloud and a short
+discussion. The lab times are estimates from walk-throughs by a first-time
+reader, not measurements from a real class, so treat them as a starting
+point.
+
+| Part | Lesson | Lab | Notes |
+|---|---|---|---|
+| Setup | | 15 min | Install, sample run, find the viewer. |
+| 0. Reading the picture | 10 min | none | Go slowly. Every later lesson relies on it. |
+| 1. Why subagents | 8 min | 20 min | First lab, so allow time for the viewer routine. |
+| 2. The brief | 8 min | 25 min | First file edit. |
+| 3. Context isolation | 8 min | 20 min | |
+| 4. Fan-out and fan-in | 8 min | 20 min | |
+| 5. Pipeline or orchestrator | 10 min | 30 min | First JSON edit. Expect comma mistakes. |
+| 6. Peer swarms and handoffs | 10 min | 25 min | |
+| 7. Shared memory | 8 min | 25 min | |
+| 8. Failure and verification | 10 min | 40 min | The longest lab: a loop written by hand. |
+| 9. Cost, and when not to | 8 min | 20 min | |
+| Capstone | | 50 min | Plus two minutes per learner if they present. |
+
+In total, about an hour and a half of lessons and four and a half hours of
+labs. It fits two half days: lessons 0 to 4 with their labs, then 5 to 9 and
+the capstone.
+
+## How to run a lesson
+
+- Open the lesson from the landing page. Press the right arrow key to move one
+  step at a time, and read the caption aloud, or let it play with the space
+  bar.
+- Each step dims everything it is not about. If learners look lost, point at
+  what is still bright.
+- The **legend** in the corner lists only the forms shown so far. Use it as
+  the recap: "what does a ring mean? what does a block going up mean?"
+- End on the takeaway card, then send learners to the lab named on it.
+- On a slow machine, tick **Low-effects mode**. The viewer also switches by
+  itself if it runs slowly for a few seconds. Nothing that carries meaning is
+  lost.
+- If a learner's device asks for reduced motion, packets fade from one end of
+  their path to the other and the view stays still. You can force this with
+  `?motion=reduce` in the address to see what they see.
+
+## How every lab works
+
+Every lab has the same five parts: **Predict**, **Do and watch**,
+**Explain**, **Check your work**, and **What to take away**. Hold learners to
+the predict step. Writing a guess first is what makes the surprise land.
+
+`./check.sh` in each lab folder says what is done and what is left, and for
+each unfinished step what to do next. Send stuck learners there first.
+
+The check accepts any prediction of at least four of the learner's own
+words. It does not mark predictions right or wrong, and neither should you: a
+wrong guess that is then corrected teaches more than a right one.
+
+## Answers to the predict questions
+
+### Lab 1: Overflow
+
+*Five files of 300 words, one agent with a budget of 1,000. What happens when
+one agent reads all five?*
+
+It has to hold 1,500 words in room for 1,000. It forgets the first 500 words
+it read, and with them three of the errors, so it answers 4 errors when the
+true answer is 7. The team gets 7: each subagent holds one file, and the lead
+holds only five short answers.
+
+Typical wrong guesses: "it stops with an error message" or "it refuses". The
+point to draw out is that it carries on and gives a confident wrong answer.
+
+### Lab 2: Write the brief
+
+*The subagent gets only one vague sentence. What will it send back?*
+
+It guesses. It guesses which file (and picks the wrong one,
+`data/draft-notes.txt`), guesses what to do with it, and writes a few
+sentences instead of the number the lead needed. With a good brief it answers
+`85`, the number of words in `data/meeting-notes.txt`.
+
+### Lab 3: Return the summary
+
+*The lead has a budget of 1,000 words and the report is about 8,000. What
+happens if the whole report is sent back?*
+
+The lead ends up holding 8,018 words, 7,018 over its budget, goes into error
+and cannot finish. With the one-line summary it holds 13 words. The worker
+held about 8,030 words both times and was fine, because its budget is 10,000.
+
+### Lab 4: Serial versus parallel
+
+*Three workers take four seconds each. How long one after another, and how
+long at the same time?*
+
+About 12 seconds one after another, and about 4 seconds at the same time.
+Both measured times are a second or so more, because starting the agents
+takes a moment. Learners who answer "12 and 12" have missed that the workers
+do not wait for each other.
+
+### Lab 5: Rewire the shape
+
+*The log has 491 words. How many words reach the third agent?*
+
+15. The first agent reads all 491 and passes on 54 (the error lines). The
+second passes on 15 (the counts). Most learners guess far too high. That gap
+is the lesson: in a pipeline each agent sees only what the one before it
+passed on.
+
+With an orchestrator the lead ends up holding 80 words, because every result
+passes through it.
+
+### Lab 6: Pass the baton
+
+*Two peers each believe they hold the baton and both do "the next step". What
+happens to the six steps?*
+
+Some steps are done twice and some are never done. In the lab, steps 2 and 4
+are done twice and steps 3 and 5 are never done, and nothing prints an error.
+
+### Lab 7: The race
+
+*Two workers each add five lines to one file at the same time, each line in
+two parts. How many of the ten come out whole?*
+
+Fewer than ten, and it varies from run to run. Four test runs gave 8, 8, 8
+and 2.
+Do not promise a number. If a learner gets a different count from their
+neighbour, that is worth pointing out: a race gives different damage each
+time, which is what makes it hard to find. With the lock, all ten are whole
+every time.
+
+### Lab 8: Break it, then fix it
+
+*A worker reports that it has finished and sends back a number. Does that
+tell you the number is right?*
+
+No. "Finished" only means the worker did not notice a problem. In the lab the
+worker finishes happily on its third try with 830, and the right total is
+1,200. The retry loop accepts 830. Only the checker catches it.
+
+### Lab 9: Count the cost
+
+*Small job, large job, every agent holds 1,000 words. One agent or a team?*
+
+Small job: one agent. Both ways get the right answer, for 120 tokens alone
+against 268 with a team. Large job: a team. One agent uses 1,500 tokens and
+gets the answer wrong, because the job does not fit. The team uses 1,570 and
+gets it right.
+
+Watch for the learner who writes "team" for both because "teams are better".
+The explain step is aimed at them.
+
+### Capstone
+
+*Which shape suits this job, and why?*
+
+A pipeline is the expected answer: the steps are known in advance (find the
+late orders, add up their items, write the report) and nothing found along
+the way changes what comes next. An orchestrator also works and passes the
+check. Accept it if the learner can say what it costs them: every result
+passes through the lead, so the lead needs the budget for it.
+
+There is no single right plan. A good one has agents named for what they do,
+budgets a little above what each agent is given, briefs that say the goal,
+the input and what to send back, and a verify step that uses
+`tools/check-report.sh`.
+
+## Common mistakes
+
+### In every lab
+
+| What you see | What happened | What to say |
+|---|---|---|
+| `swarm: command not found` | The learner skipped the "one more step" that `install.sh` printed, or opened a new terminal before doing it. | Run the two lines again; they are in the learner setup guide. |
+| The viewer shows nothing for the run | The page is not on **Watch your current run live**, or `swarm serve` was stopped. | Check the first terminal is still running `swarm serve`, then choose the run under **My runs**. |
+| `Address already in use` | `swarm serve` is already running in another terminal. | Use that one, or `swarm serve --port 8001`. |
+| The check says a prediction "still has the ... from the example" | The example line was copied without filling it in. | Write the guess in their own words. |
+| `Permission denied` running a script | The learner typed `script.sh` instead of `./script.sh`, or is in the wrong folder. | `pwd`, then `ls`. |
+
+### Lab by lab
+
+- **Lab 2.** Giving the file name without its folder (`meeting-notes.txt`
+  instead of `data/meeting-notes.txt`). The worker says so and gives the
+  path. Asking for "the count" without saying words or lines: the worker
+  counts lines and answers 10.
+- **Lab 3.** Using `head` where `tail` is needed, so the summary is the
+  report's first line and not its conclusion. Forgetting the `>` so nothing
+  is saved.
+- **Lab 4.** Adding `&` but leaving out `wait`, so the script ends before the
+  workers do. Adding `wait` after each worker, which makes it serial again.
+  The check names both.
+- **Lab 5.** JSON mistakes: a missing comma after the new line, or `True`
+  instead of `true`. `swarm check` names the line. Editing `pipeline.json`
+  itself instead of the copy: the check notices and says how to get it back.
+- **Lab 6.** A typo in the `cp` line. The run stops and says a peer stopped
+  with an error. Start again from `cp peer.sh peer-broken.sh`.
+- **Lab 7.** Putting `flock` in the wrong place, so nothing is written at
+  all. The check reports "0 of 10" and the README shows the exact line.
+- **Lab 8.** This lab has the most typing. Expect a missing `done` at the end
+  of the loop, a loop that calls every try "try 1", and `chmod +x` forgotten
+  after the first part. The check has a specific message for each.
+- **Lab 9.** Choosing by tokens alone. The check asks which way got the
+  answer right.
+- **Capstone.** A command written as `find-late.sh` instead of
+  `tools/find-late.sh`. Budgets set too low: the run still finishes, and the
+  agent is shown over budget. Ask the learner what that would mean for a real
+  agent (lab 1).
+
+## Questions learners ask
+
+- **"Is this a real AI?"** No. Small scripts play the agents, so that every
+  run does the same thing and can be read line by line. The ideas (context
+  windows, briefs, summaries, checks) are the ones real agents need. The end
+  of the capstone README says how to swap a real agent in for one tool, where
+  a machine has one.
+- **"Why are tokens words here?"** A token is a piece of text a little
+  shorter than a word. Counting words keeps the sums easy to check with `wc`.
+- **"Why did my neighbour's lab 7 look different?"** See lab 7 above.
+- **"The picture in my run goes by faster than the lesson."** Runs show one
+  event per step. Pause with the space bar and use the arrow keys, or pick a
+  slower speed.
+
+## Known limits
+
+These are listed in full in [audit.md](audit.md). The ones that matter in
+the room:
+
+- The kit was tested in a Rocky Linux 9 container, as a normal user with no
+  network. It has not been tried by a real class.
+- Lab 6 can end with two or three batons, but the viewer draws one, because
+  one baton is what the picture means. The script's printed summary is where
+  learners see the extra batons.
+- Lab runs were only tried with teams the size the labs use. A capstone plan
+  with many more agents may look crowded.

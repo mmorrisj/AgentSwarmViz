@@ -48,7 +48,7 @@ def _verify(run: str, step: Optional[dict], data: str, folder: Path, lead: Optio
     name = step["name"]
     runs.spawn(run, name, lead, False, step["budget"])
     if lead is None:
-        runs.message(run, last, name, data)
+        runs.result(run, last, data, to=name)
     else:
         runs.brief(run, name, data)
     runs.status(run, name, "working")
@@ -77,7 +77,8 @@ def _pipeline(run: str, plan: dict, data: str, folder: Path, say) -> Tuple[bool,
             runs.read(run, name, data)
             got = f"read {plan['input']} ({_words(count_words(data))})"
         else:
-            runs.message(run, previous, name, data)
+            # The same picture as the pipeline in lesson 5: a result block moves along the line.
+            runs.result(run, previous, data, to=name)
             runs.finish(run, previous)
             got = f"was passed {_words(count_words(data))} by {previous}"
         runs.status(run, name, "working")

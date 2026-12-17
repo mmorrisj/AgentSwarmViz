@@ -31,22 +31,26 @@ function Packet({ packet, scene, layout }: Props & { packet: PacketView }) {
   const ends = packetEnds(packet, scene, layout);
   if (!ends) return null;
   const position = packetPosition(packet, scene, layout);
+  // In reduced motion a packet fades between its two ends, so it has no streak behind it.
+  const still = packet.fade !== undefined;
+  const opacity = packet.fade ?? 1;
+  const from = still ? undefined : ends[0];
   switch (packet.kind) {
     case 'brief':
-      return <BriefPacket position={position} from={ends[0]} />;
+      return <BriefPacket position={position} from={from} opacity={opacity} />;
     case 'result':
-      return <ResultPacket position={position} from={ends[0]} radius={resultRadius(packet.tokens)} />;
+      return <ResultPacket position={position} from={from} radius={resultRadius(packet.tokens)} opacity={opacity} />;
     case 'message':
       return (
         <>
           <PeerArc from={ends[0]} to={ends[1]} />
-          <PeerPacket position={position} from={arcPoint(ends[0], ends[1], sizes.tether.peerArcLift, Math.max(0, packet.progress - shapes.peerArc.trailBack))} />
+          <PeerPacket position={position} from={still ? undefined : arcPoint(ends[0], ends[1], sizes.tether.peerArcLift, Math.max(0, packet.progress - shapes.peerArc.trailBack))} opacity={opacity} />
         </>
       );
     case 'memory_write':
-      return <MemoryItem position={position} direction="write" from={ends[0]} />;
+      return <MemoryItem position={position} direction="write" from={from} opacity={opacity} />;
     case 'memory_read':
-      return <MemoryItem position={position} direction="read" from={ends[0]} />;
+      return <MemoryItem position={position} direction="read" from={from} opacity={opacity} />;
   }
 }
 
@@ -57,7 +61,8 @@ function Effect({ effect, agents, layout }: { effect: EffectView; agents: Map<st
     if (!a || !b) return null;
     const [x, y, z] = memoryCentre(layout);
     const meet: Vec3 = [x, y + sizes.memory.height / 2 + shapes.conflict.lift, z + sizes.memory.radius * shapes.conflict.forward];
-    return <Conflict position={meet} fromA={a.position} fromB={b.position} progress={effect.progress} />;
+    // In reduced motion the clash is simply shown, with nothing flying in.
+    return <Conflict position={meet} fromA={a.position} fromB={b.position} progress={effect.calm ? 1 : effect.progress} />;
   }
 
   // Failure: a result sets off towards the parent, then breaks apart on the way.
@@ -69,6 +74,8 @@ function Effect({ effect, agents, layout }: { effect: EffectView; agents: Map<st
     ? trimSegment(agent.position, parent.position, agentRadius(agent.orchestrator), agentRadius(parent.orchestrator))
     : [agent.position, raise(agent.position, k.lift / k.travelShare)];
   const breakPoint = along(start, end, k.travelShare);
+  // In reduced motion the broken result is shown where it broke, and fades away.
+  if (effect.calm) return <FailureShatter position={breakPoint} packetColour={palette.result} spread={k.calmSpread} opacity={1 - effect.progress} />;
   if (effect.progress < k.breakAt) {
     return <ResultPacket position={along(start, breakPoint, effect.progress / k.breakAt)} from={start} />;
   }

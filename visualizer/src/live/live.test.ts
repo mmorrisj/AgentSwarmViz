@@ -213,7 +213,7 @@ describe('scriptFromRun', () => {
   });
 
   it('is empty for an empty run', () => {
-    expect(scriptFromRun([])).toEqual({ layout: { agents: [] }, events: [], steps: [], duration: 0, dropped: 0 });
+    expect(scriptFromRun([])).toEqual({ layout: { agents: [], memoryDrop: sizes.live.memoryDrop }, events: [], steps: [], duration: 0, dropped: 0 });
   });
 
   it('stays the same for the events already shown when a run grows', () => {

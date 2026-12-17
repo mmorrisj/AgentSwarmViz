@@ -59,7 +59,7 @@ export function layoutRun(events: readonly RunEvent[]): Layout {
       ...(event.orchestrator ? { orchestrator: true } : {}),
     });
   }
-  return { agents };
+  return { agents, memoryDrop: sizes.live.memoryDrop };
 }
 
 /** A camera view that fits the given agents, at the same angle the lessons use. */

@@ -3,10 +3,18 @@
 An interactive 3D teaching tool, plus hands-on terminal labs, about subagents
 and agent swarms. One module in a larger class on agentic development.
 
-**Status:** milestone 10 of 11 (labs 5 to 9 and the capstone). All ten lessons
-play from start to finish. The lab kit installs on Rocky Linux 9 without root
-or internet, and all nine labs and the capstone can be done in the terminal
-and watched live in the viewer. What is left is the final polish and handover.
+**Status:** milestone 11 of 11 (polish and handover). All ten lessons play
+from start to finish. The lab kit installs on Rocky Linux 9 without root or
+internet, and all nine labs and the capstone can be done in the terminal and
+watched live in the viewer.
+
+## Start here
+
+| If you are | Read |
+|---|---|
+| Teaching the module | [docs/instructor-guide.md](docs/instructor-guide.md): preparation, timings, answers to every predict question, common mistakes. |
+| A learner | [docs/learner-setup.md](docs/learner-setup.md): install the kit and open the viewer. |
+| Reviewing the design | [docs/audit.md](docs/audit.md): every design principle checked against every lesson and lab, with what is still imperfect. |
 
 ## What is here
 
@@ -19,7 +27,8 @@ and watched live in the viewer. What is left is the final polish and handover.
   `swarm` command, the server for the viewer, the labs (`labkit/labs/`) and
   the scripts that play agents in them (`labkit/agents/`). It uses only
   Bash and the Python 3.9 standard library. See `labkit/README.md`.
-- `docs/screenshots/` holds pictures from each milestone.
+- `docs/` holds the instructor guide, the learner setup guide and the design
+  audit. `docs/screenshots/` holds pictures from each milestone.
 - `docs/superpowers/` holds the design note and plan for each milestone.
 
 ## Run the visualizer
@@ -37,6 +46,12 @@ Then open the address it prints. Add `?low=1` to the address to start in
 low-effects mode, or use the toggle in the top-left corner. The choice is
 remembered between lessons. `?t=12.5` starts
 at 12.5 seconds and `?play=1` starts playing.
+
+If the device asks for reduced motion, packets fade from place to place
+instead of travelling and the camera stays still. `?motion=reduce` turns this
+on by hand and `?motion=full` turns it off. While a lesson is paused the
+viewer draws only when something changes, so it does not keep the machine
+busy.
 
 In a lesson, the space bar plays and pauses, and the left and right arrow keys
 move between steps. Drag the scene to look around; **Recentre view** returns

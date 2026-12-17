@@ -1,0 +1,38 @@
+/**
+ * Reduced motion: for learners whose system asks for less movement. Things
+ * fade from place to place instead of travelling, and the camera stays still.
+ * Both are pure changes to what is drawn, so nothing a lesson teaches is lost.
+ */
+import type { Layout } from '../lessons/types';
+import { view } from '../lessons/views';
+import { frameAgents } from '../live/layout';
+import type { CameraPose } from './camera';
+import type { SceneState } from './sceneState';
+
+/** `?motion=reduce` or `?motion=full` in the address wins; otherwise the system setting decides. */
+export function wantsReducedMotion(query: string, systemPrefers: boolean): boolean {
+  const asked = new URLSearchParams(query).get('motion');
+  if (asked === 'reduce') return true;
+  if (asked === 'full') return false;
+  return systemPrefers;
+}
+
+/**
+ * The same scene with every move taken out. A packet shows at its start,
+ * fading out, for the first half of its journey and at its end, fading in,
+ * for the second half. The baton and new agents are simply in place.
+ */
+export function calmScene(scene: SceneState): SceneState {
+  return {
+    ...scene,
+    agents: scene.agents.map((a) => (a.appear === 1 ? a : { ...a, appear: 1 })),
+    packets: scene.packets.map((p) => ({ ...p, progress: p.progress < 0.5 ? 0 : 1, fade: Math.abs(1 - 2 * p.progress) })),
+    baton: scene.baton && { ...scene.baton, progress: 1 },
+    effects: scene.effects.map((e) => ({ ...e, calm: true })),
+  };
+}
+
+/** One still view with every agent of the layout in it, at the angle the lessons use. */
+export function calmPose(layout: Layout): CameraPose {
+  return frameAgents(layout.agents, view);
+}

@@ -15,7 +15,7 @@ export function captionFor(body: EventBody, orchestrator = false): string {
     case 'result_returned':
       return body.rawTokens !== undefined && body.rawTokens > body.tokens
         ? `${body.from} sums up ${tokens(body.rawTokens)} of work in ${tokens(body.tokens)} and returns that to ${body.to}.`
-        : `${body.from} returns a result of ${tokens(body.tokens)} to ${body.to}.`;
+        : `${body.from} sends its result of ${tokens(body.tokens)} to ${body.to}.`;
     case 'message_sent':
       return `${body.from} sends a message of ${tokens(body.tokens)} to ${body.to}.`;
     case 'handoff':
