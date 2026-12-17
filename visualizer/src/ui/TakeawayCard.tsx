@@ -1,5 +1,15 @@
 /** Shown when a lesson ends: the one-sentence takeaway and where to go next. */
-export function TakeawayCard({ takeaway, lab, onReplay }: { takeaway: string; lab?: string; onReplay: () => void }) {
+export function TakeawayCard({
+  takeaway,
+  lab,
+  next,
+  onReplay,
+}: {
+  takeaway: string;
+  lab?: string;
+  next?: { title: string; href: string };
+  onReplay: () => void;
+}) {
   return (
     <section className="panel takeaway" aria-live="polite">
       <div className="caption-step">Takeaway</div>
@@ -9,9 +19,16 @@ export function TakeawayCard({ takeaway, lab, onReplay }: { takeaway: string; la
           <strong>Next, in your terminal:</strong> {lab}
         </p>
       )}
-      <button type="button" className="toggle" onClick={onReplay}>
-        Watch again
-      </button>
+      <div className="takeaway-actions">
+        <button type="button" className="toggle" onClick={onReplay}>
+          Watch again
+        </button>
+        {next && (
+          <a className="toggle toggle-main" href={next.href}>
+            Next: {next.title}
+          </a>
+        )}
+      </div>
     </section>
   );
 }
