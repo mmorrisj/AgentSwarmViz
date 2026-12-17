@@ -12,8 +12,8 @@ const byId = (id: string) => {
 const allForms = (id: string) => formsSeen(byId(id).events, Infinity);
 
 describe('the lesson list', () => {
-  it('holds lessons 0 to 3 in order, each with its own id', () => {
-    expect(lessons.map((l) => l.id)).toEqual(['reading-the-picture', 'why-subagents', 'the-brief', 'context-isolation']);
+  it('holds lessons 0 to 6 in order, each with its own id', () => {
+    expect(lessons.map((l) => l.id)).toEqual(['reading-the-picture', 'why-subagents', 'the-brief', 'context-isolation', 'fan-out-fan-in', 'pipeline-vs-orchestrator', 'peer-swarms']);
     lessons.forEach((l, i) => expect(l.title.startsWith(`Lesson ${i}: `), l.title).toBe(true));
   });
 });
@@ -91,7 +91,53 @@ describe('one new idea per lesson', () => {
   });
 });
 
+describe('one new idea per lesson, lessons 4 to 6', () => {
+  const known: FormId[] = ['agent', 'working', 'waiting', 'done', 'error', 'context', 'delegation', 'brief', 'result', 'summarising', 'tool', 'cost'];
+  const newIn = (id: string) => allForms(id).filter((f) => !known.includes(f));
+
+  it('lessons 4 and 5 teach patterns, using only forms the learner already knows', () => {
+    expect(newIn('fan-out-fan-in')).toEqual([]);
+    expect(newIn('pipeline-vs-orchestrator')).toEqual([]);
+  });
+
+  it('lesson 6 adds the two forms peers need: the message and the baton', () => {
+    expect(newIn('peer-swarms')).toEqual(['message', 'handoff']);
+  });
+});
+
 describe('what each lesson shows', () => {
+  it('lesson 4: the briefs go out together and the results come back one by one', () => {
+    const lesson = byId('fan-out-fan-in');
+    const briefs = lesson.events.filter((e) => e.type === 'brief_sent');
+    const results = lesson.events.filter((e) => e.type === 'result_returned');
+    expect(briefs).toHaveLength(4);
+    expect(new Set(briefs.map((b) => b.t)).size).toBe(1);
+    expect(new Set(results.map((r) => r.t)).size).toBe(4);
+    // While they work, all four subagents are working at the same moment.
+    const mid = sceneAt(lesson, results[0].t - 0.5).agents.filter((a) => a.status === 'working');
+    expect(mid.map((a) => a.id).sort()).toEqual(['w1', 'w2', 'w3', 'w4']);
+  });
+
+  it('lesson 5: the pipeline has nobody in charge, and the orchestrator picks its second subagent only after the first result', () => {
+    const lesson = byId('pipeline-vs-orchestrator');
+    const spawns = lesson.events.filter((e) => e.type === 'agent_spawned');
+    for (const id of ['s1', 's2', 's3']) expect(spawns.find((e) => e.agent === id)?.parent, id).toBeUndefined();
+    expect(lesson.layout.agents.filter((a) => a.orchestrator).map((a) => a.id)).toEqual(['lead']);
+    const firstResult = lesson.events.find((e) => e.type === 'result_returned' && e.to === 'lead');
+    const second = spawns.find((e) => e.agent === 'w2');
+    if (!firstResult || !second) throw new Error('missing events');
+    expect(second.t).toBeGreaterThan(firstResult.t + 1.6);
+  });
+
+  it('lesson 6: no orchestrator, no parents, and the baton ends where the work ends', () => {
+    const lesson = byId('peer-swarms');
+    expect(lesson.layout.agents.filter((a) => a.orchestrator)).toEqual([]);
+    for (const e of lesson.events) if (e.type === 'agent_spawned') expect(e.parent).toBeUndefined();
+    expect(lesson.events.some((e) => e.type === 'brief_sent' || e.type === 'result_returned')).toBe(false);
+    expect(lesson.events.filter((e) => e.type === 'handoff').length).toBeGreaterThanOrEqual(3);
+    expect(sceneAt(lesson, lesson.duration).baton?.holder).toBe('tester');
+  });
+
   it('lesson 1: with subagents, the orchestrator ends far below its limit', () => {
     const lesson = byId('why-subagents');
     const lead = sceneAt(lesson, lesson.duration).agents.find((a) => a.id === 'lead');
