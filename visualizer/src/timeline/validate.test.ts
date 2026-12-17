@@ -83,6 +83,13 @@ describe('validateScript', () => {
     expect(problems({ steps: [{ ...first, caption: '  ' }] })).toContain('no caption');
   });
 
+  it('reports a caption longer than two sentences', () => {
+    const long = { ...everyEvent.steps[0], caption: 'One thing happens. Then another. Then a third.' };
+    expect(problems({ steps: [long] })).toContain('caption has 3 sentences');
+    const fine = { ...everyEvent.steps[0], caption: 'One thing happens, e.g. this. Then another!' };
+    expect(problems({ steps: [fine] })).not.toContain('sentences');
+  });
+
   it('reports a step that highlights an agent the layout does not have', () => {
     const text = problems({ steps: [{ ...everyEvent.steps[0], highlight: ['nobody'] }] });
     expect(text).toContain('Step 1 ("delegate")');

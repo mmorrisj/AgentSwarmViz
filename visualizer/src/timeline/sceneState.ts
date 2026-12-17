@@ -55,6 +55,8 @@ export interface PacketView {
   progress: number;
   /** How much it carries right now. A summarised result shrinks in flight. */
   tokens: number;
+  /** True for a result that is coming back smaller than it started. */
+  summarising: boolean;
   /** 0 for a first attempt, otherwise the retry number. */
   retry: number;
 }

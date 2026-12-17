@@ -19,12 +19,12 @@ export function StyleTilePage() {
         <LabelProjector labels={tileLabels} obstacles={tileObstacles} overlay={overlay} />
       </Stage>
       <LabelOverlay labels={tileLabels} ref={overlay} />
-      <header className="panel title-panel">
+      <header className="panel title-panel title-alone">
         <h1>Style tile: every visual form</h1>
         <p>Drag to look around. Scroll to zoom.</p>
         <EffectsToggle />
         <a className="quiet-link" href="?">
-          See the events playing
+          Back to the lesson
         </a>
       </header>
       <TokenMeter agents={tile.tokens} open={meterOpen} />

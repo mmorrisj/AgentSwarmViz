@@ -18,6 +18,8 @@ export interface SceneLabel {
   kind: 'name' | 'badge' | 'note';
   anchor: Vec3;
   text: string;
+  /** 1 = full strength. Lower for an agent the current step is not about. */
+  dim?: number;
   /** Note only: a second, quieter line. */
   hint?: string;
   /** Note only: where the note sits relative to its anchor, in pixels at the reference window height. */

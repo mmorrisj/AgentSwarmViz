@@ -1,4 +1,5 @@
 import { useMemo, useRef } from 'react';
+import { useCovered } from './useCovered';
 import { useStore } from 'zustand';
 import type { LessonScript } from '../lessons/types';
 import { LabelOverlay } from '../scene/labels/LabelOverlay';
@@ -6,13 +7,21 @@ import { LabelProjector } from '../scene/labels/LabelProjector';
 import { SceneClock } from '../scene/SceneClock';
 import { sceneLabels, sceneObstacles } from '../scene/sceneLabels';
 import { SceneView } from '../scene/SceneView';
-import { Stage } from '../scene/Stage';
+import { DEFAULT_POSE, Stage } from '../scene/Stage';
+import { cameraAt } from '../timeline/camera';
+import { emphasisAt } from '../timeline/emphasis';
+import { formsSeen } from '../timeline/forms';
 import { createPlayback } from '../timeline/playback';
 import { sceneAt } from '../timeline/sceneAt';
 import { usePlaybackClock } from '../timeline/usePlaybackClock';
-import { EffectsToggle } from './EffectsToggle';
+import { CaptionPanel } from './CaptionPanel';
+import { Legend } from './Legend';
+import { TakeawayCard } from './TakeawayCard';
 import { TokenMeter } from './TokenMeter';
+import { Tooltip } from './Tooltip';
 import { Transport } from './Transport';
+import { useLessonKeys } from './useLessonKeys';
+import { ViewControls } from './ViewControls';
 
 /** `?t=12.5` starts at that time and `?play=1` starts playing. Handy for checking one moment. */
 function startFromAddress(playback: ReturnType<typeof createPlayback>): void {
@@ -22,7 +31,11 @@ function startFromAddress(playback: ReturnType<typeof createPlayback>): void {
   if (params.get('play') === '1') playback.getState().play();
 }
 
-/** Plays one script: the scene, its labels, the token meter and the transport bar. */
+/**
+ * Plays one lesson. Everything on screen (scene, camera, dimming, caption,
+ * legend, meter) is worked out from the script and the current time, so the
+ * caption and the scene cannot fall out of step with each other.
+ */
 export function LessonPlayer({ script }: { script: LessonScript }) {
   const playback = useMemo(() => {
     const store = createPlayback(script);
@@ -30,37 +43,58 @@ export function LessonPlayer({ script }: { script: LessonScript }) {
     return store;
   }, [script]);
   usePlaybackClock(playback);
+  useLessonKeys(playback);
 
   const time = useStore(playback, (s) => s.time);
-  // The scene is worked out from the time on every frame; nothing about it is remembered.
+  const stepIndex = useStore(playback, (s) => s.stepIndex);
+  const { steps, layout, events } = script;
+
   const scene = useMemo(() => sceneAt(script, time), [script, time]);
-  const labels = useMemo(() => sceneLabels(scene, script.layout), [scene, script.layout]);
+  const emphasis = (agent: string) => emphasisAt(steps, time, agent);
+  const labels = sceneLabels(scene, layout, emphasis);
   const obstacles = useMemo(() => sceneObstacles(scene), [scene]);
+  const forms = formsSeen(events, time);
+  const pose = cameraAt(steps, time, DEFAULT_POSE);
+  const finished = time >= script.duration;
   const meter = scene.agents.map((a) => ({ name: a.name, tokens: scene.tokens.byAgent[a.id] ?? 0 }));
 
+  const side = useRef<HTMLDivElement>(null);
+  const dock = useRef<HTMLDivElement>(null);
+  const covered = useCovered(side, dock);
   const overlay = useRef<HTMLDivElement>(null);
   const clock = useRef(time);
   clock.current = time;
 
   return (
     <div className="stage">
-      <Stage>
+      <Stage pose={pose} covered={covered}>
         <SceneClock.Provider value={clock}>
-          <SceneView scene={scene} layout={script.layout} />
+          <SceneView scene={scene} layout={layout} emphasis={emphasis} />
         </SceneClock.Provider>
         <LabelProjector labels={labels} obstacles={obstacles} overlay={overlay} />
       </Stage>
       <LabelOverlay labels={labels} ref={overlay} />
-      <header className="panel title-panel">
-        <h1>{script.title}</h1>
-        <p>{script.principle}</p>
-        <EffectsToggle />
-        <a className="quiet-link" href="?view=tile">
-          See the style tile
-        </a>
-      </header>
-      <TokenMeter agents={meter} />
-      <Transport playback={playback} />
+
+      <div className="side" ref={side}>
+        <header className="panel title-panel">
+          <h1>{script.title}</h1>
+          <p>{script.principle}</p>
+          <ViewControls />
+        </header>
+        <Legend forms={forms} />
+      </div>
+      {/* The meter appears with the first tokens, like any other form. */}
+      {forms.includes('cost') && <TokenMeter agents={meter} />}
+
+      <div className="dock" ref={dock}>
+        {finished ? (
+          <TakeawayCard takeaway={script.takeaway} lab={script.lab} onReplay={() => playback.getState().play()} />
+        ) : (
+          <CaptionPanel step={steps[stepIndex]} index={stepIndex} count={steps.length} />
+        )}
+        <Transport playback={playback} steps={steps} />
+      </div>
+      <Tooltip />
     </div>
   );
 }

@@ -21,10 +21,12 @@ interface AgentProps {
   orchestrator?: boolean;
   /** 0 to 1: how far the agent has grown in since it was spawned. */
   appear?: number;
+  /** 1 = full strength. Lower when the current step is not about this agent. */
+  dim?: number;
 }
 
 /** Working: arcs turning slowly inside the sphere. */
-function Swirl({ radius }: { radius: number }) {
+function Swirl({ radius, opacity }: { radius: number; opacity: number }) {
   const group = useRef<Group>(null);
   const now = useSceneTime();
   useFrame(({ clock }) => {
@@ -36,7 +38,7 @@ function Swirl({ radius }: { radius: number }) {
       {shapes.agent.swirlTilts.map((tilt, i) => (
         <mesh key={i} rotation={[...tilt]}>
           <torusGeometry args={[radius * a.swirlRadiusFactor, a.swirlTube, shapes.detail.swirlTube, shapes.detail.swirlArc, a.swirlArc]} />
-          <meshBasicMaterial color={palette.white} toneMapped={false} />
+          <meshBasicMaterial color={palette.white} transparent opacity={opacity} toneMapped={false} />
         </mesh>
       ))}
     </group>
@@ -88,7 +90,7 @@ function ErrorFlicker({ radius }: { radius: number }) {
  * Agent: a glowing sphere. The orchestrator is larger. State is shown by
  * shape, icon or motion, never by colour alone.
  */
-export function Agent({ position, state, orchestrator = false, appear = 1 }: AgentProps) {
+export function Agent({ position, state, orchestrator = false, appear = 1, dim = 1 }: AgentProps) {
   const radius = agentRadius(orchestrator);
   const a = sizes.agent;
   const idle = state === 'idle';
@@ -98,7 +100,7 @@ export function Agent({ position, state, orchestrator = false, appear = 1 }: Age
     <group position={[...position]} scale={Math.max(appear, shapes.layer)}>
       <mesh>
         <sphereGeometry args={[radius * a.coreFactor, a.segments, a.segments]} />
-        <Glow colour={palette.agent} strength={idle ? look.glow.idle : look.glow.active} opacity={idle ? look.opacity.coreIdle : 1} />
+        <Glow colour={palette.agent} strength={idle ? look.glow.idle : look.glow.active} opacity={(idle ? look.opacity.coreIdle : 1) * dim} />
       </mesh>
       {[
         { scale: 1, opacity: idle ? look.opacity.shellIdle : look.opacity.shell },
@@ -106,16 +108,16 @@ export function Agent({ position, state, orchestrator = false, appear = 1 }: Age
       ].map(({ scale, opacity }) => (
         <mesh key={scale} scale={scale}>
           <sphereGeometry args={[radius, a.segments, a.segments]} />
-          <meshBasicMaterial color={palette.agent} transparent opacity={opacity} blending={AdditiveBlending} depthWrite={false} toneMapped={false} />
+          <meshBasicMaterial color={palette.agent} transparent opacity={opacity * dim} blending={AdditiveBlending} depthWrite={false} toneMapped={false} />
         </mesh>
       ))}
-      {state === 'working' && <Swirl radius={radius} />}
+      {state === 'working' && <Swirl radius={radius} opacity={dim} />}
       {state === 'waiting' && <WaitPulse radius={radius} />}
-      {state === 'done' && <CheckIcon position={iconAt} />}
+      {state === 'done' && <CheckIcon position={iconAt} opacity={dim} />}
       {state === 'error' && (
         <>
           <ErrorFlicker radius={radius} />
-          <WarningIcon position={iconAt} />
+          <WarningIcon position={iconAt} opacity={dim} />
         </>
       )}
     </group>

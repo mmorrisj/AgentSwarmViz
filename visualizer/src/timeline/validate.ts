@@ -83,6 +83,8 @@ function checkSteps(script: LessonScript, known: Set<string>): string[] {
     if (i > 0 && step.at <= steps[i - 1].at) out.push(`${label} starts before the step in front of it. List steps in the order they play.`);
     if (step.at > duration) out.push(`${label} starts at ${seconds(step.at)}, after the script ends at ${seconds(duration)}.`);
     if (step.caption.trim() === '') out.push(`${label} has no caption. Every step needs one or two plain sentences.`);
+    const sentences = step.caption.split(/[.!?]+(?=\s+[A-Z]|\s*$)/).filter((part) => part.trim() !== '').length;
+    if (sentences > 2) out.push(`${label}: the caption has ${sentences} sentences. Keep each caption to one or two, or split the step.`);
     for (const id of step.highlight ?? []) {
       if (!known.has(id)) out.push(`${label} highlights an agent called "${id}", but the layout has no agent with that id.`);
     }

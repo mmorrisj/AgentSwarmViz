@@ -20,43 +20,44 @@ const CIRCLE = shapes.detail.iconCircle;
 interface IconProps {
   position: Vec3;
   size?: number;
+  opacity?: number;
 }
 
 /** Done: a check mark on a dark badge, so it reads against any glow behind it. */
-export function CheckIcon({ position, size = sizes.agent.iconSize }: IconProps) {
+export function CheckIcon({ position, size = sizes.agent.iconSize, opacity = 1 }: IconProps) {
   return (
     <Billboard position={[...position]} scale={size}>
       <mesh>
         <circleGeometry args={[ICON.rim, CIRCLE]} />
-        <meshBasicMaterial color={palette.result} toneMapped={false} />
+        <meshBasicMaterial color={palette.result} transparent opacity={opacity} toneMapped={false} />
       </mesh>
       <mesh position={[0, 0, LAYER]}>
         <circleGeometry args={[ICON.backing, CIRCLE]} />
-        <meshBasicMaterial color={palette.background} toneMapped={false} />
+        <meshBasicMaterial color={palette.background} transparent opacity={opacity} toneMapped={false} />
       </mesh>
       <mesh position={[0, 0, LAYER * 2]} scale={ICON.checkScale}>
         <shapeGeometry args={[CHECK]} />
-        <meshBasicMaterial color={palette.result} toneMapped={false} />
+        <meshBasicMaterial color={palette.result} transparent opacity={opacity} toneMapped={false} />
       </mesh>
     </Billboard>
   );
 }
 
 /** Error: a warning triangle with an exclamation mark. */
-export function WarningIcon({ position, size = sizes.agent.iconSize }: IconProps) {
+export function WarningIcon({ position, size = sizes.agent.iconSize, opacity = 1 }: IconProps) {
   return (
     <Billboard position={[...position]} scale={size * ICON.warningScale}>
       <mesh>
         <shapeGeometry args={[TRIANGLE]} />
-        <meshBasicMaterial color={palette.error} toneMapped={false} />
+        <meshBasicMaterial color={palette.error} transparent opacity={opacity} toneMapped={false} />
       </mesh>
       <mesh position={[0, ICON.barY, LAYER]}>
         <planeGeometry args={[ICON.barWidth, ICON.barHeight]} />
-        <meshBasicMaterial color={palette.background} toneMapped={false} />
+        <meshBasicMaterial color={palette.background} transparent opacity={opacity} toneMapped={false} />
       </mesh>
       <mesh position={[0, ICON.dotY, LAYER]}>
         <circleGeometry args={[ICON.dotRadius, shapes.detail.iconDot]} />
-        <meshBasicMaterial color={palette.background} toneMapped={false} />
+        <meshBasicMaterial color={palette.background} transparent opacity={opacity} toneMapped={false} />
       </mesh>
     </Billboard>
   );

@@ -26,6 +26,16 @@ export const timings = {
   contextFill: 0.6,
   /** The longest one frame may count for, so a paused tab does not leap ahead when it returns. */
   maxFrame: 0.25,
+  /** How long the camera takes to glide to a new step's view. */
+  cameraMove: 1.4,
+  /** How long agents take to dim or brighten when a step changes what it is about. */
+  dimFade: 0.6,
+  /**
+   * Automatic low-effects: switch when frames stay below `below` per second for
+   * `forSeconds`, not counting the first `settle` seconds or any single frame
+   * longer than `ignoreAbove` (a hidden tab coming back).
+   */
+  lowFps: { below: 20, forSeconds: 3, settle: 2, ignoreAbove: 1 },
   /** The scrubber moves in steps of this many seconds. */
   scrubStep: 0.02,
   /** Playback speeds offered to the learner. The second is the default. */

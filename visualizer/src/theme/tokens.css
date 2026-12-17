@@ -15,5 +15,14 @@
   --meter-width: 230px;
   --meter-bar: 6px;
   --transport-width: 760px;
-  --title-width: 300px;
+  --title-width: 280px;
+  --title-narrow: 200px;
+  --caption-min: 112px;
+  --main-button: 96px;
+  --text-caption: 18px;
+  --icon: 22px;
+  --dot: 12px;
+  --dot-now: 16px;
+  --bar: 2px;
+  --tooltip-width: 260px;
 }

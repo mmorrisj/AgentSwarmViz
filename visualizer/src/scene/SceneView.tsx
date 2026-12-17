@@ -7,7 +7,9 @@ import { Baton } from './Baton';
 import { Conflict } from './Conflict';
 import { ContextRing } from './ContextRing';
 import { FailureShatter } from './FailureShatter';
+import { describeAgent, describeBaton, describeEffect, describeMemory, describePacket, describeTether, describeToolCall } from '../ui/describe';
 import { along, arcPoint, raise, trimSegment, type Vec3 } from './geometry';
+import { Hover } from './Hover';
 import { MemoryDisc, MemoryEntry, MemoryItem } from './MemoryDisc';
 import { BriefPacket, PeerPacket, ResultPacket } from './Packet';
 import { memoryCentre, resultRadius, toolPosition } from './sceneLayout';
@@ -18,6 +20,11 @@ import { Tool } from './Tool';
 interface Props {
   scene: SceneState;
   layout: Layout;
+}
+
+interface SceneViewProps extends Props {
+  /** How strongly each agent shows, 0 to 1. Used to dim what the current step is not about. */
+  emphasis?: (agent: string) => number;
 }
 
 function Packet({ packet, scene, layout }: Props & { packet: PacketView }) {
@@ -73,8 +80,9 @@ function Effect({ effect, agents, layout }: { effect: EffectView; agents: Map<st
  * Draws one instant of a scene. It holds no lesson logic and no state of its
  * own: give it the same scene state and it draws the same picture.
  */
-export function SceneView({ scene, layout }: Props) {
+export function SceneView({ scene, layout, emphasis = () => 1 }: SceneViewProps) {
   const agents = new Map(scene.agents.map((a) => [a.id, a]));
+  const nameOf = (id: string) => agents.get(id)?.name ?? id;
   const disc = memoryCentre(layout);
 
   const batonAt = (): { position: Vec3; orchestrator: boolean } | null => {
@@ -90,10 +98,10 @@ export function SceneView({ scene, layout }: Props) {
   return (
     <>
       {scene.agents.map((a) => (
-        <group key={a.id}>
-          <Agent position={a.position} state={a.status} orchestrator={a.orchestrator} appear={a.appear} />
-          {a.appear === 1 && <ContextRing position={a.position} agentRadius={agentRadius(a.orchestrator)} fill={a.fill} />}
-        </group>
+        <Hover key={a.id} info={describeAgent(a)}>
+          <Agent position={a.position} state={a.status} orchestrator={a.orchestrator} appear={a.appear} dim={emphasis(a.id)} />
+          {a.appear === 1 && <ContextRing position={a.position} agentRadius={agentRadius(a.orchestrator)} fill={a.fill} dim={emphasis(a.id)} />}
+        </Hover>
       ))}
 
       {scene.tethers.map(({ parent, child }) => {
@@ -102,29 +110,49 @@ export function SceneView({ scene, layout }: Props) {
         if (!p || !c || c.appear === 0) return null;
         // The tether grows out from the parent as the subagent appears.
         const reach = along(p.position, c.position, c.appear);
-        return <Tether key={child} from={p.position} to={reach} fromRadius={agentRadius(p.orchestrator) * c.appear} toRadius={agentRadius(c.orchestrator) * c.appear} />;
+        return (
+          <Hover key={child} info={describeTether(p.name, c.name)}>
+            <Tether from={p.position} to={reach} fromRadius={agentRadius(p.orchestrator) * c.appear} toRadius={agentRadius(c.orchestrator) * c.appear} dim={Math.min(emphasis(parent), emphasis(child))} />
+          </Hover>
+        );
       })}
 
       {scene.packets.map((packet) => (
-        <Packet key={packet.id} packet={packet} scene={scene} layout={layout} />
+        <Hover key={packet.id} info={describePacket(packet, nameOf)}>
+          <Packet packet={packet} scene={scene} layout={layout} />
+        </Hover>
       ))}
 
-      {baton && <Baton position={baton.position} agentRadius={agentRadius(baton.orchestrator)} />}
+      {baton && scene.baton && (
+        <Hover info={describeBaton(nameOf(scene.baton.holder))}>
+          <Baton position={baton.position} agentRadius={agentRadius(baton.orchestrator)} />
+        </Hover>
+      )}
 
       {scene.toolCalls.map((call) => {
         const agent = agents.get(call.agent);
         if (!agent) return null;
         const slot = scene.tools.indexOf(call.tool);
-        return <Tool key={call.id} position={toolPosition(layout, agent.position, slot)} from={agent.position} fromRadius={agentRadius(agent.orchestrator)} />;
+        return (
+          <Hover key={call.id} info={describeToolCall(agent.name, call.tool)}>
+            <Tool position={toolPosition(layout, agent.position, slot)} from={agent.position} fromRadius={agentRadius(agent.orchestrator)} />
+          </Hover>
+        );
       })}
 
-      {scene.memory.visible && <MemoryDisc position={disc} />}
-      {scene.memory.entries.map((entry, slot) => (
-        <MemoryEntry key={entry.key} disc={disc} slot={slot} conflicted={entry.conflicted} />
-      ))}
+      {scene.memory.visible && (
+        <Hover info={describeMemory(scene.memory)}>
+          <MemoryDisc position={disc} />
+          {scene.memory.entries.map((entry, slot) => (
+            <MemoryEntry key={entry.key} disc={disc} slot={slot} conflicted={entry.conflicted} />
+          ))}
+        </Hover>
+      )}
 
       {scene.effects.map((effect) => (
-        <Effect key={effect.id} effect={effect} agents={agents} layout={layout} />
+        <Hover key={effect.id} info={describeEffect(effect.kind)}>
+          <Effect effect={effect} agents={agents} layout={layout} />
+        </Hover>
       ))}
     </>
   );
