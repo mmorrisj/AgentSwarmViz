@@ -19,6 +19,14 @@ describe('agents', () => {
     expect(at(1).tethers).toContainEqual({ parent: 'orchestrator', child: 'w1' });
   });
 
+  it('grow in over a short time when spawned, then stay', () => {
+    expect(agent(1, 'w1')?.appear).toBe(0);
+    const midway = agent(1 + timings.spawn / 2, 'w1')!.appear;
+    expect(midway).toBeGreaterThan(0);
+    expect(midway).toBeLessThan(1);
+    expect(agent(1 + timings.spawn, 'w1')?.appear).toBe(1);
+  });
+
   it('change status only when an event says so', () => {
     expect(agent(3.9, 'w1')?.status).toBe('idle');
     expect(agent(4, 'w1')?.status).toBe('working');

@@ -13,11 +13,11 @@ export const everyEvent: LessonScript = {
   duration: 28,
   layout: {
     agents: [
-      { id: 'orchestrator', name: 'orchestrator', position: [0, 0, 0], orchestrator: true, contextBudget: 1000 },
-      { id: 'w1', name: 'worker-1', position: [-4, 0, 1], contextBudget: 500 },
-      { id: 'w2', name: 'worker-2', position: [4, 0, 1], contextBudget: 500 },
-      { id: 'pa', name: 'peer-a', position: [-2, 0, 5], contextBudget: 500 },
-      { id: 'pb', name: 'peer-b', position: [2, 0, 5], contextBudget: 500 },
+      { id: 'orchestrator', name: 'orchestrator', position: [-2.4, 0, 0], orchestrator: true, contextBudget: 1000 },
+      { id: 'w1', name: 'worker-1', position: [-6.7, 0, 1.6], contextBudget: 500 },
+      { id: 'w2', name: 'worker-2', position: [1.9, 0, 1.6], contextBudget: 500 },
+      { id: 'pa', name: 'peer-a', position: [5, 0, -2.6], contextBudget: 500 },
+      { id: 'pb', name: 'peer-b', position: [6.8, 0, 1.6], contextBudget: 500 },
     ],
   },
   events: [

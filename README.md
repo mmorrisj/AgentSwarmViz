@@ -3,15 +3,15 @@
 An interactive 3D teaching tool, plus hands-on terminal labs, about subagents
 and agent swarms. One module in a larger class on agentic development.
 
-**Status:** milestone 2 of 11 (timeline engine). The style tile is drawn; the
-engine that turns timed events into a scene is built and tested but not yet
-wired to the picture. The lessons and the lab kit are not built yet.
+**Status:** milestone 3 of 11 (motion). A test script that uses every event
+type plays and scrubs in the 3D scene. The lessons and the lab kit are not
+built yet.
 
 ## What is here
 
 - `visualizer/` is the 3D viewer (Vite, TypeScript, React, React Three Fiber).
-  Right now it shows one static scene, the *style tile*, with every visual
-  form labelled.
+  It opens on a test script that plays every kind of event. Add `?view=tile`
+  to the address for the *style tile*, which shows every visual form at once.
 - `docs/screenshots/` holds pictures of the style tile in both modes.
 - `docs/superpowers/` holds the design note and plan for each milestone.
 
@@ -27,7 +27,8 @@ npm run dev
 ```
 
 Then open the address it prints. Add `?low=1` to the address to start in
-low-effects mode, or use the toggle in the top-left corner.
+low-effects mode, or use the toggle in the top-left corner. `?t=12.5` starts
+at 12.5 seconds and `?play=1` starts playing.
 
 ## Checks
 

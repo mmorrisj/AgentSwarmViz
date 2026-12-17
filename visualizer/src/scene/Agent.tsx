@@ -3,7 +3,9 @@ import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import { AdditiveBlending, type Group, type Mesh, type MeshBasicMaterial } from 'three';
 import { look, palette, shapes, sizes, timings } from '../theme';
+import { agentRadius } from './agentSize';
 import type { Vec3 } from './geometry';
+import { useSceneTime } from './SceneClock';
 import { Glow } from './Glow';
 import { CheckIcon, WarningIcon } from './Icons';
 
@@ -11,21 +13,22 @@ import type { AgentStatus } from '../lessons/types';
 
 export type AgentState = AgentStatus;
 
-export function agentRadius(orchestrator = false): number {
-  return orchestrator ? sizes.agent.orchestratorRadius : sizes.agent.radius;
-}
+export { agentRadius };
 
 interface AgentProps {
   position: Vec3;
   state: AgentState;
   orchestrator?: boolean;
+  /** 0 to 1: how far the agent has grown in since it was spawned. */
+  appear?: number;
 }
 
 /** Working: arcs turning slowly inside the sphere. */
 function Swirl({ radius }: { radius: number }) {
   const group = useRef<Group>(null);
+  const now = useSceneTime();
   useFrame(({ clock }) => {
-    if (group.current) group.current.rotation.y = (clock.elapsedTime / timings.swirlPeriod) * Math.PI * 2;
+    if (group.current) group.current.rotation.y = (now(clock.elapsedTime) / timings.swirlPeriod) * Math.PI * 2;
   });
   const a = sizes.agent;
   return (
@@ -44,9 +47,10 @@ function Swirl({ radius }: { radius: number }) {
 function WaitPulse({ radius }: { radius: number }) {
   const mesh = useRef<Mesh>(null);
   const a = sizes.agent;
+  const now = useSceneTime();
   useFrame(({ clock }) => {
     if (!mesh.current) return;
-    const phase = (clock.elapsedTime % timings.waitPulsePeriod) / timings.waitPulsePeriod;
+    const phase = (now(clock.elapsedTime) % timings.waitPulsePeriod) / timings.waitPulsePeriod;
     mesh.current.scale.setScalar(a.waitPulseFrom + (a.outlineScale - a.waitPulseFrom) * phase);
     (mesh.current.material as MeshBasicMaterial).opacity = look.opacity.waitPulse * (1 - phase);
   });
@@ -63,10 +67,12 @@ function WaitPulse({ radius }: { radius: number }) {
 /** Error: a jagged red shell that flickers. It dims but never vanishes, so a still image still shows it. */
 function ErrorFlicker({ radius }: { radius: number }) {
   const mesh = useRef<Mesh>(null);
+  const now = useSceneTime();
   useFrame(({ clock }) => {
     if (!mesh.current) return;
-    const beat = Math.floor(clock.elapsedTime / timings.errorFlickerPeriod);
-    const on = clock.elapsedTime % timings.errorFlickerPeriod < timings.errorFlickerPeriod * timings.errorFlickerOn;
+    const t = now(clock.elapsedTime);
+    const beat = Math.floor(t / timings.errorFlickerPeriod);
+    const on = t % timings.errorFlickerPeriod < timings.errorFlickerPeriod * timings.errorFlickerOn;
     (mesh.current.material as MeshBasicMaterial).opacity = on ? 1 : look.opacity.errorDim;
     mesh.current.rotation.set(beat * shapes.agent.errorTurn[0], beat * shapes.agent.errorTurn[1], 0);
   });
@@ -82,14 +88,14 @@ function ErrorFlicker({ radius }: { radius: number }) {
  * Agent: a glowing sphere. The orchestrator is larger. State is shown by
  * shape, icon or motion, never by colour alone.
  */
-export function Agent({ position, state, orchestrator = false }: AgentProps) {
+export function Agent({ position, state, orchestrator = false, appear = 1 }: AgentProps) {
   const radius = agentRadius(orchestrator);
   const a = sizes.agent;
   const idle = state === 'idle';
   const iconAt: Vec3 = [radius * shapes.agent.iconAcross, radius + a.iconLift * shapes.agent.iconUp, 0];
 
   return (
-    <group position={[...position]}>
+    <group position={[...position]} scale={Math.max(appear, shapes.layer)}>
       <mesh>
         <sphereGeometry args={[radius * a.coreFactor, a.segments, a.segments]} />
         <Glow colour={palette.agent} strength={idle ? look.glow.idle : look.glow.active} opacity={idle ? look.opacity.coreIdle : 1} />
