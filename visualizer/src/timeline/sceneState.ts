@@ -1,0 +1,87 @@
+import type { AgentStatus, Vec3 } from '../lessons/types';
+
+/** Everything the renderer needs to draw one instant. Plain data, no behaviour. */
+export interface SceneState {
+  t: number;
+  /** Agents that have been spawned, in layout order. */
+  agents: AgentView[];
+  tethers: TetherView[];
+  /** Packets in flight right now. */
+  packets: PacketView[];
+  /** Who holds the baton. Null until the first handoff. */
+  baton: BatonView | null;
+  /** Tool names used so far, in order of first use. */
+  tools: string[];
+  toolCalls: ToolCallView[];
+  memory: MemoryView;
+  /** Short-lived happenings: a failure or a conflict, while it plays. */
+  effects: EffectView[];
+  tokens: TokenView;
+}
+
+export interface AgentView {
+  id: string;
+  name: string;
+  position: Vec3;
+  orchestrator: boolean;
+  parent: string | null;
+  status: AgentStatus;
+  /** Tokens in the context window now. Eases up after tokens arrive. */
+  contextUsed: number;
+  contextBudget: number;
+  /** contextUsed / contextBudget. Above 1 means overflow. */
+  fill: number;
+  /** How many times this agent has been retried. Shown as a counter badge. */
+  retries: number;
+}
+
+export interface TetherView {
+  parent: string;
+  child: string;
+}
+
+export type PacketKind = 'brief' | 'result' | 'message' | 'memory_write' | 'memory_read';
+
+export interface PacketView {
+  /** Stable for the life of the packet, so the renderer can track it between frames. */
+  id: string;
+  kind: PacketKind;
+  /** An agent id, or MEMORY. */
+  from: string;
+  to: string;
+  /** 0 at the sender, 1 at the receiver. Already eased. */
+  progress: number;
+  /** How much it carries right now. A summarised result shrinks in flight. */
+  tokens: number;
+  /** 0 for a first attempt, otherwise the retry number. */
+  retry: number;
+}
+
+export interface BatonView {
+  holder: string;
+  /** Who it came from, or null if it simply appeared. */
+  from: string | null;
+  /** 1 once it has landed on the holder. Already eased. */
+  progress: number;
+}
+
+export interface ToolCallView {
+  id: string;
+  agent: string;
+  tool: string;
+  progress: number;
+}
+
+export interface MemoryView {
+  visible: boolean;
+  entries: { key: string; writer: string; conflicted: boolean }[];
+}
+
+export type EffectView =
+  | { id: string; kind: 'failure'; agent: string; /** The parent the lost packet was heading for, if any. */ toward: string | null; progress: number }
+  | { id: string; kind: 'conflict'; agents: readonly [string, string]; key: string; progress: number };
+
+export interface TokenView {
+  total: number;
+  byAgent: Record<string, number>;
+}
