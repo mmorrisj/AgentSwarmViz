@@ -1,24 +1,14 @@
 import { useStore } from 'zustand';
 import type { StoreApi } from 'zustand/vanilla';
+import type { Step } from '../lessons/types';
 import { timings } from '../theme';
 import type { Playback } from '../timeline/playback';
 
-const clock = (seconds: number) => seconds.toFixed(1);
-
-/**
- * A basic transport bar: play or pause, a scrubber, speed and restart.
- * Milestone 4 replaces this with the full lesson controls (step dots, keyboard).
- */
-export function Transport({ playback }: { playback: StoreApi<Playback> }) {
-  const { time, playing, speed, duration, toggle, seek, setSpeed, restart } = useStore(playback);
+/** Lesson controls: previous, play or pause, next, step dots, speed and restart, with a scrubber above. */
+export function Transport({ playback, steps }: { playback: StoreApi<Playback>; steps: readonly Step[] }) {
+  const { time, playing, speed, duration, stepIndex, toggle, seek, setSpeed, restart, nextStep, previousStep } = useStore(playback);
   return (
-    <div className="panel transport" role="group" aria-label="Playback controls">
-      <button type="button" className="toggle" onClick={toggle}>
-        {playing ? 'Pause' : 'Play'}
-      </button>
-      <button type="button" className="toggle" onClick={restart}>
-        Restart
-      </button>
+    <div className="panel transport" role="group" aria-label="Lesson controls">
       <input
         className="scrubber"
         type="range"
@@ -29,19 +19,44 @@ export function Transport({ playback }: { playback: StoreApi<Playback> }) {
         onChange={(e) => seek(Number(e.target.value))}
         aria-label="Position in the lesson"
       />
-      <span className="transport-time">
-        {clock(time)} / {clock(duration)} s
-      </span>
-      <label className="transport-speed">
-        Speed
-        <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))}>
-          {timings.speeds.map((s) => (
-            <option key={s} value={s}>
-              {s}×
-            </option>
+      <div className="transport-row">
+        <button type="button" className="toggle" onClick={previousStep} title="Left arrow key">
+          Previous
+        </button>
+        <button type="button" className="toggle toggle-main" onClick={toggle} title="Space bar">
+          {playing ? 'Pause' : time >= duration ? 'Play again' : 'Play'}
+        </button>
+        <button type="button" className="toggle" onClick={nextStep} disabled={stepIndex >= steps.length - 1} title="Right arrow key">
+          Next
+        </button>
+        <ol className="dots" aria-label="Steps">
+          {steps.map((step, i) => (
+            <li key={step.id}>
+              <button
+                type="button"
+                className={`dot ${i < stepIndex ? 'dot-past' : i === stepIndex ? 'dot-now' : 'dot-ahead'}`}
+                onClick={() => seek(step.at)}
+                aria-label={`Go to step ${i + 1}`}
+                aria-current={i === stepIndex ? 'step' : undefined}
+                title={`Step ${i + 1}`}
+              />
+            </li>
           ))}
-        </select>
-      </label>
+        </ol>
+        <label className="transport-speed">
+          Speed
+          <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))}>
+            {timings.speeds.map((s) => (
+              <option key={s} value={s}>
+                {s}×
+              </option>
+            ))}
+          </select>
+        </label>
+        <button type="button" className="toggle" onClick={restart}>
+          Restart
+        </button>
+      </div>
     </div>
   );
 }

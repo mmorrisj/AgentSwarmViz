@@ -5,9 +5,9 @@ import { arcPoints, behind, trimSegment, type Vec3 } from './geometry';
 const asPoints = (points: readonly Vec3[]) => points.map((p) => [...p] as [number, number, number]);
 
 /** Delegation: a thin line that stays in place from parent to subagent. */
-export function Tether({ from, to, fromRadius, toRadius }: { from: Vec3; to: Vec3; fromRadius: number; toRadius: number }) {
+export function Tether({ from, to, fromRadius, toRadius, dim = 1 }: { from: Vec3; to: Vec3; fromRadius: number; toRadius: number; dim?: number }) {
   const ends = trimSegment(from, to, fromRadius, toRadius);
-  return <Line points={asPoints(ends)} color={palette.agent} lineWidth={sizes.tether.width} transparent opacity={look.opacity.tether} />;
+  return <Line points={asPoints(ends)} color={palette.agent} lineWidth={sizes.tether.width} transparent opacity={look.opacity.tether * dim} />;
 }
 
 /** The curved path a message takes between two peers. Dashed: it is a route, not a lasting link. */

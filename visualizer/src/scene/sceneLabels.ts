@@ -36,11 +36,11 @@ export function packetPosition(packet: PacketView, scene: SceneState, layout: La
 }
 
 /** Name tags and retry counters for the scene as it is now. */
-export function sceneLabels(scene: SceneState, layout: Layout): SceneLabel[] {
+export function sceneLabels(scene: SceneState, layout: Layout, emphasis: (agent: string) => number = () => 1): SceneLabel[] {
   const labels: SceneLabel[] = [];
   for (const a of scene.agents) {
     if (a.appear < shapes.nameAppearsAt) continue;
-    labels.push({ id: `name-${a.id}`, kind: 'name', anchor: raise(a.position, -(ringReach(a.orchestrator) + sizes.agent.nameDrop)), text: a.name });
+    labels.push({ id: `name-${a.id}`, kind: 'name', anchor: raise(a.position, -(ringReach(a.orchestrator) + sizes.agent.nameDrop)), text: a.name, dim: emphasis(a.id) });
   }
   for (const a of scene.agents) {
     if (a.retries === 0) continue;

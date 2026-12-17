@@ -33,7 +33,7 @@ export function LabelOverlay({ labels, ref }: { labels: readonly SceneLabel[]; r
           ))}
       </svg>
       {labels.map((l) => (
-        <div key={l.id} className={`label label-${l.kind}`} data-label={l.id}>
+        <div key={l.id} className={`label label-${l.kind}`} data-label={l.id} style={l.dim === undefined ? undefined : { opacity: l.dim }}>
           {l.kind === 'badge' && <RetryIcon />}
           <span className="label-text">{l.text}</span>
           {l.hint && <span className="label-hint">{l.hint}</span>}

@@ -182,14 +182,14 @@ const PACKET_KIND: Partial<Record<TimelineEvent['type'], PacketKind>> = {
 function packetFor(id: string, e: TimelineEvent, p: number, parentOf: (agent: string) => string | null): PacketView | null {
   const kind = PACKET_KIND[e.type];
   if (!kind) return null;
-  const base = { id, kind, progress: p, retry: 0 };
+  const base = { id, kind, progress: p, retry: 0, summarising: false };
   switch (e.type) {
     case 'brief_sent':
     case 'message_sent':
       return { ...base, from: e.from, to: e.to, tokens: e.tokens };
     case 'result_returned': {
       const raw = Math.max(e.rawTokens ?? e.tokens, e.tokens);
-      return { ...base, from: e.from, to: e.to, tokens: raw + (e.tokens - raw) * p };
+      return { ...base, from: e.from, to: e.to, tokens: raw + (e.tokens - raw) * p, summarising: raw > e.tokens };
     }
     case 'retry': {
       const parent = parentOf(e.agent);

@@ -3,16 +3,18 @@
 An interactive 3D teaching tool, plus hands-on terminal labs, about subagents
 and agent swarms. One module in a larger class on agentic development.
 
-**Status:** milestone 3 of 11 (motion). A test script that uses every event
-type plays and scrubs in the 3D scene. The lessons and the lab kit are not
-built yet.
+**Status:** milestone 4 of 11 (lesson framework). A placeholder lesson steps
+through from start to finish with captions, camera moves, dimming, a legend,
+tooltips and keyboard controls. The real lessons and the lab kit are not built
+yet.
 
 ## What is here
 
 - `visualizer/` is the 3D viewer (Vite, TypeScript, React, React Three Fiber).
-  It opens on a test script that plays every kind of event. Add `?view=tile`
-  to the address for the *style tile*, which shows every visual form at once.
-- `docs/screenshots/` holds pictures of the style tile in both modes.
+  It opens on a placeholder lesson. Add `?view=events` to the address for a
+  test script that plays every kind of event, or `?view=tile` for the *style
+  tile*, which shows every visual form at once.
+- `docs/screenshots/` holds pictures from each milestone.
 - `docs/superpowers/` holds the design note and plan for each milestone.
 
 ## Run the visualizer
@@ -30,6 +32,10 @@ Then open the address it prints. Add `?low=1` to the address to start in
 low-effects mode, or use the toggle in the top-left corner. `?t=12.5` starts
 at 12.5 seconds and `?play=1` starts playing.
 
+In a lesson, the space bar plays and pauses, and the left and right arrow keys
+move between steps. Drag the scene to look around; **Recentre view** returns
+to the lesson's own view.
+
 ## Checks
 
 ```bash
@@ -40,7 +46,9 @@ npm run build
 
 `npm test` checks that the palette stays distinguishable for colour-blind
 viewers, that labels never overlap, and that the scene at any time is the
-same whether you play, seek or scrub backward to it. `npm run build` type-checks and writes
+same whether you play, seek or scrub backward to it. It also checks the camera
+moves, dimming, legend and tooltip wording, and that every lesson script is
+well formed. `npm run build` type-checks and writes
 the static site to `visualizer/dist/`.
 
 ## Where things live
@@ -52,6 +60,6 @@ the static site to `visualizer/dist/`.
 | `visualizer/src/scene/tile/` | The authored layout of the style tile. |
 | `visualizer/src/scene/labels/` | Label placement and overlap avoidance. |
 | `visualizer/src/ui/` | Panels and controls outside the 3D scene. |
-| `visualizer/src/lessons/` | Script types, and a test script that uses every event type. |
-| `visualizer/src/timeline/` | Pure logic: events plus a time give the whole scene state. Playback and script checks. |
+| `visualizer/src/lessons/` | Script types, the placeholder lesson, and a test script that uses every event type. All lesson content lives here. |
+| `visualizer/src/timeline/` | Pure logic: events plus a time give the whole scene state. Playback, camera, dimming, legend and script checks. |
 | `visualizer/src/live/` | Empty until the lab kit milestone. |

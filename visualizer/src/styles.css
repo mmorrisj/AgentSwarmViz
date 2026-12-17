@@ -51,13 +51,12 @@ body {
 
 /* Panels */
 .panel {
-  position: absolute;
   padding: var(--space-m);
   border: var(--line) solid var(--c-panelBorder);
   border-radius: var(--radius);
   background: var(--c-panel);
 }
-.title-panel { top: var(--space-l); left: var(--space-l); display: flex; flex-direction: column; gap: var(--space-s); }
+.title-panel { display: flex; flex-direction: column; gap: var(--space-s); }
 .title-panel h1 { margin: 0; font-size: var(--text-l); font-weight: 650; }
 .title-panel p { margin: 0; color: var(--c-textMuted); }
 .toggle {
@@ -85,7 +84,7 @@ body {
   line-height: 1;
 }
 
-.meter { top: var(--space-l); right: var(--space-l); width: var(--meter-width); pointer-events: auto; }
+.meter { position: absolute; top: var(--space-l); right: var(--space-l); width: var(--meter-width); pointer-events: auto; }
 .meter-title { color: var(--c-textMuted); font-size: var(--text-s); text-transform: uppercase; letter-spacing: 0.08em; }
 .meter-total { font-size: var(--text-xl); font-weight: 650; font-variant-numeric: tabular-nums; }
 .meter-unit { margin-left: var(--space-s); color: var(--c-textMuted); font-size: var(--text-m); font-weight: 400; }
@@ -107,19 +106,64 @@ body {
   .label-note { padding: 1px var(--space-s); }
 }
 
-/* Transport bar */
-.transport {
-  left: 50%;
+.title-panel { max-width: var(--title-width); }
+.quiet-link { color: var(--c-textMuted); font-size: var(--text-s); }
+.quiet-link:hover, .quiet-link:focus-visible { color: var(--c-text); }
+
+.title-alone { position: absolute; top: var(--space-l); left: var(--space-l); }
+.toggle:disabled { opacity: 0.45; cursor: default; }
+.toggle:disabled:hover { border-color: var(--c-panelBorder); }
+.view-controls { display: flex; flex-wrap: wrap; gap: var(--space-s); }
+.auto-note { margin: 0; color: var(--c-text); font-size: var(--text-s); line-height: 1.4; }
+.link-button { padding: 0; border: 0; background: none; color: var(--c-agent); font: inherit; text-decoration: underline; cursor: pointer; }
+
+/* Left column: title, then legend */
+.side {
+  position: absolute;
+  top: var(--space-l);
+  left: var(--space-l);
   bottom: var(--space-l);
-  transform: translateX(-50%);
+  width: var(--title-width);
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: var(--space-m);
-  width: min(var(--transport-width), calc(100% - 2 * var(--space-l)));
+  pointer-events: none;
 }
-.scrubber { flex: 1; min-width: 0; accent-color: var(--c-agent); }
-.transport-time { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.transport-speed { display: flex; align-items: center; gap: var(--space-s); color: var(--c-textMuted); }
+.side > * { pointer-events: auto; }
+.legend { min-height: 0; overflow-y: auto; }
+.legend h2 { margin: 0 0 var(--space-s); color: var(--c-textMuted); font-size: var(--text-s); font-weight: 400; text-transform: uppercase; letter-spacing: 0.08em; }
+.legend ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-s); }
+.legend li { display: flex; align-items: center; gap: var(--space-m); }
+.legend li > span { display: flex; flex-direction: column; }
+.legend-icon { flex: none; width: var(--icon); height: var(--icon); }
+.legend-cue { color: var(--c-textMuted); font-size: var(--text-s); }
+
+/* Bottom: caption, then controls */
+.dock {
+  position: absolute;
+  left: calc(var(--title-width) + 2 * var(--space-l));
+  right: var(--space-l);
+  bottom: var(--space-l);
+  max-width: var(--transport-width);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+/* A steady height, so the scene's frame does not shift when a caption is longer or shorter. */
+.caption, .takeaway { min-height: var(--caption-min); }
+.caption-step { color: var(--c-textMuted); font-size: var(--text-s); text-transform: uppercase; letter-spacing: 0.08em; }
+.caption-text, .takeaway-text { margin: var(--space-xs) 0 0; font-size: var(--text-caption); line-height: 1.4; }
+.takeaway-text { font-weight: 650; }
+.caption-notice { margin: var(--space-s) 0 0; padding-left: var(--space-m); border-left: var(--bar) solid var(--c-baton); color: var(--c-text); }
+.takeaway { position: relative; }
+.takeaway .toggle { position: absolute; top: var(--space-m); right: var(--space-m); }
+
+.transport { display: flex; flex-direction: column; gap: var(--space-s); }
+.transport-row { display: flex; align-items: center; gap: var(--space-s); flex-wrap: wrap; }
+.scrubber { width: 100%; margin: 0; accent-color: var(--c-agent); }
+.toggle-main { min-width: var(--main-button); justify-content: center; border-color: var(--c-text); font-weight: 650; }
+.transport-speed { display: flex; align-items: center; gap: var(--space-s); margin-left: auto; color: var(--c-textMuted); }
 .transport-speed select {
   padding: var(--space-xs) var(--space-s);
   border: var(--line) solid var(--c-panelBorder);
@@ -128,6 +172,34 @@ body {
   color: var(--c-text);
   font: inherit;
 }
-.title-panel { max-width: var(--title-width); }
-.quiet-link { color: var(--c-textMuted); font-size: var(--text-s); }
-.quiet-link:hover, .quiet-link:focus-visible { color: var(--c-text); }
+
+/* Step dots: past is filled, now is larger with a ring, ahead is hollow. Shape as well as shade. */
+.dots { display: flex; align-items: center; gap: var(--space-s); margin: 0 var(--space-s); padding: 0; list-style: none; }
+.dot { display: block; width: var(--dot); height: var(--dot); padding: 0; border: var(--bar) solid var(--c-textMuted); border-radius: var(--radius-pill); background: transparent; cursor: pointer; }
+.dot-past { background: var(--c-textMuted); }
+.dot-now { width: var(--dot-now); height: var(--dot-now); border-color: var(--c-text); background: var(--c-agent); box-shadow: 0 0 0 var(--bar) var(--c-background), 0 0 0 calc(2 * var(--bar)) var(--c-text); }
+.dot:hover, .dot:focus-visible { border-color: var(--c-text); outline: none; }
+
+/* Tooltip */
+.tooltip {
+  position: fixed;
+  z-index: 10;
+  transform: translate(var(--space-m), var(--space-m));
+  max-width: var(--tooltip-width);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-s) var(--space-m);
+  border: var(--line) solid var(--c-panelBorder);
+  border-radius: var(--radius);
+  background: var(--c-panel);
+  pointer-events: none;
+}
+.tooltip span { color: var(--c-textMuted); }
+
+@media (max-width: 1100px) {
+  .legend-cue { display: none; }
+  .side { width: var(--title-narrow); }
+  .dock { left: calc(var(--title-narrow) + 2 * var(--space-l)); }
+}
+.takeaway-text { padding-right: var(--main-button); }

@@ -1,10 +1,13 @@
 import { ContactShadows, OrbitControls } from '@react-three/drei';
-import { Canvas, useThree } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Bloom, EffectComposer } from '@react-three/postprocessing';
-import { useLayoutEffect, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import type { PerspectiveCamera } from 'three';
 import { look, palette, sizes } from '../theme';
+import type { CameraPose } from '../timeline/camera';
+import { startWatch, watchFrame } from '../ui/frameRate';
 import { useEffectsSettings, useSettings } from '../ui/settingsStore';
+import { useTooltip } from '../ui/tooltipStore';
 
 const toRadians = (deg: number) => (deg * Math.PI) / 180;
 const toDegrees = (rad: number) => (rad * 180) / Math.PI;
@@ -16,23 +19,117 @@ export function fovForAspect(aspect: number): number {
   return toDegrees(2 * Math.atan((Math.tan(toRadians(fov) / 2) * referenceAspect) / aspect));
 }
 
-function FitCameraToWindow() {
+/** How much of the window is covered by panels, in pixels. The scene is framed in what is left. */
+export interface Covered {
+  left: number;
+  bottom: number;
+}
+
+const NOTHING_COVERED: Covered = { left: 0, bottom: 0 };
+
+/**
+ * Frames the authored view in the part of the window that panels do not
+ * cover, so a lesson author can aim the camera at a subject and trust that it
+ * will not end up behind the legend or the caption.
+ */
+function FitCameraToWindow({ covered }: { covered: Covered }) {
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
-  const aspect = useThree((s) => s.size.width / s.size.height);
+  const { width, height } = useThree((s) => s.size);
   useLayoutEffect(() => {
-    camera.fov = fovForAspect(aspect);
+    const freeWidth = Math.max(width - covered.left, 1);
+    const freeHeight = Math.max(height - covered.bottom, 1);
+    camera.aspect = freeWidth / freeHeight;
+    camera.fov = fovForAspect(camera.aspect);
+    camera.setViewOffset(freeWidth, freeHeight, -covered.left, 0, width, height);
     camera.updateProjectionMatrix();
-  }, [camera, aspect]);
+  }, [camera, width, height, covered.left, covered.bottom]);
   return null;
 }
+
+/**
+ * Holds the camera on the authored view. Once the learner moves the camera
+ * themselves it lets go, until they press Recentre.
+ */
+function CameraRig({ pose }: { pose: CameraPose }) {
+  const free = useSettings((s) => s.cameraFree);
+  const controls = useThree((s) => s.controls) as { target: { set: (x: number, y: number, z: number) => void }; update: () => void } | null;
+  useFrame(({ camera }) => {
+    if (free) return;
+    camera.position.set(...pose.position);
+    if (controls) {
+      controls.target.set(...pose.target);
+      controls.update();
+    } else {
+      camera.lookAt(...pose.target);
+    }
+  });
+  return null;
+}
+
+/**
+ * Notices when the learner takes hold of the camera: a drag or a scroll on the
+ * scene. A plain click or tap does not count, so pointing at things for a
+ * tooltip never stops the camera from following the lesson.
+ */
+function TakeHoldWatch() {
+  const canvas = useThree((s) => s.gl.domElement);
+  const setCameraFree = useSettings((s) => s.setCameraFree);
+  useEffect(() => {
+    let from: { x: number; y: number } | null = null;
+    const down = (e: PointerEvent) => (from = { x: e.clientX, y: e.clientY });
+    const up = () => (from = null);
+    const move = (e: PointerEvent) => {
+      if (from && Math.hypot(e.clientX - from.x, e.clientY - from.y) > look.camera.dragThreshold) setCameraFree(true);
+    };
+    const wheel = () => setCameraFree(true);
+    canvas.addEventListener('pointerdown', down);
+    canvas.addEventListener('pointermove', move);
+    canvas.addEventListener('wheel', wheel, { passive: true });
+    window.addEventListener('pointerup', up);
+    return () => {
+      canvas.removeEventListener('pointerdown', down);
+      canvas.removeEventListener('pointermove', move);
+      canvas.removeEventListener('wheel', wheel);
+      window.removeEventListener('pointerup', up);
+    };
+  }, [canvas, setCameraFree]);
+  return null;
+}
+
+/** Watches the frame rate in full mode and switches to low-effects if the picture stays slow. */
+function FrameRateWatch() {
+  const watch = useRef(startWatch());
+  const switchToLow = useSettings((s) => s.switchToLowAutomatically);
+  useFrame((_, delta) => {
+    if (document.hidden) return;
+    watch.current = watchFrame(watch.current, delta);
+    if (watch.current.slow) switchToLow();
+  });
+  return null;
+}
+
+export const DEFAULT_POSE: CameraPose = { position: look.camera.position, target: look.camera.target };
 
 /**
  * The 3D stage: camera, lights, background, and the effects for the current
  * mode. It draws whatever children it is given and knows nothing about lessons.
  */
-export function Stage({ children }: { children: ReactNode }) {
+export function Stage({
+  children,
+  pose = DEFAULT_POSE,
+  covered = NOTHING_COVERED,
+}: {
+  children: ReactNode;
+  /** The authored camera view for this moment. */
+  pose?: CameraPose;
+  covered?: Covered;
+}) {
   const mode = useSettings((s) => s.effectsMode);
   const fx = useEffectsSettings();
+  const hideTooltip = useTooltip((s) => s.hide);
+  // The controls start from the first view. After that the rig moves them, so that a learner who has
+  // taken hold of the camera is not pulled away when the authored view changes.
+  const initial = useRef(pose).current;
   const { camera, light, fog, shadow, bloom } = look;
 
   return (
@@ -41,9 +138,14 @@ export function Stage({ children }: { children: ReactNode }) {
       key={mode}
       dpr={[1, fx.maxPixelRatio]}
       gl={{ antialias: fx.antialias, powerPreference: 'high-performance' }}
-      camera={{ fov: camera.fov, position: [...camera.position] }}
+      // `manual` leaves the camera's shape to FitCameraToWindow.
+      camera={{ fov: camera.fov, position: [...initial.position], manual: true }}
+      onPointerMissed={hideTooltip}
     >
-      <FitCameraToWindow />
+      <FitCameraToWindow covered={covered} />
+      <CameraRig pose={pose} />
+      <TakeHoldWatch />
+      {mode === 'full' && <FrameRateWatch />}
       <color attach="background" args={[palette.background]} />
       {fx.fog && <fog attach="fog" args={[palette.fog, fog.near, fog.far]} />}
       {fx.litMaterials && (
@@ -70,7 +172,7 @@ export function Stage({ children }: { children: ReactNode }) {
 
       <OrbitControls
         makeDefault
-        target={[...camera.target]}
+        target={[...initial.target]}
         enablePan={false}
         minDistance={camera.minDistance}
         maxDistance={camera.maxDistance}
