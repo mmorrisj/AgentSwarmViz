@@ -1,0 +1,192 @@
+"""Run files: one JSON line per event, appended as the lab scripts work.
+
+A run is a file called <name>.jsonl in the runs folder. The viewer reads the
+same file, so the field names here match the viewer's event types exactly.
+"""
+
+import fcntl
+import json
+import os
+import re
+import time
+from pathlib import Path
+from typing import Dict, List, Optional
+
+NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$")
+NAME_RULE = "Use letters, numbers, - and _ only, starting with a letter or number, at most 40 characters."
+# The viewer uses this word to mean "whichever run is current", so no run may be called it.
+RESERVED = ("current",)
+STATUSES = ("idle", "working", "waiting")
+DEFAULT_BUDGET = 500
+
+
+class SwarmError(Exception):
+    """A problem to show the learner as one plain sentence, without a traceback."""
+
+
+def runs_dir() -> Path:
+    return Path(os.environ.get("SWARM_RUNS") or Path.home() / "swarm-runs")
+
+
+def count_words(text: str) -> int:
+    """In the labs one token is one word: anything separated by spaces or line breaks."""
+    return len(text.split())
+
+
+def check_name(name: str, what: str) -> None:
+    if not NAME.match(name):
+        raise SwarmError(f"'{name}' cannot be used as {what}. {NAME_RULE}")
+
+
+def run_path(name: str) -> Path:
+    return runs_dir() / f"{name}.jsonl"
+
+
+def current_run() -> str:
+    """The run that events go to: $SWARM_RUN if set, otherwise the last one started."""
+    name = os.environ.get("SWARM_RUN") or ""
+    if not name:
+        pointer = runs_dir() / "current"
+        name = pointer.read_text().strip() if pointer.exists() else ""
+    if not name:
+        raise SwarmError("There is no run yet. Start one first: swarm new my-run")
+    check_name(name, "a run name")
+    if not run_path(name).exists():
+        raise SwarmError(f"There is no run called '{name}'. Start it first: swarm new {name}")
+    return name
+
+
+def new_run(name: str, replace: bool = False) -> Path:
+    check_name(name, "a run name")
+    if name in RESERVED:
+        raise SwarmError(f"'{name}' is a word the viewer keeps for itself. Choose another run name.")
+    folder = runs_dir()
+    folder.mkdir(parents=True, exist_ok=True)
+    path = run_path(name)
+    if path.exists() and not replace:
+        raise SwarmError(
+            f"A run called '{name}' already exists. Choose another name, or start it again with: swarm new {name} --replace"
+        )
+    # Always a brand-new file, never the old one emptied: that is how the viewer's
+    # live stream can tell that the run was started again.
+    fresh = folder / f".{name}.new"
+    fresh.write_text("")
+    os.replace(fresh, path)
+    (folder / "current").write_text(name + "\n")
+    return path
+
+
+def read_events(name: str) -> List[dict]:
+    events = []
+    for line in run_path(name).read_text().splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue  # A line someone edited by hand. The viewer reports it; recording carries on.
+        if isinstance(event, dict):
+            events.append(event)
+    return events
+
+
+def agents_in(events: List[dict]) -> Dict[str, dict]:
+    """Every agent spawned so far, by name, with its spawn event."""
+    return {e["agent"]: e for e in events if e.get("type") == "agent_spawned" and isinstance(e.get("agent"), str)}
+
+
+def append(name: str, event: dict) -> dict:
+    """Add one event as one line. Safe when several scripts record at the same moment."""
+    record = {"ts": round(time.time(), 3), **event}
+    line = json.dumps(record, separators=(",", ":")) + "\n"
+    with open(run_path(name), "a") as handle:
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        handle.write(line)
+        handle.flush()
+    return record
+
+
+def need_agent(agents: Dict[str, dict], agent: str, run: str) -> dict:
+    if agent not in agents:
+        raise SwarmError(f"No agent called '{agent}' has been spawned in run '{run}'. Spawn it first: swarm spawn {agent}")
+    return agents[agent]
+
+
+def spawn(run: str, agent: str, parent: Optional[str], orchestrator: bool, budget: int) -> dict:
+    check_name(agent, "an agent name")
+    agents = agents_in(read_events(run))
+    if agent in agents:
+        raise SwarmError(f"An agent called '{agent}' is already in run '{run}'. Each agent needs its own name.")
+    if budget <= 0:
+        raise SwarmError(f"A budget must be a whole number above 0, but {budget} was given.")
+    event = {"type": "agent_spawned", "agent": agent, "budget": budget}
+    if parent is not None:
+        need_agent(agents, parent, run)
+        event["parent"] = parent
+    if orchestrator:
+        event["orchestrator"] = True
+    return append(run, event)
+
+
+def _other_end(agents: Dict[str, dict], agent: str, given: Optional[str], flag: str, run: str) -> str:
+    """Who is at the other end of a brief or result: the one named, or else the agent's parent."""
+    if given is not None:
+        need_agent(agents, given, run)
+        return given
+    parent = agents[agent].get("parent")
+    if parent is None:
+        raise SwarmError(f"'{agent}' has no parent, so say who the other agent is with {flag} NAME.")
+    return parent
+
+
+def brief(run: str, to: str, text: str, sender: Optional[str] = None) -> dict:
+    agents = agents_in(read_events(run))
+    need_agent(agents, to, run)
+    source = _other_end(agents, to, sender, "--from", run)
+    return append(run, {"type": "brief_sent", "from": source, "to": to, "tokens": count_words(text)})
+
+
+def result(run: str, sender: str, text: str, to: Optional[str] = None, raw: Optional[int] = None) -> dict:
+    agents = agents_in(read_events(run))
+    need_agent(agents, sender, run)
+    target = _other_end(agents, sender, to, "--to", run)
+    event = {"type": "result_returned", "from": sender, "to": target, "tokens": count_words(text)}
+    if raw is not None and raw > event["tokens"]:
+        event["rawTokens"] = raw
+    return append(run, event)
+
+
+def read(run: str, agent: str, text: str) -> dict:
+    """The agent reads something itself, which fills its own context window."""
+    need_agent(agents_in(read_events(run)), agent, run)
+    return append(run, {"type": "context_changed", "agent": agent, "delta": count_words(text)})
+
+
+def status(run: str, agent: str, value: str) -> dict:
+    need_agent(agents_in(read_events(run)), agent, run)
+    if value not in STATUSES:
+        raise SwarmError(f"'{value}' is not a status. Use one of: {', '.join(STATUSES)}.")
+    return append(run, {"type": "agent_status_changed", "agent": agent, "status": value})
+
+
+def finish(run: str, agent: str, ok: bool = True) -> dict:
+    need_agent(agents_in(read_events(run)), agent, run)
+    event = {"type": "agent_finished", "agent": agent}
+    if not ok:
+        event["ok"] = False
+    return append(run, event)
+
+
+def list_runs() -> List[dict]:
+    """Every run, newest first, for `swarm runs` and the viewer's "My runs"."""
+    folder = runs_dir()
+    if not folder.is_dir():
+        return []
+    pointer = folder / "current"
+    current = pointer.read_text().strip() if pointer.exists() else ""
+    found = []
+    for path in folder.glob("*.jsonl"):
+        if not NAME.match(path.stem):
+            continue
+        with open(path) as handle:
+            events = sum(1 for line in handle if line.strip())
+        found.append({"name": path.stem, "events": events, "modified": round(path.stat().st_mtime, 3), "current": path.stem == current})
+    return sorted(found, key=lambda r: (-r["modified"], r["name"]))

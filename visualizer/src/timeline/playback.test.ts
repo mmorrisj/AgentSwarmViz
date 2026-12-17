@@ -160,4 +160,33 @@ describe('playback controls', () => {
     p.getState().tick(Number.NaN);
     expect(p.getState().time).toBe(5);
   });
+
+  it('can grow while a lab run is still being recorded, keeping its place', () => {
+    const step = (id: string, at: number) => ({ id, at, caption: 'c.' });
+    const p = createPlayback({ duration: 4, steps: [step('a', 0), step('b', 2)] });
+    p.getState().play();
+    run(p, 10);
+    expect(p.getState().time).toBe(4);
+    expect(p.getState().playing).toBe(false);
+
+    p.getState().extend({ duration: 9, steps: [step('a', 0), step('b', 2), step('c', 3.5), step('d', 6)] });
+    expect(p.getState().time).toBe(4);
+    expect(p.getState().duration).toBe(9);
+    expect(p.getState().stepIndex).toBe(2);
+    // Play now carries on from here, because the end has moved away.
+    p.getState().play();
+    run(p, 2);
+    expect(p.getState().time).toBe(6);
+    p.getState().nextStep();
+    expect(p.getState().time).toBe(6);
+    p.getState().previousStep();
+    expect(p.getState().time).toBe(3.5);
+  });
+
+  it('comes back inside a run that was started again and is now shorter', () => {
+    const p = createPlayback({ duration: 8, steps: [] });
+    p.getState().seek(7);
+    p.getState().extend({ duration: 0, steps: [] });
+    expect(p.getState().time).toBe(0);
+  });
 });

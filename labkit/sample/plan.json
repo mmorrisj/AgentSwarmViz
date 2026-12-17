@@ -1,0 +1,8 @@
+{
+  "run": "sample",
+  "agents": [
+    {"name": "lead", "orchestrator": true, "budget": 300},
+    {"name": "worker-1", "parent": "lead", "budget": 200, "brief": "briefs/worker-1.txt"},
+    {"name": "worker-2", "parent": "lead", "budget": 200, "brief": "briefs/worker-2.txt"}
+  ]
+}

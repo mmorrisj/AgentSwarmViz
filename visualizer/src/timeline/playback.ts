@@ -22,6 +22,8 @@ export interface Playback {
   restart: () => void;
   nextStep: () => void;
   previousStep: () => void;
+  /** Swap in a longer version of the same script, keeping the place. Used while a lab run is still growing. */
+  extend: (script: Pick<LessonScript, 'duration' | 'steps'>) => void;
 }
 
 /**
@@ -30,7 +32,7 @@ export interface Playback {
  * nothing here that could drift out of step with it.
  */
 export function createPlayback(script: Pick<LessonScript, 'duration' | 'steps'>): StoreApi<Playback> {
-  const { duration, steps } = script;
+  let { duration, steps } = script;
   const speeds: readonly number[] = timings.speeds;
 
   return createStore<Playback>((set, get) => {
@@ -67,6 +69,11 @@ export function createPlayback(script: Pick<LessonScript, 'duration' | 'steps'>)
       nextStep: () => {
         const next = steps[get().stepIndex + 1];
         if (next) goTo(next.at);
+      },
+      extend: (longer) => {
+        ({ duration, steps } = longer);
+        set({ duration });
+        goTo(get().time);
       },
       previousStep: () => {
         const { stepIndex, time } = get();

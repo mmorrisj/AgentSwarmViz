@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# swarm: records what the lab scripts do, checks plan files, and serves the viewer.
+# This file only finds the kit and starts Python. The work is in lib/swarmkit.
+set -euo pipefail
+
+# Follow the link in ~/.local/bin back to where the kit was unpacked.
+self="$(readlink -f "${BASH_SOURCE[0]}")"
+kit="$(dirname "$(dirname "$self")")"
+
+if ! command -v python3 >/dev/null 2>&1; then
+  echo "swarm needs python3, which was not found on this machine. Ask your instructor for help." >&2
+  exit 1
+fi
+
+export SWARM_KIT="$kit"
+export PYTHONPATH="$kit/lib${PYTHONPATH:+:$PYTHONPATH}"
+exec python3 -m swarmkit "$@"

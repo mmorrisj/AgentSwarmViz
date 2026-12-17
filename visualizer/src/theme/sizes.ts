@@ -64,6 +64,26 @@ export const sizes = {
   retry: { badgeRadius: 0.2 },
   /** The small lesson maps on the landing page, in pixels. `maxScale` is pixels per scene unit. */
   thumbnail: { width: 160, height: 100, agent: 6, orchestrator: 10, pad: 6, maxScale: 13, memoryHeight: 10 },
+  /**
+   * Rule-based layout for lab runs. Agents with no parent stand in a row.
+   * Subagents stand on a ring around their parent, in fixed places that never
+   * move when more join: left and right of the front first, then round the sides.
+   */
+  live: {
+    rootSpacing: 4.5,
+    ringRadius: 4.8,
+    /** A ring around a subagent is smaller, so a team's own subagents stay close to it. */
+    innerRingScale: 0.6,
+    perRing: 6,
+    /** Degrees between neighbouring places on a ring. */
+    slotAngle: 60,
+    /** Each further ring is this much wider than the first. */
+    ringStep: 0.75,
+    /** The camera stands back by `base` plus a share of how wide and deep the team is. */
+    camera: { min: 9, base: 6.5, perWidth: 0.8, perDepth: 1.1 },
+    /** Above this many events, the transport shows a count in place of one dot per event. */
+    maxDots: 12,
+  },
   ground: { y: -3.3 },
   label: { gap: 6, margin: 10, nameGap: 4, maxPasses: 60, /** Label offsets are authored for a window this tall, in pixels, and scale with it. */ referenceHeight: 1000 },
 } as const;

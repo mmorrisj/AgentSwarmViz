@@ -1,4 +1,5 @@
 import type { LessonScript } from '../lessons/types';
+import { RunsList } from '../live/RunsList';
 import { lessonAddress } from './LessonPicker';
 import { LessonThumbnail } from './LessonThumbnail';
 
@@ -43,10 +44,7 @@ export function LandingPage({ lessons }: { lessons: readonly LessonScript[] }) {
 
       <section aria-labelledby="runs-heading">
         <h2 id="runs-heading">My runs</h2>
-        <p className="panel runs-empty">
-          Nothing here yet. When you do the labs in your terminal, each run you make will appear here, drawn with the same pictures as the
-          lessons.
-        </p>
+        <RunsList />
       </section>
     </main>
   );
