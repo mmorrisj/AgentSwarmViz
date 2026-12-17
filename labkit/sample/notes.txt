@@ -1,0 +1,4 @@
+The backup started at nine and finished without trouble.
+An error appeared when the second disk was read.
+The team restarted the job and it ran to the end, although one more error was written to the log during the final check of the files.
+Nothing else was reported that day.

@@ -3,10 +3,10 @@
 An interactive 3D teaching tool, plus hands-on terminal labs, about subagents
 and agent swarms. One module in a larger class on agentic development.
 
-**Status:** milestone 7 of 11 (lessons 7 to 9 and the landing page). All ten
-lessons play from start to finish, and the viewer opens on a page that lists
-them. The lab kit and the labs are not built yet, so "My runs" on that page
-is empty for now.
+**Status:** milestone 8 of 11 (lab kit core). All ten lessons play from start
+to finish. The lab kit installs on Rocky Linux 9 without root or internet, and
+a run made in the terminal appears live in the viewer. The labs themselves are
+not written yet.
 
 ## What is here
 
@@ -15,6 +15,9 @@ is empty for now.
   the address to open a lesson directly, or use the list under the title. Add `?view=events` to the address for a
   test script that plays every kind of event, or `?view=tile` for the *style
   tile*, which shows every visual form at once.
+- `labkit/` is what learners install on their Rocky Linux 9 machine: the
+  `swarm` command, the server for the viewer, and a sample run. It uses only
+  Bash and the Python 3.9 standard library. See `labkit/README.md`.
 - `docs/screenshots/` holds pictures from each milestone.
 - `docs/superpowers/` holds the design note and plan for each milestone.
 
@@ -70,4 +73,4 @@ the static site to `visualizer/dist/`.
 | `visualizer/src/ui/` | Panels and controls outside the 3D scene. |
 | `visualizer/src/lessons/` | Script types, one file per lesson, and a test script that uses every event type. All lesson content lives here. |
 | `visualizer/src/timeline/` | Pure logic: events plus a time give the whole scene state. Playback, camera, dimming, legend and script checks. |
-| `visualizer/src/live/` | Empty until the lab kit milestone. |
+| `visualizer/src/live/` | Lab runs: reads the lab kit's events, spaces them out, lays the team out by rule and follows a run live. |

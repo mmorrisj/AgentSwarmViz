@@ -1,0 +1,44 @@
+import type { EventBody } from './runEvents';
+
+const tokens = (n: number) => `${n} ${n === 1 ? 'token' : 'tokens'}`;
+
+/** One plain sentence saying what an event of a run was. Shown as the caption while it plays. */
+export function captionFor(body: EventBody, orchestrator = false): string {
+  switch (body.type) {
+    case 'agent_spawned':
+      if (orchestrator) return `${body.agent} starts. It is an orchestrator, an agent that hands out work to others.`;
+      return body.parent === undefined ? `${body.agent} starts.` : `${body.agent} starts as a subagent of ${body.parent}.`;
+    case 'agent_status_changed':
+      return `${body.agent} is ${body.status === 'idle' ? 'resting' : body.status}.`;
+    case 'brief_sent':
+      return `${body.from} sends a brief of ${tokens(body.tokens)} to ${body.to}.`;
+    case 'result_returned':
+      return body.rawTokens !== undefined && body.rawTokens > body.tokens
+        ? `${body.from} sums up ${tokens(body.rawTokens)} of work in ${tokens(body.tokens)} and returns that to ${body.to}.`
+        : `${body.from} returns a result of ${tokens(body.tokens)} to ${body.to}.`;
+    case 'message_sent':
+      return `${body.from} sends a message of ${tokens(body.tokens)} to ${body.to}.`;
+    case 'handoff':
+      return body.from === undefined
+        ? `${body.to} holds the baton, so it is in charge.`
+        : `${body.from} hands the baton to ${body.to}, which is now in charge.`;
+    case 'tool_call':
+      return `${body.agent} uses the tool ${body.tool}.`;
+    case 'context_changed':
+      return body.delta >= 0
+        ? `${body.agent} reads ${tokens(body.delta)} into its own context window.`
+        : `${body.agent} clears ${tokens(-body.delta)} from its context window.`;
+    case 'memory_write':
+      return `${body.agent} writes the note ${body.key} to shared memory.`;
+    case 'memory_read':
+      return `${body.agent} reads the note ${body.key} from shared memory.`;
+    case 'conflict':
+      return `${body.agents[0]} and ${body.agents[1]} both write the note ${body.key} at the same moment, and one of the writes is lost.`;
+    case 'failure':
+      return `${body.agent} fails.`;
+    case 'retry':
+      return `${body.agent} is asked to try again. This is retry number ${body.attempt}.`;
+    case 'agent_finished':
+      return body.ok === false ? `${body.agent} stops with an error.` : `${body.agent} has finished.`;
+  }
+}

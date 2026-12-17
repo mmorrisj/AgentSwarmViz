@@ -1,0 +1,137 @@
+"""The `swarm` command line. Each subcommand records one thing that happened."""
+
+import argparse
+import sys
+from pathlib import Path
+from typing import List
+
+from . import __version__, plan, runs, server
+
+EPILOG = """\
+examples:
+  swarm new my-run                     start a run called my-run
+  swarm spawn lead --orchestrator      an agent that hands out work
+  swarm spawn worker-1 --parent lead   a subagent of lead
+  swarm brief worker-1 brief.txt       lead sends worker-1 the text in brief.txt
+  swarm result worker-1 out.txt        worker-1 sends back the text in out.txt
+  swarm finish worker-1                worker-1 is done
+  swarm serve                          show your runs in the browser
+
+In the labs, one token is one word.
+"""
+
+
+def _text(source: str) -> str:
+    """The text of a file, or of standard input when the name is a single dash."""
+    if source == "-":
+        return sys.stdin.read()
+    path = Path(source)
+    if not path.is_file():
+        raise runs.SwarmError(f"The file '{source}' does not exist. Check the name and the folder you are in.")
+    return path.read_text(errors="replace")
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="swarm",
+        description="Records what the lab scripts do, so the viewer can draw it.",
+        epilog=EPILOG,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument("--version", action="version", version=f"swarm {__version__}")
+    sub = parser.add_subparsers(dest="command", metavar="command")
+
+    p = sub.add_parser("new", help="start a new run")
+    p.add_argument("name")
+    p.add_argument("--replace", action="store_true", help="start again if a run with this name exists")
+
+    p = sub.add_parser("spawn", help="an agent starts")
+    p.add_argument("agent")
+    p.add_argument("--parent", help="the agent that started this one")
+    p.add_argument("--orchestrator", action="store_true", help="this agent hands out work to others")
+    p.add_argument("--budget", type=int, default=runs.DEFAULT_BUDGET, help=f"how many words fit in its context window (default {runs.DEFAULT_BUDGET})")
+
+    p = sub.add_parser("brief", help="a brief is sent to an agent")
+    p.add_argument("agent", help="who receives the brief")
+    p.add_argument("file", help="the brief's text, or - to read it from a pipe")
+    p.add_argument("--from", dest="sender", help="who sends it (default: the agent's parent)")
+
+    p = sub.add_parser("result", help="an agent sends back a result")
+    p.add_argument("agent", help="who sends the result")
+    p.add_argument("file", help="the result's text, or - to read it from a pipe")
+    p.add_argument("--to", help="who receives it (default: the agent's parent)")
+    p.add_argument("--raw", type=int, help="how many words the full work was, if this result is a summary of it")
+
+    p = sub.add_parser("read", help="an agent reads something into its own context window")
+    p.add_argument("agent")
+    p.add_argument("file", help="what it reads, or - to read it from a pipe")
+
+    p = sub.add_parser("status", help="an agent starts working, waiting or resting")
+    p.add_argument("agent")
+    p.add_argument("status", choices=runs.STATUSES)
+
+    p = sub.add_parser("finish", help="an agent is done")
+    p.add_argument("agent")
+    p.add_argument("--failed", action="store_true", help="it stopped with an error")
+
+    sub.add_parser("runs", help="list your runs")
+
+    p = sub.add_parser("check", help="check a plan file")
+    p.add_argument("plan")
+
+    p = sub.add_parser("serve", help="show your runs in the browser")
+    p.add_argument("--port", type=int, default=8000)
+    p.add_argument("--all-interfaces", action="store_true", help="let other computers on the network reach the viewer")
+    return parser
+
+
+def _run(args: argparse.Namespace) -> int:
+    command = args.command
+    if command == "new":
+        runs.new_run(args.name, args.replace)
+        print(f"Started run '{args.name}'. Events will be recorded in {runs.run_path(args.name)}")
+    elif command == "spawn":
+        runs.spawn(runs.current_run(), args.agent, args.parent, args.orchestrator, args.budget)
+    elif command == "brief":
+        runs.brief(runs.current_run(), args.agent, _text(args.file), args.sender)
+    elif command == "result":
+        runs.result(runs.current_run(), args.agent, _text(args.file), args.to, args.raw)
+    elif command == "read":
+        runs.read(runs.current_run(), args.agent, _text(args.file))
+    elif command == "status":
+        runs.status(runs.current_run(), args.agent, args.status)
+    elif command == "finish":
+        runs.finish(runs.current_run(), args.agent, not args.failed)
+    elif command == "runs":
+        found = runs.list_runs()
+        if not found:
+            print("No runs yet. Start one with: swarm new my-run")
+        for run in found:
+            mark = "  (current)" if run["current"] else ""
+            print(f"{run['name']}: {run['events']} events{mark}")
+    elif command == "check":
+        problems, summary = plan.check_plan(Path(args.plan))
+        if problems:
+            count = len(problems)
+            print(f"{args.plan} has {count} problem{'s' if count != 1 else ''}:\n")
+            for problem in problems:
+                print(f"  {problem}")
+            print("\nFix these and run the check again.")
+            return 1
+        print(f"{args.plan} looks good: {summary}.")
+    elif command == "serve":
+        return server.serve(args.port, args.all_interfaces)
+    return 0
+
+
+def main(argv: List[str]) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if args.command is None:
+        parser.print_help()
+        return 0
+    try:
+        return _run(args)
+    except runs.SwarmError as error:
+        print(f"swarm: {error}", file=sys.stderr)
+        return 1

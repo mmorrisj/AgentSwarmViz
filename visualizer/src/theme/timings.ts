@@ -36,6 +36,12 @@ export const timings = {
    * longer than `ignoreAbove` (a hidden tab coming back).
    */
   lowFps: { below: 20, forSeconds: 3, settle: 2, ignoreAbove: 1 },
+  /**
+   * Lab runs. Real scripts record events milliseconds or minutes apart, so the
+   * viewer re-spaces them: never closer than `stagger`, never further than
+   * `maxGap`, starting `leadIn` after the run opens.
+   */
+  live: { stagger: 1.2, maxGap: 3, leadIn: 0.5, /** How long new lines are gathered before the scene is redrawn. */ batch: 0.05 },
   /** The scrubber moves in steps of this many seconds. */
   scrubStep: 0.02,
   /** Playback speeds offered to the learner. The second is the default. */

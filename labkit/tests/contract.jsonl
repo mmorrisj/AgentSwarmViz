@@ -1,0 +1,8 @@
+{"ts":100.0,"type":"agent_spawned","agent":"lead","budget":400,"orchestrator":true}
+{"ts":100.1,"type":"agent_spawned","agent":"w1","budget":200,"parent":"lead"}
+{"ts":100.2,"type":"brief_sent","from":"lead","to":"w1","tokens":6}
+{"ts":100.3,"type":"agent_status_changed","agent":"w1","status":"working"}
+{"ts":100.4,"type":"context_changed","agent":"w1","delta":3}
+{"ts":100.5,"type":"result_returned","from":"w1","to":"lead","tokens":2,"rawTokens":300}
+{"ts":100.6,"type":"agent_finished","agent":"w1"}
+{"ts":100.7,"type":"agent_finished","agent":"lead","ok":false}

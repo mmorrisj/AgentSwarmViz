@@ -1,0 +1,3 @@
+Goal: find the longest line in notes.txt.
+Input: the file notes.txt in this folder.
+Expected output: one line with the line number and its length, and nothing else.

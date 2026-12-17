@@ -1,0 +1,81 @@
+import { useEffect, useMemo, useRef } from 'react';
+import { useStore } from 'zustand';
+import { createPlayback } from '../timeline/playback';
+import { usePlaybackClock } from '../timeline/usePlaybackClock';
+import { CaptionPanel } from '../ui/CaptionPanel';
+import { HOME_ADDRESS } from '../ui/LessonPicker';
+import { PlayerFrame } from '../ui/PlayerFrame';
+import { useLessonKeys } from '../ui/useLessonKeys';
+import { scriptFromRun } from './runScript';
+import { CURRENT_RUN, type RunStream } from './stream';
+import { useRun } from './useRun';
+
+const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+
+/** One line under the title saying whether the run is still being followed. */
+function statusLine(stream: RunStream, shown: number): string {
+  if (stream.state === 'connecting') return 'Connecting to the lab kit.';
+  if (stream.state === 'lost') return 'The connection to the lab kit was lost. Check that swarm serve is still running in your terminal.';
+  if (shown === 0) return 'Connected. Nothing has been recorded in this run yet.';
+  return `Connected. ${plural(shown, 'event')} recorded so far. New ones appear here as they happen.`;
+}
+
+/**
+ * Lab view: the learner's own run, drawn with the same pictures as the
+ * lessons. It plays events as they arrive and can be replayed afterwards.
+ */
+export function RunPlayer({ name }: { name: string }) {
+  const stream = useRun(name);
+  const script = useMemo(() => scriptFromRun(stream.events), [stream.events]);
+  const playback = useMemo(() => createPlayback({ duration: 0, steps: [] }), []);
+  usePlaybackClock(playback);
+  useLessonKeys(playback);
+
+  // When the run grows, carry on playing if the learner was watching the end of it.
+  // If they paused or went back to look at something, leave them where they are.
+  const generation = useRef(stream.generation);
+  useEffect(() => {
+    const state = playback.getState();
+    const startedAgain = generation.current !== stream.generation;
+    generation.current = stream.generation;
+    const following = state.playing || state.time >= state.duration;
+    if (startedAgain) state.seek(0);
+    state.extend(script);
+    if ((following || startedAgain) && script.duration > playback.getState().time) playback.getState().play();
+  }, [playback, script, stream.generation]);
+
+  const stepIndex = useStore(playback, (s) => s.stepIndex);
+  const unread = stream.skipped + script.dropped;
+  const title = name === CURRENT_RUN ? 'Your current run' : `Run: ${name}`;
+
+  return (
+    <PlayerFrame
+      script={script}
+      playback={playback}
+      noun="Event"
+      heading={
+        <>
+          <h1>{title}</h1>
+          <p>This is your own run, drawn from what your scripts recorded. In the labs, one token is one word.</p>
+          <p className="run-status" role="status">
+            {statusLine(stream, script.events.length)}
+          </p>
+          {unread > 0 && <p className="run-status">{plural(unread, 'line')} in the run file could not be drawn and were left out.</p>}
+          <p className="run-status">
+            <a href={HOME_ADDRESS}>All lessons and runs</a>
+          </p>
+        </>
+      }
+      card={
+        script.steps.length === 0 ? (
+          <section className="panel caption" aria-live="polite">
+            <div className="caption-step">Waiting</div>
+            <p className="caption-text">Waiting for the first event. Run your lab script in the terminal and it will appear here.</p>
+          </section>
+        ) : (
+          <CaptionPanel step={script.steps[stepIndex]} index={stepIndex} count={script.steps.length} noun="Event" />
+        )
+      }
+    />
+  );
+}
