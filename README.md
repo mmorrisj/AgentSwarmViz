@@ -3,9 +3,9 @@
 An interactive 3D teaching tool, plus hands-on terminal labs, about subagents
 and agent swarms. One module in a larger class on agentic development.
 
-**Status:** milestone 5 of 11 (lessons 0 to 3). The first four lessons play
-from start to finish: reading the picture, why subagents, the brief, and
-context isolation. Lessons 4 to 9 and the lab kit are not built yet.
+**Status:** milestone 6 of 11 (lessons 4 to 6). Seven lessons play from start
+to finish, from reading the picture to peer swarms. Lessons 7 to 9, the
+landing page and the lab kit are not built yet.
 
 ## What is here
 
@@ -29,7 +29,8 @@ npm run dev
 ```
 
 Then open the address it prints. Add `?low=1` to the address to start in
-low-effects mode, or use the toggle in the top-left corner. `?t=12.5` starts
+low-effects mode, or use the toggle in the top-left corner. The choice is
+remembered between lessons. `?t=12.5` starts
 at 12.5 seconds and `?play=1` starts playing.
 
 In a lesson, the space bar plays and pauses, and the left and right arrow keys
