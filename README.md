@@ -36,6 +36,12 @@ In a lesson, the space bar plays and pauses, and the left and right arrow keys
 move between steps. Drag the scene to look around; **Recentre view** returns
 to the lesson's own view.
 
+## Preview on the web
+
+Every merge to `main` builds the visualizer and publishes it to GitHub Pages
+(see `.github/workflows/pages.yml`). This is a preview for reviewers. Learners
+do not use it, because their machines have no internet.
+
 ## Checks
 
 ```bash
