@@ -1,4 +1,4 @@
-import { look, palette, sizes } from '../theme';
+import { look, palette, shapes, sizes } from '../theme';
 import { raise, type Vec3 } from './geometry';
 import { Glow } from './Glow';
 import { Trail } from './Tether';
@@ -13,7 +13,7 @@ export function MemoryDisc({ position }: { position: Vec3 }) {
         <Glow colour={palette.memory} strength={look.glow.quiet} opacity={look.opacity.memory} />
       </mesh>
       {Array.from({ length: m.grooves + 1 }, (_, i) => (
-        <mesh key={i} position={[0, m.height / 2 + 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <mesh key={i} position={[0, m.height / 2 + shapes.layer, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <ringGeometry args={[(m.radius * (i + 1)) / (m.grooves + 1) - m.rimTube, (m.radius * (i + 1)) / (m.grooves + 1), m.segments]} />
           <meshBasicMaterial color={palette.memoryRim} transparent opacity={i === m.grooves ? 1 : look.opacity.ghost} toneMapped={false} />
         </mesh>
@@ -38,11 +38,11 @@ export function MemoryItem({ position, direction, from }: MemoryItemProps) {
     <>
       {from && <Trail at={position} from={from} colour={palette.memoryRim} />}
       <mesh position={[...position]}>
-        <cylinderGeometry args={[p.writeSize, p.writeSize, p.writeSize * 0.4, 24]} />
+        <cylinderGeometry args={[p.writeSize, p.writeSize, p.writeSize * shapes.coin.thickness, shapes.detail.coin]} />
         <Glow colour={palette.memoryRim} strength={look.glow.active} />
       </mesh>
       <mesh position={[...raise(position, sign * p.arrowGap)]} rotation={[sign < 0 ? Math.PI : 0, 0, 0]}>
-        <coneGeometry args={[p.arrowRadius, p.arrowLength, 12]} />
+        <coneGeometry args={[p.arrowRadius, p.arrowLength, shapes.detail.arrow]} />
         <Glow colour={palette.memoryRim} strength={look.glow.active} />
       </mesh>
     </>

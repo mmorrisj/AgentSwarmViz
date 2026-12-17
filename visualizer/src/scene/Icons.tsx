@@ -1,7 +1,7 @@
 import { Billboard } from '@react-three/drei';
 import { useMemo } from 'react';
 import { Shape } from 'three';
-import { palette, sizes } from '../theme';
+import { palette, shapes, sizes } from '../theme';
 import type { Vec3 } from './geometry';
 
 function polygon(points: ReadonlyArray<readonly [number, number]>): Shape {
@@ -11,9 +11,11 @@ function polygon(points: ReadonlyArray<readonly [number, number]>): Shape {
   return shape;
 }
 
-const CHECK = polygon([[-0.5, 0], [-0.1, -0.4], [0.5, 0.3], [0.35, 0.45], [-0.1, -0.05], [-0.35, 0.15]]);
-const TRIANGLE = polygon([[0, 0.55], [-0.6, -0.45], [0.6, -0.45]]);
-const ICON = { backing: 0.82, rim: 0.95, layer: 0.01, barWidth: 0.13, barHeight: 0.4, barY: 0.05, dotRadius: 0.08, dotY: -0.3, checkScale: 0.95 };
+const ICON = shapes.icon;
+const CHECK = polygon(ICON.check);
+const TRIANGLE = polygon(ICON.triangle);
+const LAYER = shapes.layer;
+const CIRCLE = shapes.detail.iconCircle;
 
 interface IconProps {
   position: Vec3;
@@ -25,14 +27,14 @@ export function CheckIcon({ position, size = sizes.agent.iconSize }: IconProps) 
   return (
     <Billboard position={[...position]} scale={size}>
       <mesh>
-        <circleGeometry args={[ICON.rim, 32]} />
+        <circleGeometry args={[ICON.rim, CIRCLE]} />
         <meshBasicMaterial color={palette.result} toneMapped={false} />
       </mesh>
-      <mesh position={[0, 0, ICON.layer]}>
-        <circleGeometry args={[ICON.backing, 32]} />
+      <mesh position={[0, 0, LAYER]}>
+        <circleGeometry args={[ICON.backing, CIRCLE]} />
         <meshBasicMaterial color={palette.background} toneMapped={false} />
       </mesh>
-      <mesh position={[0, 0, ICON.layer * 2]} scale={ICON.checkScale}>
+      <mesh position={[0, 0, LAYER * 2]} scale={ICON.checkScale}>
         <shapeGeometry args={[CHECK]} />
         <meshBasicMaterial color={palette.result} toneMapped={false} />
       </mesh>
@@ -43,17 +45,17 @@ export function CheckIcon({ position, size = sizes.agent.iconSize }: IconProps) 
 /** Error: a warning triangle with an exclamation mark. */
 export function WarningIcon({ position, size = sizes.agent.iconSize }: IconProps) {
   return (
-    <Billboard position={[...position]} scale={size * 1.2}>
+    <Billboard position={[...position]} scale={size * ICON.warningScale}>
       <mesh>
         <shapeGeometry args={[TRIANGLE]} />
         <meshBasicMaterial color={palette.error} toneMapped={false} />
       </mesh>
-      <mesh position={[0, ICON.barY, ICON.layer]}>
+      <mesh position={[0, ICON.barY, LAYER]}>
         <planeGeometry args={[ICON.barWidth, ICON.barHeight]} />
         <meshBasicMaterial color={palette.background} toneMapped={false} />
       </mesh>
-      <mesh position={[0, ICON.dotY, ICON.layer]}>
-        <circleGeometry args={[ICON.dotRadius, 16]} />
+      <mesh position={[0, ICON.dotY, LAYER]}>
+        <circleGeometry args={[ICON.dotRadius, shapes.detail.iconDot]} />
         <meshBasicMaterial color={palette.background} toneMapped={false} />
       </mesh>
     </Billboard>

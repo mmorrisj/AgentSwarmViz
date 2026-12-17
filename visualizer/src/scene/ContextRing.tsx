@@ -1,5 +1,5 @@
 import { Billboard } from '@react-three/drei';
-import { palette, sizes } from '../theme';
+import { palette, shapes, sizes } from '../theme';
 import type { Vec3 } from './geometry';
 
 export type RingLevel = 'ok' | 'nearlyFull' | 'overflow';
@@ -39,7 +39,7 @@ export function ContextRing({ position, agentRadius, fill }: ContextRingProps) {
   const tickAngle = TOP - r.warnAt * TURN;
 
   const overflow = Math.min(Math.max(fill - 1, 0), r.maxOverflow) * TURN;
-  const dashCount = Math.max(1, Math.round((overflow / TURN) * r.overflowDash * 2));
+  const dashCount = Math.max(1, Math.round((overflow / TURN) * r.overflowDash * shapes.ring.dashesPerStep));
   const dashSpan = overflow / dashCount;
   const outer = radius + r.width + r.overflowGap;
 
@@ -54,15 +54,15 @@ export function ContextRing({ position, agentRadius, fill }: ContextRingProps) {
         <meshBasicMaterial color={palette.memoryRim} toneMapped={false} />
       </mesh>
       {filled > 0 && (
-        <mesh position={[0, 0, 0.001]}>
+        <mesh position={[0, 0, shapes.layer]}>
           <ringGeometry args={[radius - r.width / 2, radius + r.width / 2, r.segments, 1, TOP - filled, filled]} />
           <meshBasicMaterial color={colour} toneMapped={false} />
         </mesh>
       )}
       {level === 'overflow' &&
         Array.from({ length: dashCount }, (_, i) => (
-          <mesh key={i} position={[0, 0, 0.001]}>
-            <ringGeometry args={[outer - r.width / 2, outer + r.width / 2, 8, 1, TOP - (i + 1) * dashSpan, dashSpan * 0.55]} />
+          <mesh key={i} position={[0, 0, shapes.layer]}>
+            <ringGeometry args={[outer - r.width / 2, outer + r.width / 2, shapes.detail.overflowDash, 1, TOP - (i + 1) * dashSpan, dashSpan * shapes.ring.dashFill]} />
             <meshBasicMaterial color={colour} toneMapped={false} />
           </mesh>
         ))}

@@ -1,4 +1,4 @@
-import { look, palette, sizes } from '../theme';
+import { look, palette, shapes, sizes } from '../theme';
 import type { Vec3 } from './geometry';
 import { Glow } from './Glow';
 
@@ -13,12 +13,12 @@ export function Baton({ position, agentRadius }: { position: Vec3; agentRadius: 
   return (
     <group position={[...position]}>
       <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[radius, b.tube, 12, 72]} />
+        <torusGeometry args={[radius, b.tube, shapes.detail.batonTube, shapes.detail.batonRing]} />
         <Glow colour={palette.baton} strength={look.glow.packet} />
       </mesh>
       {Array.from({ length: b.rayCount }, (_, i) => {
         const angle = (i / b.rayCount) * Math.PI * 2;
-        const r = radius + b.tube + b.rayLength * 0.9;
+        const r = radius + b.tube + b.rayLength * shapes.baton.rayOffset;
         return (
           <mesh key={i} position={[r * Math.cos(angle), 0, r * Math.sin(angle)]} rotation={[0, -angle, 0]}>
             <boxGeometry args={[b.rayLength, b.rayWidth, b.rayWidth]} />

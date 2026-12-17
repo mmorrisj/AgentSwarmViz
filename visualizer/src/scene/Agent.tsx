@@ -2,7 +2,7 @@ import { Billboard } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import { AdditiveBlending, type Group, type Mesh, type MeshBasicMaterial } from 'three';
-import { look, palette, sizes, timings } from '../theme';
+import { look, palette, shapes, sizes, timings } from '../theme';
 import type { Vec3 } from './geometry';
 import { Glow } from './Glow';
 import { CheckIcon, WarningIcon } from './Icons';
@@ -26,12 +26,11 @@ function Swirl({ radius }: { radius: number }) {
     if (group.current) group.current.rotation.y = (clock.elapsedTime / timings.swirlPeriod) * Math.PI * 2;
   });
   const a = sizes.agent;
-  const tilts: Vec3[] = [[Math.PI / 2.6, 0, 0], [Math.PI / 1.7, Math.PI / 2, 0.6]];
   return (
     <group ref={group}>
-      {tilts.map((tilt, i) => (
+      {shapes.agent.swirlTilts.map((tilt, i) => (
         <mesh key={i} rotation={[...tilt]}>
-          <torusGeometry args={[radius * a.swirlRadiusFactor, a.swirlTube, 8, 40, a.swirlArc]} />
+          <torusGeometry args={[radius * a.swirlRadiusFactor, a.swirlTube, shapes.detail.swirlTube, shapes.detail.swirlArc, a.swirlArc]} />
           <meshBasicMaterial color={palette.white} toneMapped={false} />
         </mesh>
       ))}
@@ -67,7 +66,7 @@ function ErrorFlicker({ radius }: { radius: number }) {
     const beat = Math.floor(clock.elapsedTime / timings.errorFlickerPeriod);
     const on = clock.elapsedTime % timings.errorFlickerPeriod < timings.errorFlickerPeriod * timings.errorFlickerOn;
     (mesh.current.material as MeshBasicMaterial).opacity = on ? 1 : look.opacity.errorDim;
-    mesh.current.rotation.set(beat * 1.3, beat * 2.1, 0);
+    mesh.current.rotation.set(beat * shapes.agent.errorTurn[0], beat * shapes.agent.errorTurn[1], 0);
   });
   return (
     <mesh ref={mesh}>
@@ -85,7 +84,7 @@ export function Agent({ position, state, orchestrator = false }: AgentProps) {
   const radius = agentRadius(orchestrator);
   const a = sizes.agent;
   const idle = state === 'idle';
-  const iconAt: Vec3 = [radius * 0.85, radius + a.iconLift * 0.5, 0];
+  const iconAt: Vec3 = [radius * shapes.agent.iconAcross, radius + a.iconLift * shapes.agent.iconUp, 0];
 
   return (
     <group position={[...position]}>

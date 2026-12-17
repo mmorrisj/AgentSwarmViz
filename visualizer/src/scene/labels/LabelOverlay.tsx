@@ -1,12 +1,15 @@
 import type { Ref } from 'react';
+import { shapes } from '../../theme';
 import type { SceneLabel } from './types';
+
+const icon = shapes.retryIcon;
 
 /** Circular arrow, drawn here so it does not depend on which fonts the learner's machine has. */
 function RetryIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
-      <path d="M12 5a7 7 0 1 1-6.6 4.7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-      <path d="M12 1.2 7.4 5l4.6 3.8z" fill="currentColor" />
+    <svg viewBox={icon.box} width={icon.size} height={icon.size} aria-hidden="true">
+      <path d={icon.arc} fill="none" stroke="currentColor" strokeWidth={icon.stroke} strokeLinecap="round" />
+      <path d={icon.head} fill="currentColor" />
     </svg>
   );
 }
@@ -25,7 +28,7 @@ export function LabelOverlay({ labels, ref }: { labels: readonly SceneLabel[]; r
           .map((l) => (
             <g key={l.id} data-leader={l.id}>
               <line />
-              <circle r="2.5" />
+              <circle r={shapes.leaderDot} />
             </g>
           ))}
       </svg>
