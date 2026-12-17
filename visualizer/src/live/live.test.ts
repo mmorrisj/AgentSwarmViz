@@ -178,7 +178,9 @@ describe('captionFor', () => {
 });
 
 describe('scriptFromRun', () => {
-  const run = contract.map(parseRunLine).flatMap((p) => (p.ok ? [p.event] : []));
+  // The first eight lines are one small team from start to finish.
+  const run = contract.slice(0, 8).map(parseRunLine).flatMap((p) => (p.ok ? [p.event] : []));
+  const whole = contract.map(parseRunLine).flatMap((p) => (p.ok ? [p.event] : []));
 
   it('makes a script the timeline accepts and draws', () => {
     const script = scriptFromRun(run);
@@ -189,6 +191,18 @@ describe('scriptFromRun', () => {
     expect(end.agents.map((a) => [a.id, a.status])).toEqual([['lead', 'error'], ['w1', 'done']]);
     expect(end.tokens.total).toBe(6 + 3 + 2);
     expect(end.packets).toEqual([]);
+  });
+
+  it('draws every kind of event the lab kit can record', () => {
+    const script = scriptFromRun(whole);
+    expect(script.dropped).toBe(0);
+    expect(validateScript({ ...script, id: 'run', title: 'Run', principle: 'p.', takeaway: 't.' })).toEqual([]);
+    const end = sceneAt(script, script.duration);
+    expect(end.baton?.holder).toBe('peer');
+    expect(end.memory).toEqual({ visible: true, entries: [{ key: 'findings', writer: 'w1', conflicted: true }] });
+    expect(end.tools).toEqual(['search']);
+    expect(end.agents.find((a) => a.id === 'w1')?.retries).toBe(2);
+    expect(script.steps.map((step) => step.caption)).toContain('w1 and peer both write the note findings at the same moment, and their writes collide.');
   });
 
   it('leaves room at the end for the last event to finish', () => {

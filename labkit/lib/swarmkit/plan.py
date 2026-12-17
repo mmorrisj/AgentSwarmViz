@@ -10,6 +10,20 @@ A plan is a JSON file that lists the agents on a team:
       ]
     }
 
+A plan that also has a "shape", an "input" file and a "command" for each
+working agent can be run with `swarm run` (see run.py):
+
+    {
+      "run": "my-run",
+      "shape": "pipeline",
+      "input": "data/log.txt",
+      "agents": [
+        {"name": "finder", "budget": 800, "command": "grep ERROR"},
+        {"name": "counter", "budget": 200, "command": "wc -l"}
+      ],
+      "verify": {"name": "checker", "budget": 200, "command": "grep -q [0-9]"}
+    }
+
 Each problem names the line it is on and how to fix it.
 """
 
@@ -21,8 +35,10 @@ from typing import Any, List, Optional, Tuple
 
 from .runs import NAME, NAME_RULE, RESERVED, count_words
 
-AGENT_KEYS = ("name", "parent", "orchestrator", "budget", "brief")
-TOP_KEYS = ("run", "agents")
+AGENT_KEYS = ("name", "parent", "orchestrator", "budget", "brief", "command")
+VERIFY_KEYS = ("name", "budget", "command")
+TOP_KEYS = ("run", "shape", "input", "agents", "verify")
+SHAPES = ("pipeline", "orchestrator")
 
 TOKEN = re.compile(r'\s*("(?:[^"\\]|\\.)*"|[{}\[\]:,]|[^\s{}\[\]:,"]+)', re.S)
 
@@ -118,6 +134,77 @@ def _unknown_keys(node: Node, allowed: Tuple[str, ...], where: str) -> List[str]
     return problems
 
 
+def _check_command(node: Node, label: str) -> List[str]:
+    """The "command" of an agent or of the verify step, if it has one."""
+    if "command" not in node.value:
+        return []
+    command = node.value["command"].value
+    if not isinstance(command, str) or not command.strip():
+        return [f'Line {node.keys["command"]}: the command of {label} must be a shell command in double quotes. Fix: write it like "command": "grep ERROR".']
+    return []
+
+
+def _check_shape(agents: List[Node], shape: str) -> List[str]:
+    """What the two shapes ask of the list of agents. Only agents that are well formed so far are looked at."""
+    problems = []
+    groups = [a for a in agents if isinstance(a.value, dict)]
+    is_lead = lambda a: "orchestrator" in a.value and a.value["orchestrator"].value is True  # noqa: E731
+    label = lambda a: json.dumps(a.value["name"].value) if "name" in a.value else "this agent"  # noqa: E731
+    leads = [a for a in groups if is_lead(a)]
+    if shape == "pipeline":
+        for a in leads:
+            problems.append(f'Line {a.keys["orchestrator"]}: a pipeline has no orchestrator, but {label(a)} is marked as one. Fix: remove "orchestrator": true, or change the shape to "orchestrator".')
+        for a in groups:
+            if "parent" in a.value:
+                problems.append(f'Line {a.keys["parent"]}: in a pipeline no agent has a parent, because each one just passes its result to the next. Fix: remove the "parent" of {label(a)}.')
+    else:
+        if not leads:
+            first = groups[0].line if groups else 1
+            problems.append(f'Line {first}: the shape is "orchestrator", but no agent is marked as the orchestrator. Fix: add an agent like {{"name": "lead", "orchestrator": true, "budget": 400}} as the first in the list.')
+        elif groups and not is_lead(groups[0]):
+            problems.append(f'Line {leads[0].line}: the orchestrator must be the first agent in the list, because it starts the others. Fix: move {label(leads[0])} to the top of the list.')
+        for a in leads[1:]:
+            problems.append(f'Line {a.keys["orchestrator"]}: only one agent can be the orchestrator, but {label(a)} is marked as one too. Fix: remove "orchestrator": true from {label(a)}.')
+        for a in leads[:1]:
+            if "command" in a.value:
+                problems.append(f'Line {a.keys["command"]}: the orchestrator hands out work and does none itself, so it has no command. Fix: remove the "command" of {label(a)}.')
+        if leads and "name" in leads[0].value:
+            lead_name = leads[0].value["name"].value
+            for a in groups:
+                if "parent" in a.value and a.value["parent"].value != lead_name and isinstance(a.value["parent"].value, str):
+                    problems.append(f'Line {a.keys["parent"]}: every worker in this shape is started by the orchestrator, {json.dumps(lead_name)}. Fix: change the parent of {label(a)} to {json.dumps(lead_name)}, or remove the line.')
+    workers = [a for a in groups if not is_lead(a)]
+    if not workers:
+        problems.append(f'Line {groups[0].line if groups else 1}: the plan has no agent that does any work. Fix: add an agent with a "command".')
+    for a in workers:
+        if "command" not in a.value:
+            problems.append(f'Line {a.line}: {label(a)} has no command, so it would have nothing to do. Fix: add "command": "..." with the shell command it runs.')
+    return problems
+
+
+def _check_verify(node: Node, seen: dict) -> List[str]:
+    if not isinstance(node.value, dict):
+        return [f'Line {node.line}: "verify" is {_kind(node.value)}, but it must be a group in curly brackets. Fix: write it like "verify": {{"name": "checker", "budget": 200, "command": "./check.sh"}}.']
+    problems = _unknown_keys(node, VERIFY_KEYS, "the verify step")
+    fields = node.value
+    name = fields["name"].value if "name" in fields else None
+    if "name" not in fields:
+        problems.append(f'Line {node.line}: the verify step has no name. Fix: add "name": "checker".')
+    elif not isinstance(name, str) or not NAME.match(name):
+        problems.append(f'Line {node.keys["name"]}: the name {json.dumps(name)} cannot be used. Fix: {NAME_RULE}')
+    elif name in seen:
+        problems.append(f'Line {node.keys["name"]}: the name "{name}" is already used on line {seen[name]}. Fix: give the verify step its own name, such as "checker".')
+    budget = fields["budget"].value if "budget" in fields else None
+    if "budget" not in fields:
+        problems.append(f'Line {node.line}: the verify step has no budget. Fix: add "budget": 200 (the number of words it can hold).')
+    elif isinstance(budget, bool) or not isinstance(budget, int) or budget <= 0:
+        problems.append(f'Line {node.keys["budget"]}: the budget of the verify step is {json.dumps(budget)}, but it must be a whole number above 0 without quotes. Fix: write it like "budget": 200.')
+    if "command" not in fields:
+        problems.append(f'Line {node.line}: the verify step has no command. Fix: add "command": "..." with the shell command that checks the result.')
+    problems.extend(_check_command(node, "the verify step"))
+    return problems
+
+
 def _check_agent(node: Node, index: int, seen: dict, folder: Path) -> List[str]:
     if not isinstance(node.value, dict):
         return [f"Line {node.line}: agent {index + 1} is {_kind(node.value)}, but each agent must be a group in curly brackets. Fix: write it like {{\"name\": \"worker-1\", \"budget\": 200}}."]
@@ -167,6 +254,8 @@ def _check_agent(node: Node, index: int, seen: dict, folder: Path) -> List[str]:
             if words > budget:
                 problems.append(f'Line {line_of("brief")}: the brief "{brief}" has {words} words, which is more than the budget of {budget} for {label}. Fix: shorten the brief, or raise the budget.')
 
+    problems.extend(_check_command(node, label))
+
     if name is not None and name not in seen:
         seen[name] = node.line
     return problems
@@ -194,6 +283,25 @@ def check_plan(path: Path) -> Tuple[List[str], str]:
         if not isinstance(run, str) or not NAME.match(run) or run in RESERVED:
             problems.append(f'Line {root.keys["run"]}: the run name {json.dumps(run)} cannot be used. Fix: {NAME_RULE}')
 
+    shape = root.value["shape"].value if "shape" in root.value else None
+    if "shape" in root.value and shape not in SHAPES:
+        close = difflib.get_close_matches(shape, SHAPES, n=1) if isinstance(shape, str) else []
+        hint = f'did you mean "{close[0]}"?' if close else 'write "shape": "pipeline" or "shape": "orchestrator".'
+        problems.append(f'Line {root.keys["shape"]}: the shape {json.dumps(shape)} is not one this kit knows. Fix: {hint}')
+        shape = None
+
+    if "input" in root.value:
+        source = root.value["input"].value
+        if not isinstance(source, str) or not source:
+            problems.append(f'Line {root.keys["input"]}: "input" must be a file path in double quotes. Fix: write it like "input": "data/log.txt".')
+        elif not (path.parent / source).is_file():
+            problems.append(f'Line {root.keys["input"]}: the input file "{source}" does not exist. Fix: correct the path. Paths start from the folder the plan is in.')
+    if "shape" in root.value:
+        if "input" not in root.value:
+            problems.append(f'Line {root.line}: a plan with a shape needs an input file for the first agent to read. Fix: add "input": "data/your-file.txt".')
+        if "run" not in root.value:
+            problems.append(f'Line {root.line}: a plan with a shape needs a run name. Fix: add "run": "my-run".')
+
     if "agents" not in root.value:
         problems.append(f'Line {root.line}: the plan has no list of agents. Fix: add "agents": [ ... ] with at least one agent.')
         return problems, ""
@@ -206,7 +314,17 @@ def check_plan(path: Path) -> Tuple[List[str], str]:
     for index, node in enumerate(agents.value):
         problems.extend(_check_agent(node, index, seen, path.parent))
 
+    if shape is not None:
+        problems.extend(_check_shape(agents.value, shape))
+    if "verify" in root.value:
+        problems.extend(_check_verify(root.value["verify"], seen))
+
     total = len(agents.value)
+    if shape is not None:
+        checked = ", then a verify step" if "verify" in root.value else ""
+        workers = total - 1 if shape == "orchestrator" else total
+        kind = f"an orchestrator with {workers} worker{'s' if workers != 1 else ''}" if shape == "orchestrator" else f"a pipeline of {total} agent{'s' if total != 1 else ''}"
+        return problems, kind + checked
     leads = sum(1 for a in agents.value if isinstance(a.value, dict) and "orchestrator" in a.value and a.value["orchestrator"].value is True)
     summary = f"{total} agent{'s' if total != 1 else ''}, {leads} of them an orchestrator" if leads else f"{total} agent{'s' if total != 1 else ''}, no orchestrator"
     return problems, summary

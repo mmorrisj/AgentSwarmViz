@@ -33,7 +33,7 @@ export function captionFor(body: EventBody, orchestrator = false): string {
     case 'memory_read':
       return `${body.agent} reads the note ${body.key} from shared memory.`;
     case 'conflict':
-      return `${body.agents[0]} and ${body.agents[1]} both write the note ${body.key} at the same moment, and one of the writes is lost.`;
+      return `${body.agents[0]} and ${body.agents[1]} both write the note ${body.key} at the same moment, and their writes collide.`;
     case 'failure':
       return `${body.agent} fails.`;
     case 'retry':

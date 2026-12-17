@@ -10,7 +10,7 @@ export const lesson7: LessonScript = {
   title: 'Lesson 7: Shared memory',
   principle: 'Shared memory lets agents share what they learn without sending it, but only if they do not write over each other.',
   takeaway: 'Shared memory lets agents share without sending messages, but each note needs one owner so that two writes never collide.',
-  lab: 'Lab 7: shared memory.',
+  lab: 'Lab 7, The race. Go to the folder ~/swarm-labkit/labs/07-race and follow its README.',
   duration: 76,
   layout: {
     agents: [

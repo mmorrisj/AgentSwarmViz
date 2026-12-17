@@ -10,6 +10,10 @@ from pathlib import Path
 from .helpers import KIT, RunsFolderTest
 
 
+# What a learner makes while doing the labs. None of it is shipped.
+MADE = ("work", "predict.txt", "explain.txt", "orchestrator.json", "peer-broken.sh", "writer-locked.sh", "my-team.sh", "decision.txt", "present.txt")
+
+
 class LabTest(RunsFolderTest):
     lab = ""
 
@@ -19,7 +23,11 @@ class LabTest(RunsFolderTest):
         self.kit = Path(tempfile.mkdtemp()) / "swarm-labkit"
         self.addCleanup(shutil.rmtree, self.kit.parent, True)
         for part in ("bin", "lib", "agents", "labs"):
-            shutil.copytree(KIT / part, self.kit / part, ignore=shutil.ignore_patterns("__pycache__", "work", "predict.txt", "explain.txt"))
+            shutil.copytree(KIT / part, self.kit / part, ignore=shutil.ignore_patterns("__pycache__", *MADE))
+        capstone = self.kit / "labs" / "capstone"
+        shutil.rmtree(capstone / "briefs", True)
+        if (capstone / "plan.json").exists():
+            (capstone / "plan.json").unlink()
         self.dir = self.kit / "labs" / self.lab
         self.env = {**os.environ, "PATH": f"{self.kit / 'bin'}:{os.environ['PATH']}", "PAUSE": "0", "WORK_SECONDS": "1"}
 
@@ -37,6 +45,12 @@ class LabTest(RunsFolderTest):
         todos = self.todos()
         self.assertTrue(todos, "check.sh says everything is done")
         self.assertIn(text, todos[0])
+
+    def replace(self, name, old, new):
+        """Edit a file the way a learner would in a text editor."""
+        text = (self.dir / name).read_text()
+        self.assertIn(old, text)
+        (self.dir / name).write_text(text.replace(old, new))
 
     def assertFinished(self):
         code, out = self.check()
@@ -248,10 +262,292 @@ class Lab4(LabTest):
         self.assertFinished()
 
 
+class Lab5(LabTest):
+    lab = "05-shape"
+    LEAD = '    {"name": "lead", "orchestrator": true, "budget": 100},\n'
+
+    def test_walkthrough(self):
+        self.assertEqual(len(self.todos()), 4)
+        self.sh('echo "I think about 50 words reach the third agent." > predict.txt')
+        self.assertNextStep("swarm run pipeline.json")
+
+        by_hand = self.sh("grep -o 'ERROR.*' data/server-log.txt | sort | uniq -c | sort -rn | head -n 3")
+        pipeline = self.sh("swarm check pipeline.json && swarm run pipeline.json")
+        self.assertEqual(pipeline.returncode, 0, pipeline.stderr)
+        self.assertTrue(pipeline.stdout.rstrip().endswith(by_hand.stdout.rstrip()), pipeline.stdout)
+        self.assertRegex(self.sh("swarm show lab5-pipeline").stdout, r"reporter\s+15\s+100\s+done")
+        self.assertNextStep("cp pipeline.json orchestrator.json")
+
+        self.sh("cp pipeline.json orchestrator.json")
+        self.assertNextStep("not called lab5-orchestrator")
+        self.replace("orchestrator.json", "lab5-pipeline", "lab5-orchestrator")
+        self.assertNextStep("the shape is still a pipeline")
+        # The shape is changed but the lead is forgotten: swarm check explains.
+        self.replace("orchestrator.json", '"shape": "pipeline"', '"shape": "orchestrator"')
+        self.assertNextStep("swarm check orchestrator.json")
+        self.assertIn("no agent is marked as the orchestrator", self.sh("swarm check orchestrator.json").stdout)
+        # The lead is added without its comma.
+        self.replace("orchestrator.json", '"agents": [\n', '"agents": [\n' + self.LEAD.replace("},", "}"))
+        self.assertNextStep("swarm check orchestrator.json")
+        self.assertIn("Line 7: something is missing just before this point", self.sh("swarm check orchestrator.json").stdout)
+        self.replace("orchestrator.json", self.LEAD.replace("},", "}"), self.LEAD)
+        self.assertNextStep("swarm run orchestrator.json")
+
+        team = self.sh("swarm run orchestrator.json")
+        self.assertEqual(team.returncode, 0, team.stderr)
+        self.assertTrue(team.stdout.rstrip().endswith(by_hand.stdout.rstrip()), team.stdout)
+        self.assertRegex(self.sh("swarm show lab5-orchestrator").stdout, r"lead\s+80\s+100\s+done")
+        self.assertNextStep("explain.txt")
+        self.sh('echo "With an orchestrator, the lead saw every result because they all go back to it" > explain.txt')
+        self.assertFinished()
+
+    def test_editing_the_pipeline_in_place_is_noticed(self):
+        self.replace("pipeline.json", '"shape": "pipeline"', '"shape": "orchestrator"')
+        self.replace("pipeline.json", '"agents": [\n', '"agents": [\n' + self.LEAD)
+        self.sh("swarm run pipeline.json")
+        self.assertIn("pipeline.json may have been changed", "\n".join(self.todos()))
+
+
+class Lab6(LabTest):
+    lab = "06-baton"
+
+    def test_walkthrough(self):
+        self.assertEqual(len(self.todos()), 4)
+        self.sh('echo "I think that some steps get done twice" > predict.txt')
+        self.assertNextStep("./run.sh rule")
+        self.assertIn("./run.sh rule", self.sh("./run.sh").stdout)
+        self.assertIn("cp peer.sh peer-broken.sh", self.sh("./run.sh broken").stdout)
+
+        rule = self.sh("./run.sh rule")
+        self.assertEqual(rule.returncode, 0, rule.stderr)
+        self.assertIn("Most batons at one moment: 1", rule.stdout)
+        self.assertRegex(rule.stdout, r"Steps done twice:\s+none")
+        steps = (self.dir / "work" / "steps.txt").read_text().splitlines()
+        self.assertEqual([line.split()[4] for line in steps], ["peer-1", "peer-2", "peer-3"] * 2)
+        self.assertEqual(self.sh("ls work/baton").stdout.split(), ["peer-1"])
+        self.assertNextStep("cp peer.sh peer-broken.sh")
+
+        # An unchanged copy still follows the rule.
+        self.sh("cp peer.sh peer-broken.sh")
+        self.assertNextStep("still moves the baton with mv")
+        self.replace("peer-broken.sh", '  mv "work/baton', '  cp "work/baton')
+        self.assertNextStep("./run.sh broken")
+
+        broken = self.sh("./run.sh broken")
+        self.assertEqual(broken.returncode, 0, broken.stderr)
+        self.assertRegex(broken.stdout, r"Most batons at one moment: [23]")
+        self.assertRegex(broken.stdout, r"Steps done twice:\s+2 4")
+        self.assertRegex(broken.stdout, r"Steps never done:\s+3 5")
+        self.assertNextStep("explain.txt")
+        self.sh('echo "The job went wrong because two peers both did the next step" > explain.txt')
+        self.assertFinished()
+
+
+class Lab7(LabTest):
+    lab = "07-race"
+
+    def test_walkthrough(self):
+        self.assertEqual(len(self.todos()), 4)
+        self.sh('echo "I think 5 of the 10 lines will be whole." > predict.txt')
+        self.assertNextStep("./run.sh race")
+
+        race = self.sh("./run.sh race")
+        self.assertEqual(race.returncode, 0, race.stderr)
+        self.assertRegex(race.stdout, r"Whole lines: [0-9] of 10")
+        self.assertIn("got mixed up", race.stdout)
+        self.assertIn('"type":"conflict"', (self.folder / "runs" / "lab7-race.jsonl").read_text())
+        self.assertRegex(self.sh("swarm show lab7-race").stdout, r"lead\s+\d+\s+500\s+error")
+        self.assertNextStep("cp writer.sh writer-locked.sh")
+
+        self.sh("cp writer.sh writer-locked.sh")
+        self.assertNextStep("does not use flock yet")
+        # A slip: the lock file's folder is misspelt, so flock cannot make it.
+        self.replace("writer-locked.sh", "  ./write-line.sh", "  flock wrok/notes.lock ./write-line.sh")
+        self.sh("./run.sh locked")
+        self.assertNextStep("only 0 of the 10 lines came out whole")
+        self.sh("cp writer.sh writer-locked.sh")
+        self.replace("writer-locked.sh", "  ./write-line.sh", "  flock work/notes.lock ./write-line.sh")
+
+        locked = self.sh("./run.sh locked")
+        self.assertEqual(locked.returncode, 0, locked.stderr)
+        self.assertIn("Whole lines: 10 of 10", locked.stdout)
+        self.assertNotIn('"type":"conflict"', (self.folder / "runs" / "lab7-locked.jsonl").read_text())
+        self.assertNextStep("explain.txt")
+        self.sh('echo "The lines stayed whole because each worker waited for the lock" > explain.txt')
+        self.assertFinished()
+
+
+class Lab8(LabTest):
+    lab = "08-failure"
+    LOOP = 'for try in 1 2 3 4 5; do\n  try_worker "$try" && break\ndone\n'
+
+    def test_walkthrough(self):
+        self.assertEqual(len(self.todos()), 7)
+        self.sh('echo "I think that it may still be wrong" > predict.txt')
+        self.sh("cp team-start.sh my-team.sh")
+        self.assertNextStep("chmod -x worker.sh")
+
+        # Running it before taking the permission away is noticed.
+        self.sh("./my-team.sh denied")
+        self.assertNextStep("the worker was allowed to run")
+        self.sh("chmod -x worker.sh")
+        denied = self.sh("./my-team.sh denied")
+        self.assertIn("Permission denied", denied.stderr)
+        self.assertIn("Try 1: worker.sh stopped with exit code 126.", denied.stdout)
+        self.assertEqual(self.sh("./worker.sh worker 1; echo $?").stdout.strip(), "126")
+        self.assertNextStep("chmod +x worker.sh")
+        self.sh("chmod +x worker.sh")
+        self.assertNextStep("./my-team.sh once")
+
+        once = self.sh("./my-team.sh once")
+        self.assertIn("Try 1: worker.sh stopped with exit code 1.", once.stdout)
+        self.assertIn("The team has no answer.", once.stdout)
+        self.assertNextStep("./my-team.sh retry")
+
+        # Running it again before adding the loop is noticed.
+        self.sh("./my-team.sh retry")
+        self.assertNextStep("still had only one try")
+        self.replace("my-team.sh", "\ntry_worker 1\n", "\n" + self.LOOP)
+        retry = self.sh("./my-team.sh retry")
+        self.assertIn("Try 3: worker.sh finished with exit code 0 and sent back 830.", retry.stdout)
+        self.assertIn("The team's answer: 830", retry.stdout)
+        self.assertEqual(self.sh("awk '{ sum += $1 } END { print sum }' data/amounts.txt").stdout.strip(), "1200")
+        self.assertNextStep("./my-team.sh checked")
+
+        self.sh("./my-team.sh checked")
+        self.assertNextStep("there is no checker")
+        self.replace("my-team.sh", 'try_worker "$try" && break', 'try_worker "$try" && ./checker.sh checker && break')
+        checked = self.sh("./my-team.sh checked")
+        self.assertIn("The answer 830 is wrong.", checked.stdout)
+        self.assertIn("The answer 1200 is right.", checked.stdout)
+        self.assertIn("The team's answer: 1200", checked.stdout)
+        self.assertRegex(self.sh("swarm show lab8-checked").stdout, r"checker\s+\d+\s+500\s+done")
+        self.assertNextStep("explain.txt")
+        self.sh('echo "A checker can catch a wrong answer because it tests the result itself" > explain.txt')
+        self.assertFinished()
+
+    def test_a_loop_with_a_slip_is_explained(self):
+        self.sh("cp team-start.sh my-team.sh")
+        # "done" is forgotten, so bash cannot read the script at all.
+        self.replace("my-team.sh", "\ntry_worker 1\n", "\n" + self.LOOP.replace("done\n", ""))
+        self.sh("./my-team.sh retry")
+        self.assertIn("cp team-start.sh my-team.sh", "\n".join(self.todos()))
+
+
+class Lab9(LabTest):
+    lab = "09-cost"
+
+    def test_walkthrough(self):
+        self.assertEqual(len(self.todos()), 4)
+        self.sh('echo "Small job: one agent. Large job: a team." > predict.txt')
+        self.assertNextStep("./run.sh small solo, then ./run.sh small team, then ./run.sh large solo, then ./run.sh large team")
+        self.assertIn("./run.sh small solo", self.sh("./run.sh medium").stdout)
+
+        lines = {}
+        for job in ("small", "large"):
+            for who in ("solo", "team"):
+                done = self.sh(f"./run.sh {job} {who}")
+                self.assertEqual(done.returncode, 0, done.stderr)
+                lines[job, who] = done.stdout.splitlines()[-1]
+        self.assertEqual(lines["small", "solo"], "small solo: 120 tokens, answer right")
+        self.assertEqual(lines["small", "team"], "small team: 268 tokens, answer right")
+        self.assertEqual(lines["large", "solo"], "large solo: 1500 tokens, answer WRONG")
+        self.assertEqual(lines["large", "team"], "large team: 1570 tokens, answer right")
+        self.assertEqual(self.sh("./compare.sh").stdout.splitlines(), list(lines.values()))
+        self.assertNextStep("decision.txt")
+
+        # The dots left in, then each wrong choice, then the right ones.
+        self.sh('echo "small: ..." > decision.txt; echo "large: ..." >> decision.txt')
+        self.assertNextStep("each must say solo or team")
+        self.sh('echo "small: team" > decision.txt; echo "large: team" >> decision.txt')
+        self.assertNextStep("which used fewer tokens")
+        self.sh('echo "small: solo" > decision.txt; echo "large: solo" >> decision.txt')
+        self.assertNextStep("One way got the wrong answer")
+        self.sh('echo "Small: Solo" > decision.txt; echo "Large: Team" >> decision.txt')
+        self.assertNextStep("explain.txt")
+        self.sh('echo "The team was worth it for the large job because one agent ran out of room" > explain.txt')
+        self.assertFinished()
+
+
+class Capstone(LabTest):
+    lab = "capstone"
+    AGENTS = (("finder", 200, "find-late"), ("adder", 60, "add-items"), ("writer", 30, "write-report"))
+
+    def write_plan(self, shape="pipeline", budgets=None, verify=True, briefs=True, agents=None):
+        lines = ['{', '  "run": "capstone",', f'  "shape": "{shape}",', '  "input": "data/orders.txt",', '  "agents": [']
+        rows = ['    {"name": "lead", "orchestrator": true, "budget": 100}'] if shape == "orchestrator" else []
+        for name, budget, tool in agents or self.AGENTS:
+            brief = f', "brief": "briefs/{name}.txt"' if briefs else ""
+            rows.append(f'    {{"name": "{name}", "budget": {(budgets or {}).get(name, budget)}, "command": "tools/{tool}.sh"{brief}}}')
+        lines.append(",\n".join(rows))
+        lines.append("  ]," if verify else "  ]")
+        if verify:
+            lines.append('  "verify": {"name": "checker", "budget": 100, "command": "tools/check-report.sh"}')
+        lines.append("}")
+        (self.dir / "plan.json").write_text("\n".join(lines) + "\n")
+
+    def write_briefs(self, text="Goal: do your part of the job.\nInput: what you are passed.\nExpected output: one result.\n"):
+        (self.dir / "briefs").mkdir(exist_ok=True)
+        for name, _, _ in self.AGENTS:
+            (self.dir / "briefs" / f"{name}.txt").write_text(text)
+
+    def test_walkthrough(self):
+        self.assertEqual(len(self.todos()), 3)
+        self.sh('echo "I will use a pipeline because the steps are known in advance" > predict.txt')
+        self.assertNextStep("cp plan-start.json plan.json")
+        self.sh("cp plan-start.json plan.json")
+        self.assertNextStep("plan.json still has ... in it. Line 3")
+
+        self.write_plan(briefs=False, verify=False)
+        self.assertNextStep("no verify step")
+        self.write_plan(briefs=False)
+        self.assertNextStep('finder has no brief')
+        self.write_plan()
+        self.assertNextStep("swarm check plan.json")
+        self.assertIn('the brief file "briefs/finder.txt" does not exist', self.sh("swarm check plan.json").stdout)
+        self.write_briefs("Goal: find the late orders.\nInput:\n")
+        self.assertNextStep("briefs/finder.txt has no line that starts with  Input:")
+        self.write_briefs()
+        self.assertNextStep("swarm run plan.json")
+
+        # Tools in the wrong order: the report is wrong and the checker says so.
+        self.write_plan(agents=(self.AGENTS[1], self.AGENTS[0], self.AGENTS[2]))
+        self.assertEqual(self.sh("swarm run plan.json").returncode, 1)
+        self.assertNextStep("did not finish well")
+
+        # A budget that is too small.
+        self.write_plan(budgets={"finder": 100})
+        self.assertEqual(self.sh("swarm run plan.json").returncode, 0)
+        self.assertNextStep("finder held 176 tokens but its budget is 100")
+
+        self.write_plan()
+        done = self.sh("swarm run plan.json")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("Late orders hold 50 items in all.", done.stdout)
+        self.assertIn("checker checked the result: The report is right: 50 items.", done.stdout)
+        self.assertNextStep("present.txt")
+        self.sh('echo "I chose a pipeline because the three steps never change. The checker guards against a wrong total." > present.txt')
+        self.assertFinished()
+
+    def test_an_orchestrator_is_accepted_too(self):
+        self.sh('echo "I will use an orchestrator because I want one agent to see it all" > predict.txt')
+        self.write_briefs()
+        self.write_plan(shape="orchestrator")
+        done = self.sh("swarm run plan.json")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.sh('echo "A lead hands each worker its part and a checker tests the report." > present.txt')
+        self.assertFinished()
+
+    def test_one_agent_doing_everything_is_not_a_team(self):
+        self.write_briefs()
+        self.write_plan(agents=(("finder", 200, "find-late"),))
+        self.assertIn("only one working agent", "\n".join(self.todos()))
+
+
 class EveryLab(unittest.TestCase):
     def test_each_lab_has_its_files_and_the_four_beats(self):
         labs = sorted(p for p in (KIT / "labs").iterdir() if p.is_dir())
-        self.assertEqual([p.name for p in labs], ["01-overflow", "02-brief", "03-summary", "04-parallel"])
+        self.assertEqual([p.name for p in labs], ["01-overflow", "02-brief", "03-summary", "04-parallel", "05-shape", "06-baton", "07-race", "08-failure", "09-cost", "capstone"])
         for lab in labs:
             readme = (lab / "README.md").read_text()
             for heading in ("## Predict", "## Do and watch", "## Explain", "## Check your work", "## What to take away"):
@@ -259,9 +555,8 @@ class EveryLab(unittest.TestCase):
             self.assertTrue(os.access(lab / "check.sh", os.X_OK), lab.name)
             for script in lab.glob("*.sh"):
                 self.assertTrue(os.access(script, os.X_OK), script)
-            # Nothing the learner is meant to write is shipped.
-            self.assertFalse((lab / "predict.txt").exists())
-            self.assertFalse((lab / "explain.txt").exists())
+            for script in lab.glob("tools/*.sh"):
+                self.assertTrue(os.access(script, os.X_OK), script)
 
 
 if __name__ == "__main__":

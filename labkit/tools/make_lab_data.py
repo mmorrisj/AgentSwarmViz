@@ -49,11 +49,74 @@ Keys.
 """
 
 
+# Lab 5: one server log of 120 lines. 21 of them report an error, of four kinds.
+# Lines are placed by rule, so the file is the same every time.
+KINDS = (("timeout", 9), ("disk full", 6), ("login failed", 4), ("bad address", 2))
+INFO = ("request served", "page loaded", "user signed in", "file saved")
+
+
+def server_log() -> str:
+    errors = [kind for kind, count in KINDS for _ in range(count)]
+    # Spread the errors through the file, mixing the kinds.
+    order = [errors[(i * 8) % len(errors)] for i in range(len(errors))]
+    assert sorted(order) == sorted(errors)
+    lines = []
+    for i in range(120):
+        clock = f"{10 + i // 60}:{i % 60:02d}"
+        if i % 6 == 4 or i == 119:
+            lines.append(f"{clock} ERROR {order.pop()}")
+        else:
+            lines.append(f"{clock} INFO {INFO[i % len(INFO)]}")
+    assert not order
+    return "\n".join(lines) + "\n"
+
+
+# Lab 8: fifteen amounts for a worker to add up. The total is 1200.
+AMOUNTS = (120, 45, 80, 15, 200, 60, 95, 30, 110, 75, 50, 140, 25, 90, 65)
+
+# Lab 9: one small log for the small job. The large job is five logs like lab 1's.
+SMALL_ERRORS = (4, 11)
+
+
+def small_log() -> str:
+    lines = []
+    for i in range(1, 21):
+        folder = FOLDERS[i % len(FOLDERS)]
+        lines.append(f"7:{i:02d} ERROR backup of {folder} failed" if i in SMALL_ERRORS else f"7:{i:02d} INFO backup of {folder} finished")
+    return "\n".join(lines) + "\n"
+
+
+# Capstone: forty orders. The job is the total number of items in the late orders.
+ITEMS = ("chairs", "desks", "lamps", "shelves", "screens")
+LATE = {3: 4, 7: 12, 12: 6, 18: 2, 21: 9, 26: 5, 33: 8, 38: 4}
+
+
+def orders() -> str:
+    lines = []
+    for i in range(1, 41):
+        item = ITEMS[i % len(ITEMS)]
+        if i in LATE:
+            lines.append(f"order-{i:02d} {item} {LATE[i]} late")
+        else:
+            lines.append(f"order-{i:02d} {item} {(i * 7) % 11 + 1} {'sent' if i % 3 else 'packed'}")
+    return "\n".join(lines) + "\n"
+
+
 def main() -> None:
     for number in ERRORS:
         (LABS / "01-overflow" / "data" / f"log-{number}.txt").write_text(log(number))
     (LABS / "02-brief" / "data" / "meeting-notes.txt").write_text(MEETING)
     (LABS / "02-brief" / "data" / "draft-notes.txt").write_text(DRAFT)
+    for lab in ("05-shape", "08-failure", "09-cost", "capstone"):
+        (LABS / lab / "data").mkdir(parents=True, exist_ok=True)
+    (LABS / "05-shape" / "data" / "server-log.txt").write_text(server_log())
+    assert sum(AMOUNTS) == 1200
+    (LABS / "08-failure" / "data" / "amounts.txt").write_text("".join(f"{n}\n" for n in AMOUNTS))
+    (LABS / "09-cost" / "data" / "small.txt").write_text(small_log())
+    for number in ERRORS:
+        (LABS / "09-cost" / "data" / f"big-{number}.txt").write_text(log(number))
+    assert sum(LATE.values()) == 50
+    (LABS / "capstone" / "data" / "orders.txt").write_text(orders())
 
 
 if __name__ == "__main__":

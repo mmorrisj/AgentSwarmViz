@@ -77,6 +77,12 @@ the lab. Every lab has its own folder with a `README.md` to follow, and a
 | 2. Write the brief | `~/swarm-labkit/labs/02-brief` | Lesson 2: The brief |
 | 3. Return the summary | `~/swarm-labkit/labs/03-summary` | Lesson 3: Context isolation |
 | 4. Serial versus parallel | `~/swarm-labkit/labs/04-parallel` | Lesson 4: Fan-out and fan-in |
+| 5. Rewire the shape | `~/swarm-labkit/labs/05-shape` | Lesson 5: Pipeline or orchestrator |
+| 6. Pass the baton | `~/swarm-labkit/labs/06-baton` | Lesson 6: Peer swarms and handoffs |
+| 7. The race | `~/swarm-labkit/labs/07-race` | Lesson 7: Shared memory |
+| 8. Break it, then fix it | `~/swarm-labkit/labs/08-failure` | Lesson 8: Failure and verification |
+| 9. Count the cost | `~/swarm-labkit/labs/09-cost` | Lesson 9: Cost, and when not to |
+| Capstone: Design a swarm | `~/swarm-labkit/labs/capstone` | All nine lessons |
 
 To start a lab, go to its folder and read its README:
 
@@ -92,7 +98,8 @@ In `less`, the arrow keys scroll and `q` leaves.
 
 The lab scripts pause for a second between steps so you can follow along in
 the viewer. Unpacking the lab kit again puts the lab files back as they were,
-but keeps your `predict.txt` and `explain.txt` answers.
+but keeps the files you made yourself, such as your `predict.txt` and
+`explain.txt` answers.
 
 ## Seeing the viewer from another computer
 
@@ -160,9 +167,18 @@ The lab scripts call these for you. You can also type them yourself.
 | `swarm status worker-1 working` | `worker-1` is `working`, `waiting` or `idle`. (`swarm show` also says `done` or `error` once an agent has finished.) |
 | `swarm result worker-1 out.txt` | `worker-1` sends the text in `out.txt` back to its parent. |
 | `swarm finish worker-1` | `worker-1` is done. Add `--failed` if it stopped with an error. |
+| `swarm message peer-1 peer-2 note.txt` | `peer-1` sends `peer-2` a message: the text in `note.txt`. Neither has to be the other's parent. |
+| `swarm handoff peer-2 --from peer-1` | `peer-1` hands the *baton* to `peer-2`, which is now in charge. Leave out `--from` when the baton starts there. |
+| `swarm note worker-1 findings` | `worker-1` writes the note called `findings` to *shared memory*, a notebook the whole team can use. |
+| `swarm recall lead findings notes.txt` | `lead` reads the note called `findings` from shared memory. The file holds the note's text, so its words can be counted. |
+| `swarm conflict worker-1 worker-2 findings` | Both workers wrote the note `findings` at the same moment, and their writes collided. |
+| `swarm tool worker-1 search` | `worker-1` uses a tool called `search`. |
+| `swarm fail worker-1` | `worker-1` fails. |
+| `swarm retry worker-1 1` | `worker-1` is asked to try again. The number counts the retries. |
 | `swarm runs` | Lists your runs. |
 | `swarm show` | Prints a table for a run: each agent, how many tokens it holds, its budget and its status. |
 | `swarm check plan.json` | Checks a plan file and explains any problems. |
+| `swarm run plan.json` | Runs a plan file: starts its agents and records what they do. |
 | `swarm serve` | Starts the viewer. |
 
 Where a command takes a file, a single dash `-` means "read from a pipe", for
@@ -177,24 +193,49 @@ Events go to the current run. To send them to a different run, set
 
 ## Plan files
 
-A *plan file* describes a team: who is on it, who started whom, how much each
-agent can hold, and which brief each one gets. It is written in JSON, a
-common way of writing lists and settings as plain text.
+A *plan file* describes a team: who is on it, how much each agent can hold,
+what each one does, and how results move between them. It is written in JSON,
+a common way of writing lists and settings as plain text.
 
 ```json
 {
-  "run": "sample",
+  "run": "my-run",
+  "shape": "pipeline",
+  "input": "data/log.txt",
   "agents": [
-    {"name": "lead", "orchestrator": true, "budget": 300},
-    {"name": "worker-1", "parent": "lead", "budget": 200, "brief": "briefs/worker-1.txt"}
-  ]
+    {"name": "finder", "budget": 600, "command": "grep ERROR", "brief": "briefs/finder.txt"},
+    {"name": "counter", "budget": 100, "command": "wc -l"}
+  ],
+  "verify": {"name": "checker", "budget": 100, "command": "grep -q '[0-9]'"}
 }
 ```
 
-Check a plan before you use it:
+| Part | What it means |
+|---|---|
+| `run` | The name of the run the plan makes. |
+| `shape` | `pipeline`: each agent passes its result straight to the next. `orchestrator`: the first agent is in charge, hands each worker its part and gets every result back. |
+| `input` | The file the first working agent reads. |
+| `name`, `budget` | What an agent is called, and how many words it can hold. |
+| `command` | What a working agent does: a shell command that reads what the agent is given and prints its result. |
+| `brief` | Optional. A file with the agent's brief. Its words count against the budget. |
+| `orchestrator` | `true` for the agent in charge. It has no command. |
+| `verify` | Optional. A separate agent that checks the final result. Its command ends with exit code 0 if the result passes. |
+
+File paths in a plan start from the folder the plan is in.
+
+Check a plan before you run it. Each problem it finds names the line and says
+how to fix it:
 
 ```bash
 swarm check plan.json
 ```
 
-Each problem it finds names the line and says how to fix it.
+Then run it. The final result is printed, and also saved in a `work` folder
+next to the plan:
+
+```bash
+swarm run plan.json
+```
+
+Labs 5 and the capstone use plan files. The sample has a smaller plan with no
+shape, which lists a team without running it.
