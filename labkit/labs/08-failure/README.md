@@ -16,14 +16,10 @@ then add a checker that catches what retries cannot.
 ## Before you start
 
 Start the viewer and watch your current run, as in lab 1. Then go to this
-lab's folder, and make your own copy of the team script to work on:
+lab's folder:
 
 ```bash
 cd ~/swarm-labkit/labs/08-failure
-```
-
-```bash
-cp team-start.sh my-team.sh
 ```
 
 ## Predict
@@ -38,7 +34,13 @@ cp team-start.sh my-team.sh
 
 ## Do and watch
 
-2. Every file has *permissions* that say who may do what with it. A script
+2. Make your own copy of the team script to work on:
+
+   ```bash
+   cp team-start.sh my-team.sh
+   ```
+
+   Every file has *permissions* that say who may do what with it. A script
    needs the *execute* permission before it can be run. Take that permission
    away from the worker (`-x` means "remove execute"):
 

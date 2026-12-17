@@ -23,6 +23,10 @@ weak_brief() {
       echo "$name has no brief. Write one, and add \"brief\": \"briefs/$name.txt\" to its line in plan.json."
       break
     fi
+    if has_dots "$brief"; then
+      echo "The brief $brief still has ... in it. Put your own words in place of the dots."
+      break
+    fi
     for part in "Goal" "Input" "Expected output"; do
       if ! grep -i -q "^ *$part *: *[^ ]" "$brief"; then
         echo "The brief $brief has no line that starts with  $part:  followed by some words."
@@ -48,6 +52,8 @@ elif [ "$(workers | wc -l)" -lt 2 ]; then
   todo "Your plan has only one working agent. This is a job for a team: split it between at least two agents, each with its own command."
 elif ! grep -q '"verify"' plan.json; then
   todo "Your plan has no verify step, so nobody checks the report. Add the \"verify\" line from plan-start.json and give it the checking tool as its command."
+elif ! sed -n '/"verify"/,$p' plan.json | grep -q 'check-report\.sh'; then
+  todo "The verify step in plan.json does not use the checking tool. Give it this command: \"command\": \"tools/check-report.sh\""
 elif [ -n "$(weak_brief)" ]; then
   todo "$(weak_brief) See step 6 in README.md."
 elif ! has_run "$run"; then

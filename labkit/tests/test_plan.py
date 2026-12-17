@@ -37,6 +37,11 @@ class PlanTest(unittest.TestCase):
     def problems(self, text):
         return self.check(text)[0]
 
+    def test_a_plan_that_ends_too_early_or_misspells_true_is_explained(self):
+        cut = GOOD.rstrip()[:-1]
+        self.assertRegex(self.problems(cut)[0], r"^Line 11: the plan ends too early, so a closing bracket is missing\.")
+        self.assertIn("true and false are written in small letters", self.problems(GOOD.replace("true", "True"))[0])
+
     def test_a_good_plan_has_no_problems(self):
         problems, summary = self.check(GOOD)
         self.assertEqual(problems, [])

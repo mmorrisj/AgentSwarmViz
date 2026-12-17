@@ -140,7 +140,10 @@ cd ~/swarm-labkit/labs/capstone
    swarm show
    ```
 
-   If an agent is over its budget, change the plan and run it again.
+   If an agent is over its budget, `swarm run` says so at the end. These
+   tools are scripts, so they still give the right answer. A real agent that
+   is over its budget loses part of what it was given, as in lab 1. Change
+   the plan and run it again until every agent fits.
 
 ## Explain
 

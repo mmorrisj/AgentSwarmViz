@@ -150,6 +150,9 @@ def execute(path: Path, say=print) -> int:
         out.write_text(result)
         say(f"\nThe final result, also saved in work/{run}.txt:\n")
         say(result.rstrip("\n"))
+    for agent in runs.summarise(run)["agents"]:
+        if agent["held"] > agent["budget"]:
+            say(f"\n{agent['name']} was given {agent['held']} words but its budget is {agent['budget']}. A real agent would have lost the oldest {agent['held'] - agent['budget']} of them.")
     if not passed:
         say("\nThe run did not finish well. Read the lines above to see which agent had the problem.")
     return 0 if passed else 1

@@ -137,6 +137,10 @@ class ShapeRulesTest(PlanFolder):
         self.assertProblem("has no command", agents=[{"name": "w", "budget": 5}])
         self.assertProblem("must be a shell command", agents=[{"name": "w", "budget": 5, "command": ""}])
         self.assertProblem('the input file "nope.txt" does not exist', input="nope.txt")
+        self.assertProblem('starts with "grpe", which is not a command this machine has', agents=[{"name": "w", "budget": 5, "command": "grpe ERROR | wc -l"}])
+        self.assertProblem('starts with "tools/x.sh", but there is no such file', agents=[{"name": "w", "budget": 5, "command": "tools/x.sh"}])
+        (self.folder / "tool.sh").write_text("cat\n")
+        self.assertProblem('"./tool.sh" exists but may not be run', agents=[{"name": "w", "budget": 5, "command": "./tool.sh"}])
 
     def test_a_shape_needs_an_input_and_a_run_name(self):
         plan = json.loads(self.plan().read_text())

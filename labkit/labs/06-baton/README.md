@@ -8,8 +8,8 @@ equals. Because nobody is in charge all the way through, the peers pass a
 work. Passing it on is called a *handoff*.
 
 Here three peers share a job of six steps and take turns. The baton is a
-file. You will run them with the rule, then break the rule so that two peers
-hold a baton at once, and see what happens to the job.
+file. You will run them with the rule, then break the rule so that more than one
+peer holds a baton at once, and see what happens to the job.
 
 **You will practise:** checking whether a file exists, and `mv` and `cp`.
 
@@ -76,8 +76,9 @@ cd ~/swarm-labkit/labs/06-baton
    nano peer-broken.sh
    ```
 
-   Near the end, find the line that starts with `mv`. Change the word `mv` to
-   `cp` and nothing else. `cp` *copies* a file, so the next peer gets a baton
+   Near the end, find the line that begins with the word `mv`. It is the
+   line under the comment about `mv`, not the comment itself. Change the word
+   `mv` to `cp` and nothing else. `cp` *copies* a file, so the next peer gets a baton
    and this peer keeps one too. The line should now read:
 
    ```bash
@@ -99,7 +100,7 @@ cd ~/swarm-labkit/labs/06-baton
 8. Read what the script printed, and compare it with step 4. Which steps were
    done twice, and which were never done?
 
-9. Count the batons that are left:
+9. Count the batons that are left. Every copy made one more:
 
    ```bash
    ls work/baton
@@ -123,6 +124,6 @@ cd ~/swarm-labkit/labs/06-baton
 ## What to take away
 
 The baton only works if there is exactly one. Moving it keeps that true, and
-copying it does not. With two batons, two peers each did "the next step"
+copying it does not. With more than one baton, two peers each did "the next step"
 without knowing about the other, so some steps were done twice and others
 were never done, and no error told anyone.

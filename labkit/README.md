@@ -176,9 +176,9 @@ The lab scripts call these for you. You can also type them yourself.
 | `swarm fail worker-1` | `worker-1` fails. |
 | `swarm retry worker-1 1` | `worker-1` is asked to try again. The number counts the retries. |
 | `swarm runs` | Lists your runs. |
-| `swarm show` | Prints a table for a run: each agent, how many tokens it holds, its budget and its status. |
+| `swarm show` | Prints a table for the current run: each agent, how many tokens it holds, its budget and its status. Add a run's name, as in `swarm show my-run`, to see a different run. |
 | `swarm check plan.json` | Checks a plan file and explains any problems. |
-| `swarm run plan.json` | Runs a plan file: starts its agents and records what they do. |
+| `swarm run plan.json` | Runs a plan file: starts its agents and records what they do. If a run with the plan's name already exists, it is started again from nothing. |
 | `swarm serve` | Starts the viewer. |
 
 Where a command takes a file, a single dash `-` means "read from a pipe", for
@@ -215,16 +215,20 @@ a common way of writing lists and settings as plain text.
 | `run` | The name of the run the plan makes. |
 | `shape` | `pipeline`: each agent passes its result straight to the next. `orchestrator`: the first agent is in charge, hands each worker its part and gets every result back. |
 | `input` | The file the first working agent reads. |
-| `name`, `budget` | What an agent is called, and how many words it can hold. |
+| `name`, `budget` | What an agent is called, and how many words it can hold. If it is given more, `swarm run` and `swarm show` say that it is over budget. |
 | `command` | What a working agent does: a shell command that reads what the agent is given and prints its result. |
-| `brief` | Optional. A file with the agent's brief. Its words count against the budget. |
+| `brief` | Optional. A file with the agent's brief. Its words count against the budget. A worker with no brief file gets a standard one of 11 words from its orchestrator. |
 | `orchestrator` | `true` for the agent in charge. It has no command. |
-| `verify` | Optional. A separate agent that checks the final result. Its command ends with exit code 0 if the result passes. |
+| `verify` | Optional. A separate agent that checks the final result. Its command must end with *exit code* 0 if the result passes, and any other number if it does not. (An exit code is the number every command leaves behind to say how it went. Lab 8 explains it.) |
+| `parent` | Only in plans with no shape, such as the sample's: the agent that started this one. |
 
 File paths in a plan start from the folder the plan is in.
 
-Check a plan before you run it. Each problem it finds names the line and says
-how to fix it:
+Check a plan before you run it. It looks for mistakes in how the plan is
+written, such as a missing comma, a name used twice or a command that does
+not exist. Each problem it finds names the line and says how to fix it. It
+cannot tell whether the agents are in a sensible order: running the plan
+shows that.
 
 ```bash
 swarm check plan.json

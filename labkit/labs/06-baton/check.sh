@@ -21,6 +21,8 @@ if [ ! -f peer-broken.sh ]; then
   todo "There is no peer-broken.sh yet. Make it with: cp peer.sh peer-broken.sh   Then change mv to cp in it (step 6 in README.md)."
 elif grep -q '^ *mv "work/baton' peer-broken.sh; then
   todo "peer-broken.sh still moves the baton with mv, so it still follows the rule. Open it, change the word mv near the end to cp, then run: ./run.sh broken"
+elif has_run lab6-broken && [ "$(agent_fact lab6-broken peer-1 status)" = "error" ]; then
+  todo "The last broken run stopped with an error, so there is a slip in peer-broken.sh. Start again from a fresh copy: cp peer.sh peer-broken.sh   Then change only the word mv to cp (step 6 in README.md) and run: ./run.sh broken"
 elif ! has_run lab6-broken || [ ! -f work/steps-broken.txt ]; then
   todo "The peers have not run with the rule broken yet. Run: ./run.sh broken"
 elif [ "$(steps_done broken)" -eq 6 ]; then

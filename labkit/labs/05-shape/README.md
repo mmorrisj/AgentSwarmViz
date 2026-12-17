@@ -153,6 +153,10 @@ cd ~/swarm-labkit/labs/05-shape
    In the viewer the lead is in the middle. Each worker gets its part from
    the lead, and every result goes back to the lead.
 
+   The lead sends every worker a short brief of 11 words. For the counter and
+   the reporter it adds the result so far, because they have no other way to
+   get it. That is why the workers hold a little more than in the pipeline.
+
 10. See how much each agent held this time:
 
     ```bash

@@ -305,7 +305,7 @@ class Lab5(LabTest):
         self.replace("pipeline.json", '"shape": "pipeline"', '"shape": "orchestrator"')
         self.replace("pipeline.json", '"agents": [\n', '"agents": [\n' + self.LEAD)
         self.sh("swarm run pipeline.json")
-        self.assertIn("pipeline.json may have been changed", "\n".join(self.todos()))
+        self.assertIn("no longer the pipeline of three agents", "\n".join(self.todos()))
 
 
 class Lab6(LabTest):
@@ -330,6 +330,13 @@ class Lab6(LabTest):
         # An unchanged copy still follows the rule.
         self.sh("cp peer.sh peer-broken.sh")
         self.assertNextStep("still moves the baton with mv")
+        # A slip while editing: too much of the line is deleted. The run must stop, not hang.
+        self.replace("peer-broken.sh", '  mv "work/baton/$name" "work/baton/$next"', '  cp "work/baton/$name"')
+        slip = self.sh("timeout 30 ./run.sh broken")
+        self.assertEqual(slip.returncode, 1, slip.stdout + slip.stderr)
+        self.assertIn("A peer stopped with an error", slip.stdout)
+        self.assertNextStep("cp peer.sh peer-broken.sh")
+        self.sh("cp peer.sh peer-broken.sh")
         self.replace("peer-broken.sh", '  mv "work/baton', '  cp "work/baton')
         self.assertNextStep("./run.sh broken")
 
@@ -363,7 +370,7 @@ class Lab7(LabTest):
         self.assertNextStep("does not use flock yet")
         # A slip: the lock file's folder is misspelt, so flock cannot make it.
         self.replace("writer-locked.sh", "  ./write-line.sh", "  flock wrok/notes.lock ./write-line.sh")
-        self.sh("./run.sh locked")
+        self.assertIn("The workers wrote nothing at all", self.sh("./run.sh locked").stdout)
         self.assertNextStep("only 0 of the 10 lines came out whole")
         self.sh("cp writer.sh writer-locked.sh")
         self.replace("writer-locked.sh", "  ./write-line.sh", "  flock work/notes.lock ./write-line.sh")
@@ -384,6 +391,7 @@ class Lab8(LabTest):
     def test_walkthrough(self):
         self.assertEqual(len(self.todos()), 7)
         self.sh('echo "I think that it may still be wrong" > predict.txt')
+        self.assertNextStep("cp team-start.sh my-team.sh")
         self.sh("cp team-start.sh my-team.sh")
         self.assertNextStep("chmod -x worker.sh")
 
@@ -396,8 +404,10 @@ class Lab8(LabTest):
         self.assertIn("Try 1: worker.sh stopped with exit code 126.", denied.stdout)
         self.assertEqual(self.sh("./worker.sh worker 1; echo $?").stdout.strip(), "126")
         self.assertNextStep("chmod +x worker.sh")
+        # Forgetting to give the permission back is noticed, even though one try did fail.
+        self.sh("./my-team.sh once")
         self.sh("chmod +x worker.sh")
-        self.assertNextStep("./my-team.sh once")
+        self.assertNextStep("still was not allowed to run")
 
         once = self.sh("./my-team.sh once")
         self.assertIn("Try 1: worker.sh stopped with exit code 1.", once.stdout)
@@ -407,7 +417,11 @@ class Lab8(LabTest):
         # Running it again before adding the loop is noticed.
         self.sh("./my-team.sh retry")
         self.assertNextStep("still had only one try")
-        self.replace("my-team.sh", "\ntry_worker 1\n", "\n" + self.LOOP)
+        # The loop is typed with the 1 left in.
+        self.replace("my-team.sh", "\ntry_worker 1\n", "\n" + self.LOOP.replace('"$try"', "1"))
+        self.sh("./my-team.sh retry")
+        self.assertNextStep("every try was called try 1")
+        self.replace("my-team.sh", "try_worker 1 && break", 'try_worker "$try" && break')
         retry = self.sh("./my-team.sh retry")
         self.assertIn("Try 3: worker.sh finished with exit code 0 and sent back 830.", retry.stdout)
         self.assertIn("The team's answer: 830", retry.stdout)
@@ -431,7 +445,7 @@ class Lab8(LabTest):
         # "done" is forgotten, so bash cannot read the script at all.
         self.replace("my-team.sh", "\ntry_worker 1\n", "\n" + self.LOOP.replace("done\n", ""))
         self.sh("./my-team.sh retry")
-        self.assertIn("cp team-start.sh my-team.sh", "\n".join(self.todos()))
+        self.assertIn("a last line that says only: done", "\n".join(self.todos()))
 
 
 class Lab9(LabTest):
@@ -498,6 +512,14 @@ class Capstone(LabTest):
         self.sh("cp plan-start.json plan.json")
         self.assertNextStep("plan.json still has ... in it. Line 3")
 
+        # The tool's folder is left off, and the verify command is left as dots: swarm check says so.
+        text = (self.dir / "plan-start.json").read_text().replace('"shape": "..."', '"shape": "pipeline"').replace('"name": "..."', '"name": "finder"')
+        (self.dir / "plan.json").write_text(text.replace('"command": "...", "brief": "briefs/....txt"', '"command": "find-late.sh"'))
+        found = self.sh("swarm check plan.json").stdout
+        self.assertIn('Line 6: the command of "finder" starts with "find-late.sh", which is not a command this machine has.', found)
+        self.assertIn('write "tools/find-late.sh"', found)
+        self.assertIn('Line 8: the command of the verify step starts with "..."', found)
+
         self.write_plan(briefs=False, verify=False)
         self.assertNextStep("no verify step")
         self.write_plan(briefs=False)
@@ -507,6 +529,8 @@ class Capstone(LabTest):
         self.assertIn('the brief file "briefs/finder.txt" does not exist', self.sh("swarm check plan.json").stdout)
         self.write_briefs("Goal: find the late orders.\nInput:\n")
         self.assertNextStep("briefs/finder.txt has no line that starts with  Input:")
+        self.write_briefs("Goal: ...\nInput: ...\nExpected output: ...\n")
+        self.assertNextStep("briefs/finder.txt still has ... in it")
         self.write_briefs()
         self.assertNextStep("swarm run plan.json")
 
@@ -517,7 +541,9 @@ class Capstone(LabTest):
 
         # A budget that is too small.
         self.write_plan(budgets={"finder": 100})
-        self.assertEqual(self.sh("swarm run plan.json").returncode, 0)
+        small = self.sh("swarm run plan.json")
+        self.assertEqual(small.returncode, 0)
+        self.assertIn("finder was given 176 words but its budget is 100. A real agent would have lost the oldest 76 of them.", small.stdout)
         self.assertNextStep("finder held 176 tokens but its budget is 100")
 
         self.write_plan()

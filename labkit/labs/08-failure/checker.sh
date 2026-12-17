@@ -6,7 +6,7 @@
 # It adds the amounts up itself, a different way, and compares. It stops with
 # exit code 0 if the answer is right and exit code 1 if it is not.
 set -uo pipefail
-name="$1"
+name="${1:-checker}"
 
 # The checker joins the team the first time it is needed.
 swarm spawn "$name" --parent lead 2> /dev/null || true

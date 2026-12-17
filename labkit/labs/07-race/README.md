@@ -51,11 +51,13 @@ cd ~/swarm-labkit/labs/07-race
    ```
 
    In the viewer, the disc below the team is shared memory. Each write drops
-   onto it. Near the end the two workers' writes collide.
+   onto it. When both workers have finished, the picture shows that their
+   writes collided.
 
 4. Read the notes file the script printed. Find a line where one worker's
    words landed in the middle of the other's. Compare the number of whole
-   lines with your prediction.
+   lines with your prediction. The number can change from run to run, because
+   it depends on exactly when each worker writes.
 
 5. Now fix it. Make a copy of the worker script and open the copy in your
    text editor:
@@ -68,8 +70,8 @@ cd ~/swarm-labkit/labs/07-race
    nano writer-locked.sh
    ```
 
-6. Find the line that starts with `./write-line.sh`. Put `flock
-   work/notes.lock` and a space in front of it, so that it reads:
+6. Find the line that starts with `./write-line.sh`. Put the lock in front
+   of it, on the same line, so that it reads:
 
    ```bash
    flock work/notes.lock ./write-line.sh "$name" "$number"

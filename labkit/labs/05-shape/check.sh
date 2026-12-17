@@ -12,7 +12,7 @@ done_in() { swarm show "$1" --plain | awk -F'\t' '$1 == "agent" && $6 == "done"'
 if ! has_run lab5-pipeline; then
   todo "The pipeline has not been run yet. Run: swarm run pipeline.json"
 elif [ "$(done_in lab5-pipeline)" -ne 3 ] || [ -n "$(agent_fact lab5-pipeline lead status)" ]; then
-  todo "The run lab5-pipeline is not the pipeline of three agents this lab starts with, so pipeline.json may have been changed. Put it back by unpacking the lab kit again (see ~/swarm-labkit/README.md), then run: swarm run pipeline.json"
+  todo "The run lab5-pipeline is no longer the pipeline of three agents. That happens if orchestrator.json is run while its run name is still lab5-pipeline. Make the pipeline run again with: swarm run pipeline.json   If that does not help, pipeline.json itself was changed: put it back by unpacking the lab kit again (see ~/swarm-labkit/README.md)."
 else
   ok "You ran the job as a pipeline. The reporter held $(agent_fact lab5-pipeline reporter held) tokens."
 fi

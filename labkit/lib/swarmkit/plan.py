@@ -28,8 +28,11 @@ Each problem names the line it is on and how to fix it.
 """
 
 import difflib
+import os
 import json
 import re
+import shlex
+import shutil
 from pathlib import Path
 from typing import Any, List, Optional, Tuple
 
@@ -94,7 +97,7 @@ SYNTAX_HELP = (
     ("Expecting property name", "a name in double quotes was expected here, which usually means there is an extra comma just before it", 'remove the extra comma, or put the name in double quotes like "name"'),
     ("trailing comma", "there is an extra comma just before this point", "remove the extra comma"),
     ("Expecting ':' delimiter", "a colon is missing between a name and its value", 'write it like "name": "value"'),
-    ("Expecting value", "a value is missing here, or there is an extra comma just before it", "add the value, or remove the extra comma"),
+    ("Expecting value", "a value is missing or misspelt here, or there is an extra comma just before it", "add the value, or remove the extra comma. The words true and false are written in small letters without quotes"),
     ("Unterminated string", "a piece of text starts with a double quote but never ends", 'add the closing double quote "'),
     ("Invalid control character", "a piece of text runs over the end of the line", 'close it with a double quote " on the same line'),
     ("Extra data", "there is extra text after the plan has ended", "remove everything after the final closing bracket"),
@@ -103,6 +106,9 @@ SYNTAX_HELP = (
 
 
 def _syntax_problem(error: json.JSONDecodeError) -> str:
+    if error.pos >= len(error.doc.rstrip()) and "Unterminated" not in error.msg:
+        last = error.doc.rstrip().count("\n") + 1
+        return f"Line {last}: the plan ends too early, so a closing bracket is missing. Fix: make sure every {{ has its }} and every [ has its ], and that the last line is a }} by itself."
     for marker, what, fix in SYNTAX_HELP:
         if marker in error.msg:
             return f"Line {error.lineno}: {what}. Fix: {fix}."
@@ -134,13 +140,27 @@ def _unknown_keys(node: Node, allowed: Tuple[str, ...], where: str) -> List[str]
     return problems
 
 
-def _check_command(node: Node, label: str) -> List[str]:
+def _check_command(node: Node, label: str, folder: Path) -> List[str]:
     """The "command" of an agent or of the verify step, if it has one."""
     if "command" not in node.value:
         return []
     command = node.value["command"].value
+    line = node.keys["command"]
     if not isinstance(command, str) or not command.strip():
-        return [f'Line {node.keys["command"]}: the command of {label} must be a shell command in double quotes. Fix: write it like "command": "grep ERROR".']
+        return [f'Line {line}: the command of {label} must be a shell command in double quotes. Fix: write it like "command": "grep ERROR".']
+    try:
+        first = shlex.split(command)[0]
+    except (ValueError, IndexError):
+        return []  # Quoting that only the shell can judge. Running the plan will tell.
+    if "/" in first:
+        target = folder / first
+        if not target.is_file():
+            return [f'Line {line}: the command of {label} starts with "{first}", but there is no such file. Fix: correct the path. Paths start from the folder the plan is in.']
+        if not os.access(str(target), os.X_OK):
+            return [f'Line {line}: the file "{first}" exists but may not be run. Fix: give it permission with: chmod +x {first}']
+    elif shutil.which(first) is None:
+        local = f' There is a file called "{first}" in the tools folder: write "tools/{first}".' if (folder / "tools" / first).is_file() else ""
+        return [f'Line {line}: the command of {label} starts with "{first}", which is not a command this machine has. Fix: check the spelling.{local}']
     return []
 
 
@@ -182,7 +202,7 @@ def _check_shape(agents: List[Node], shape: str) -> List[str]:
     return problems
 
 
-def _check_verify(node: Node, seen: dict) -> List[str]:
+def _check_verify(node: Node, seen: dict, folder: Path) -> List[str]:
     if not isinstance(node.value, dict):
         return [f'Line {node.line}: "verify" is {_kind(node.value)}, but it must be a group in curly brackets. Fix: write it like "verify": {{"name": "checker", "budget": 200, "command": "./check.sh"}}.']
     problems = _unknown_keys(node, VERIFY_KEYS, "the verify step")
@@ -201,7 +221,7 @@ def _check_verify(node: Node, seen: dict) -> List[str]:
         problems.append(f'Line {node.keys["budget"]}: the budget of the verify step is {json.dumps(budget)}, but it must be a whole number above 0 without quotes. Fix: write it like "budget": 200.')
     if "command" not in fields:
         problems.append(f'Line {node.line}: the verify step has no command. Fix: add "command": "..." with the shell command that checks the result.')
-    problems.extend(_check_command(node, "the verify step"))
+    problems.extend(_check_command(node, "the verify step", folder))
     return problems
 
 
@@ -254,7 +274,7 @@ def _check_agent(node: Node, index: int, seen: dict, folder: Path) -> List[str]:
             if words > budget:
                 problems.append(f'Line {line_of("brief")}: the brief "{brief}" has {words} words, which is more than the budget of {budget} for {label}. Fix: shorten the brief, or raise the budget.')
 
-    problems.extend(_check_command(node, label))
+    problems.extend(_check_command(node, label, folder))
 
     if name is not None and name not in seen:
         seen[name] = node.line
@@ -317,7 +337,7 @@ def check_plan(path: Path) -> Tuple[List[str], str]:
     if shape is not None:
         problems.extend(_check_shape(agents.value, shape))
     if "verify" in root.value:
-        problems.extend(_check_verify(root.value["verify"], seen))
+        problems.extend(_check_verify(root.value["verify"], seen, path.parent))
 
     total = len(agents.value)
     if shape is not None:

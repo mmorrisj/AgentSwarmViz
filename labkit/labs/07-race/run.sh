@@ -57,6 +57,9 @@ echo
 cat work/notes.txt
 echo
 echo "Whole lines: $whole of 10"
-if [ "$whole" -lt 10 ]; then
+if [ ! -s work/notes.txt ]; then
+  echo "The workers wrote nothing at all, so they stopped with an error. Read the error above."
+  echo "It is most likely a slip in $script."
+elif [ "$whole" -lt 10 ]; then
   echo "The two workers wrote at the same moment and their lines got mixed up."
 fi

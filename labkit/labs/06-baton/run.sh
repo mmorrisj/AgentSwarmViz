@@ -28,22 +28,38 @@ for peer in peer-1 peer-2 peer-3; do
 done
 
 # Each peer hands the baton to the next, and the last hands it back to the first.
-bash "$script" peer-1 peer-2 &
-bash "$script" peer-2 peer-3 &
-bash "$script" peer-3 peer-1 &
+pids=()
+bash "$script" peer-1 peer-2 & pids+=("$!")
+bash "$script" peer-2 peer-3 & pids+=("$!")
+bash "$script" peer-3 peer-1 & pids+=("$!")
 
 # Give the baton to peer-1. From here on the peers pass it among themselves.
 touch work/baton/peer-1
 swarm handoff peer-1
 
 # While the peers work, keep looking at how many batons there are.
+# If a peer stops with an error, the others would wait for the baton for ever, so stop them all.
 most=1
-while [ -n "$(jobs -r)" ]; do
+while [ "${#pids[@]}" -gt 0 ]; do
   now="$(find work/baton -type f | wc -l)"
   if [ "$now" -gt "$most" ]; then most="$now"; fi
+  still=()
+  for pid in "${pids[@]}"; do
+    if kill -0 "$pid" 2> /dev/null; then
+      still+=("$pid")
+    elif ! wait "$pid"; then
+      kill "${pids[@]}" 2> /dev/null || true
+      wait 2> /dev/null || true
+      for peer in peer-1 peer-2 peer-3; do swarm finish "$peer" --failed; done
+      echo
+      echo "A peer stopped with an error, so the run was stopped. Read the error above."
+      echo "It is most likely a slip in $script. To start again from a fresh copy, run: cp peer.sh peer-broken.sh"
+      exit 1
+    fi
+  done
+  pids=("${still[@]+"${still[@]}"}")
   sleep 0.1
 done
-wait
 
 for peer in peer-1 peer-2 peer-3; do
   swarm finish "$peer"
