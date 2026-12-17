@@ -3,7 +3,7 @@
 import argparse
 import sys
 from pathlib import Path
-from typing import List
+from typing import List, Optional
 
 from . import __version__, plan, runs, server
 
@@ -15,6 +15,7 @@ examples:
   swarm brief worker-1 brief.txt       lead sends worker-1 the text in brief.txt
   swarm result worker-1 out.txt        worker-1 sends back the text in out.txt
   swarm finish worker-1                worker-1 is done
+  swarm show                           what the run adds up to
   swarm serve                          show your runs in the browser
 
 In the labs, one token is one word.
@@ -66,7 +67,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("agent")
     p.add_argument("file", help="what it reads, or - to read it from a pipe")
 
-    p = sub.add_parser("status", help="an agent starts working, waiting or resting")
+    p = sub.add_parser("status", help="an agent is working, waiting or idle")
     p.add_argument("agent")
     p.add_argument("status", choices=runs.STATUSES)
 
@@ -76,6 +77,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("runs", help="list your runs")
 
+    p = sub.add_parser("show", help="what a run adds up to: each agent and the tokens it holds")
+    p.add_argument("run", nargs="?", help="which run (default: the current run)")
+    p.add_argument("--plain", action="store_true", help="tab-separated lines, for scripts")
+
     p = sub.add_parser("check", help="check a plan file")
     p.add_argument("plan")
 
@@ -83,6 +88,29 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--port", type=int, default=8000)
     p.add_argument("--all-interfaces", action="store_true", help="let other computers on the network reach the viewer")
     return parser
+
+
+def _show(run: Optional[str], plain: bool) -> None:
+    if run is None:
+        run = runs.current_run()
+    else:
+        runs.check_name(run, "a run name")
+        if not runs.run_path(run).exists():
+            raise runs.SwarmError(f"There is no run called '{run}'. See your runs with: swarm runs")
+    summary = runs.summarise(run)
+    if plain:
+        print("\t".join(["run", run, str(summary["events"]), str(summary["seconds"]), str(summary["total"])]))
+        for a in summary["agents"]:
+            print("\t".join(["agent", a["name"], a["parent"] or "-", str(a["budget"]), str(a["held"]), a["status"]]))
+        return
+    print(f"Run {run}: {summary['events']} events over {summary['seconds']} seconds\n")
+    width = max([len(a["name"]) for a in summary["agents"]] + [5])
+    print(f"{'agent':<{width}}  {'holds':>6}  {'budget':>6}  status")
+    for a in summary["agents"]:
+        over = a["held"] - a["budget"]
+        note = f"   OVER BUDGET by {over}" if over > 0 else ""
+        print(f"{a['name']:<{width}}  {a['held']:>6}  {a['budget']:>6}  {a['status']}{note}")
+    print(f"\nThe whole run used {summary['total']} tokens. In the labs, one token is one word.")
 
 
 def _run(args: argparse.Namespace) -> int:
@@ -109,6 +137,8 @@ def _run(args: argparse.Namespace) -> int:
         for run in found:
             mark = "  (current)" if run["current"] else ""
             print(f"{run['name']}: {run['events']} events{mark}")
+    elif command == "show":
+        _show(args.run, args.plain)
     elif command == "check":
         problems, summary = plan.check_plan(Path(args.plan))
         if problems:

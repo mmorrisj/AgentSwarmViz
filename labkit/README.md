@@ -3,6 +3,10 @@
 The lab kit lets you do the hands-on labs in your terminal and watch your own
 work in the viewer, drawn with the same pictures as the lessons.
 
+An *agent* is an AI program that is given a job and works on it by itself. In
+these labs no real AI is used: small scripts play the part of the agents, so
+that you can see exactly what each one does.
+
 It has three parts:
 
 - **`swarm`**, a command that the lab scripts use to record what happens. Each
@@ -29,8 +33,8 @@ tar -xzf swarm-labkit.tar.gz -C ~
 ```
 
 The first unpacks the kit into `~/swarm-labkit`. The second sets up the
-`swarm` command. If it tells you to do one more step, do it, then check that
-everything works:
+`swarm` command. If it tells you to do one more step (it will print two lines
+for you to copy), do it, then check that everything works:
 
 ```bash
 swarm --help
@@ -56,9 +60,39 @@ In the second terminal, run the sample:
 ~/swarm-labkit/sample/sample-run.sh
 ```
 
-You should see one orchestrator start two subagents, send each a brief, and
+You should see one *orchestrator* (an agent that hands out work) start two
+*subagents* (helper agents), send each one a *brief* (its instructions), and
 get two results back. When it has finished you can replay it with the controls
 at the bottom of the page.
+
+## The labs
+
+Each lab goes with one lesson. Watch the lesson in the viewer first, then do
+the lab. Every lab has its own folder with a `README.md` to follow, and a
+`check.sh` that tells you what is done and what is left.
+
+| Lab | Folder | Goes with |
+|---|---|---|
+| 1. Overflow | `~/swarm-labkit/labs/01-overflow` | Lesson 1: Why subagents |
+| 2. Write the brief | `~/swarm-labkit/labs/02-brief` | Lesson 2: The brief |
+| 3. Return the summary | `~/swarm-labkit/labs/03-summary` | Lesson 3: Context isolation |
+| 4. Serial versus parallel | `~/swarm-labkit/labs/04-parallel` | Lesson 4: Fan-out and fan-in |
+
+To start a lab, go to its folder and read its README:
+
+```bash
+cd ~/swarm-labkit/labs/01-overflow
+```
+
+```bash
+less README.md
+```
+
+In `less`, the arrow keys scroll and `q` leaves.
+
+The lab scripts pause for a second between steps so you can follow along in
+the viewer. Unpacking the lab kit again puts the lab files back as they were,
+but keeps your `predict.txt` and `explain.txt` answers.
 
 ## Seeing the viewer from another computer
 
@@ -123,10 +157,11 @@ The lab scripts call these for you. You can also type them yourself.
 | `swarm spawn worker-1 --parent lead --budget 200` | A *subagent* of `lead` starts. Its *context window*, the text it can hold at once, fits 200 words. |
 | `swarm brief worker-1 brief.txt` | The parent sends `worker-1` a *brief*: the text in `brief.txt`. |
 | `swarm read worker-1 notes.txt` | `worker-1` reads `notes.txt` into its own context window. |
-| `swarm status worker-1 working` | `worker-1` is `working`, `waiting` or `idle`. |
+| `swarm status worker-1 working` | `worker-1` is `working`, `waiting` or `idle`. (`swarm show` also says `done` or `error` once an agent has finished.) |
 | `swarm result worker-1 out.txt` | `worker-1` sends the text in `out.txt` back to its parent. |
 | `swarm finish worker-1` | `worker-1` is done. Add `--failed` if it stopped with an error. |
 | `swarm runs` | Lists your runs. |
+| `swarm show` | Prints a table for a run: each agent, how many tokens it holds, its budget and its status. |
 | `swarm check plan.json` | Checks a plan file and explains any problems. |
 | `swarm serve` | Starts the viewer. |
 
@@ -143,7 +178,8 @@ Events go to the current run. To send them to a different run, set
 ## Plan files
 
 A *plan file* describes a team: who is on it, who started whom, how much each
-agent can hold, and which brief each one gets. It is written in JSON.
+agent can hold, and which brief each one gets. It is written in JSON, a
+common way of writing lists and settings as plain text.
 
 ```json
 {
@@ -162,23 +198,3 @@ swarm check plan.json
 ```
 
 Each problem it finds names the line and says how to fix it.
-
-## For developers
-
-Run these from the `labkit` folder of the repository.
-
-```bash
-python3 -m unittest discover -s . -t . -p 'test_*.py'
-```
-
-```bash
-shellcheck bin/swarm install.sh build.sh sample/sample-run.sh tests/rocky9.sh
-```
-
-```bash
-./build.sh
-```
-
-`build.sh` builds the viewer and writes `dist/swarm-labkit.tar.gz`.
-`tests/rocky9.sh` installs that tarball in a Rocky Linux 9 container with no
-network and no root, and runs the sample. It needs Docker.

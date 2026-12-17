@@ -74,9 +74,9 @@ export const sizes = {
     ringRadius: 4.8,
     /** A ring around a subagent is smaller, so a team's own subagents stay close to it. */
     innerRingScale: 0.6,
-    perRing: 6,
+    perRing: 8,
     /** Degrees between neighbouring places on a ring. */
-    slotAngle: 60,
+    slotAngle: 45,
     /** Each further ring is this much wider than the first. */
     ringStep: 0.75,
     /** The camera stands back by `base` plus a share of how wide and deep the team is. */

@@ -49,4 +49,4 @@ swarm status lead working
 sleep "$pause"
 swarm finish lead
 
-echo "The sample run is finished. Lines mentioning an error: $(cat "$work/worker-1.txt")"
+echo "The sample run is finished."

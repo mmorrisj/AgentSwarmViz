@@ -12,7 +12,7 @@ export const lesson1: LessonScript = {
   title: 'Lesson 1: Why subagents',
   principle: 'Subagents split a big job so that no single context window has to hold all of it.',
   takeaway: 'Subagents split a big job so that no single context window has to hold all of it.',
-  lab: 'Lab 1: your first subagent.',
+  lab: 'Lab 1, Overflow. Go to the folder ~/swarm-labkit/labs/01-overflow and follow its README.',
   duration: 80,
   layout: {
     agents: [

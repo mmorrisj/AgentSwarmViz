@@ -13,7 +13,7 @@ export const lesson2: LessonScript = {
   title: 'Lesson 2: The brief',
   principle: 'A subagent knows only what its brief tells it.',
   takeaway: 'A subagent knows only what its brief tells it, so say the goal, give the background, and say what to send back.',
-  lab: 'Lab 2: writing a brief.',
+  lab: 'Lab 2, Write the brief. Go to the folder ~/swarm-labkit/labs/02-brief and follow its README.',
   duration: 78,
   layout: {
     agents: [

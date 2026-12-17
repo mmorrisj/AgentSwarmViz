@@ -12,7 +12,7 @@ export const lesson3: LessonScript = {
   title: 'Lesson 3: Context isolation',
   principle: 'Each agent has its own context window, and nothing is shared unless it is sent.',
   takeaway: 'Each agent has its own context window: only the brief goes in, and only the result comes out.',
-  lab: 'Lab 3: context isolation.',
+  lab: 'Lab 3, Return the summary. Go to the folder ~/swarm-labkit/labs/03-summary and follow its README.',
   duration: 79,
   layout: {
     agents: [

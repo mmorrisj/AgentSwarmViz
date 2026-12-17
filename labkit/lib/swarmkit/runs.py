@@ -190,3 +190,41 @@ def list_runs() -> List[dict]:
             events = sum(1 for line in handle if line.strip())
         found.append({"name": path.stem, "events": events, "modified": round(path.stat().st_mtime, 3), "current": path.stem == current})
     return sorted(found, key=lambda r: (-r["modified"], r["name"]))
+
+
+def summarise(name: str) -> dict:
+    """What a run adds up to: what each agent holds, and how long the run took.
+
+    The sums follow the viewer: tokens count for whoever receives or reads them.
+    """
+    events = read_events(name)
+    agents: Dict[str, dict] = {}
+    total = 0
+
+    def gain(agent: object, tokens: object) -> None:
+        nonlocal total
+        if isinstance(agent, str) and agent in agents and isinstance(tokens, (int, float)):
+            agents[agent]["held"] = max(0, agents[agent]["held"] + tokens)
+            if tokens > 0:
+                total += tokens
+
+    for e in events:
+        kind = e.get("type")
+        if kind == "agent_spawned" and e.get("agent") not in agents:
+            agents[e["agent"]] = {"name": e["agent"], "parent": e.get("parent") or "", "budget": e.get("budget", DEFAULT_BUDGET), "held": 0, "status": "idle"}
+        elif kind in ("brief_sent", "result_returned", "message_sent"):
+            gain(e.get("to"), e.get("tokens"))
+        elif kind == "context_changed":
+            gain(e.get("agent"), e.get("delta"))
+        elif kind in ("tool_call", "memory_read", "retry"):
+            gain(e.get("agent"), e.get("tokens", 0))
+        if kind == "agent_status_changed" and e.get("agent") in agents:
+            agents[e["agent"]]["status"] = e.get("status")
+        elif kind == "agent_finished" and e.get("agent") in agents:
+            agents[e["agent"]]["status"] = "error" if e.get("ok") is False else "done"
+        elif kind == "failure" and e.get("agent") in agents:
+            agents[e["agent"]]["status"] = "error"
+
+    stamps = [e["ts"] for e in events if isinstance(e.get("ts"), (int, float))]
+    seconds = round(max(stamps) - min(stamps), 1) if stamps else 0
+    return {"name": name, "events": len(events), "seconds": seconds, "total": total, "agents": list(agents.values())}
