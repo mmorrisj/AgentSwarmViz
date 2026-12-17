@@ -1,3 +1,5 @@
+import { HOME_ADDRESS } from './LessonPicker';
+
 /** Shown when a lesson ends: the one-sentence takeaway and where to go next. */
 export function TakeawayCard({
   takeaway,
@@ -23,9 +25,13 @@ export function TakeawayCard({
         <button type="button" className="toggle" onClick={onReplay}>
           Watch again
         </button>
-        {next && (
+        {next ? (
           <a className="toggle toggle-main" href={next.href}>
             Next: {next.title}
+          </a>
+        ) : (
+          <a className="toggle toggle-main" href={HOME_ADDRESS}>
+            Back to all lessons
           </a>
         )}
       </div>
