@@ -3,15 +3,15 @@
 An interactive 3D teaching tool, plus hands-on terminal labs, about subagents
 and agent swarms. One module in a larger class on agentic development.
 
-**Status:** milestone 4 of 11 (lesson framework). A placeholder lesson steps
-through from start to finish with captions, camera moves, dimming, a legend,
-tooltips and keyboard controls. The real lessons and the lab kit are not built
-yet.
+**Status:** milestone 5 of 11 (lessons 0 to 3). The first four lessons play
+from start to finish: reading the picture, why subagents, the brief, and
+context isolation. Lessons 4 to 9 and the lab kit are not built yet.
 
 ## What is here
 
 - `visualizer/` is the 3D viewer (Vite, TypeScript, React, React Three Fiber).
-  It opens on a placeholder lesson. Add `?view=events` to the address for a
+  It opens on lesson 0. Add `?lesson=2` to the address to open another lesson,
+  or use the list under the title. Add `?view=events` to the address for a
   test script that plays every kind of event, or `?view=tile` for the *style
   tile*, which shows every visual form at once.
 - `docs/screenshots/` holds pictures from each milestone.
@@ -60,6 +60,6 @@ the static site to `visualizer/dist/`.
 | `visualizer/src/scene/tile/` | The authored layout of the style tile. |
 | `visualizer/src/scene/labels/` | Label placement and overlap avoidance. |
 | `visualizer/src/ui/` | Panels and controls outside the 3D scene. |
-| `visualizer/src/lessons/` | Script types, the placeholder lesson, and a test script that uses every event type. All lesson content lives here. |
+| `visualizer/src/lessons/` | Script types, one file per lesson, and a test script that uses every event type. All lesson content lives here. |
 | `visualizer/src/timeline/` | Pure logic: events plus a time give the whole scene state. Playback, camera, dimming, legend and script checks. |
 | `visualizer/src/live/` | Empty until the lab kit milestone. |

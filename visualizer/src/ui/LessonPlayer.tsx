@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, type ReactNode } from 'react';
 import { useCovered } from './useCovered';
 import { useStore } from 'zustand';
 import type { LessonScript } from '../lessons/types';
@@ -36,7 +36,17 @@ function startFromAddress(playback: ReturnType<typeof createPlayback>): void {
  * legend, meter) is worked out from the script and the current time, so the
  * caption and the scene cannot fall out of step with each other.
  */
-export function LessonPlayer({ script }: { script: LessonScript }) {
+export function LessonPlayer({
+  script,
+  picker,
+  next,
+}: {
+  script: LessonScript;
+  /** A control for choosing another lesson, shown under the title. */
+  picker?: ReactNode;
+  /** Where the takeaway card's "next" link goes. */
+  next?: { title: string; href: string };
+}) {
   const playback = useMemo(() => {
     const store = createPlayback(script);
     startFromAddress(store);
@@ -79,6 +89,7 @@ export function LessonPlayer({ script }: { script: LessonScript }) {
         <header className="panel title-panel">
           <h1>{script.title}</h1>
           <p>{script.principle}</p>
+          {picker}
           <ViewControls />
         </header>
         <Legend forms={forms} />
@@ -88,7 +99,7 @@ export function LessonPlayer({ script }: { script: LessonScript }) {
 
       <div className="dock" ref={dock}>
         {finished ? (
-          <TakeawayCard takeaway={script.takeaway} lab={script.lab} onReplay={() => playback.getState().play()} />
+          <TakeawayCard takeaway={script.takeaway} lab={script.lab} next={next} onReplay={() => playback.getState().play()} />
         ) : (
           <CaptionPanel step={steps[stepIndex]} index={stepIndex} count={steps.length} />
         )}
