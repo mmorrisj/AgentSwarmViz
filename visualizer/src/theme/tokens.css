@@ -1,0 +1,17 @@
+/* Sizes for the HTML layer. Colours arrive as --c-* variables set from palette.ts in main.tsx. */
+:root {
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Liberation Sans', Arial, sans-serif;
+  --text-s: 11px;
+  --text-m: 12.5px;
+  --text-l: 15px;
+  --text-xl: 26px;
+  --space-xs: 3px;
+  --space-s: 6px;
+  --space-m: 12px;
+  --space-l: 18px;
+  --radius: 7px;
+  --radius-pill: 999px;
+  --line: 1px;
+  --meter-width: 230px;
+  --meter-bar: 6px;
+}

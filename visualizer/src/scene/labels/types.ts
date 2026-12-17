@@ -1,0 +1,25 @@
+import type { Vec3 } from '../geometry';
+
+/**
+ * A piece of text pinned to a point in the scene.
+ * - name: an agent's name tag. Part of the visual language; never moves.
+ * - badge: a small counter, such as the retry count.
+ * - note: an explanation with a leader line. Notes move aside to avoid overlaps.
+ */
+/** Something in the scene that notes must not cover, such as an agent and its ring. */
+export interface LabelObstacle {
+  id: string;
+  centre: Vec3;
+  radius: number;
+}
+
+export interface SceneLabel {
+  id: string;
+  kind: 'name' | 'badge' | 'note';
+  anchor: Vec3;
+  text: string;
+  /** Note only: a second, quieter line. */
+  hint?: string;
+  /** Note only: where the note sits relative to its anchor, in pixels at the reference window height. */
+  offset?: readonly [number, number];
+}
