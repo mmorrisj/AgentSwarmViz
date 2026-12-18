@@ -66,6 +66,7 @@ export function frameOutline(frame: Frame): Vec3[] {
 
 /** A point on the slab's top face, `share` of the way along it from the caller's end. */
 function onSlab(frame: Frame, share: number): Vec3 {
+  // Used for the harness's name; the screen stands on the caller's end instead.
   return [frame.min[0] + (frame.max[0] - frame.min[0]) * share, sizes.harness.slab + sizes.harness.slabThickness / 2, (frame.min[1] + frame.max[1]) / 2];
 }
 
@@ -74,12 +75,15 @@ export function frameLabelAnchor(frame: Frame): Vec3 {
   return onSlab(frame, sizes.harness.nameAlong);
 }
 
-/** The caller's screen: a patch of the slab's top face near the caller, as its corners [x, z] and the height of the face. */
-export function screenArea(frame: Frame): { min: readonly [number, number]; max: readonly [number, number]; y: number } {
+/**
+ * The caller's screen: a monitor standing on the slab at the caller's end, its centre and how far it
+ * is turned (radians about the vertical) from facing the viewer towards facing the caller.
+ */
+export function monitorAt(frame: Frame): { centre: Vec3; turn: number } {
   const s = sizes.screen;
-  const [cx, y, cz] = onSlab(frame, sizes.harness.screenAlong);
-  const half = (frame.max[1] - frame.min[1]) / 2 - s.margin;
-  return { min: [cx - s.width / 2, cz - half], max: [cx + s.width / 2, cz + half], y: y + s.lift };
+  const top = sizes.harness.slab + sizes.harness.slabThickness / 2;
+  const centre: Vec3 = [frame.min[0] + s.inset, top + s.stand + s.height / 2, (frame.min[1] + frame.max[1]) / 2];
+  return { centre, turn: (-s.turn * Math.PI) / 180 };
 }
 
 /** The "requests in" port: on the slab's left end, the caller's end, towards the back. */

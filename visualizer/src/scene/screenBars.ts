@@ -1,12 +1,12 @@
 /**
  * The harness's screen, drawn as text would look from a distance: each word a
- * thin bar, wrapped into rows, the newest row nearest the caller's view and
- * older rows scrolling back. Pure, so it can be tested.
+ * thin bar, wrapped into rows, the newest row at the bottom and older rows
+ * scrolling up and away. Pure, so it can be tested.
  */
 import type { ScreenLine } from '../timeline/sceneState';
 
 export interface ScreenBar {
-  /** Row on the screen: 0 is the furthest back still showing, rising towards the front. */
+  /** Row on the screen: 0 is the oldest still showing, at the top; the newest is at the bottom. */
   row: number;
   /** Where the word starts along its row, and how long it is, in characters. */
   from: number;

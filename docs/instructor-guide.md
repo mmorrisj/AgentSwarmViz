@@ -88,10 +88,10 @@ ideas onto orchestrators and subagents. It draws the harness as a stack: a
 slab on top (the harness, with "requests in" and "answers out" ports and its
 caller beside them), a see-through layer of tools and skills below it, and
 the agents on the floor. A dashed track with a marker going round an agent is
-one turn of its loop. A screen on the slab's top face shows what the caller
-sees, as rows of short bars that stand for words: the request typed out in
-the caller's colour, then the answer streaming in in the agents' blue, older
-rows scrolling back. Point out that nothing
+one turn of its loop. A monitor standing on the slab, turned towards the
+caller, shows what the caller sees, as rows of short bars that stand for
+words: the request typed out in the caller's colour, then the answer
+streaming in in the agents' blue, older rows scrolling up. Point out that nothing
 the subagent does ever appears on that screen.
 
 The one idea: **a subagent runs the same agent loop, in the same harness,
