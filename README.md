@@ -27,6 +27,9 @@ watched live in the viewer.
   `swarm` command, the server for the viewer, the labs (`labkit/labs/`) and
   the scripts that play agents in them (`labkit/agents/`). It uses only
   Bash and the Python 3.9 standard library. See `labkit/README.md`.
+- `labkit/notebooks/` holds coded versions of the labs as Jupyter notebooks
+  (one for each lab and the capstone). They are optional and are the only part that
+  needs anything installed: Jupyter, from the class package mirror.
 - `docs/` holds the instructor guide, the learner setup guide and the design
   audit. `docs/screenshots/` holds pictures from each milestone.
 - `docs/superpowers/` holds the design note and plan for each milestone.

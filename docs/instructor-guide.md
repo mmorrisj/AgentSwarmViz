@@ -27,6 +27,12 @@ terminal and watched live in the same viewer, drawn with the same pictures.
 5. Do lab 1 yourself on one learner machine, start to finish, with the viewer
    open. It takes about fifteen minutes and proves the whole chain works.
 
+Optional: every lab has a coded companion, a Jupyter notebook in
+`~/swarm-labkit/notebooks`. They need Jupyter installed from your package
+mirror (`notebooks/README.md` has the command). Allow ten to fifteen minutes
+for each, after its lab, or set them as homework. The capstone notebook
+starts from a team with a deliberate mistake for the learner to find.
+
 ## Timings
 
 The lesson animations run 70 to 88 seconds each. The times below allow for

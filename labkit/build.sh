@@ -16,6 +16,9 @@ fi
 mkdir -p "$kit" "$here/dist"
 cp -R "$here/bin" "$here/lib" "$here/agents" "$here/labs" "$here/sample" "$here/install.sh" "$here/README.md" "$kit/"
 cp -R "$repo/visualizer/dist" "$kit/site"
+# The notebooks ship as built; their plain-text sources stay in the repository.
+mkdir -p "$kit/notebooks"
+cp "$here"/notebooks/*.ipynb "$here/notebooks/swarmlab.py" "$here/notebooks/README.md" "$here/notebooks/requirements.txt" "$kit/notebooks/"
 find "$kit" -name '__pycache__' -prune -exec rm -rf {} +
 # Leave out anything a developer made while trying the labs.
 made=(work predict.txt explain.txt orchestrator.json peer-broken.sh writer-locked.sh my-team.sh decision.txt present.txt)

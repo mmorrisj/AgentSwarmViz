@@ -19,3 +19,8 @@ shellcheck -x bin/swarm install.sh build.sh sample/sample-run.sh tests/rocky9.sh
 network and no root, and runs the sample. It needs Docker.
 
 `tools/make_lab_data.py` writes the data files the labs ship with.
+
+The notebooks in `notebooks/` are written from plain-text sources in
+`notebooks/src/`. Edit the source, then run `tools/make_notebooks.py`. The
+tests fail if a notebook is out of date, and run each notebook's code with the
+standard library alone, so they need no Jupyter.
