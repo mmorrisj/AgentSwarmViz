@@ -33,8 +33,10 @@ export interface HarnessLayout {
   around: readonly string[];
   /** Tools and skills every agent it runs can reach, standing along the back of the frame. */
   shelf?: readonly ShelfItem[];
-  /** Show the ports where requests come in and answers go out, on the left and right of the frame. */
+  /** Show the ports where requests come in and answers go out, at the caller's end of the harness. */
   ports?: boolean;
+  /** Who sends this harness its requests and gets its answers: a person, or a schedule that starts it. Stands beside the ports. */
+  caller?: { kind: 'person' | 'schedule'; name: string };
   /** The frame's corners on the floor, [x, z], when it should be larger than its agents need (to make room for a shelf). */
   extent?: { min: readonly [number, number]; max: readonly [number, number] };
 }

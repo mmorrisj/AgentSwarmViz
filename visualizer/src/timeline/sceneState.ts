@@ -49,6 +49,7 @@ export interface HarnessView {
   label: string;
   shelf: readonly ShelfItem[];
   ports: boolean;
+  caller?: { kind: 'person' | 'schedule'; name: string };
   /** The agents it runs, by id. */
   around: readonly string[];
   /** How solid the frame is, 0 to 1: it fades in as the program starts and out as it stops. Already eased. */

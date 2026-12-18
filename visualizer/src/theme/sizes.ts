@@ -87,11 +87,17 @@ export const sizes = {
     memoryDrop: 4.1,
   },
   /** The frame round the agents a harness runs: how far it reaches past them, and how far below their centres it lies. */
-  harness: { pad: 1.6, drop: 1.1, corner: 0.6, cornerSegments: 8, lineWidth: 1.3 },
+  /**
+   * A harness drawn as a stack: the agents on the floor, its tools and skills on a layer above them,
+   * and the harness itself as a slab on top. `tools` and `slab` are heights above the agents' centres.
+   */
+  harness: { pad: 1.6, drop: 1.1, corner: 0.6, cornerSegments: 8, lineWidth: 1.3, tools: 2.6, slab: 5.0, slabThickness: 0.4 },
   /** The shelf of tools and skills along the back of a harness frame. */
-  shelf: { inset: 1.2, back: 0.9, lift: 0, cardWidth: 0.42, cardHeight: 0.56, ribbon: 0.12, litScale: 1.5, /** Where a shelf item's name starts, in pixels at the reference height: just above it. */ labelOffset: [0, -34] as const },
+  shelf: { inset: 1.2, /** How far behind the middle of the layer the row of tools stands. */ back: -0.4, /** How far the tools float above their layer. */ lift: 0.35, cardWidth: 0.42, cardHeight: 0.56, ribbon: 0.12, litScale: 1.5, /** Where a shelf item's name starts, in pixels at the reference height: just above it. */ labelOffset: [0, -34] as const },
   /** The ports on a harness frame where requests come in and answers go out. */
-  port: { size: 0.26, height: 0.5, /** Where a port's name starts, in pixels at the reference height: just below it. */ labelOffset: [0, 34] as const },
+  port: { size: 0.26, height: 0.5, /** How far apart the two ports sit along the slab's end, each side of its middle. */ spread: 0.9, /** Where a port's name starts, in pixels at the reference height: just below it. */ labelOffset: [0, 34] as const },
+  /** Whoever calls a harness: a person or a schedule, standing beside its ports. */
+  caller: { gap: 1.6, head: 0.26, body: 0.3, bodyHeight: 0.75, clock: 0.42, /** Inner edge of the clock's rim, as a share of its radius. */ rim: 0.82, hand: 0.05, detail: 24 },
   /** The agent loop: a track round the agent, and the marker that goes round it once per turn. */
   loop: { radiusFactor: 1.7, marker: 0.16, markerDetail: 16, width: 1.1, segments: 96, dash: 0.18, gap: 0.14 },
   ground: { y: -3.3 },

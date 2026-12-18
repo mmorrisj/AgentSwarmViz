@@ -4,9 +4,9 @@
  * Both are pure changes to what is drawn, so nothing a lesson teaches is lost.
  */
 import type { Layout, Vec3 } from '../lessons/types';
-import { view } from '../lessons/views';
+import { STACK_LIFT, view } from '../lessons/views';
 import { frameAgents } from '../live/layout';
-import { harnessFrame } from '../scene/harnessFrame';
+import { callerAt, harnessFrame } from '../scene/harnessFrame';
 import type { CameraPose } from './camera';
 import type { SceneState } from './sceneState';
 
@@ -40,7 +40,10 @@ export function calmPose(layout: Layout): CameraPose {
   const corners = (layout.harnesses ?? []).flatMap((h) => {
     const frame = harnessFrame(layout, h);
     if (!frame) return [];
-    return [frame.min, frame.max].map(([x, z], i) => ({ id: `${h.id}-${i}`, name: '', position: [x, 0, z] as Vec3, contextBudget: 0 }));
+    const points = [frame.min, frame.max, ...(h.caller ? [[callerAt(frame)[0], frame.min[1]] as const] : [])];
+    return points.map(([x, z], i) => ({ id: `${h.id}-${i}`, name: '', position: [x, 0, z] as Vec3, contextBudget: 0 }));
   });
-  return frameAgents([...layout.agents, ...corners], view);
+  // A stacked harness is tall, so the view looks higher, at the same angle.
+  const lift = corners.length > 0 ? STACK_LIFT : 0;
+  return frameAgents([...layout.agents, ...corners], (x, z, distance) => view(x, z, distance, lift));
 }

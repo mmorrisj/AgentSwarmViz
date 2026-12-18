@@ -30,7 +30,8 @@ note below.
 | | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
 | Lesson 0: Reading the picture | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | n/a |
-| Introduction: Orchestrators and subagents | [m] | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | n/a |
+| Introduction 1: The agent loop | [m] | ✓ | ✓ | [m] | ✓ | ✓ | ✓ | n/a |
+| Introduction 2: Orchestrators and subagents | [m] | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | n/a |
 | Lesson 1: Why subagents | ✓ | ✓ | ✓ | ✓ | ✓ | [e] | ✓ | ✓ |
 | Lesson 2: The brief | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Lesson 3: Context isolation | ✓ | ✓ | ✓ | [h] | ✓ | ✓ | ✓ | ✓ |
@@ -130,14 +131,21 @@ can overlap, and an odd number of subagents sits one slot off-centre. No
 shipped lab reaches the first. Teams much larger than the labs use were not
 tried.
 
-**[m] The introduction adds the harness, and gives "stopping" a meaning.**
-Added after milestone 11. Its one new form is the harness frame. When a
-harness stops, its frame fades and the agents it ran fade with it, while the
-tokens they used stay on the meter. No other lesson stops a harness, so this
-is the only place agents leave the picture. The frame is drawn in a quiet
-neutral, not one of the five hues, and is told apart by shape (a flat
-rounded frame below the agents) and by its label in small capitals. The
-introduction has no lab; it points at the lab scripts as examples of a
+**[m] The two introductions open up the harness.** Added after milestone
+11. They draw the harness as a stack: a slab on top with its ports and its
+caller (a person or a schedule), a see-through layer of tools and skills, and
+the agents on the floor. Their new forms are the harness, the skill card, the
+loop track and marker, and the lit "allowed tools"; tool calls, briefs and
+results keep the pictures they have everywhere else. Introduction 1 brings in
+four forms at once (harness, tool calls, skills, the loop), which stretches
+principle 4; they are the parts of one idea, the agent loop, and the lesson
+introduces them one step at a time. When a harness stops, its stack fades and
+the agents it ran fade with it, while the tokens they used stay on the meter;
+when it folds (the end of introduction 1) the stack fades and the agent stays.
+These forms are only used in the introductions, and are not on the style
+tile, whose single view cannot hold a stack. All of them are drawn in quiet
+neutrals, not the five hues, and told apart by shape and position. The
+introductions have no lab; they point at the lab scripts as examples of a
 harness instead.
 
 ## Modes
@@ -148,7 +156,7 @@ harness instead.
 - **Reduced motion.** Follows the system setting, or `?motion=reduce` in the
   address. Packets fade from one end of their path to the other, the baton
   and new agents simply appear in place, and the camera holds one view with
-  every agent in it. A test checks, across all eleven lessons, that nothing is
+  every agent in it. A test checks, across all twelve lessons, that nothing is
   ever drawn part of the way through a move and that nothing which carries
   meaning (who exists, what each holds, the cost) changes. Viewed in lessons
   2, 4, 6 and 7.

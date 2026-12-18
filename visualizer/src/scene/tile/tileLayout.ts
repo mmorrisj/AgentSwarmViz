@@ -8,7 +8,6 @@ import { sizes } from '../../theme';
 import type { AgentState } from '../Agent';
 import { agentRadius } from '../Agent';
 import { along, arcPoint, onRing, raise, type Vec3 } from '../geometry';
-import { frameAround } from '../harnessFrame';
 import type { LabelObstacle, SceneLabel } from '../labels/types';
 
 const CENTRE: Vec3 = [-2.4, 0, 0];
@@ -71,8 +70,6 @@ export const tile = {
   retry: { at: retryAt, from: CENTRE },
   peers: { a: peerA, b: peerB, packetAt: peerPacketAt, packetFrom: arcPoint(peerA.position, peerB.position, sizes.tether.peerArcLift, 0.35) },
   baton: peerA,
-  /** The two peers run inside one harness. */
-  harness: frameAround([peerA.position, peerB.position])!,
   /** Sample figures for the token meter. Lessons will supply real ones. */
   tokens: [
     { name: 'orchestrator', tokens: 4200 },
@@ -128,7 +125,6 @@ export const tileLabels: SceneLabel[] = [
   note('retry', retryAt, 'Retry', 'same path again, with a counter', [-38, 113]),
   note('peer-message', peerPacketAt, 'Message between peers', 'a round packet on an arc', [150, -90]),
   note('baton', raise(peerA.position, 0), 'Baton', 'shows who is in charge now', [40, -150]),
-  note('harness', [tile.harness.max[0], tile.harness.y, tile.harness.max[1]], 'Harness', 'a frame round the agents a program runs', [-40, 70]),
   note('ring-overflow', ringEdge(peerB, 1), 'Context ring: overflow', 'red, spills outside the ring', [60, -120]),
 ];
 

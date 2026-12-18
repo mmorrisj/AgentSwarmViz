@@ -16,7 +16,7 @@ import { Hover } from './Hover';
 import { MemoryDisc, MemoryEntry, MemoryItem } from './MemoryDisc';
 import { BriefPacket, PeerPacket, ResultPacket, SkillCard } from './Packet';
 import { memoryCentre, resultRadius, toolPosition } from './sceneLayout';
-import { packetEnds, packetPosition } from './sceneLabels';
+import { harnessFocus, packetEnds, packetPosition } from './sceneLabels';
 import { PeerArc, Tether } from './Tether';
 import { Tool } from './Tool';
 
@@ -115,7 +115,7 @@ export function SceneView({ scene, layout, emphasis = () => 1 }: SceneViewProps)
         const grant = scene.grants.find((g) => g.harness === h.id);
         return (
           <Hover key={h.id} info={describeHarness(h.label)}>
-            <Harness frame={frame} show={h.show} shelf={h.shelf} ports={h.ports} lit={grant && { items: grant.allowed, strength: grant.strength }} />
+            <Harness frame={frame} show={h.show * harnessFocus(scene, h.around, emphasis)} shelf={h.shelf} ports={h.ports} caller={h.caller} lit={grant && { items: grant.allowed, strength: grant.strength }} />
           </Hover>
         );
       })}

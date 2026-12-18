@@ -4,7 +4,6 @@ import { Baton } from '../Baton';
 import { Conflict } from '../Conflict';
 import { ContextRing } from '../ContextRing';
 import { FailureShatter } from '../FailureShatter';
-import { Harness } from '../Harness';
 import { MemoryDisc, MemoryItem } from '../MemoryDisc';
 import { BriefPacket, PeerPacket, ResultPacket } from '../Packet';
 import { Summarising } from '../Summarising';
@@ -12,11 +11,13 @@ import { PeerArc, Tether } from '../Tether';
 import { Tool, ToolOrbit } from '../Tool';
 import { tile } from './tileLayout';
 
-/** Draws the style tile. All positions and content come from tileLayout. */
+/**
+ * Draws the style tile. All positions and content come from tileLayout.
+ * The introductions' harness stack is not on the tile: it needs its own, taller view.
+ */
 export function StyleTile() {
   return (
     <>
-      <Harness frame={tile.harness} show={1} />
       {tile.agents.map((a) => (
         <group key={a.id}>
           <Agent position={a.position} state={a.state} orchestrator={a.orchestrator} />

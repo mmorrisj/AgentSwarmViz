@@ -1,10 +1,11 @@
 import type { LessonScript } from './types';
-import { view } from './views';
+import { STACK_LIFT, view } from './views';
 
-const left = view(-5.7, 2, 16.5);
-const right = view(5.7, 2, 16.5);
+// These look higher than other lessons, at the same angle, so each whole stack and its caller are in view.
+const left = view(-6.6, 2, 18, STACK_LIFT);
+const right = view(8, 2, 18, STACK_LIFT);
 // At the end only the coding assistant is still running, so the last view frames it alone.
-const last = view(-5.7, 2, 18.5);
+const last = view(-6.6, 2, 19.5, STACK_LIFT);
 
 /**
  * Introduction 2, between introduction 1 and lesson 1: what an orchestrator
@@ -23,9 +24,9 @@ export const intro: LessonScript = {
       { id: 'main', name: 'main agent', position: [-5.7, 0, 1.6], orchestrator: true, contextBudget: 1000 },
       { id: 'searcher', name: 'searcher', position: [-8.3, 0, 3.8], contextBudget: 500, tools: ['read file'] },
       { id: 'reviewer', name: 'reviewer', position: [-3.1, 0, 3.8], contextBudget: 500, tools: ['read file', 'run tests', 'code review'] },
-      { id: 'lead', name: 'orchestrator', position: [5.7, 0, 1.6], orchestrator: true, contextBudget: 1000 },
-      { id: 'w1', name: 'worker-1', position: [3.1, 0, 3.8], contextBudget: 500, tools: ['read file'] },
-      { id: 'w2', name: 'worker-2', position: [8.3, 0, 3.8], contextBudget: 500, tools: ['read file'] },
+      { id: 'lead', name: 'orchestrator', position: [8.7, 0, 1.6], orchestrator: true, contextBudget: 1000 },
+      { id: 'w1', name: 'worker-1', position: [6.1, 0, 3.8], contextBudget: 500, tools: ['read file'] },
+      { id: 'w2', name: 'worker-2', position: [11.3, 0, 3.8], contextBudget: 500, tools: ['read file'] },
     ],
     harnesses: [
       {
@@ -33,6 +34,7 @@ export const intro: LessonScript = {
         label: 'a coding assistant',
         around: ['main', 'searcher', 'reviewer'],
         ports: true,
+        caller: { kind: 'person', name: 'person' },
         shelf: [
           { name: 'read file', kind: 'tool' },
           { name: 'run tests', kind: 'tool' },
@@ -46,11 +48,12 @@ export const intro: LessonScript = {
         label: 'your own program',
         around: ['lead', 'w1', 'w2'],
         ports: true,
+        caller: { kind: 'schedule', name: 'nightly schedule' },
         shelf: [
           { name: 'read file', kind: 'tool' },
           { name: 'start subagent', kind: 'tool' },
         ],
-        extent: { min: [0.4, -2.8], max: [11.2, 6] },
+        extent: { min: [3.4, -2.8], max: [14.2, 6] },
       },
     ],
   },
@@ -120,7 +123,8 @@ export const intro: LessonScript = {
     {
       id: 'start-subagent',
       at: 0,
-      caption: 'This harness has one more tool on its shelf: start subagent. An agent that uses it to hand out work is called an orchestrator.',
+      caption: 'This harness has one more tool: start subagent. An agent that uses it to hand out work is called an orchestrator.',
+      notice: 'The person only ever talks to the harness and its main agent.',
       highlight: ['main'],
       camera: left,
     },

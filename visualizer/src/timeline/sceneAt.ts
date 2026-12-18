@@ -330,7 +330,7 @@ export function sceneAt(script: { layout: Layout; events: readonly TimelineEvent
     const coming = easeInOut(progressAt(t, run.started, timings.harnessFade));
     const going = (at: number | null) => (at === null ? 0 : easeInOut(progressAt(t, at, timings.harnessFade)));
     const show = Math.min(coming, 1 - going(run.stopped), 1 - going(run.folded));
-    if (show > 0) harnesses.push({ id: h.id, label: h.label, around: h.around, shelf: h.shelf ?? [], ports: h.ports ?? false, show });
+    if (show > 0) harnesses.push({ id: h.id, label: h.label, around: h.around, shelf: h.shelf ?? [], ports: h.ports ?? false, caller: h.caller, show });
   }
 
   return {

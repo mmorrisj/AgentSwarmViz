@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { agentLoop } from '../lessons/agentLoop';
 import { intro } from '../lessons/intro';
 import { sizes } from '../theme';
-import { frameAround, frameLabelAnchor, frameOf, frameOutline, inPortAt, outPortAt, shelfSpots, shelfToolFor, stationAt } from './harnessFrame';
+import { callerAt, frameAround, frameLabelAnchor, frameOf, frameOutline, inPortAt, outPortAt, shelfSpots, shelfToolFor, stationAt } from './harnessFrame';
 
 describe('a harness frame', () => {
   it('reaches the same distance past every agent it runs, on a level just below them', () => {
@@ -31,19 +31,30 @@ describe('a harness frame', () => {
     }
   });
 
-  it('puts the harness name in the middle of the front edge, and the ports in the middle of the sides', () => {
+  it('stacks the layers: tools above the agents, the harness slab on top with its name on its top face', () => {
     const frame = frameOf(agentLoop.layout, 'assistant')!;
-    expect(frameLabelAnchor(frame)).toEqual([0, frame.y, 5.4]);
-    expect(inPortAt(frame)[0]).toBe(-6);
-    expect(inPortAt(frame)[2]).toBeCloseTo(1.4);
-    expect(outPortAt(frame)[0]).toBe(6);
-    expect(outPortAt(frame)[2]).toBeCloseTo(1.4);
+    const h = sizes.harness;
+    const [lx, ly, lz] = frameLabelAnchor(frame);
+    expect([lx, ly]).toEqual([0, h.slab + h.slabThickness / 2]);
+    expect(lz).toBeCloseTo(1.4);
+    for (const spot of shelfSpots(frame, 3)) expect(spot[1]).toBe(h.tools + sizes.shelf.lift);
+    expect(h.slab).toBeGreaterThan(h.tools + sizes.shelf.lift);
   });
 
-  it('spaces the shelf evenly along the back, inside the frame, in the order the layout lists it', () => {
+  it('puts both ports on the caller\'s end of the slab, with the caller just outside them', () => {
+    const frame = frameOf(agentLoop.layout, 'assistant')!;
+    const [ix, iy, iz] = inPortAt(frame);
+    const [ox, oy, oz] = outPortAt(frame);
+    expect([ix, iy, ox, oy]).toEqual([-6, sizes.harness.slab, -6, sizes.harness.slab]);
+    expect(oz - iz).toBeCloseTo(2 * sizes.port.spread);
+    expect(callerAt(frame)[0]).toBeLessThan(ix);
+    expect(callerAt(frame)[2]).toBeCloseTo((iz + oz) / 2);
+  });
+
+  it('spaces the tools and skills evenly in a row across the tool layer, in the order the layout lists them', () => {
     const frame = frameOf(agentLoop.layout, 'assistant')!;
     const spots = shelfSpots(frame, 3);
-    expect(spots.map((s) => s[2])).toEqual([0, 1, 2].map(() => frame.min[1] + sizes.shelf.back));
+    expect(new Set(spots.map((s) => s[2])).size).toBe(1);
     expect(spots[1][0] - spots[0][0]).toBeCloseTo(spots[2][0] - spots[1][0]);
     expect(spots[0][0]).toBeGreaterThan(frame.min[0]);
     expect(spots[2][0]).toBeLessThan(frame.max[0]);

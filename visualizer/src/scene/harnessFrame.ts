@@ -64,28 +64,33 @@ export function frameOutline(frame: Frame): Vec3[] {
   return points;
 }
 
-/** Where the harness's name sits: the middle of the frame's front edge. */
+/** Where the harness's name sits: the middle of the slab's top face, where nothing else is drawn. */
 export function frameLabelAnchor(frame: Frame): Vec3 {
-  return [(frame.min[0] + frame.max[0]) / 2, frame.y, frame.max[1]];
+  return [(frame.min[0] + frame.max[0]) / 2, sizes.harness.slab + sizes.harness.slabThickness / 2, (frame.min[1] + frame.max[1]) / 2];
 }
 
-/** The "requests in" port: the middle of the frame's left edge, at the agents' height. */
+/** The "requests in" port: on the slab's left end, the caller's end, towards the back. */
 export function inPortAt(frame: Frame): Vec3 {
-  return [frame.min[0], 0, (frame.min[1] + frame.max[1]) / 2];
+  return [frame.min[0], sizes.harness.slab, (frame.min[1] + frame.max[1]) / 2 - sizes.port.spread];
 }
 
-/** The "answers out" port: the middle of the frame's right edge, at the agents' height. */
+/** The "answers out" port: on the same end as "requests in", towards the front, so answers go back to the caller. */
 export function outPortAt(frame: Frame): Vec3 {
-  return [frame.max[0], 0, (frame.min[1] + frame.max[1]) / 2];
+  return [frame.min[0], sizes.harness.slab, (frame.min[1] + frame.max[1]) / 2 + sizes.port.spread];
 }
 
-/** Where each shelf item stands: spaced evenly along the back of the frame, at the agents' height. */
+/** Where the caller stands: just outside the ports, level with the slab. */
+export function callerAt(frame: Frame): Vec3 {
+  return [frame.min[0] - sizes.caller.gap, sizes.harness.slab, (frame.min[1] + frame.max[1]) / 2];
+}
+
+/** Where each tool and skill stands: in a row across the middle of the tool layer, above the agents. */
 export function shelfSpots(frame: Frame, count: number): Vec3[] {
   const inset = sizes.shelf.inset;
   const x0 = frame.min[0] + inset;
   const width = frame.max[0] - inset - x0;
-  const z = frame.min[1] + sizes.shelf.back;
-  return Array.from({ length: count }, (_, i) => [x0 + ((i + 0.5) * width) / count, sizes.shelf.lift, z] as Vec3);
+  const z = (frame.min[1] + frame.max[1]) / 2 + sizes.shelf.back;
+  return Array.from({ length: count }, (_, i) => [x0 + ((i + 0.5) * width) / count, sizes.harness.tools + sizes.shelf.lift, z] as Vec3);
 }
 
 /** Where a shelf item stands, by harness id and item name. */

@@ -35,6 +35,8 @@ export const neutrals = {
   memoryRim: '#8FA3C4',
   /** The frame of a harness: quiet, because it is the setting, not an actor. */
   harness: '#B8C4D9',
+  /** Whoever calls a harness: a person or a schedule. Neutral, because it is outside the system. */
+  caller: '#D7DEEA',
   /** Skills on a harness shelf: quiet cards, told apart from briefs by shape. */
   skill: '#B8C4D9',
   ringTrack: '#2A3550',
