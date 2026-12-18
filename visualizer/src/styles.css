@@ -96,6 +96,18 @@ body {
 }
 
 .meter { position: absolute; top: var(--space-l); right: var(--space-l); width: var(--meter-width); pointer-events: auto; }
+/* The right edge of a player: the meter, then (for runs) the step list filling the space below it. */
+.right { position: absolute; top: var(--space-l); right: var(--space-l); bottom: var(--space-l); width: var(--meter-width); display: flex; flex-direction: column; gap: var(--space-m); pointer-events: none; }
+.right > * { pointer-events: auto; }
+.right .meter { position: static; width: auto; }
+.step-list { display: flex; flex-direction: column; min-height: 0; flex: 0 1 auto; }
+.step-list h2 { margin: 0 0 var(--space-s); color: var(--c-textMuted); font-size: var(--text-s); font-weight: 400; text-transform: uppercase; letter-spacing: 0.08em; }
+.step-list ol { margin: 0; padding: 0; list-style: none; overflow-y: auto; min-height: 0; }
+.step-list button { display: grid; grid-template-columns: auto 1fr; gap: 0 var(--space-s); width: 100%; padding: var(--space-xs) var(--space-s); border: 0; border-radius: var(--radius); background: transparent; color: var(--c-textMuted); font: inherit; font-size: var(--text-s); line-height: 1.35; text-align: left; cursor: pointer; }
+.step-list button:hover, .step-list button:focus-visible { color: var(--c-text); outline: var(--line) solid var(--c-panelBorder); }
+.step-list .step-now { color: var(--c-text); background: var(--c-ringTrack); }
+.step-n { font-variant-numeric: tabular-nums; }
+.step-time { grid-column: 2; font-variant-numeric: tabular-nums; opacity: 0.8; }
 .meter-title { color: var(--c-textMuted); font-size: var(--text-s); text-transform: uppercase; letter-spacing: 0.08em; }
 .meter-total { font-size: var(--text-xl); font-weight: 650; font-variant-numeric: tabular-nums; }
 .meter-unit { margin-left: var(--space-s); color: var(--c-textMuted); font-size: var(--text-m); font-weight: 400; }
@@ -256,6 +268,9 @@ body {
   .headline, .dock { left: calc(var(--title-narrow) + 2 * var(--space-l)); }
   /* The meter sits at the top only, so on a narrow window the controls take the full width rather than wrap. */
   .dock { right: var(--space-l); }
+  /* The controls then run under the right edge, so the step list stays short at the top. */
+  .right { bottom: auto; }
+  .step-list ol { max-height: var(--steps-narrow); }
 }
 .picker { display: flex; flex-direction: column; gap: var(--space-xs); color: var(--c-textMuted); font-size: var(--text-s); }
 .picker select, .transport-speed select { max-width: 100%; }

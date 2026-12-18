@@ -37,6 +37,7 @@ export function PlayerFrame({
   heading,
   card,
   noun,
+  aside,
 }: {
   script: { layout: Layout; events: readonly TimelineEvent[]; steps: readonly Step[] };
   playback: StoreApi<Playback>;
@@ -46,6 +47,8 @@ export function PlayerFrame({
   card: ReactNode;
   /** What one step is called in the transport. */
   noun?: string;
+  /** Shown at the right edge, under the token meter. */
+  aside?: ReactNode;
 }) {
   const time = useStore(playback, (s) => s.time);
   const playing = useStore(playback, (s) => s.playing);
@@ -91,8 +94,11 @@ export function PlayerFrame({
         </header>
         <Legend forms={forms} pulses={layout.pulses} />
       </div>
-      {/* The meter appears with the first tokens, like any other form. */}
-      {forms.includes('cost') && <TokenMeter agents={meter} />}
+      {/* The right edge: the meter, which appears with the first tokens like any other form, and anything else the page adds. */}
+      <div className="right">
+        {forms.includes('cost') && <TokenMeter agents={meter} />}
+        {aside}
+      </div>
 
       {/* What is happening now, at the top where the eye starts. */}
       <div className="headline" ref={head}>

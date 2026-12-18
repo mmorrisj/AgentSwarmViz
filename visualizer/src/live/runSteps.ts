@@ -1,0 +1,50 @@
+import { captionFor } from './captions';
+import type { RunEvent } from './runEvents';
+
+/** One numbered line of a run's step list: what happened, when in the picture, and when it was recorded. */
+export interface RunStep {
+  n: number;
+  text: string;
+  /** When it plays, in seconds into the picture. */
+  at: number;
+  /** When it was recorded, in seconds after the run's first event. */
+  recorded: number;
+}
+
+const tokens = (n: number) => `${n} ${n === 1 ? 'token' : 'tokens'}`;
+
+/** One sentence for events recorded at the same moment, which together are one step. */
+function summarise(group: readonly RunEvent[]): string {
+  const bodies = group.map((e) => e.body);
+  const find = <T extends RunEvent['body']['type']>(type: T) => bodies.find((b) => b.type === type) as Extract<RunEvent['body'], { type: T }> | undefined;
+  const harness = group.find((e) => e.body.type === 'harness_started')?.harness;
+  const spawn = find('agent_spawned');
+  const brief = find('brief_sent');
+  const result = find('result_returned');
+  const finished = find('agent_finished');
+  if (harness) return `${harness.label} starts${spawn ? `, with ${spawn.agent} as its main agent` : ''}.`;
+  if (spawn?.parent !== undefined && brief?.to === spawn.agent) return `${brief.from} starts ${spawn.agent} and sends it a brief of ${tokens(brief.tokens)}.`;
+  if (result && finished?.agent === result.from) return `${result.from} sends ${result.to} its result, ${tokens(result.tokens)}, and finishes.`;
+  // A change of status says little beside something that happened at the same moment.
+  const said = group.filter((e) => e.body.type !== 'agent_status_changed');
+  return (said.length > 0 ? said : group.slice(0, 1)).map((e) => captionFor(e.body, e.orchestrator)).join(' ');
+}
+
+/**
+ * A run as numbered steps for the step list: events recorded at the same moment are one step, said
+ * in one plain sentence. `times` are when each event plays (as from paceRun). Pure, and steady as a
+ * run grows: steps already made never change, except that the last may gain events recorded at the
+ * same moment.
+ */
+export function runSteps(events: readonly RunEvent[], times: readonly number[]): RunStep[] {
+  const out: RunStep[] = [];
+  const first = events[0]?.ts ?? 0;
+  let i = 0;
+  while (i < events.length) {
+    let j = i + 1;
+    while (j < events.length && Math.abs(events[j].ts - events[i].ts) < 1e-6) j += 1;
+    out.push({ n: out.length + 1, text: summarise(events.slice(i, j)), at: times[i], recorded: events[i].ts - first });
+    i = j;
+  }
+  return out;
+}

@@ -5,6 +5,7 @@ import { agentsIn, durationOf } from '../timeline/sceneAt';
 import { captionFor } from './captions';
 import { frameAgents, layoutRun } from './layout';
 import { paceRun, type Pace } from './pace';
+import { runSteps, type RunStep } from './runSteps';
 import type { RunEvent } from './runEvents';
 
 /** Stand-in text of `words` words, at most `max` characters, for the screen to draw as bars. */
@@ -33,6 +34,8 @@ export interface RunScript {
   duration: number;
   /** Events that named an agent which had not started, and so could not be drawn. */
   dropped: number;
+  /** The run as numbered steps, for the step list beside the picture. */
+  list: readonly RunStep[];
 }
 
 /** Tokens an event adds to an agent's context window, for the "over budget" notice. */
@@ -123,5 +126,5 @@ export function scriptFromRun(run: readonly RunEvent[], pace: Pace = 'watch'): R
   });
 
   const last = events[events.length - 1];
-  return { layout, events, steps, duration: last ? last.t + timings.live.maxGap : 0, dropped: run.length - usable.length };
+  return { layout, events, steps, duration: last ? last.t + timings.live.maxGap : 0, dropped: run.length - usable.length, list: runSteps(usable, times) };
 }

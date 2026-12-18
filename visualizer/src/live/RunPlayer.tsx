@@ -6,6 +6,8 @@ import { CaptionPanel } from '../ui/CaptionPanel';
 import { HOME_ADDRESS } from '../ui/LessonPicker';
 import { PlayerFrame } from '../ui/PlayerFrame';
 import { useLessonKeys } from '../ui/useLessonKeys';
+import { useReducedMotion } from '../ui/useReducedMotion';
+import { StepList } from './StepList';
 import type { Pace } from './pace';
 import { scriptFromRun } from './runScript';
 import type { RunEvent } from './runEvents';
@@ -55,6 +57,8 @@ export function RunPlayer({ name, pace = 'watch', recorded }: { name: string; pa
   }, [playback, script, stream.generation]);
 
   const stepIndex = useStore(playback, (s) => s.stepIndex);
+  const time = useStore(playback, (s) => s.time);
+  const calm = useReducedMotion();
   const unread = stream.skipped + script.dropped;
   const title = recorded ? recorded.title : name === CURRENT_RUN ? 'Your current run' : `Run: ${name}`;
 
@@ -63,6 +67,7 @@ export function RunPlayer({ name, pace = 'watch', recorded }: { name: string; pa
       script={script}
       playback={playback}
       noun="Event"
+      aside={<StepList steps={script.list} time={time} calm={calm} onSeek={(at) => playback.getState().seek(at)} />}
       heading={
         <>
           <h1>{title}</h1>

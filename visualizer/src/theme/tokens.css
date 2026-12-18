@@ -13,6 +13,8 @@
   --radius-pill: 999px;
   --line: 1px;
   --meter-width: 230px;
+  /* On a narrow window the step list is only this tall, so it stays clear of the controls. */
+  --steps-narrow: 160px;
   --meter-bar: 6px;
   --transport-width: 760px;
   --title-width: 280px;
