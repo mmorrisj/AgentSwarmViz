@@ -92,6 +92,21 @@ export function toolLayerLabelAnchor(frame: Frame): Vec3 {
   return ringLabelAt(frame, sizes.harness.tools);
 }
 
+/** The machine's ring: right under the tools, so each tool drops straight down to it. */
+export function machineRadius(frame: Frame): number {
+  return ringOf(frame).radius + sizes.harness.spoke;
+}
+
+/** The point on the machine's ring straight under a point on the tool ring. */
+export function machineUnder(point: Vec3): Vec3 {
+  return [point[0], sizes.harness.machine, point[2]];
+}
+
+/** Where the machine's name sits: outside its ring, at the same angle as the other rings' names. */
+export function machineLabelAnchor(frame: Frame): Vec3 {
+  return onRing(frame, (sizes.harness.labelAngle * Math.PI) / 180, machineRadius(frame) + sizes.harness.labelOut, sizes.harness.machine);
+}
+
 /** The caller's screen: a flat panel at the centre of the harness ring, as its corners [x, z] and its height. */
 export function screenArea(frame: Frame): { min: readonly [number, number]; max: readonly [number, number]; y: number } {
   const s = sizes.screen;

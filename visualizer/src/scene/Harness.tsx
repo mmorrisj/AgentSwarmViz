@@ -4,7 +4,7 @@ import { look, palette, sizes } from '../theme';
 import type { ScreenLine } from '../timeline/sceneState';
 import { Caller } from './Caller';
 import { Glow } from './Glow';
-import { callerAt, onRing, ringOf, shelfAngles, shelfSpots, type Frame } from './harnessFrame';
+import { callerAt, machineRadius, machineUnder, onRing, ringOf, shelfAngles, shelfSpots, type Frame } from './harnessFrame';
 import { SkillCard } from './Packet';
 import { Screen } from './Screen';
 
@@ -18,6 +18,8 @@ interface HarnessProps {
   screen?: readonly ScreenLine[];
   /** Shelf items lit for one agent right now, and how strongly (0 to 1). Others dim while any are lit. */
   lit?: { items: readonly string[]; strength: number };
+  /** Draw the machine the harness runs on: a dashed ring under the agents, with each tool dropping down to it. */
+  machine?: boolean;
 }
 
 const asPoints = (points: readonly (readonly [number, number, number])[]) => points.map((p) => [...p] as [number, number, number]);
@@ -30,6 +32,15 @@ function Circle({ frame, y, show }: { frame: Frame; y: number; show: number }) {
   return <Line points={asPoints(points)} color={palette.harness} lineWidth={sizes.harness.ringWidth} transparent opacity={look.opacity.harnessLine * show} />;
 }
 
+/** The machine the harness runs on: a dashed ring under the agents, wide enough to sit right under the tools. */
+function MachineRing({ frame, show }: { frame: Frame; show: number }) {
+  const h = sizes.harness;
+  const radius = machineRadius(frame);
+  const n = h.ringSegments;
+  const points = Array.from({ length: n + 1 }, (_, i) => onRing(frame, (i / n) * Math.PI * 2, radius, h.machine));
+  return <Line points={asPoints(points)} color={palette.harness} lineWidth={h.ringWidth} dashed dashSize={h.machineDash} gapSize={h.machineGap} transparent opacity={look.opacity.machine * show} />;
+}
+
 /**
  * A harness, drawn as rings over the agents it runs. The upper ring is the
  * harness itself, with the caller's screen at its centre and the caller
@@ -37,7 +48,7 @@ function Circle({ frame, y, show }: { frame: Frame; y: number; show: number }) {
  * the ring on a short spoke. It fades in when the program starts and out when
  * it stops or folds, and never moves.
  */
-export function Harness({ frame, show, shelf = [], caller, screen = [], lit }: HarnessProps) {
+export function Harness({ frame, show, shelf = [], caller, screen = [], lit, machine = false }: HarnessProps) {
   const h = sizes.harness;
   const { radius } = ringOf(frame);
   const spots = shelfSpots(frame, shelf.length);
@@ -53,6 +64,7 @@ export function Harness({ frame, show, shelf = [], caller, screen = [], lit }: H
     <group>
       <Circle frame={frame} y={h.slab} show={show} />
       {shelf.length > 0 && <Circle frame={frame} y={h.tools} show={show} />}
+      {machine && <MachineRing frame={frame} show={show} />}
 
       {shelf.map((item, i) => {
         const onTools = onRing(frame, angles[i], radius, h.tools);
@@ -61,6 +73,10 @@ export function Harness({ frame, show, shelf = [], caller, screen = [], lit }: H
           <group key={item.name}>
             {/* The spoke out from the tool ring to the tool or skill. */}
             <Line points={asPoints([onTools, spots[i]])} {...line} />
+            {/* A tool acts on the machine, so it drops down to it. A skill is only instructions, so it does not. */}
+            {machine && item.kind === 'tool' && (
+              <Line points={asPoints([spots[i], machineUnder(spots[i])])} color={palette.harness} lineWidth={h.lineWidth} dashed dashSize={h.machineDash} gapSize={h.machineGap} transparent opacity={look.opacity.machineDrop * show} />
+            )}
             {item.kind === 'skill' ? (
               <SkillCard position={spots[i]} opacity={opacity * show} scale={scale} />
             ) : (

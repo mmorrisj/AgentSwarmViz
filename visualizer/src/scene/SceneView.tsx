@@ -10,7 +10,7 @@ import { FailureShatter } from './FailureShatter';
 import { describeAgent, describeBaton, describeEffect, describeHarness, describeMemory, describePacket, describeTether, describeToolCall } from '../ui/describe';
 import { along, arcPoint, raise, trimSegment, type Vec3 } from './geometry';
 import { Harness } from './Harness';
-import { callerAt, frameOf, screenCentre, shelfItemAt, shelfToolFor } from './harnessFrame';
+import { callerAt, frameOf, machineUnder, screenCentre, shelfItemAt, shelfToolFor } from './harnessFrame';
 import { allowedFor } from '../timeline/stations';
 import { Loop } from './Loop';
 import { Hover } from './Hover';
@@ -118,7 +118,7 @@ export function SceneView({ scene, layout, emphasis = () => 1 }: SceneViewProps)
         const grant = scene.grants.find((g) => g.harness === h.id);
         return (
           <Hover key={h.id} info={describeHarness(h.label)}>
-            <Harness frame={frame} show={h.show * harnessFocus(scene, h.around, emphasis)} shelf={h.shelf} caller={h.caller} screen={h.screen} lit={grant && { items: grant.allowed, strength: grant.strength }} />
+            <Harness frame={frame} show={h.show * harnessFocus(scene, h.around, emphasis)} shelf={h.shelf} caller={h.caller} screen={h.screen} machine={h.machine !== undefined} lit={grant && { items: grant.allowed, strength: grant.strength }} />
           </Hover>
         );
       })}
@@ -206,10 +206,12 @@ export function SceneView({ scene, layout, emphasis = () => 1 }: SceneViewProps)
         // A tool on the shelf of the agent's harness is reached where it stands, whichever agent calls it,
         // and the call is shown as a round trip: up to the tool, the tool runs, the result comes back down.
         const onShelf = shelfToolFor(layout, agent.id, call.tool);
+        // Where the harness runs it: on the machine straight below, if the lesson draws one.
+        const machine = onShelf && scene.harnesses.some((h) => h.machine !== undefined && h.around.includes(agent.id)) ? machineUnder(onShelf) : undefined;
         return (
           <Hover key={call.id} info={describeToolCall(agent.name, call.tool)}>
             {onShelf ? (
-              <ToolRound position={onShelf} from={agent.position} fromRadius={agentRadius(agent.orchestrator)} progress={call.progress} calm={call.calm} />
+              <ToolRound position={onShelf} from={agent.position} fromRadius={agentRadius(agent.orchestrator)} progress={call.progress} calm={call.calm} machine={machine} />
             ) : (
               <Tool position={toolPosition(layout, agent.position, slot)} from={agent.position} fromRadius={agentRadius(agent.orchestrator)} />
             )}

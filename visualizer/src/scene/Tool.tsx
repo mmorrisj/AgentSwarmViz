@@ -32,7 +32,7 @@ export function ToolOrbit({ centre, radius }: { centre: Vec3; radius: number }) 
  * result comes back down into the agent. The beam between them stays for the
  * whole call. In reduced motion only the beam and the running tool are shown.
  */
-export function ToolRound({ position, from, fromRadius, progress, calm = false }: { position: Vec3; from: Vec3; fromRadius: number; progress: number; calm?: boolean }) {
+export function ToolRound({ position, from, fromRadius, progress, calm = false, machine }: { position: Vec3; from: Vec3; fromRadius: number; progress: number; calm?: boolean; /** The point on the machine under the tool, where the harness runs it. */ machine?: Vec3 }) {
   const k = shapes.toolRound;
   const [a, b] = trimSegment(from, position, fromRadius, sizes.tool.size);
   const running = progress >= k.up && progress < k.up + k.run;
@@ -45,6 +45,16 @@ export function ToolRound({ position, from, fromRadius, progress, calm = false }
           <octahedronGeometry args={[sizes.tool.size, 0]} />
           <Glow colour={palette.tool} strength={look.glow.active} />
         </mesh>
+      )}
+      {/* While it runs, the tool reaches down to the machine, which does the work. */}
+      {(running || calm) && machine && (
+        <>
+          <Line points={[[...position], [...machine]]} color={palette.toolBeam} lineWidth={sizes.tool.beamWidth} transparent opacity={look.opacity.toolBeam} />
+          <mesh position={[...machine]} scale={k.machineGlow}>
+            <sphereGeometry args={[sizes.tool.size, 12, 8]} />
+            <Glow colour={palette.toolBeam} strength={look.glow.active} />
+          </mesh>
+        </>
       )}
       {!calm && progress < k.up && (
         <mesh position={[...along(a, b, progress / k.up)]} scale={k.callScale}>

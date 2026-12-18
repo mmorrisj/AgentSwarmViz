@@ -87,16 +87,21 @@ agent loop and the harness from earlier in the class; this lesson maps those
 ideas onto orchestrators and subagents. It draws the harness as two rings
 floating over the agents: its caller at the very top, then the harness ring
 with the caller's screen at its centre, then the tool ring, with each tool
-and skill branching out from it on a short spoke, and the agents on the
-floor. Lines show the route through the layers: from the caller to its
+and skill branching out from it on a short spoke, the agents on the
+floor, and under them a dashed ring for the machine the harness runs on
+(the learner's computer, or the server a program runs on). Each tool drops
+a faint line down to the machine; skills do not, because a skill is only
+instructions. If learners ask where the terminal is: it is the screen in
+the harness ring, because the harness program draws it. Lines show the route through the layers: from the caller to its
 screen, and from there down to the agent it talks to (drawn like the line
 from an orchestrator to its subagent). The request travels that route down
 and the answer comes back up it. Faint dashed links reach up from each agent
 to the tools it may use; a subagent's links brighten as it appears. A dashed
 track with a marker going round an agent is one turn of its loop. A call to
 a tool is a round trip: a small shape travels up the beam to the tool, the
-tool swells while the harness runs it, and the result comes back down into
-the agent's context window. The view moves with the story: close on the
+tool swells while the harness runs it and reaches down to the machine,
+which does the work, and the result comes back down into the agent's
+context window. The view moves with the story: close on the
 agent and the tool ring for the loop, down on the floor for briefs and
 results, up on the caller and its screen for the answer. The
 screen shows what the caller sees, as rows of short bars that stand for

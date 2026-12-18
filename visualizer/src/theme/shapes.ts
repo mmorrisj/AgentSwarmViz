@@ -41,7 +41,7 @@ export const shapes = {
    * A call to a tool on a harness's tool ring, as a round trip: the call travels up for the first
    * share of the time, the tool runs for the next, and the result comes back down for the rest.
    */
-  toolRound: { up: 0.38, run: 0.24, resultScale: 0.7, callScale: 0.75, runGlow: 1.6 },
+  toolRound: { up: 0.38, run: 0.24, resultScale: 0.7, callScale: 0.75, runGlow: 1.6, /** The spot on the machine where a running tool does its work, as a share of a tool's size. */ machineGlow: 0.8 },
   trail: { /** On a route with a corner, how far back along it (0 to 1) a packet's streak starts. */ routeBack: 0.06, widthFactor: 2 },
   /** The retry badge's circular arrow, as SVG paths on a 24-unit grid. */
   retryIcon: { size: 13, box: '0 0 24 24', arc: 'M12 5a7 7 0 1 1-6.6 4.7', head: 'M12 1.2 7.4 5l4.6 3.8z', stroke: 2.6 },
