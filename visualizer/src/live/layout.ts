@@ -59,7 +59,8 @@ export function layoutRun(events: readonly RunEvent[]): Layout {
       ...(event.orchestrator ? { orchestrator: true } : {}),
     });
   }
-  return { agents, memoryDrop: sizes.live.memoryDrop };
+  // Laps of the loop before each action, worked out from the run's events, as in the lessons.
+  return { agents, memoryDrop: sizes.live.memoryDrop, actionLaps: true };
 }
 
 /** A camera view that fits the given agents, at the same angle the lessons use. */

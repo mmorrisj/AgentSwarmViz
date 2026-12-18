@@ -214,8 +214,15 @@ describe('scriptFromRun', () => {
     expect(timings.live.maxGap).toBeGreaterThan(Math.max(...labTravel.map(([, seconds]) => seconds)));
   });
 
+  it('draws a lap of the loop before an action, as the lessons do', () => {
+    const script = scriptFromRun([spawn(0, 'a'), at(5, { type: 'tool_call', agent: 'a', tool: 'search' })]);
+    const call = script.events.find((e) => e.type === 'tool_call')!;
+    expect(sceneAt(script, call.t - 0.5).turns.map((turn) => turn.agent)).toEqual(['a']);
+    expect(sceneAt(script, call.t + 0.5).turns).toEqual([]);
+  });
+
   it('is empty for an empty run', () => {
-    expect(scriptFromRun([])).toEqual({ layout: { agents: [], memoryDrop: sizes.live.memoryDrop }, events: [], steps: [], duration: 0, dropped: 0 });
+    expect(scriptFromRun([])).toEqual({ layout: { agents: [], memoryDrop: sizes.live.memoryDrop, actionLaps: true }, events: [], steps: [], duration: 0, dropped: 0 });
   });
 
   it('stays the same for the events already shown when a run grows', () => {

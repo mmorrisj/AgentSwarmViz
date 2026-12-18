@@ -163,9 +163,9 @@ its context growing. The laps are worked out from those events, not written
 in the script, so the lap keeps one meaning ("a turn of the loop that ends
 in this action") and motion still means something happened. The swirl
 inside the sphere keeps meaning "working". Actions close together share a
-lap, and a script that writes its own turns keeps them. Lab runs emit the
-same events, so the labs can show the same laps once this is turned on for
-them.
+lap, and a script that writes its own turns keeps them. Lab runs get the same
+laps from the same events (their layout sets `actionLaps` too), so the labs
+show the same pictures as the lessons.
 
 ## Modes
 
