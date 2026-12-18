@@ -64,25 +64,42 @@ export function frameOutline(frame: Frame): Vec3[] {
   return points;
 }
 
-/** A point on the slab's top face, `share` of the way along it from the caller's end. */
-function onSlab(frame: Frame, share: number): Vec3 {
-  return [frame.min[0] + (frame.max[0] - frame.min[0]) * share, sizes.harness.slab + sizes.harness.slabThickness / 2, (frame.min[1] + frame.max[1]) / 2];
+/** The centre of a harness's rings, on the floor plan, and their radius. */
+export function ringOf(frame: Frame): { centre: readonly [number, number]; radius: number } {
+  const halfW = (frame.max[0] - frame.min[0]) / 2;
+  const halfD = (frame.max[1] - frame.min[1]) / 2;
+  return { centre: [frame.min[0] + halfW, frame.min[1] + halfD], radius: Math.min(halfW, halfD) * sizes.harness.ringShare };
 }
 
-/** Where the harness's name sits: on the slab's top face, away from the caller's end. */
+/** A point on a circle round the rings' centre at height `y`. Angle 0 points right; -90 degrees points to the back. */
+export function onRing(frame: Frame, angle: number, radius: number, y: number): Vec3 {
+  const { centre } = ringOf(frame);
+  return [centre[0] + radius * Math.cos(angle), y, centre[1] + radius * Math.sin(angle)];
+}
+
+/** Where a ring's name sits: just outside it, at the front right, clear of the agents below and the tools behind. */
+function ringLabelAt(frame: Frame, y: number): Vec3 {
+  return onRing(frame, (sizes.harness.labelAngle * Math.PI) / 180, ringOf(frame).radius + sizes.harness.labelOut, y);
+}
+
+/** Where the harness's name sits: by the harness ring. */
 export function frameLabelAnchor(frame: Frame): Vec3 {
-  return onSlab(frame, sizes.harness.nameAlong);
+  return ringLabelAt(frame, sizes.harness.slab);
 }
 
-/** The caller's screen: a patch of the slab's top face near the caller, as its corners [x, z] and the height of the face. */
+/** Where the middle layer's name sits: by the tool ring. */
+export function toolLayerLabelAnchor(frame: Frame): Vec3 {
+  return ringLabelAt(frame, sizes.harness.tools);
+}
+
+/** The caller's screen: a flat panel at the centre of the harness ring, as its corners [x, z] and its height. */
 export function screenArea(frame: Frame): { min: readonly [number, number]; max: readonly [number, number]; y: number } {
   const s = sizes.screen;
-  const [cx, y, cz] = onSlab(frame, sizes.harness.screenAlong);
-  const half = (frame.max[1] - frame.min[1]) / 2 - s.margin;
-  return { min: [cx - s.width / 2, cz - half], max: [cx + s.width / 2, cz + half], y: y + s.lift };
+  const [cx, cz] = ringOf(frame).centre;
+  return { min: [cx - s.width / 2, cz - s.depth / 2], max: [cx + s.width / 2, cz + s.depth / 2], y: sizes.harness.slab + s.lift };
 }
 
-/** The middle of the caller's screen, on the slab: where the caller's link meets the harness. */
+/** The middle of the caller's screen: where the caller's link meets the harness. */
 export function screenCentre(frame: Frame): Vec3 {
   const area = screenArea(frame);
   return [(area.min[0] + area.max[0]) / 2, area.y, (area.min[1] + area.max[1]) / 2];
@@ -103,17 +120,24 @@ export function outPortAt(frame: Frame): Vec3 {
 
 /** Where the caller stands: at the top of the stack, above the screen, looking down at it. */
 export function callerAt(frame: Frame): Vec3 {
-  const area = screenArea(frame);
-  return [(area.min[0] + area.max[0]) / 2, sizes.harness.slab + sizes.caller.above, area.min[1] + sizes.caller.back];
+  const [cx, , cz] = screenCentre(frame);
+  return [cx, sizes.harness.slab + sizes.caller.above, cz - sizes.caller.back];
 }
 
-/** Where each tool and skill stands: in a row across the middle of the tool layer, above the agents. */
+/**
+ * The angle (radians) of each tool or skill round the tool ring. They spread round the back of the
+ * ring, so none hangs in front of the agents below.
+ */
+export function shelfAngles(count: number): number[] {
+  const span = (sizes.harness.arc * Math.PI) / 180;
+  if (count === 1) return [-Math.PI / 2];
+  return Array.from({ length: count }, (_, i) => -Math.PI / 2 + (i / (count - 1) - 0.5) * span);
+}
+
+/** Where each tool and skill stands: on a short spoke branching out from the tool ring. */
 export function shelfSpots(frame: Frame, count: number): Vec3[] {
-  const inset = sizes.shelf.inset;
-  const x0 = frame.min[0] + inset;
-  const width = frame.max[0] - inset - x0;
-  const z = (frame.min[1] + frame.max[1]) / 2 + sizes.shelf.back;
-  return Array.from({ length: count }, (_, i) => [x0 + ((i + 0.5) * width) / count, sizes.harness.tools + sizes.shelf.lift, z] as Vec3);
+  const reach = ringOf(frame).radius + sizes.harness.spoke;
+  return shelfAngles(count).map((a) => onRing(frame, a, reach, sizes.harness.tools));
 }
 
 /** Where a shelf item stands, by harness id and item name. */

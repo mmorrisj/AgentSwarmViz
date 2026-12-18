@@ -132,9 +132,9 @@ tried.
 
 **[m] The introduction maps the harness onto orchestrators and subagents.**
 Added after milestone 11. Learners know the agent loop and the harness from
-earlier in the class, so the lesson recalls them as a stack (a slab with its
-caller above it, linked down to the agent it calls, a see-through layer of
-tools and skills, the agents on the floor) and spends its time on the mapping: a subagent's caller is its
+earlier in the class, so the lesson recalls them as a stack (a harness ring
+with its screen and its caller above, linked down to the agent it calls, a
+tool ring with tools and skills branching from it, the agents on the floor) and spends its time on the mapping: a subagent's caller is its
 orchestrator, its request is the brief and its answer is the result. Short
 tags pinned to agents name those roles while they happen. The stack's parts
 (harness, tool layer, skill card, loop track, lit "allowed tools") are drawn

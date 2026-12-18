@@ -6,7 +6,7 @@ import type { PacketView, SceneState } from '../timeline/sceneState';
 import { agentRadius } from './agentSize';
 import { along, arcPoint, raise, trimSegment, type Vec3 } from './geometry';
 import type { LabelObstacle, SceneLabel } from './labels/types';
-import { callerAt, frameLabelAnchor, frameOf, screenCentre, shelfSpots, stationAt } from './harnessFrame';
+import { callerAt, frameLabelAnchor, frameOf, screenCentre, shelfSpots, stationAt, toolLayerLabelAnchor } from './harnessFrame';
 import { parseStation } from '../timeline/stations';
 import { memoryPoint } from './sceneLayout';
 
@@ -90,8 +90,8 @@ export function sceneLabels(scene: SceneState, layout: Layout, emphasis: (agent:
     const dim = h.show * harnessFocus(scene, h.around, emphasis);
     labels.push({ id: `harness-${h.id}`, kind: 'frame', anchor: frameLabelAnchor(frame), text: `Harness: ${h.label}`, dim });
     if (h.shelf.length > 0) {
-      // Names the middle layer, at its front left corner.
-      labels.push({ id: `layer-${h.id}`, kind: 'frame', anchor: [frame.min[0] + sizes.shelf.inset, sizes.harness.tools, frame.max[1]], text: 'Tools and skills', dim });
+      // Names the tool ring, at its front.
+      labels.push({ id: `layer-${h.id}`, kind: 'frame', anchor: toolLayerLabelAnchor(frame), text: 'Tools and skills', dim });
     }
     if (h.caller) {
       labels.push({ id: `caller-${h.id}`, kind: 'name', anchor: raise(callerAt(frame), -(sizes.caller.bodyHeight / 2 + sizes.agent.nameDrop)), text: h.caller.name, dim });
