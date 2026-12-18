@@ -155,8 +155,9 @@ fades and the agents stay. These forms are not on the style tile, whose
 single view cannot hold a stack. The lesson has no lab; it points at the lab
 scripts as examples of a harness.
 
-**[m] Laps before actions (trial on lesson 4).** A lesson whose layout sets
-`actionLaps` draws one lap of the agent loop before each thing an agent
+**[m] Laps before actions.** Every lesson after the introduction sets
+`actionLaps` (lesson 0 does not, because it comes before the loop is shown),
+and so draws one lap of the agent loop before each thing an agent
 does or takes in: a tool call, a brief, a result, a message, a handoff, or
 its context growing. The laps are worked out from those events, not written
 in the script, so the lap keeps one meaning ("a turn of the loop that ends

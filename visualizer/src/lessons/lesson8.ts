@@ -13,6 +13,7 @@ export const lesson8: LessonScript = {
   lab: 'Lab 8, Break it, then fix it. Go to the folder ~/swarm-labkit/labs/08-failure and follow its README.',
   duration: 88,
   layout: {
+    actionLaps: true,
     agents: [
       { id: 'lead', name: 'orchestrator', position: [0, 0, -1.5], orchestrator: true, contextBudget: 1200 },
       { id: 'fetcher', name: 'fetcher', position: [-4.8, 0, 1.2], contextBudget: 600 },

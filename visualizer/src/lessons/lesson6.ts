@@ -15,6 +15,7 @@ export const lesson6: LessonScript = {
   lab: 'Lab 6, Pass the baton. Go to the folder ~/swarm-labkit/labs/06-baton and follow its README.',
   duration: 82,
   layout: {
+    actionLaps: true,
     agents: [
       { id: 'planner', name: 'planner', position: [-4.5, 0, 0], contextBudget: 800 },
       { id: 'coder', name: 'coder', position: [0, 0, 0], contextBudget: 800 },

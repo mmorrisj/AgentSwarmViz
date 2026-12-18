@@ -13,6 +13,7 @@ export const lesson7: LessonScript = {
   lab: 'Lab 7, The race. Go to the folder ~/swarm-labkit/labs/07-race and follow its README.',
   duration: 76,
   layout: {
+    actionLaps: true,
     // A little lower than usual, so the disc's far edge stays clear of the orchestrator's name tag.
     memoryDrop: 3.4,
     agents: [

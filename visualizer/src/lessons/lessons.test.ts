@@ -94,6 +94,13 @@ describe('one new idea per lesson', () => {
     }
   });
 
+  it('draws a lap of the loop before each action in every lesson after the introduction, and not before it', () => {
+    const [first, intro, ...rest] = lessons;
+    expect(first.layout.actionLaps).toBeFalsy();
+    expect(intro.layout.actionLaps).toBeFalsy();
+    for (const lesson of rest) expect(lesson.layout.actionLaps, lesson.title).toBe(true);
+  });
+
   it('the introduction gives every step a view of its own subject', () => {
     const intro = byId('orchestrators-and-subagents');
     const views = intro.steps.map((s) => JSON.stringify(s.camera));

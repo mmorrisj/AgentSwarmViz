@@ -15,6 +15,7 @@ export const lesson9: LessonScript = {
   lab: 'Lab 9, Count the cost. Go to the folder ~/swarm-labkit/labs/09-cost and follow its README. Then do the capstone in ~/swarm-labkit/labs/capstone.',
   duration: 74,
   layout: {
+    actionLaps: true,
     agents: [
       { id: 'solo', name: 'agent working alone', position: [-5.8, 0, 0.5], contextBudget: 1000 },
       { id: 'lead', name: 'orchestrator', position: [3, 0, -1.2], orchestrator: true, contextBudget: 1000 },
