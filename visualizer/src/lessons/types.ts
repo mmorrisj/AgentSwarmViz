@@ -107,6 +107,8 @@ export interface Step {
   highlight?: readonly string[];
   /** Optional "what to notice" callout. */
   notice?: string;
+  /** Short tags pinned to agents while this step shows, naming the part an agent plays, such as "searcher's caller". */
+  tags?: readonly { agent: string; text: string }[];
 }
 
 export interface LessonScript {

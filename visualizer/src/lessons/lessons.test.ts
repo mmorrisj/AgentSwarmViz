@@ -14,13 +14,12 @@ const allForms = (id: string) => formsSeen(byId(id).events, Infinity);
 describe('the lesson list', () => {
   it('holds lesson 0, the introduction, then lessons 1 to 9, each with its own id', () => {
     expect(lessons.map((l) => l.id)).toEqual([
-      'reading-the-picture', 'the-agent-loop', 'orchestrators-and-subagents', 'why-subagents', 'the-brief', 'context-isolation', 'fan-out-fan-in', 'pipeline-vs-orchestrator', 'peer-swarms',
+      'reading-the-picture', 'orchestrators-and-subagents', 'why-subagents', 'the-brief', 'context-isolation', 'fan-out-fan-in', 'pipeline-vs-orchestrator', 'peer-swarms',
       'shared-memory', 'failure-and-verification', 'cost',
     ]);
     const numbered = lessons.filter((l) => !l.title.startsWith('Introduction'));
     numbered.forEach((l, i) => expect(l.title.startsWith(`Lesson ${i}: `), l.title).toBe(true));
-    expect(lessons[1].title).toBe('Introduction 1: The agent loop');
-    expect(lessons[2].title).toBe('Introduction 2: Orchestrators and subagents');
+    expect(lessons[1].title).toBe('Introduction: Harness, orchestrator and subagent');
   });
 });
 
@@ -80,12 +79,17 @@ describe('one new idea per lesson', () => {
     expect(allForms('reading-the-picture')).toEqual(FORMS.filter((f) => core.includes(f)));
   });
 
-  it('introduction 1 adds the parts of one agent loop: the harness, its tools and skills, and the loop itself', () => {
-    expect(newIn('the-agent-loop', core)).toEqual(['harness', 'tool', 'skill', 'loop']);
+  it('the introduction draws the harness learners already know, and adds the allowed tools', () => {
+    // Harness, tools, skills and the loop are recalled from earlier in the class, not taught here.
+    expect(newIn('orchestrators-and-subagents', core)).toEqual(['harness', 'tool', 'skill', 'loop', 'access']);
   });
 
-  it('introduction 2 adds only the allowed tools, on top of the core picture and introduction 1', () => {
-    expect(newIn('orchestrators-and-subagents', [...core, 'harness', 'tool', 'skill', 'loop'])).toEqual(['access']);
+  it('the introduction tags the orchestrator as the subagent\'s caller while its brief arrives', () => {
+    const intro = byId('orchestrators-and-subagents');
+    const caller = intro.steps.find((s) => s.id === 'caller')!;
+    expect(caller.tags).toContainEqual({ agent: 'main', text: "searcher's caller" });
+    const brief = intro.events.find((e) => e.type === 'brief_sent' && e.to === 'searcher')!;
+    expect(brief.t).toBeGreaterThanOrEqual(caller.at);
   });
 
   it('lesson 1 adds only the error state, for the agent whose context overflowed', () => {

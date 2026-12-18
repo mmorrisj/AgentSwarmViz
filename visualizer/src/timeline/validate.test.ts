@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { everyEvent } from '../lessons/everyEvent';
-import { agentLoop } from '../lessons/agentLoop';
 import { intro } from '../lessons/intro';
 import type { LessonScript, TimelineEvent } from '../lessons/types';
 import { validateScript } from './validate';
@@ -112,9 +111,13 @@ describe('validateScript', () => {
   describe('inside a harness', () => {
     const withEvent = (extra: TimelineEvent) => validateScript({ ...intro, events: [...intro.events, extra] }).join('\n');
 
-    it('finds nothing wrong with the two introductions', () => {
-      expect(validateScript(agentLoop)).toEqual([]);
+    it('finds nothing wrong with the introduction', () => {
       expect(validateScript(intro)).toEqual([]);
+    });
+
+    it('reports a step that tags an agent the layout does not have', () => {
+      const steps = intro.steps.map((s, i) => (i === 0 ? { ...s, tags: [{ agent: 'ghost', text: 'boo' }] } : s));
+      expect(validateScript({ ...intro, steps }).join('\n')).toContain('tags an agent called "ghost"');
     });
 
     it('reports a tool that is not on the shelf, or that the agent may not use', () => {

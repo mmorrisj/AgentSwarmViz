@@ -1,8 +1,29 @@
 import { describe, expect, it } from 'vitest';
-import { agentLoop } from '../lessons/agentLoop';
+import type { Layout } from '../lessons/types';
 import { intro } from '../lessons/intro';
 import { sizes } from '../theme';
 import { callerAt, frameAround, frameLabelAnchor, frameOf, frameOutline, inPortAt, outPortAt, shelfSpots, shelfToolFor, stationAt } from './harnessFrame';
+
+// A harness with room for a shelf of three, round one agent.
+const agentLoop: { layout: Layout } = {
+  layout: {
+    agents: [{ id: 'agent', name: 'agent', position: [0, 0, 2.4], contextBudget: 1000 }],
+    harnesses: [
+      {
+        id: 'assistant',
+        label: 'a coding assistant',
+        around: ['agent'],
+        ports: true,
+        shelf: [
+          { name: 'read file', kind: 'tool' },
+          { name: 'run tests', kind: 'tool' },
+          { name: 'code review', kind: 'skill' },
+        ],
+        extent: { min: [-6, -2.6], max: [6, 5.4] },
+      },
+    ],
+  },
+};
 
 describe('a harness frame', () => {
   it('reaches the same distance past every agent it runs, on a level just below them', () => {

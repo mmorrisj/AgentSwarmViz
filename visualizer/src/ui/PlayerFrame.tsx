@@ -5,7 +5,8 @@ import type { Layout, Step, TimelineEvent } from '../lessons/types';
 import { LabelOverlay } from '../scene/labels/LabelOverlay';
 import { LabelProjector } from '../scene/labels/LabelProjector';
 import { SceneClock } from '../scene/SceneClock';
-import { sceneLabels, sceneObstacles } from '../scene/sceneLabels';
+import { sceneLabels, sceneObstacles, stepTags } from '../scene/sceneLabels';
+import { stepIndexAt } from '../timeline/steps';
 import { SceneView } from '../scene/SceneView';
 import { DEFAULT_POSE, Stage } from '../scene/Stage';
 import { timings } from '../theme';
@@ -52,7 +53,7 @@ export function PlayerFrame({
   const calm = useReducedMotion();
   const scene = useMemo(() => (calm ? calmScene(sceneAt(script, time)) : sceneAt(script, time)), [script, time, calm]);
   const emphasis = (agent: string) => emphasisAt(steps, time, agent);
-  const labels = sceneLabels(scene, layout, emphasis);
+  const labels = [...sceneLabels(scene, layout, emphasis), ...stepTags(scene, steps[stepIndexAt(steps, time)]?.tags)];
   const obstacles = useMemo(() => sceneObstacles(scene), [scene]);
   const forms = formsSeen(events, time);
   const still = useMemo(() => calmPose(layout), [layout]);

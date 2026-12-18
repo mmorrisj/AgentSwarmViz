@@ -4,26 +4,25 @@ import { STACK_LIFT, view } from './views';
 // These look higher than other lessons, at the same angle, so each whole stack and its caller are in view.
 const left = view(-6.6, 2, 18, STACK_LIFT);
 const right = view(8, 2, 18, STACK_LIFT);
-// At the end only the coding assistant is still running, so the last view frames it alone.
-const last = view(-6.6, 2, 19.5, STACK_LIFT);
+const close = view(-5.2, 2.4, 13);
 
 /**
- * Introduction 2, between introduction 1 and lesson 1: what an orchestrator
- * and a subagent are, and where they live. A subagent is another loop in the
- * same harness, started with a tool, using the same shelf of tools but its
- * own context window.
+ * The introduction, between lesson 0 and lesson 1. Learners already know the
+ * agent loop and the harness, so this maps those ideas onto orchestrators and
+ * subagents: a subagent runs the same loop in the same harness, its caller is
+ * the orchestrator, its request is the brief and its answer is the result,
+ * and it uses the same tools (or fewer) with a context window of its own.
  */
 export const intro: LessonScript = {
   id: 'orchestrators-and-subagents',
-  title: 'Introduction 2: Orchestrators and subagents',
-  principle: 'A subagent is another agent loop, started with a tool, that shares its harness\'s tools but has its own context window.',
-  takeaway: 'An orchestrator starts subagents with a tool; each runs its own loop with the same tools and its own context window, in a tool you use or in a program you write and trigger.',
-  duration: 104,
+  title: 'Introduction: Harness, orchestrator and subagent',
+  principle: 'A subagent runs the same agent loop as its orchestrator, in the same harness, with the orchestrator as its caller.',
+  takeaway: 'To a subagent, its orchestrator is the caller: the brief is its request and its result is its answer, and it uses the harness\'s tools with a context window of its own.',
+  duration: 96,
   layout: {
     agents: [
       { id: 'main', name: 'main agent', position: [-5.7, 0, 1.6], orchestrator: true, contextBudget: 1000 },
-      { id: 'searcher', name: 'searcher', position: [-8.3, 0, 3.8], contextBudget: 500, tools: ['read file'] },
-      { id: 'reviewer', name: 'reviewer', position: [-3.1, 0, 3.8], contextBudget: 500, tools: ['read file', 'run tests', 'code review'] },
+      { id: 'searcher', name: 'searcher', position: [-3.1, 0, 3.8], contextBudget: 500, tools: ['read file'] },
       { id: 'lead', name: 'orchestrator', position: [8.7, 0, 1.6], orchestrator: true, contextBudget: 1000 },
       { id: 'w1', name: 'worker-1', position: [6.1, 0, 3.8], contextBudget: 500, tools: ['read file'] },
       { id: 'w2', name: 'worker-2', position: [11.3, 0, 3.8], contextBudget: 500, tools: ['read file'] },
@@ -32,7 +31,7 @@ export const intro: LessonScript = {
       {
         id: 'assistant',
         label: 'a coding assistant',
-        around: ['main', 'searcher', 'reviewer'],
+        around: ['main', 'searcher'],
         ports: true,
         caller: { kind: 'person', name: 'person' },
         shelf: [
@@ -58,135 +57,137 @@ export const intro: LessonScript = {
     ],
   },
   events: [
-    // A subagent is started with a tool
+    // The stack they know: a person's request, the loop, a tool
     { t: 1, type: 'harness_started', harness: 'assistant' },
     { t: 2, type: 'agent_spawned', agent: 'main' },
     { t: 3.5, type: 'request_received', harness: 'assistant', agent: 'main', tokens: 60, duration: 2.2 },
     { t: 6, type: 'agent_status_changed', agent: 'main', status: 'working' },
-    { t: 6.5, type: 'agent_turn', agent: 'main', duration: 6 },
-    { t: 9.5, type: 'tool_call', agent: 'main', tool: 'start subagent', duration: 1.4 },
-    { t: 11, type: 'agent_spawned', agent: 'searcher', parent: 'main' },
-    // It runs in the same harness, with the tools it is allowed
-    { t: 13.5, type: 'tools_granted', agent: 'searcher', duration: 4.5 },
-    { t: 13.5, type: 'agent_status_changed', agent: 'main', status: 'waiting' },
-    { t: 15, type: 'brief_sent', from: 'main', to: 'searcher', tokens: 40, duration: 2.2 },
-    { t: 18, type: 'agent_status_changed', agent: 'searcher', status: 'working' },
-    // It reaches for the same tool on the same shelf
-    { t: 22, type: 'agent_turn', agent: 'searcher', duration: 5 },
-    { t: 24.5, type: 'tool_call', agent: 'searcher', tool: 'read file', tokens: 200, duration: 1.6 },
-    { t: 28, type: 'result_returned', from: 'searcher', to: 'main', tokens: 40, duration: 2.2 },
-    { t: 30.5, type: 'agent_finished', agent: 'searcher' },
-    // A subagent set up in advance, with its own allowed tools
-    { t: 32, type: 'agent_status_changed', agent: 'main', status: 'working' },
-    { t: 33, type: 'tool_call', agent: 'main', tool: 'start subagent', duration: 1.4 },
-    { t: 34.5, type: 'agent_spawned', agent: 'reviewer', parent: 'main' },
-    { t: 35, type: 'tools_granted', agent: 'reviewer', duration: 4.5 },
-    { t: 36, type: 'agent_status_changed', agent: 'main', status: 'waiting' },
-    { t: 36, type: 'brief_sent', from: 'main', to: 'reviewer', tokens: 60, duration: 2.2 },
-    { t: 39, type: 'agent_status_changed', agent: 'reviewer', status: 'working' },
-    { t: 40, type: 'skill_loaded', agent: 'reviewer', skill: 'code review', tokens: 120, duration: 2 },
-    { t: 43, type: 'tool_call', agent: 'reviewer', tool: 'run tests', tokens: 80, duration: 1.6 },
-    { t: 46, type: 'result_returned', from: 'reviewer', to: 'main', tokens: 30, duration: 2.2 },
-    { t: 48.5, type: 'agent_finished', agent: 'reviewer' },
-    // The orchestrator answers
-    { t: 49, type: 'agent_status_changed', agent: 'main', status: 'working' },
-    { t: 50.5, type: 'answer_sent', harness: 'assistant', agent: 'main', tokens: 50, duration: 2 },
-    { t: 53.5, type: 'agent_finished', agent: 'main' },
-    // Your own program, started by a trigger
-    { t: 57, type: 'harness_started', harness: 'program' },
-    { t: 58.5, type: 'agent_spawned', agent: 'lead' },
-    { t: 59.5, type: 'request_received', harness: 'program', agent: 'lead', tokens: 40, duration: 2.2 },
-    { t: 62, type: 'agent_status_changed', agent: 'lead', status: 'working' },
-    // It builds its team from the same shelf
-    { t: 64, type: 'agent_turn', agent: 'lead', duration: 4 },
-    { t: 65, type: 'tool_call', agent: 'lead', tool: 'start subagent', duration: 1.4 },
-    { t: 66.5, type: 'agent_spawned', agent: 'w1', parent: 'lead' },
-    { t: 67, type: 'agent_spawned', agent: 'w2', parent: 'lead' },
-    { t: 68, type: 'agent_status_changed', agent: 'lead', status: 'waiting' },
-    { t: 69, type: 'brief_sent', from: 'lead', to: 'w1', tokens: 40, duration: 2.2 },
-    { t: 69, type: 'brief_sent', from: 'lead', to: 'w2', tokens: 40, duration: 2.2 },
-    { t: 71.5, type: 'agent_status_changed', agent: 'w1', status: 'working' },
-    { t: 71.5, type: 'agent_status_changed', agent: 'w2', status: 'working' },
-    { t: 72.5, type: 'tool_call', agent: 'w1', tool: 'read file', tokens: 150, duration: 1.6 },
-    { t: 73.5, type: 'tool_call', agent: 'w2', tool: 'read file', tokens: 150, duration: 1.6 },
-    // The job is done and the program stops
-    { t: 77.5, type: 'result_returned', from: 'w1', to: 'lead', tokens: 30, duration: 2.2 },
-    { t: 79, type: 'result_returned', from: 'w2', to: 'lead', tokens: 30, duration: 2.2 },
-    { t: 80, type: 'agent_finished', agent: 'w1' },
-    { t: 81.5, type: 'agent_finished', agent: 'w2' },
-    { t: 81.5, type: 'agent_status_changed', agent: 'lead', status: 'working' },
-    { t: 82.5, type: 'answer_sent', harness: 'program', agent: 'lead', tokens: 40, duration: 2 },
-    { t: 85, type: 'agent_finished', agent: 'lead' },
-    { t: 86.5, type: 'harness_stopped', harness: 'program' },
+    { t: 6.5, type: 'agent_turn', agent: 'main', duration: 5 },
+    { t: 8.5, type: 'tool_call', agent: 'main', tool: 'read file', tokens: 120, duration: 1.6 },
+    // Start subagent is a tool
+    { t: 12.5, type: 'agent_turn', agent: 'main', duration: 5 },
+    { t: 14, type: 'tool_call', agent: 'main', tool: 'start subagent', duration: 1.4 },
+    { t: 15.5, type: 'agent_spawned', agent: 'searcher', parent: 'main' },
+    // The orchestrator is the subagent's caller: its brief is the request
+    { t: 20, type: 'agent_status_changed', agent: 'main', status: 'waiting' },
+    { t: 21, type: 'brief_sent', from: 'main', to: 'searcher', tokens: 40, duration: 2.4 },
+    // Its own loop, the same tools
+    { t: 29.5, type: 'tools_granted', agent: 'searcher', duration: 4.5 },
+    { t: 30, type: 'agent_status_changed', agent: 'searcher', status: 'working' },
+    { t: 31, type: 'agent_turn', agent: 'searcher', duration: 6 },
+    { t: 33.5, type: 'tool_call', agent: 'searcher', tool: 'read file', tokens: 200, duration: 1.6 },
+    // Its result is its answer, and goes to its caller
+    { t: 40, type: 'result_returned', from: 'searcher', to: 'main', tokens: 40, duration: 2.4 },
+    { t: 43, type: 'agent_finished', agent: 'searcher' },
+    // The orchestrator answers the person
+    { t: 45.5, type: 'agent_status_changed', agent: 'main', status: 'working' },
+    { t: 46, type: 'skill_loaded', agent: 'main', skill: 'code review', tokens: 120, duration: 2 },
+    { t: 49.5, type: 'answer_sent', harness: 'assistant', agent: 'main', tokens: 50, duration: 2 },
+    { t: 52, type: 'agent_finished', agent: 'main' },
+    // The same mapping in a program a schedule starts
+    { t: 55, type: 'harness_started', harness: 'program' },
+    { t: 56, type: 'agent_spawned', agent: 'lead' },
+    { t: 57, type: 'request_received', harness: 'program', agent: 'lead', tokens: 40, duration: 2.2 },
+    { t: 59.5, type: 'agent_status_changed', agent: 'lead', status: 'working' },
+    { t: 60, type: 'agent_turn', agent: 'lead', duration: 4 },
+    { t: 61, type: 'tool_call', agent: 'lead', tool: 'start subagent', duration: 1.4 },
+    { t: 62.5, type: 'agent_spawned', agent: 'w1', parent: 'lead' },
+    { t: 63, type: 'agent_spawned', agent: 'w2', parent: 'lead' },
+    { t: 64, type: 'agent_status_changed', agent: 'lead', status: 'waiting' },
+    { t: 64.5, type: 'brief_sent', from: 'lead', to: 'w1', tokens: 40, duration: 2.2 },
+    { t: 64.5, type: 'brief_sent', from: 'lead', to: 'w2', tokens: 40, duration: 2.2 },
+    // Done: the program answers and stops
+    { t: 67.5, type: 'agent_status_changed', agent: 'w1', status: 'working' },
+    { t: 67.5, type: 'agent_status_changed', agent: 'w2', status: 'working' },
+    { t: 68.5, type: 'tool_call', agent: 'w1', tool: 'read file', tokens: 150, duration: 1.6 },
+    { t: 69.5, type: 'tool_call', agent: 'w2', tool: 'read file', tokens: 150, duration: 1.6 },
+    { t: 72, type: 'result_returned', from: 'w1', to: 'lead', tokens: 30, duration: 2.2 },
+    { t: 73.5, type: 'result_returned', from: 'w2', to: 'lead', tokens: 30, duration: 2.2 },
+    { t: 75, type: 'agent_finished', agent: 'w1' },
+    { t: 76, type: 'agent_finished', agent: 'w2' },
+    { t: 76, type: 'agent_status_changed', agent: 'lead', status: 'working' },
+    { t: 77, type: 'answer_sent', harness: 'program', agent: 'lead', tokens: 40, duration: 2 },
+    { t: 79.5, type: 'agent_finished', agent: 'lead' },
+    { t: 81, type: 'harness_stopped', harness: 'program' },
+    // Folded: every sphere stands for this stack
+    { t: 85, type: 'harness_folded', harness: 'assistant' },
   ],
   steps: [
     {
-      id: 'start-subagent',
+      id: 'recap',
       at: 0,
-      caption: 'This harness has one more tool: start subagent. An agent that uses it to hand out work is called an orchestrator.',
-      notice: 'The person only ever talks to the harness and its main agent.',
+      caption: 'You know this stack: a harness runs the agent loop, with its tools and skills below it, and a person calls it from outside. The agent the person talks to is about to hand out part of its job.',
+      notice: 'Requests come in, and answers go out, at the caller\'s end of the slab.',
       highlight: ['main'],
       camera: left,
     },
     {
-      id: 'same-harness',
-      at: 13,
-      caption: 'The subagent runs in the same harness, with its own loop and its own empty context window. The tools it may use light up.',
-      notice: 'It may only read files. It cannot start subagents of its own, so the team stays one level deep.',
+      id: 'start-subagent',
+      at: 12,
+      caption: 'To hand out work, the main agent calls one more tool: start subagent. That makes it an orchestrator, and the new agent a subagent.',
       highlight: ['main', 'searcher'],
+      camera: left,
+    },
+    {
+      id: 'caller',
+      at: 20,
+      caption: "To the subagent, the orchestrator is the caller. The orchestrator's brief arrives just as the person's request did.",
+      notice: 'Its context window starts with the brief and nothing else.',
+      highlight: ['main', 'searcher'],
+      tags: [
+        { agent: 'main', text: "searcher's caller" },
+        { agent: 'searcher', text: 'its request: the brief' },
+      ],
       camera: left,
     },
     {
       id: 'same-tools',
-      at: 22,
-      caption: "To read a file, it reaches for the same tool on the same shelf. Same tools, separate context windows.",
-      notice: "Its ring fills, but the orchestrator's does not: only the result comes back.",
+      at: 29,
+      caption: 'It runs its own loop in the same harness, with the same tools or fewer. Here it may only read files, and it cannot start subagents of its own.',
+      notice: 'Same tools, separate context windows.',
       highlight: ['main', 'searcher'],
       camera: left,
     },
     {
-      id: 'set-up',
-      at: 32,
-      caption: 'Subagents can also be set up in the harness in advance, each with a job and the tools it may use. This reviewer may run tests and load the code review skill.',
-      notice: "In Claude Code, for example, these are files saved in the project's .claude/agents folder.",
-      highlight: ['main', 'reviewer'],
+      id: 'result',
+      at: 39,
+      caption: "Its result goes back to its caller, the orchestrator, as an answer goes back to a person. Only the result enters the orchestrator's context window.",
+      highlight: ['main', 'searcher'],
+      tags: [
+        { agent: 'main', text: "searcher's caller" },
+        { agent: 'searcher', text: 'its answer: the result' },
+      ],
       camera: left,
     },
     {
       id: 'answer',
-      at: 50,
-      caption: 'The orchestrator combines the results and its answer goes out. The person who asked only ever talks to the orchestrator.',
+      at: 45,
+      caption: 'The orchestrator loads its review skill, checks the result, and answers the person. The person never talks to the subagent.',
       highlight: ['main'],
       camera: left,
     },
     {
       id: 'own-program',
-      at: 56,
-      caption: "A harness can also be a program you write, started by a trigger such as a nightly schedule. The trigger's request comes in just as a person's would.",
+      at: 54,
+      caption: "The same mapping holds in a program you write and trigger. The schedule is the orchestrator's caller, and the orchestrator is each worker's caller.",
       notice: 'The lab scripts, such as team.sh in lab 1, are small programs like this.',
-      highlight: ['lead'],
-      camera: right,
-    },
-    {
-      id: 'built',
-      at: 64,
-      caption: 'Each time it runs, the program builds the team it needs, from the same shelf of tools.',
       highlight: ['lead', 'w1', 'w2'],
+      tags: [{ agent: 'lead', text: "the workers' caller" }],
       camera: right,
     },
     {
       id: 'stops',
-      at: 77,
-      caption: 'When the job is done, the answer goes out and the program stops. The team exists only while its program runs.',
-      notice: 'The frame fades away, and its team with it: nothing is left running.',
+      at: 68,
+      caption: 'When the job is done, the program sends its answer and stops. Its team exists only while it runs.',
+      notice: 'The stack fades away, and its team with it: nothing is left running.',
       camera: right,
     },
     {
-      id: 'same-picture',
-      at: 92,
-      caption: 'Wherever the orchestrator lives, the picture is the same: it hands out work, and each subagent does one part with shared tools and its own context window.',
-      notice: 'In a tool you use, set up inside that tool, or in a program you write and trigger: these are the places you will meet orchestrators.',
-      camera: last,
+      id: 'fold',
+      at: 84,
+      caption: 'From now on, the lessons draw each agent as just its sphere. Every sphere stands for this stack, whether it is an orchestrator or a subagent.',
+      notice: 'A subagent\'s caller is always the orchestrator that started it.',
+      camera: close,
     },
   ],
 };

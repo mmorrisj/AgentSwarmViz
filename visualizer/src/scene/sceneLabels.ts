@@ -93,3 +93,12 @@ export function sceneLabels(scene: SceneState, layout: Layout, emphasis: (agent:
 export function sceneObstacles(scene: SceneState): LabelObstacle[] {
   return scene.agents.map((a) => ({ id: a.id, centre: a.position, radius: ringReach(a.orchestrator) + sizes.ring.width }));
 }
+
+/** The current step's tags, each pinned above its agent like a note. Only agents on screen get one. */
+export function stepTags(scene: SceneState, tags: readonly { agent: string; text: string }[] = []): SceneLabel[] {
+  return tags.flatMap((tag) => {
+    const agent = scene.agents.find((a) => a.id === tag.agent);
+    if (!agent || agent.appear < shapes.nameAppearsAt) return [];
+    return [{ id: `tag-${tag.agent}`, kind: 'note' as const, anchor: raise(agent.position, ringReach(agent.orchestrator)), text: tag.text, offset: sizes.label.tagOffset, dim: agent.present }];
+  });
+}
