@@ -16,6 +16,7 @@ watched live in the viewer.
 | Teaching the module | [docs/instructor-guide.md](docs/instructor-guide.md): preparation, timings, answers to every predict question, common mistakes. |
 | A learner | [docs/learner-setup.md](docs/learner-setup.md): install the kit and open the viewer. |
 | Reviewing the design | [docs/audit.md](docs/audit.md): every design principle checked against every lesson and lab, with what is still imperfect. |
+| Rebuilding the app elsewhere | [docs/rebuild-spec.md](docs/rebuild-spec.md): a full development and design specification, detailed enough to rebuild the viewer and lab kit without the source. |
 
 ## What is here
 
