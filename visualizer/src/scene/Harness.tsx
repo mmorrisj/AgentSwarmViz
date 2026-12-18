@@ -58,6 +58,10 @@ export function Harness({ frame, show, shelf = [], caller, screen = [], lit }: H
     <group>
       {/* The tool layer, with its tools and skills. */}
       {shelf.length > 0 && <Layer frame={frame} y={h.tools} fill={look.opacity.layerFill} show={show} />}
+      {/* The harness provides each tool: a short line drops from the slab's underside to it. */}
+      {spots.map((spot, i) => (
+        <Line key={`drop-${shelf[i].name}`} points={[[spot[0], h.slab - h.slabThickness / 2, spot[2]], [spot[0], spot[1] + sizes.tool.size, spot[2]]]} color={palette.harness} lineWidth={h.lineWidth} transparent opacity={look.opacity.harnessLine * show} />
+      ))}
       {shelf.map((item, i) => {
         const { scale, opacity } = level(item.name);
         return item.kind === 'skill' ? (

@@ -82,6 +82,12 @@ export function screenArea(frame: Frame): { min: readonly [number, number]; max:
   return { min: [cx - s.width / 2, cz - half], max: [cx + s.width / 2, cz + half], y: y + s.lift };
 }
 
+/** The middle of the caller's screen, on the slab: where the caller's link meets the harness. */
+export function screenCentre(frame: Frame): Vec3 {
+  const area = screenArea(frame);
+  return [(area.min[0] + area.max[0]) / 2, area.y, (area.min[1] + area.max[1]) / 2];
+}
+
 /**
  * Where requests start and answers end: at the caller. They travel along the link from the caller
  * down to the agent it calls, as a brief travels along the link from an orchestrator to a subagent.

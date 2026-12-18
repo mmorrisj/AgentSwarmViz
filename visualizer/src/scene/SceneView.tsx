@@ -1,5 +1,5 @@
 import type { Layout } from '../lessons/types';
-import { palette, shapes, sizes } from '../theme';
+import { look, palette, shapes, sizes } from '../theme';
 import type { AgentView, EffectView, PacketView, SceneState } from '../timeline/sceneState';
 import { Agent } from './Agent';
 import { agentRadius } from './agentSize';
@@ -10,13 +10,14 @@ import { FailureShatter } from './FailureShatter';
 import { describeAgent, describeBaton, describeEffect, describeHarness, describeMemory, describePacket, describeTether, describeToolCall } from '../ui/describe';
 import { along, arcPoint, raise, trimSegment, type Vec3 } from './geometry';
 import { Harness } from './Harness';
-import { callerAt, frameOf, shelfItemAt, shelfToolFor } from './harnessFrame';
+import { callerAt, frameOf, screenCentre, shelfItemAt, shelfToolFor } from './harnessFrame';
+import { allowedFor } from '../timeline/stations';
 import { Loop } from './Loop';
 import { Hover } from './Hover';
 import { MemoryDisc, MemoryEntry, MemoryItem } from './MemoryDisc';
 import { BriefPacket, PeerPacket, ResultPacket, SkillCard } from './Packet';
 import { memoryCentre, resultRadius, toolPosition } from './sceneLayout';
-import { harnessFocus, packetEnds, packetPosition } from './sceneLabels';
+import { alongRoute, harnessFocus, packetEnds, packetPosition, packetRoute } from './sceneLabels';
 import { AccessLink, PeerArc, Tether } from './Tether';
 import { Tool } from './Tool';
 
@@ -37,7 +38,9 @@ function Packet({ packet, scene, layout }: Props & { packet: PacketView }) {
   // In reduced motion a packet fades between its two ends, so it has no streak behind it.
   const still = packet.fade !== undefined;
   const opacity = packet.fade ?? 1;
-  const from = still ? undefined : ends[0];
+  // The streak points back along the route, so a packet turning a corner still trails the way it came.
+  const route = packetRoute(packet, scene, layout) ?? ends;
+  const from = still ? undefined : route.length > 2 ? alongRoute(route, Math.max(0, packet.progress - shapes.trail.routeBack)) : ends[0];
   switch (packet.kind) {
     case 'brief':
       return <BriefPacket position={position} from={from} opacity={opacity} />;
@@ -120,28 +123,43 @@ export function SceneView({ scene, layout, emphasis = () => 1 }: SceneViewProps)
         );
       })}
 
-      {/* The caller's link: from the caller down to the agent it calls, drawn like the link from a parent to its subagent. */}
+      {/*
+        The caller's route, drawn like the link from a parent to its subagent: from the caller to its
+        screen on the harness, and from there down to the agent it talks to. Requests and answers travel it.
+      */}
       {scene.harnesses.map((h) => {
         const frame = frameOf(layout, h.id);
+        if (!frame || !h.caller) return null;
+        const focus = h.show * harnessFocus(scene, h.around, emphasis);
+        const caller = callerAt(frame);
+        const screen = screenCentre(frame);
         const agent = scene.agents.find((a) => h.around.includes(a.id) && a.orchestrator);
-        if (!frame || !h.caller || !agent || agent.appear === 0) return null;
-        const from = callerAt(frame);
         return (
-          <Hover key={`caller-${h.id}`} info={describeTether(h.caller.name, agent.name)}>
-            <Tether from={from} to={along(from, agent.position, agent.appear)} fromRadius={sizes.caller.body} toRadius={agentRadius(agent.orchestrator) * agent.appear} dim={h.show * harnessFocus(scene, h.around, emphasis) * agent.present} />
+          <Hover key={`caller-${h.id}`} info={describeTether(h.caller.name, agent?.name ?? h.label)}>
+            <Tether from={caller} to={screen} fromRadius={sizes.caller.body} toRadius={0} dim={focus} />
+            {agent && agent.appear > 0 && (
+              <Tether from={screen} to={along(screen, agent.position, agent.appear)} fromRadius={0} toRadius={agentRadius(agent.orchestrator) * agent.appear} dim={focus * agent.present} />
+            )}
           </Hover>
         );
       })}
 
-      {/* While an agent's tools are granted, links reach up from it to each tool and skill it may use. */}
-      {scene.grants.flatMap((g) => {
-        const agent = agents.get(g.agent);
-        if (!agent) return [];
-        return g.allowed.map((item) => {
-          const spot = shelfItemAt(layout, g.harness, item);
-          return spot && <AccessLink key={`${g.id}-${item}`} from={agent.position} to={spot} fromRadius={agentRadius(agent.orchestrator)} strength={g.strength} />;
-        });
-      })}
+      {/*
+        Access: faint dashed links from each agent up to the tools and skills it may use. They brighten
+        while a subagent's tools are being granted.
+      */}
+      {scene.harnesses.flatMap((h) =>
+        scene.agents
+          .filter((a) => h.around.includes(a.id) && a.appear === 1)
+          .flatMap((a) => {
+            const grant = scene.grants.find((g) => g.agent === a.id)?.strength ?? 0;
+            const strength = Math.max(look.opacity.accessIdle, grant) * h.show * harnessFocus(scene, h.around, emphasis) * a.present;
+            return allowedFor(layout, a.id).map((item) => {
+              const spot = shelfItemAt(layout, h.id, item);
+              return spot && <AccessLink key={`${a.id}-${item}`} from={a.position} to={spot} fromRadius={agentRadius(a.orchestrator)} strength={strength} />;
+            });
+          }),
+      )}
 
       {scene.turns.map((turn) => {
         const agent = agents.get(turn.agent);
