@@ -95,4 +95,15 @@ describe('validateScript', () => {
     expect(text).toContain('Step 1 ("delegate")');
     expect(text).toContain('"nobody"');
   });
+
+  it('reports a harness the layout does not have, or one drawn round unknown agents', () => {
+    expect(problems({ events: [...everyEvent.events, { t: 1, type: 'harness_started', harness: 'ghost' }] })).toContain('no harness with that id');
+    expect(problems({ layout: { ...everyEvent.layout, harnesses: [{ id: 'peers', label: 'x', around: ['nobody'] }] } })).toContain('"nobody"');
+  });
+
+  it('reports a harness that stops before it starts, or starts twice', () => {
+    const base = everyEvent.events.filter((e) => e.type !== 'harness_started' && e.type !== 'harness_stopped');
+    expect(problems({ events: [...base, { t: 3, type: 'harness_stopped', harness: 'peers' }] })).toContain('stops before it has started');
+    expect(problems({ events: [...base, { t: 3, type: 'harness_started', harness: 'peers' }, { t: 4, type: 'harness_started', harness: 'peers' }] })).toContain('already running');
+  });
 });

@@ -30,6 +30,7 @@ note below.
 | | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
 | Lesson 0: Reading the picture | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | n/a |
+| Introduction: Orchestrators and subagents | [m] | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | n/a |
 | Lesson 1: Why subagents | ✓ | ✓ | ✓ | ✓ | ✓ | [e] | ✓ | ✓ |
 | Lesson 2: The brief | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Lesson 3: Context isolation | ✓ | ✓ | ✓ | [h] | ✓ | ✓ | ✓ | ✓ |
@@ -129,6 +130,16 @@ can overlap, and an odd number of subagents sits one slot off-centre. No
 shipped lab reaches the first. Teams much larger than the labs use were not
 tried.
 
+**[m] The introduction adds the harness, and gives "stopping" a meaning.**
+Added after milestone 11. Its one new form is the harness frame. When a
+harness stops, its frame fades and the agents it ran fade with it, while the
+tokens they used stay on the meter. No other lesson stops a harness, so this
+is the only place agents leave the picture. The frame is drawn in a quiet
+neutral, not one of the five hues, and is told apart by shape (a flat
+rounded frame below the agents) and by its label in small capitals. The
+introduction has no lab; it points at the lab scripts as examples of a
+harness instead.
+
 ## Modes
 
 - **Low-effects mode.** Every screenshot in this audit was taken in it, on
@@ -137,7 +148,7 @@ tried.
 - **Reduced motion.** Follows the system setting, or `?motion=reduce` in the
   address. Packets fade from one end of their path to the other, the baton
   and new agents simply appear in place, and the camera holds one view with
-  every agent in it. A test checks, across all ten lessons, that nothing is
+  every agent in it. A test checks, across all eleven lessons, that nothing is
   ever drawn part of the way through a move and that nothing which carries
   meaning (who exists, what each holds, the cost) changes. Viewed in lessons
   2, 4, 6 and 7.

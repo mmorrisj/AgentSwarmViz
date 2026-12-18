@@ -12,12 +12,14 @@ const byId = (id: string) => {
 const allForms = (id: string) => formsSeen(byId(id).events, Infinity);
 
 describe('the lesson list', () => {
-  it('holds lessons 0 to 9 in order, each with its own id', () => {
+  it('holds lesson 0, the introduction, then lessons 1 to 9, each with its own id', () => {
     expect(lessons.map((l) => l.id)).toEqual([
-      'reading-the-picture', 'why-subagents', 'the-brief', 'context-isolation', 'fan-out-fan-in', 'pipeline-vs-orchestrator', 'peer-swarms',
+      'reading-the-picture', 'orchestrators-and-subagents', 'why-subagents', 'the-brief', 'context-isolation', 'fan-out-fan-in', 'pipeline-vs-orchestrator', 'peer-swarms',
       'shared-memory', 'failure-and-verification', 'cost',
     ]);
-    lessons.forEach((l, i) => expect(l.title.startsWith(`Lesson ${i}: `), l.title).toBe(true));
+    const numbered = lessons.filter((l) => l.id !== 'orchestrators-and-subagents');
+    numbered.forEach((l, i) => expect(l.title.startsWith(`Lesson ${i}: `), l.title).toBe(true));
+    expect(lessons[1].title).toBe('Introduction: Orchestrators and subagents');
   });
 });
 
@@ -75,6 +77,10 @@ describe('one new idea per lesson', () => {
 
   it('lesson 0 teaches the core picture and nothing else', () => {
     expect(allForms('reading-the-picture')).toEqual(FORMS.filter((f) => core.includes(f)));
+  });
+
+  it('the introduction adds only the harness: the program that runs the agents', () => {
+    expect(newIn('orchestrators-and-subagents', core)).toEqual(['harness']);
   });
 
   it('lesson 1 adds only the error state, for the agent whose context overflowed', () => {

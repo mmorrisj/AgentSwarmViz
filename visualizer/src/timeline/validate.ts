@@ -20,6 +20,15 @@ export function validateScript(script: LessonScript): string[] {
     }
   }
 
+  const harnesses = new Map((script.layout.harnesses ?? []).map((h) => [h.id, h]));
+  for (const h of harnesses.values()) {
+    for (const id of h.around) {
+      if (!known.has(id)) out.push(`The harness "${h.id}" is drawn round an agent called "${id}", but the layout has no agent with that id.`);
+    }
+    if (h.around.length === 0) out.push(`The harness "${h.id}" is drawn round no agents. List the agents it runs.`);
+  }
+  const running = new Set<string>();
+
   // Walk events in time order (the order they will play in), keeping their written numbers for messages.
   const inOrder = script.events
     .map((event, index) => ({ event, label: `Event ${index + 1} (${event.type} at ${seconds(event.t)})`, index }))
@@ -41,6 +50,19 @@ export function validateScript(script: LessonScript): string[] {
       out.push(`${label} names an agent called "${id}", but the layout has no agent with that id. Add it to the layout or fix the name.`);
     }
     if (unknown.length > 0) continue;
+
+    if (event.type === 'harness_started' || event.type === 'harness_stopped') {
+      if (!harnesses.has(event.harness)) {
+        out.push(`${label} names a harness called "${event.harness}", but the layout has no harness with that id. Add it to layout.harnesses or fix the name.`);
+      } else if (event.type === 'harness_started') {
+        if (running.has(event.harness)) out.push(`${label}: the harness "${event.harness}" is already running.`);
+        running.add(event.harness);
+      } else {
+        if (!running.has(event.harness)) out.push(`${label}: the harness "${event.harness}" stops before it has started.`);
+        running.delete(event.harness);
+      }
+      continue;
+    }
 
     if (event.type === 'agent_spawned') {
       if (event.parent !== undefined && !spawned.has(event.parent)) out.push(notYet(label, event.parent));

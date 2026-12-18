@@ -2,6 +2,7 @@ import type { FormId } from '../timeline/forms';
 
 /** What the legend says about each visual form: its name, and how to recognise it. */
 export const FORM_TEXT: Record<FormId, { name: string; cue: string }> = {
+  harness: { name: 'Harness', cue: 'a frame round the agents a program runs' },
   agent: { name: 'Agent', cue: 'a glowing sphere' },
   working: { name: 'Working', cue: 'a slow swirl inside' },
   waiting: { name: 'Waiting', cue: 'a thin outline that pulses' },

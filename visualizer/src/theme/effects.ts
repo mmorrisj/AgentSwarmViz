@@ -28,7 +28,7 @@ export const look = {
   camera: { fov: 34, /** Narrower windows widen the view so the sides are never cut off. */ referenceAspect: 1.6, position: [-0.6, 12.2, 17.6] as const, target: [-0.6, -0.55, 0] as const, minDistance: 8, maxDistance: 36, /** Pixels the pointer must drag before the learner has taken hold of the camera. */ dragThreshold: 4 },
   /** Emissive strength per role. Values above 1 are what bloom picks up. */
   glow: { idle: 0.12, active: 1.15, packet: 1.3, quiet: 0.25, halo: 0.16, haloIdle: 0.04 },
-  opacity: { shell: 0.3, shellIdle: 0.1, halo: 0.1, haloIdle: 0.03, coreIdle: 0.45, errorDim: 0.35, waitPulse: 0.9, idleAgent: 0.55, tether: 0.55, orbit: 0.12, toolBeam: 0.5, ghost: 0.35, memory: 0.9, trail: 0.5 },
+  opacity: { shell: 0.3, shellIdle: 0.1, halo: 0.1, haloIdle: 0.03, coreIdle: 0.45, errorDim: 0.35, waitPulse: 0.9, idleAgent: 0.55, tether: 0.55, orbit: 0.12, toolBeam: 0.5, ghost: 0.35, memory: 0.9, trail: 0.5, harnessLine: 0.6, harnessFill: 0.07 },
   /** How strongly an agent shows when the current step is not about it (1 = full strength). */
   dim: 0.3,
   material: { roughness: 0.35, metalness: 0.1 },

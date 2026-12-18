@@ -25,7 +25,7 @@ import { ViewControls } from './ViewControls';
 
 /**
  * The page a lesson and a lab run share: the scene, the title column with the
- * legend, the token meter, and the caption and controls along the bottom.
+ * legend, the token meter, the caption at the top and the controls at the bottom.
  * Everything on screen is worked out from the script and the current time, so
  * the caption and the scene cannot fall out of step with each other.
  */
@@ -57,7 +57,11 @@ export function PlayerFrame({
   const forms = formsSeen(events, time);
   const still = useMemo(() => calmPose(layout), [layout]);
   const pose = calm ? still : cameraAt(steps, time, DEFAULT_POSE);
-  const meter = scene.agents.map((a) => ({ name: a.name, tokens: scene.tokens.byAgent[a.id] ?? 0 }));
+  // Every agent on screen, and every agent that has spent tokens: a team that has finished and gone still cost what it cost.
+  const onScreen = new Set(scene.agents.map((a) => a.id));
+  const meter = layout.agents
+    .filter((a) => onScreen.has(a.id) || a.id in scene.tokens.byAgent)
+    .map((a) => ({ name: a.name, tokens: scene.tokens.byAgent[a.id] ?? 0 }));
 
   const side = useRef<HTMLDivElement>(null);
   const head = useRef<HTMLDivElement>(null);

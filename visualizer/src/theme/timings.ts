@@ -24,6 +24,8 @@ export const timings = {
   },
   /** How long an agent takes to grow in when it is spawned. */
   spawn: 0.5,
+  /** How long a harness frame takes to fade in when its program starts, or out when it stops. */
+  harnessFade: 1.2,
   /** How long a context ring takes to fill after tokens arrive. */
   contextFill: 0.6,
   /** The longest one frame may count for, so a paused tab does not leap ahead when it returns. */

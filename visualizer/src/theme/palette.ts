@@ -33,6 +33,8 @@ export const neutrals = {
   toolBeam: '#9AA6B8',
   memory: '#1B2A44',
   memoryRim: '#8FA3C4',
+  /** The frame of a harness: quiet, because it is the setting, not an actor. */
+  harness: '#B8C4D9',
   ringTrack: '#2A3550',
   text: '#F2F5FA',
   textMuted: '#9AA7BD',

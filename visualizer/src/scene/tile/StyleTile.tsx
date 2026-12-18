@@ -4,6 +4,7 @@ import { Baton } from '../Baton';
 import { Conflict } from '../Conflict';
 import { ContextRing } from '../ContextRing';
 import { FailureShatter } from '../FailureShatter';
+import { Harness } from '../Harness';
 import { MemoryDisc, MemoryItem } from '../MemoryDisc';
 import { BriefPacket, PeerPacket, ResultPacket } from '../Packet';
 import { Summarising } from '../Summarising';
@@ -15,6 +16,7 @@ import { tile } from './tileLayout';
 export function StyleTile() {
   return (
     <>
+      <Harness frame={tile.harness} show={1} />
       {tile.agents.map((a) => (
         <group key={a.id}>
           <Agent position={a.position} state={a.state} orchestrator={a.orchestrator} />

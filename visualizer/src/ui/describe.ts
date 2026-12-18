@@ -46,6 +46,11 @@ export function describeMemory(memory: MemoryView): Description {
   return { title: 'Shared memory', detail: stored + harm };
 }
 
+export const describeHarness = (label: string): Description => ({
+  title: 'Harness',
+  detail: `The program that runs these agents: ${label}.`,
+});
+
 export const describeBaton = (holder: string): Description => ({ title: 'Baton', detail: `${holder} is in charge now.` });
 
 export const describeToolCall = (agent: string, tool: string): Description => ({

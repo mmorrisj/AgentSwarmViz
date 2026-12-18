@@ -4,7 +4,8 @@ This guide is for the person teaching the module. It covers how to prepare,
 how long each part takes, the answer to every predict question, and the
 mistakes learners most often make.
 
-The module has ten short lessons (0 to 9), nine labs and a capstone. Each
+The module has eleven short lessons (lesson 0, an introduction, then lessons
+1 to 9), nine labs and a capstone. Each
 lesson is a narrated 3D animation in the viewer. Each lab is done in the
 terminal and watched live in the same viewer, drawn with the same pictures.
 
@@ -36,7 +37,7 @@ starts from a team with a deliberate mistake for the learner to find.
 
 ## Timings
 
-The lesson animations run 70 to 88 seconds each. The times below allow for
+The lesson animations run 70 to 90 seconds each. The times below allow for
 stepping through with the arrow keys, reading each caption aloud and a short
 discussion. The lab times are estimates from walk-throughs by a first-time
 reader, not measurements from a real class, so treat them as a starting
@@ -46,6 +47,7 @@ point.
 |---|---|---|---|
 | Setup | | 15 min | Install, sample run, find the viewer. |
 | 0. Reading the picture | 10 min | none | Go slowly. Every later lesson relies on it. |
+| Introduction: Orchestrators and subagents | 12 min | none | Leave time to connect it to tools the class already uses. |
 | 1. Why subagents | 8 min | 20 min | First lab, so allow time for the viewer routine. |
 | 2. The brief | 8 min | 25 min | First file edit. |
 | 3. Context isolation | 8 min | 20 min | |
@@ -57,9 +59,9 @@ point.
 | 9. Cost, and when not to | 8 min | 20 min | |
 | Capstone | | 50 min | Plus two minutes per learner if they present. |
 
-In total, about an hour and a half of lessons and four and a half hours of
-labs. It fits two half days: lessons 0 to 4 with their labs, then 5 to 9 and
-the capstone.
+In total, about an hour and three quarters of lessons and four and a half hours of
+labs. It fits two half days: lesson 0, the introduction and lessons 1 to 4
+with their labs, then 5 to 9 and the capstone.
 
 ## How to run a lesson
 
@@ -77,6 +79,32 @@ the capstone.
 - If a learner's device asks for reduced motion, packets fade from one end of
   their path to the other and the view stays still. You can force this with
   `?motion=reduce` in the address to see what they see.
+
+## Teaching the introduction
+
+The introduction comes straight after lesson 0. It answers the question
+learners ask first: where do orchestrators and subagents actually live? It
+adds one picture, the *harness*: the program that keeps an agent running,
+drawn as a frame round the agents it runs. When a harness stops, its frame
+fades and the agents it ran fade with it.
+
+It shows three places an orchestrator lives. Connect each to something the
+class can recognise. The examples below are current at the time of writing;
+products change, so check them before you teach.
+
+| Where | In the lesson | Examples to give |
+|---|---|---|
+| The harness itself | The main agent in a coding assistant starts a subagent. | A coding assistant such as Claude Code: the agent you talk to can start subagents with a built-in tool. |
+| Set up in the harness | A "reviewer" subagent described in advance. | Subagent definitions saved with a project, each with a name, a job, instructions and allowed tools (in Claude Code, files in `.claude/agents/`). |
+| Your own program, started by a trigger | A program builds a team, runs it and stops. | A script or an agent SDK program, run by a schedule (cron) or a CI job when code is pushed. In this course, the lab scripts such as `team.sh`. |
+
+Questions to ask after it:
+
+- "In lab 1, which program was the harness?" (`team.sh`, and the `swarm`
+  command it called.)
+- "If nobody is watching a triggered run, how would you know it went wrong?"
+  This sets up lesson 8.
+- "Which of the three does your own work use today?"
 
 ## How every lab works
 

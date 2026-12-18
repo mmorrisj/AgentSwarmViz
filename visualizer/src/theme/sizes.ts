@@ -86,6 +86,8 @@ export const sizes = {
     /** Shared memory sits this far below the centre in a lab run: low enough to show in front of the ring of subagents, not across it. */
     memoryDrop: 4.1,
   },
+  /** The frame round the agents a harness runs: how far it reaches past them, and how far below their centres it lies. */
+  harness: { pad: 1.6, drop: 1.1, corner: 0.6, cornerSegments: 8, lineWidth: 1.3 },
   ground: { y: -3.3 },
   label: { gap: 6, margin: 10, nameGap: 4, maxPasses: 60, /** Label offsets are authored for a window this tall, in pixels, and scale with it. */ referenceHeight: 1000 },
 } as const;

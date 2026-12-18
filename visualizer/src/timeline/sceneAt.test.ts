@@ -208,3 +208,61 @@ describe('robustness', () => {
     expect(sceneAt({ ...everyEvent, events }, 5).agents[0].fill).toBe(1.3);
   });
 });
+
+describe('harnesses', () => {
+  const frame = (t: number) => at(t).harnesses.find((h) => h.id === 'peers');
+  const FADE = timings.harnessFade;
+
+  it('are not shown until their program starts', () => {
+    expect(frame(26)).toBeUndefined();
+  });
+
+  it('fade in as the program starts, and say what the program is', () => {
+    const coming = frame(26.2 + FADE / 4)!;
+    expect(coming).toMatchObject({ label: 'a test program', around: ['pa', 'pb'] });
+    expect(coming.show).toBeGreaterThan(0);
+    expect(coming.show).toBeLessThan(1);
+  });
+
+  it('fade out once the program stops, and are gone after the fade', () => {
+    const events: TimelineEvent[] = [
+      { t: 1, type: 'harness_started', harness: 'peers' },
+      { t: 10, type: 'harness_stopped', harness: 'peers' },
+    ];
+    const show = (t: number) => sceneAt({ ...everyEvent, events }, t).harnesses.find((h) => h.id === 'peers')?.show ?? 0;
+    expect(show(10)).toBe(1);
+    expect(show(10 + FADE / 2)).toBeGreaterThan(0);
+    expect(show(10 + FADE / 2)).toBeLessThan(1);
+    expect(show(10 + FADE)).toBe(0);
+  });
+
+  it('stay fully shown while their program runs', () => {
+    const running: LessonScript = { ...everyEvent, events: everyEvent.events.filter((e) => e.type !== 'harness_stopped') };
+    expect(sceneAt(running, 26.2 + FADE).harnesses[0].show).toBe(1);
+    expect(sceneAt(running, 100).harnesses[0].show).toBe(1);
+  });
+
+  it('ignore a harness the layout does not have', () => {
+    const odd: LessonScript = { ...everyEvent, events: [...everyEvent.events, { t: 1, type: 'harness_started', harness: 'ghost' }] };
+    expect(sceneAt(odd, 2).harnesses).toEqual([]);
+  });
+
+  it('take the agents they run with them when they stop, keeping the tokens those agents used', () => {
+    const events: TimelineEvent[] = [
+      { t: 0, type: 'harness_started', harness: 'peers' },
+      { t: 1, type: 'agent_spawned', agent: 'pa' },
+      { t: 1, type: 'agent_spawned', agent: 'orchestrator' },
+      { t: 2, type: 'context_changed', agent: 'pa', delta: 100 },
+      { t: 5, type: 'harness_stopped', harness: 'peers' },
+    ];
+    const scene = (t: number) => sceneAt({ ...everyEvent, events }, t);
+    const pa = (t: number) => scene(t).agents.find((a) => a.id === 'pa');
+    expect(pa(4)?.present).toBe(1);
+    expect(pa(5 + FADE / 2)?.present).toBeGreaterThan(0);
+    expect(pa(5 + FADE / 2)?.present).toBeLessThan(1);
+    expect(pa(5 + FADE)).toBeUndefined();
+    // An agent outside the harness stays, and the cost already spent stays counted.
+    expect(scene(5 + FADE).agents.map((a) => a.id)).toEqual(['orchestrator']);
+    expect(scene(5 + FADE).tokens.total).toBe(100);
+  });
+});

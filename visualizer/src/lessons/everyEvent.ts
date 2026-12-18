@@ -19,6 +19,7 @@ export const everyEvent: LessonScript = {
       { id: 'pa', name: 'peer-a', position: [5, 0, -2.6], contextBudget: 500 },
       { id: 'pb', name: 'peer-b', position: [6.8, 0, 1.6], contextBudget: 500 },
     ],
+    harnesses: [{ id: 'peers', label: 'a test program', around: ['pa', 'pb'] }],
   },
   events: [
     { t: 0, type: 'agent_spawned', agent: 'orchestrator' },
@@ -43,6 +44,8 @@ export const everyEvent: LessonScript = {
     { t: 23, type: 'handoff', from: 'pa', to: 'pb' },
     { t: 25, type: 'agent_status_changed', agent: 'orchestrator', status: 'waiting' },
     { t: 26, type: 'agent_finished', agent: 'w2', ok: false },
+    { t: 26.2, type: 'harness_started', harness: 'peers' },
+    { t: 26.8, type: 'harness_stopped', harness: 'peers' },
   ],
   steps: [
     { id: 'delegate', at: 0, caption: 'The orchestrator starts two workers and sends the first a brief.', highlight: ['orchestrator', 'w1'] },

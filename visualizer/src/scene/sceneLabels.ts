@@ -6,6 +6,7 @@ import type { PacketView, SceneState } from '../timeline/sceneState';
 import { agentRadius } from './agentSize';
 import { along, arcPoint, raise, trimSegment, type Vec3 } from './geometry';
 import type { LabelObstacle, SceneLabel } from './labels/types';
+import { frameLabelAnchor, harnessFrame } from './harnessFrame';
 import { memoryPoint } from './sceneLayout';
 
 const ringReach = (orchestrator: boolean) => agentRadius(orchestrator) * sizes.ring.radiusFactor;
@@ -38,9 +39,14 @@ export function packetPosition(packet: PacketView, scene: SceneState, layout: La
 /** Name tags and retry counters for the scene as it is now. */
 export function sceneLabels(scene: SceneState, layout: Layout, emphasis: (agent: string) => number = () => 1): SceneLabel[] {
   const labels: SceneLabel[] = [];
+  for (const h of scene.harnesses) {
+    const frame = harnessFrame(layout, h.around);
+    if (!frame || h.show < shapes.nameAppearsAt) continue;
+    labels.push({ id: `harness-${h.id}`, kind: 'frame', anchor: frameLabelAnchor(frame), text: `Harness: ${h.label}`, dim: h.show });
+  }
   for (const a of scene.agents) {
     if (a.appear < shapes.nameAppearsAt) continue;
-    labels.push({ id: `name-${a.id}`, kind: 'name', anchor: raise(a.position, -(ringReach(a.orchestrator) + sizes.agent.nameDrop)), text: a.name, dim: emphasis(a.id) });
+    labels.push({ id: `name-${a.id}`, kind: 'name', anchor: raise(a.position, -(ringReach(a.orchestrator) + sizes.agent.nameDrop)), text: a.name, dim: emphasis(a.id) * a.present });
   }
   for (const a of scene.agents) {
     if (a.retries === 0) continue;

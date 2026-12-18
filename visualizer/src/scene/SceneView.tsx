@@ -7,8 +7,10 @@ import { Baton } from './Baton';
 import { Conflict } from './Conflict';
 import { ContextRing } from './ContextRing';
 import { FailureShatter } from './FailureShatter';
-import { describeAgent, describeBaton, describeEffect, describeMemory, describePacket, describeTether, describeToolCall } from '../ui/describe';
+import { describeAgent, describeBaton, describeEffect, describeHarness, describeMemory, describePacket, describeTether, describeToolCall } from '../ui/describe';
 import { along, arcPoint, raise, trimSegment, type Vec3 } from './geometry';
+import { Harness } from './Harness';
+import { harnessFrame } from './harnessFrame';
 import { Hover } from './Hover';
 import { MemoryDisc, MemoryEntry, MemoryItem } from './MemoryDisc';
 import { BriefPacket, PeerPacket, ResultPacket } from './Packet';
@@ -104,10 +106,20 @@ export function SceneView({ scene, layout, emphasis = () => 1 }: SceneViewProps)
 
   return (
     <>
+      {scene.harnesses.map((h) => {
+        const frame = harnessFrame(layout, h.around);
+        if (!frame) return null;
+        return (
+          <Hover key={h.id} info={describeHarness(h.label)}>
+            <Harness frame={frame} show={h.show} />
+          </Hover>
+        );
+      })}
+
       {scene.agents.map((a) => (
         <Hover key={a.id} info={describeAgent(a)}>
-          <Agent position={a.position} state={a.status} orchestrator={a.orchestrator} appear={a.appear} dim={emphasis(a.id)} />
-          {a.appear === 1 && <ContextRing position={a.position} agentRadius={agentRadius(a.orchestrator)} fill={a.fill} dim={emphasis(a.id)} />}
+          <Agent position={a.position} state={a.status} orchestrator={a.orchestrator} appear={a.appear} dim={emphasis(a.id) * a.present} />
+          {a.appear === 1 && <ContextRing position={a.position} agentRadius={agentRadius(a.orchestrator)} fill={a.fill} dim={emphasis(a.id) * a.present} />}
         </Hover>
       ))}
 
@@ -119,7 +131,7 @@ export function SceneView({ scene, layout, emphasis = () => 1 }: SceneViewProps)
         const reach = along(p.position, c.position, c.appear);
         return (
           <Hover key={child} info={describeTether(p.name, c.name)}>
-            <Tether from={p.position} to={reach} fromRadius={agentRadius(p.orchestrator) * c.appear} toRadius={agentRadius(c.orchestrator) * c.appear} dim={Math.min(emphasis(parent), emphasis(child))} />
+            <Tether from={p.position} to={reach} fromRadius={agentRadius(p.orchestrator) * c.appear} toRadius={agentRadius(c.orchestrator) * c.appear} dim={Math.min(emphasis(parent) * p.present, emphasis(child) * c.present)} />
           </Hover>
         );
       })}

@@ -1,7 +1,7 @@
 import type { AgentStatus, Layout, TimelineEvent } from '../lessons/types';
 import { timings } from '../theme';
 import { easeInOut, progressAt } from './easing';
-import type { AgentView, BatonView, EffectView, PacketKind, PacketView, SceneState, ToolCallView } from './sceneState';
+import type { AgentView, BatonView, EffectView, HarnessView, PacketKind, PacketView, SceneState, ToolCallView } from './sceneState';
 
 /** The name used for shared memory when it is one end of a packet's journey. */
 export const MEMORY = '@memory';
@@ -25,6 +25,8 @@ interface Draft {
   entries: Map<string, { writer: string; conflicted: boolean }>;
   total: number;
   byAgent: Record<string, number>;
+  /** When each harness started and stopped, if it has. */
+  harnesses: Map<string, { started: number; stopped: number | null }>;
 }
 
 /**
@@ -116,6 +118,13 @@ function momentsFor(e: TimelineEvent): Moment[] {
           receive(d, e.agent, e.tokens ?? 0, end, t);
         } },
       ];
+    case 'harness_started':
+      return [{ time: start, apply: (d) => { d.harnesses.set(e.harness, { started: start, stopped: null }); } }];
+    case 'harness_stopped':
+      return [{ time: start, apply: (d) => {
+        const h = d.harnesses.get(e.harness);
+        if (h) h.stopped = start;
+      } }];
   }
 }
 
@@ -132,6 +141,9 @@ export function agentsIn(e: TimelineEvent): string[] {
       return e.from === undefined ? [e.to] : [e.from, e.to];
     case 'conflict':
       return [...e.agents];
+    case 'harness_started':
+    case 'harness_stopped':
+      return [];
     default:
       return [e.agent];
   }
@@ -217,7 +229,7 @@ export function sceneAt(script: { layout: Layout; events: readonly TimelineEvent
     agents: new Map(
       script.layout.agents.map((a) => [
         a.id,
-        { id: a.id, name: a.name, position: a.position, orchestrator: a.orchestrator ?? false, parent: null, status: 'idle', contextUsed: 0, contextBudget: a.contextBudget, fill: 0, appear: 0, retries: 0, spawnedAt: null },
+        { id: a.id, name: a.name, position: a.position, orchestrator: a.orchestrator ?? false, parent: null, status: 'idle', contextUsed: 0, contextBudget: a.contextBudget, fill: 0, appear: 0, retries: 0, present: 1, spawnedAt: null },
       ]),
     ),
     baton: null,
@@ -226,6 +238,7 @@ export function sceneAt(script: { layout: Layout; events: readonly TimelineEvent
     entries: new Map(),
     total: 0,
     byAgent: {},
+    harnesses: new Map(),
   };
 
   for (const moment of moments) {
@@ -249,18 +262,41 @@ export function sceneAt(script: { layout: Layout; events: readonly TimelineEvent
     else if (e.type === 'conflict') effects.push({ id, kind: 'conflict', agents: e.agents, key: e.key, progress: p });
   }
 
+  // When a harness stops, the agents it ran fade out with its frame: the team exists only while its program runs.
+  const leaving = (agent: string): number => {
+    let present = 1;
+    for (const h of script.layout.harnesses ?? []) {
+      const run = draft.harnesses.get(h.id);
+      if (run?.stopped == null || !h.around.includes(agent)) continue;
+      present = Math.min(present, 1 - easeInOut(progressAt(t, run.stopped, timings.harnessFade)));
+    }
+    return present;
+  };
   const agents = [...draft.agents.values()]
     .filter((a) => a.spawnedAt !== null)
     .map(({ spawnedAt, ...a }) => ({
       ...a,
       fill: a.contextBudget > 0 ? a.contextUsed / a.contextBudget : 0,
       appear: easeInOut(progressAt(t, spawnedAt!, timings.spawn)),
-    }));
+      present: leaving(a.id),
+    }))
+    .filter((a) => a.present > 0);
   const baton: BatonView | null = draft.baton && {
     holder: draft.baton.holder,
     from: draft.baton.from,
     progress: easeInOut(progressAt(t, draft.baton.start, draft.baton.duration)),
   };
+
+  // A harness fades in as its program starts and out as it stops. Only its opacity changes: it never moves.
+  const harnesses: HarnessView[] = [];
+  for (const h of script.layout.harnesses ?? []) {
+    const run = draft.harnesses.get(h.id);
+    if (!run) continue;
+    const coming = easeInOut(progressAt(t, run.started, timings.harnessFade));
+    const going = run.stopped === null ? 0 : easeInOut(progressAt(t, run.stopped, timings.harnessFade));
+    const show = Math.min(coming, 1 - going);
+    if (show > 0) harnesses.push({ id: h.id, label: h.label, around: h.around, show });
+  }
 
   return {
     t,
@@ -273,5 +309,6 @@ export function sceneAt(script: { layout: Layout; events: readonly TimelineEvent
     memory: { visible: draft.memoryUsed, entries: [...draft.entries].map(([key, entry]) => ({ key, ...entry })) },
     effects,
     tokens: { total: draft.total, byAgent: draft.byAgent },
+    harnesses,
   };
 }

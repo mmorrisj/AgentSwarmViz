@@ -16,8 +16,19 @@ export interface AgentLayout {
   contextBudget: number;
 }
 
+/** A harness: the program that runs some agents. Drawn as a frame round them. */
+export interface HarnessLayout {
+  id: string;
+  /** What the program is, in a few words, such as "a coding assistant". */
+  label: string;
+  /** The agents it runs. The frame is drawn round where they stand. */
+  around: readonly string[];
+}
+
 export interface Layout {
   agents: readonly AgentLayout[];
+  /** Programs that run the agents. Each appears when a harness_started event says so. Lessons only. */
+  harnesses?: readonly HarnessLayout[];
   /** How far below the centre shared memory sits, if not the usual distance. Lab runs use this to keep the disc clear of the ring of subagents. */
   memoryDrop?: number;
   /** Show the shared memory disc from the start. Otherwise it appears on first use. */
@@ -50,6 +61,8 @@ export type TimelineEvent = At &
     | ({ type: 'failure'; agent: string } & Travels)
     | ({ type: 'retry'; agent: string; attempt: number; tokens?: number } & Travels)
     | { type: 'agent_finished'; agent: string; ok?: boolean }
+    | { type: 'harness_started'; harness: string }
+    | { type: 'harness_stopped'; harness: string }
   );
 
 export type EventType = TimelineEvent['type'];

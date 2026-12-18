@@ -1,7 +1,11 @@
 import type { TimelineEvent } from '../lessons/types';
 
+/** The events the lab kit can record. Harness events belong to lessons only: a lab run never draws one. */
+type LabEvent = Exclude<TimelineEvent, { type: 'harness_started' | 'harness_stopped' }>;
+type LabEventType = LabEvent['type'];
+
 /** A timeline event before the viewer has decided when to show it. */
-export type EventBody = TimelineEvent extends infer E ? (E extends { t: number } ? Omit<E, 't' | 'duration'> : never) : never;
+export type EventBody = LabEvent extends infer E ? (E extends { t: number } ? Omit<E, 't' | 'duration'> : never) : never;
 
 /** One line of a run file: what happened, and the clock time when it was recorded. */
 export interface RunEvent {
@@ -18,7 +22,7 @@ export type Parsed = { ok: true; event: RunEvent } | { ok: false; problem: strin
 type Kind = 'agent' | 'agent?' | 'count' | 'count?' | 'number' | 'text' | 'status' | 'flag?' | 'pair';
 
 /** The fields each event type carries. The lab kit writes exactly these names. */
-const FIELDS: Record<TimelineEvent['type'], Record<string, Kind>> = {
+const FIELDS: Record<LabEventType, Record<string, Kind>> = {
   agent_spawned: { agent: 'agent', parent: 'agent?' },
   agent_status_changed: { agent: 'agent', status: 'status' },
   brief_sent: { from: 'agent', to: 'agent', tokens: 'count' },
@@ -66,7 +70,7 @@ export function parseRunLine(line: string): Parsed {
   if (!isNumber(record.ts)) return { ok: false, problem: 'The event has no time ("ts").' };
 
   const body: Record<string, unknown> = { type };
-  for (const [field, kind] of Object.entries(FIELDS[type as TimelineEvent['type']])) {
+  for (const [field, kind] of Object.entries(FIELDS[type as LabEventType])) {
     if (!CHECKS[kind](record[field])) return { ok: false, problem: `The "${field}" of this ${type} event is missing or wrong.` };
     if (record[field] !== undefined) body[field] = record[field];
   }

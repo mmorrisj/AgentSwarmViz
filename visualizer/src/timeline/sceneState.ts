@@ -17,6 +17,17 @@ export interface SceneState {
   /** Short-lived happenings: a failure or a conflict, while it plays. */
   effects: EffectView[];
   tokens: TokenView;
+  /** Programs running agents right now, or fading out after stopping. */
+  harnesses: HarnessView[];
+}
+
+export interface HarnessView {
+  id: string;
+  label: string;
+  /** The agents it runs, by id. */
+  around: readonly string[];
+  /** How solid the frame is, 0 to 1: it fades in as the program starts and out as it stops. Already eased. */
+  show: number;
 }
 
 export interface AgentView {
@@ -35,6 +46,8 @@ export interface AgentView {
   appear: number;
   /** How many times this agent has been retried. Shown as a counter badge. */
   retries: number;
+  /** 1 while it exists. When the harness running it stops, it fades towards 0 with the frame, and is then gone. Already eased. */
+  present: number;
 }
 
 export interface TetherView {
