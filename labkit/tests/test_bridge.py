@@ -78,6 +78,8 @@ class RecordedSessionTest(unittest.TestCase):
             self.assertNotIn(word, text)
 
     def test_subagents_are_named_by_their_description_and_hang_off_the_main_agent(self):
+        self.assertEqual(self.events[0]["type"], "harness_started")
+        self.assertEqual(self.events[0]["tools"], bridge.TOOLS)
         spawned = [(e["agent"], e.get("parent")) for e in self.events if e["type"] == "agent_spawned"]
         # code-counter's SubagentStart arrived before the PostToolUse that carries its description.
         self.assertEqual(spawned, [("main", None), ("code-counter", "main"), ("doc-reader", "main")])
@@ -90,9 +92,15 @@ class RecordedSessionTest(unittest.TestCase):
 
     def test_tool_calls_belong_to_the_subagent_that_made_them(self):
         calls = [(e["agent"], e["tool"]) for e in self.events if e["type"] == "tool_call"]
-        self.assertEqual(calls[0], ("doc-reader", "Grep"))
+        # Starting each subagent is the main agent's call to the Agent tool.
+        self.assertEqual(calls[:3], [("main", "Agent"), ("main", "Agent"), ("doc-reader", "Grep")])
         self.assertEqual([tool for agent, tool in calls if agent == "code-counter"], ["Bash", "Glob", "Grep", "Read", "Read", "Read"])
-        self.assertNotIn("Agent", [tool for _, tool in calls])
+
+    def test_the_prompt_comes_in_and_each_reply_goes_out_through_the_screen(self):
+        requests = [e["tokens"] for e in self.events if e["type"] == "request_received"]
+        answers = [e["tokens"] for e in self.events if e["type"] == "answer_sent"]
+        self.assertEqual(requests, [66])  # Task notifications are not requests from the person.
+        self.assertEqual(answers, [15, 16, 49])
 
     def test_the_main_agent_waits_while_subagents_run_and_finishes_last(self):
         statuses = [e["status"] for e in self.events if e["type"] == "agent_status_changed" and e["agent"] == "main"]
@@ -122,9 +130,9 @@ class LiveTest(RunsFolderTest):
     def test_the_run_grows_as_each_hook_arrives(self):
         records = bridge.read_log(SAMPLE / "hooks.jsonl")
         bridge.draw_live(records[0], "live")
-        self.assertEqual([e["type"] for e in runs.read_events("live")], ["agent_spawned"])
+        self.assertEqual([e["type"] for e in runs.read_events("live")], ["harness_started", "agent_spawned"])
         bridge.draw_live(records[1], "live")
-        self.assertEqual(len(runs.read_events("live")), 3)
+        self.assertEqual(len(runs.read_events("live")), 4)
 
     def test_a_new_session_starts_the_run_again_and_a_resumed_one_carries_on(self):
         self.feed_sample()
@@ -132,14 +140,14 @@ class LiveTest(RunsFolderTest):
         bridge.draw_live({**start, "source": "resume"}, "live")
         self.assertGreater(len(runs.read_events("live")), 3)
         bridge.draw_live({**start, "source": "startup"}, "live")
-        self.assertEqual([e["type"] for e in runs.read_events("live")], ["agent_spawned"])
+        self.assertEqual([e["type"] for e in runs.read_events("live")], ["harness_started", "agent_spawned"])
 
     def test_record_with_a_run_draws_it_live_and_still_keeps_the_log(self):
         log = self.folder / "hooks.jsonl"
         bridge.record(json.dumps(hook("SessionStart", source="startup")), received=1.0, path=log, run="live")
         bridge.record(json.dumps(hook("UserPromptSubmit", prompt="count the files")), received=2.0, path=log, run="live")
         self.assertEqual(len(log.read_text().splitlines()), 2)
-        self.assertEqual([e["type"] for e in runs.read_events("live")], ["agent_spawned", "agent_status_changed", "context_changed"])
+        self.assertEqual([e["type"] for e in runs.read_events("live")], ["harness_started", "agent_spawned", "request_received", "agent_status_changed"])
 
     def test_a_subagent_is_named_from_its_call_even_when_it_starts_first(self):
         records = [

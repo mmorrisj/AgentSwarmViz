@@ -16,6 +16,8 @@ function partsOf(body: EventBody): { actors: string[]; busy: string[] } {
       return { actors: [body.from ?? body.to], busy: [body.to] };
     case 'conflict':
       return { actors: [...body.agents], busy: [...body.agents] };
+    case 'harness_started':
+      return { actors: [], busy: [] };
     default:
       return { actors: [body.agent], busy: [body.agent] };
   }

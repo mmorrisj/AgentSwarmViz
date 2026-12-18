@@ -174,6 +174,33 @@ What this is not yet: a *live* view. Recording happens live, but convert runs
 afterwards. Making `record` also append run events as they happen needs a
 small state file (each hook is a separate process), which is the next step.
 
+## Step 2 results: live, with every layer (2026-12-18)
+
+- **Live.** `swarm bridge record --run NAME` (from `swarm bridge settings --live NAME`)
+  feeds each hook through the same state machine `convert` uses, keeping its
+  state in a file between hook calls, under a lock. A real session was drawn
+  live in this environment: the viewer, opened first, showed 4, 13, 21, 27 and
+  28 events about two seconds apart while Claude Code ran. `swarm serve` now
+  waits for a run that does not exist yet instead of refusing it, since a
+  browser does not retry a stream that was refused.
+- **Every layer.** A run recorded from Claude Code starts with a
+  `harness_started` line describing the stack. The viewer draws it as the
+  introduction does: caller and screen, harness ring, a fixed tool ring (Read,
+  Glob, Grep, Edit, Write, Bash, WebFetch, Agent), the agents, the machine.
+  Prompts come in through the screen (`request_received`), replies go out to
+  it (`answer_sent`), starting a subagent is a call to the Agent tool, and
+  subagents use the same tool ring. The frame is fixed round the main agent,
+  so nothing moves as subagents join. Access links are off for runs, because
+  what a real agent may use is not recorded. The screen draws bars of the
+  right length, never words.
+- **Rings ripple when hit:** the tool ring as a call reaches a tool, the
+  harness ring as a request or answer passes the screen. This also works in
+  the introduction lesson. Not in reduced motion.
+- **Captions appear at once at real speed:** events came faster than the
+  caption's rise-in animation, which left captions blank.
+- **Known nit:** fixed labels (an agent's name, the machine's name) can touch,
+  because only movable labels are pushed apart.
+
 ## Plan
 
 Each step is a separate small change, as the rest of the project was built.

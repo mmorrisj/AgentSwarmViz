@@ -74,7 +74,7 @@ export function RunPlayer({ name, pace = 'watch' }: { name: string; pace?: Pace 
             <p className="caption-text">Waiting for the first event. Run your lab script in the terminal and it will appear here.</p>
           </section>
         ) : (
-          <CaptionPanel step={script.steps[stepIndex]} index={stepIndex} count={script.steps.length} noun="Event" />
+          <CaptionPanel step={script.steps[stepIndex]} index={stepIndex} count={script.steps.length} noun="Event" instant={pace === 'real'} />
         )
       }
     />

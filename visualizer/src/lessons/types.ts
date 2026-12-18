@@ -44,6 +44,8 @@ export interface HarnessLayout {
   machine?: string;
   /** The frame's corners on the floor, [x, z], when it should be larger than its agents need (to make room for a shelf). */
   extent?: { min: readonly [number, number]; max: readonly [number, number] };
+  /** Draw the faint links from each agent up to the tools it may use (default true). Runs turn them off: what a real agent may use is not recorded. */
+  access?: boolean;
 }
 
 export interface Layout {

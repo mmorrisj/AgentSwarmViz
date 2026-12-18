@@ -85,6 +85,16 @@ export const sizes = {
     maxDots: 12,
     /** Shared memory sits this far below the centre in a lab run: low enough to show in front of the ring of subagents, not across it. */
     memoryDrop: 4.1,
+    /**
+     * A run recorded from a real harness (Claude Code) draws the harness stack: a fixed frame this far
+     * out from the first agent in every direction, so it never grows or moves as subagents join, and a
+     * camera at least this far back, lifted to show the caller at the top.
+     */
+    harnessReach: 6.6,
+    stackDistance: 20,
+    /** The screen shows a request or answer as bars of the right length, never the words: at most this many characters. */
+    requestChars: 44,
+    answerChars: 88,
   },
   /** The frame round the agents a harness runs: how far it reaches past them, and how far below their centres it lies. */
   /**

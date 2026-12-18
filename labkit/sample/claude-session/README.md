@@ -42,3 +42,30 @@ claude --settings swarm-hooks.json
 Each event is added to `~/swarm-runs/claude-hooks.jsonl` (or the file named in
 `SWARM_BRIDGE_LOG`). The hooks run in the background, so they never slow
 Claude Code down. When the session ends, convert the recording as above.
+
+## Watch it live
+
+To draw the session while it runs, give the hooks a run name:
+
+```bash
+swarm bridge settings --live claude-live > swarm-hooks.json
+```
+
+Start `swarm serve`, open `http://localhost:8000/?run=claude-live&pace=real`
+(the page waits until the run starts), then in another terminal:
+
+```bash
+claude --settings swarm-hooks.json
+```
+
+The viewer draws the whole stack, as in the introduction lesson: you and the
+screen at the top, the Claude Code harness ring, its tool ring (Read, Glob,
+Grep, Edit, Write, Bash, WebFetch, Agent), the agents, and the machine below.
+Your prompt fires down through the screen to `main`; each reply goes back up
+to the screen. Each tool call goes up to its tool, which reaches down to the
+machine, and the ring it hits ripples. A subagent appears when `main` calls
+the Agent tool, and uses the same tool ring. A new session starts the run
+again; a resumed one carries on.
+
+The screen shows prompts and replies as bars of the right length, never the
+words: the recording keeps no text.

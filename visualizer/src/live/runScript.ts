@@ -1,14 +1,28 @@
 import type { Layout, Step, TimelineEvent } from '../lessons/types';
-import { view } from '../lessons/views';
-import { timings } from '../theme';
+import { STACK_LIFT, view } from '../lessons/views';
+import { sizes, timings } from '../theme';
 import { agentsIn, durationOf } from '../timeline/sceneAt';
 import { captionFor } from './captions';
 import { frameAgents, layoutRun } from './layout';
 import { paceRun, type Pace } from './pace';
 import type { RunEvent } from './runEvents';
 
+/** Stand-in text of `words` words, at most `max` characters, for the screen to draw as bars. */
+export function blurred(words: number, max: number): string {
+  const lengths = [4, 2, 6, 3, 5, 7, 3, 4];
+  const out: string[] = [];
+  let used = 0;
+  for (let i = 0; i < Math.max(1, words); i++) {
+    const word = 'x'.repeat(lengths[i % lengths.length]);
+    if (used + word.length + (out.length ? 1 : 0) > max) break;
+    out.push(word);
+    used += word.length + (out.length > 1 ? 1 : 0);
+  }
+  return out.join(' ');
+}
+
 /** The events drawn as a pulse along their line in a run at real speed. */
-const PULSED = new Set(['brief_sent', 'result_returned', 'message_sent']);
+const PULSED = new Set(['brief_sent', 'result_returned', 'message_sent', 'request_received', 'answer_sent']);
 
 /** A run in the same form as a lesson, so the same timeline and renderer can draw it. */
 export interface RunScript {
@@ -63,8 +77,16 @@ export function scriptFromRun(run: readonly RunEvent[], pace: Pace = 'watch'): R
   const times = paceRun(usable, pace);
   const events = usable.map((event, i) => {
     const pulsed = pace === 'real' && PULSED.has(event.body.type);
-    return ({ ...event.body, t: times[i], ...(pulsed ? { duration: timings.pulse.travel } : {}) }) as TimelineEvent;
+    // The screen shows a request or answer as bars of the right length: a run keeps no words.
+    const screen = event.body.type === 'request_received' || event.body.type === 'answer_sent'
+      ? { text: blurred(event.body.tokens, event.body.type === 'request_received' ? sizes.live.requestChars : sizes.live.answerChars) }
+      : {};
+    return ({ ...event.body, t: times[i], ...screen, ...(pulsed ? { duration: timings.pulse.travel } : {}) }) as TimelineEvent;
   });
+  // With a harness, the camera rises and stands back far enough to show the whole stack.
+  const frame = layout.harnesses?.length
+    ? (x: number, z: number, distance: number) => view(x, z, Math.max(distance, sizes.live.stackDistance), STACK_LIFT)
+    : view;
 
   const budgets = new Map(layout.agents.map((a) => [a.id, a.contextBudget]));
   const held = new Map<string, number>();
@@ -76,7 +98,7 @@ export function scriptFromRun(run: readonly RunEvent[], pace: Pace = 'watch'): R
       at: i === 0 ? 0 : event.t,
       caption: captionFor(usable[i].body, usable[i].orchestrator),
       // The camera steps back as the team grows, and only then.
-      camera: frameAgents(layout.agents.slice(0, shown), view),
+      camera: frameAgents(layout.agents.slice(0, shown), frame),
     };
     const gain = received(event);
     if (gain) {

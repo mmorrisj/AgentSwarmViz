@@ -1,4 +1,4 @@
-import type { AgentLayout, Layout, Vec3 } from '../lessons/types';
+import type { AgentLayout, HarnessLayout, Layout, Vec3 } from '../lessons/types';
 import { sizes } from '../theme';
 import type { RunEvent } from './runEvents';
 
@@ -60,7 +60,32 @@ export function layoutRun(events: readonly RunEvent[]): Layout {
     });
   }
   // Laps of the loop before each action, worked out from the run's events, as in the lessons.
-  return { agents, memoryDrop: sizes.live.memoryDrop, actionLaps: true };
+  const harness = runHarness(events, agents);
+  return { agents, memoryDrop: sizes.live.memoryDrop, actionLaps: true, ...(harness ? { harnesses: [harness] } : {}) };
+}
+
+/**
+ * A run recorded from a real harness draws its stack, as the introduction does: the caller and screen
+ * on top, the harness ring, the tool ring with its tools, the agents and the machine. The frame is
+ * fixed round the first agent, so it never grows or moves as subagents join. No access links: what a
+ * real agent may use is not recorded.
+ */
+function runHarness(events: readonly RunEvent[], agents: readonly AgentLayout[]): HarnessLayout | null {
+  const start = events.find((e) => e.body.type === 'harness_started' && e.harness);
+  if (!start || start.body.type !== 'harness_started' || !start.harness || agents.length === 0) return null;
+  const [cx, , cz] = agents[0].position;
+  const reach = sizes.live.harnessReach;
+  return {
+    id: start.body.harness,
+    label: start.harness.label,
+    around: agents.map((a) => a.id),
+    shelf: start.harness.tools.map((name) => ({ name, kind: 'tool' as const })),
+    ports: true,
+    caller: { kind: 'person', name: start.harness.caller },
+    ...(start.harness.machine ? { machine: start.harness.machine } : {}),
+    extent: { min: [cx - reach, cz - reach], max: [cx + reach, cz + reach] },
+    access: false,
+  };
 }
 
 /** A camera view that fits the given agents, at the same angle the lessons use. */

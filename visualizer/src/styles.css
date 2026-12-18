@@ -199,6 +199,8 @@ body {
 }
 /* Reduced motion: the new caption still fades in, but does not move. */
 .calm .caption-body { animation-name: caption-fade; }
+/* At real speed a run's events come faster than a caption could rise in, so each one simply appears. */
+.caption-body.caption-instant { animation: none; }
 @keyframes caption-fade { from { opacity: 0; } to { opacity: 1; } }
 .dock { bottom: var(--space-l); }
 /* A steady height, so the scene's frame does not shift when a caption is longer or shorter. */

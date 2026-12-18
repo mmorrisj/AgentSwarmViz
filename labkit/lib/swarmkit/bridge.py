@@ -40,6 +40,11 @@ EVENTS = ("SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "Suba
 AGENT_TOOLS = ("Agent", "Task")  # "Task" is the tool's name before Claude Code 2.1.63.
 NOTIFICATION = re.compile(r"^\s*<task-notification>")
 DEFAULT_LOG = "claude-hooks.jsonl"
+HARNESS = "claude"
+# The tool ring the viewer draws, in order. Fixed, so no tool ever moves when a new one is first used.
+# Other tools (connectors, skills, plugins) are still drawn, as a beam beside the agent that used them.
+TOOLS = ["Read", "Glob", "Grep", "Edit", "Write", "Bash", "WebFetch", "Agent"]
+STACK = {"label": "Claude Code", "caller": "you", "machine": "this computer", "tools": TOOLS}
 
 
 def log_path() -> Path:
@@ -215,13 +220,18 @@ class Bridge:
         if not self.started_main:
             # The session's own agent. A recording that began mid-session starts it at the first record.
             self.started_main = True
+            # Draw the whole stack, as the introduction does: the caller and screen, the harness, its tools.
+            add(type="harness_started", harness=HARNESS, **STACK)
             add(type="agent_spawned", agent=MAIN, orchestrator=True, budget=runs.DEFAULT_BUDGET)
         tool = r.get("tool_name")
         if event == "UserPromptSubmit":
+            if not r.get("notification"):
+                # The person's prompt comes in through the screen. (A task notification is a subagent's
+                # result reaching the main agent, already drawn when the subagent stopped.)
+                add(type="request_received", harness=HARNESS, agent=MAIN, tokens=r.get("words", 0))
             add(type="agent_status_changed", agent=MAIN, status="working")
-            if r.get("words"):
-                add(type="context_changed", agent=MAIN, delta=r["words"])
         elif event == "PreToolUse" and tool in AGENT_TOOLS:
+            add(type="tool_call", agent=self._who(r), tool=tool)  # Starting a subagent is a tool call.
             self.calls.append({"tool_use_id": r.get("tool_use_id"), "caller": self._who(r), "words": r.get("words", 0), "label": r.get("description"), "type": r.get("subagent_type"), "agent": None})
         elif event == "PostToolUse" and tool in AGENT_TOOLS and r.get("started"):
             # The response names the subagent this call started; remember it, unless already matched.
@@ -247,6 +257,8 @@ class Bridge:
             add(type="result_returned", **{"from": name}, to=self.callers[r["agent_id"]], tokens=r.get("words", 0))
             add(type="agent_finished", agent=name)
         elif event == "Stop" and not r.get("agent_id"):
+            if r.get("words"):
+                add(type="answer_sent", harness=HARNESS, agent=MAIN, tokens=r["words"])  # Its reply, on the screen.
             add(type="agent_status_changed", agent=MAIN, status="waiting" if r.get("running") else "idle")
         elif event == "SessionEnd":
             add(type="agent_finished", agent=MAIN)

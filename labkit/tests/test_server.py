@@ -70,10 +70,17 @@ class ServerTest(RunsFolderTest):
         listed = json.loads(self.get("/api/runs").read())
         self.assertEqual([(r["name"], r["events"], r["current"]) for r in listed], [("one", 1, True)])
 
-    def test_an_unknown_run_is_not_found(self):
-        response = self.get("/api/runs/nothing/events")
+    def test_a_name_no_run_could_have_is_not_found(self):
+        response = self.get("/api/runs/bad name!/events".replace(" ", "%20"))
         self.assertEqual(response.status, 404)
         self.assertIn("no run called", json.loads(response.read())["problem"])
+
+    def test_a_run_that_does_not_exist_yet_is_waited_for(self):
+        response = self.get("/api/runs/later/events")
+        self.assertEqual(response.getheader("Content-Type"), "text/event-stream")
+        runs.new_run("later")
+        runs.spawn("later", "lead", None, True, 100)
+        self.assertEqual(self.events(response, 1)[0][1]["agent"], "lead")
 
     def test_it_streams_old_events_then_new_ones_as_they_happen(self):
         runs.new_run("live")

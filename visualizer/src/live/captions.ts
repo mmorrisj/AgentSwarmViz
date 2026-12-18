@@ -38,6 +38,12 @@ export function captionFor(body: EventBody, orchestrator = false): string {
       return `${body.agent} fails.`;
     case 'retry':
       return `${body.agent} is asked to try again. This is retry number ${body.attempt}.`;
+    case 'harness_started':
+      return 'The harness starts: the person calls it from the screen at the top, and its tools sit on the ring below.';
+    case 'request_received':
+      return `A request of ${tokens(body.tokens)} comes in from the screen to ${body.agent}.`;
+    case 'answer_sent':
+      return `${body.agent} answers on the screen with ${tokens(body.tokens)}.`;
     case 'agent_finished':
       return body.ok === false ? `${body.agent} stops with an error.` : `${body.agent} has finished.`;
   }

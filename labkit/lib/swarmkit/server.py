@@ -59,7 +59,9 @@ class Handler(SimpleHTTPRequestHandler):
         self.wfile.write(data)
 
     def _stream(self, name: str):
-        if name != CURRENT and (not runs.NAME.match(name) or not runs.run_path(name).exists()):
+        # A run that does not exist yet is waited for, so a page can be opened before the run starts
+        # (as when watching a Claude Code session live). A name no run could have is refused.
+        if name != CURRENT and not runs.NAME.match(name):
             return self._json({"problem": f"There is no run called '{name}'."}, HTTPStatus.NOT_FOUND)
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", "text/event-stream")

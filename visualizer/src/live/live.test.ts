@@ -11,7 +11,7 @@ import { captionFor } from './captions';
 import { DEFAULT_BUDGET, frameAgents, layoutRun, slotOffset } from './layout';
 import { paceRun } from './pace';
 import { LESSON_ONLY, parseRunLine, type EventBody, type RunEvent } from './runEvents';
-import { scriptFromRun } from './runScript';
+import { blurred, scriptFromRun } from './runScript';
 import { emptyStream, runsFromResponse, streamReducer } from './stream';
 
 const contract = contractText.trim().split('\n');
@@ -341,5 +341,49 @@ describe('a recorded real Claude Code session', () => {
     expect(working.sort()).toEqual(['code-counter', 'doc-reader']);
     expect(scene.tethers).toEqual(expect.arrayContaining([{ parent: 'main', child: 'code-counter' }, { parent: 'main', child: 'doc-reader' }]));
   });
+
+  it('draws the whole harness stack round it, fixed in place, with the tools in a set order', () => {
+    const { layout } = scriptFromRun(run, 'real');
+    const harness = layout.harnesses?.[0];
+    expect(harness).toMatchObject({ id: 'claude', label: 'Claude Code', caller: { kind: 'person', name: 'you' }, machine: 'this computer', access: false, ports: true });
+    expect(harness?.shelf?.map((item) => item.name)).toEqual(['Read', 'Glob', 'Grep', 'Edit', 'Write', 'Bash', 'WebFetch', 'Agent']);
+    expect(harness?.around).toEqual(['main', 'code-counter', 'doc-reader']);
+    // The frame is the same however many agents have joined.
+    const early = scriptFromRun(run.slice(0, 3), 'real').layout.harnesses?.[0];
+    expect(early?.extent).toEqual(harness?.extent);
+  });
+
+  it('brings the request in through the screen and sends each reply out, shown as bars, not words', () => {
+    const script = scriptFromRun(run, 'real');
+    const request = script.events.find((e) => e.type === 'request_received');
+    expect(request && 'text' in request && request.text).toBe(blurred(66, sizes.live.requestChars));
+    const screen = sceneAt(script, script.duration).harnesses[0].screen;
+    expect(screen.map((line) => line.who)).toEqual(['caller', 'agent', 'agent', 'agent']);
+    expect(screen.every((line) => /^x+( x+)*$/.test(line.text))).toBe(true);
+  });
+
+  it('lifts the camera to show the stack', () => {
+    const lifted = scriptFromRun(run, 'real').steps[1].camera!;
+    const flat = scriptFromRun(run.filter((e) => e.body.type !== 'harness_started'), 'real').steps[0].camera!;
+    expect(lifted.target[1]).toBeGreaterThan(flat.target[1]);
+  });
 });
 
+describe('blurred screen text', () => {
+  it('has the right number of words, up to its limit, and never more characters than allowed', () => {
+    expect(blurred(3, 100).split(' ')).toHaveLength(3);
+    expect(blurred(500, 44).length).toBeLessThanOrEqual(44);
+    expect(blurred(0, 44).length).toBeGreaterThan(0);
+  });
+});
+
+describe('a harness line in a run file', () => {
+  it('carries the stack to draw', () => {
+    const parsed = parseRunLine('{"ts":1,"type":"harness_started","harness":"claude","label":"Claude Code","caller":"you","machine":"this computer","tools":["Read","Bash"]}');
+    expect(parsed).toEqual({ ok: true, event: { ts: 1, body: { type: 'harness_started', harness: 'claude' }, harness: { label: 'Claude Code', caller: 'you', machine: 'this computer', tools: ['Read', 'Bash'] } } });
+  });
+
+  it('is still a lesson-only event when it is a lap of the loop or a grant', () => {
+    expect(parseRunLine('{"ts":1,"type":"agent_turn","agent":"a"}').ok).toBe(false);
+  });
+});
