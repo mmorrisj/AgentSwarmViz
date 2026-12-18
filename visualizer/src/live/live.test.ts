@@ -224,7 +224,7 @@ describe('scriptFromRun', () => {
   });
 
   it('is empty for an empty run', () => {
-    expect(scriptFromRun([])).toEqual({ layout: { agents: [], memoryDrop: sizes.live.memoryDrop, actionLaps: true }, events: [], steps: [], duration: 0, dropped: 0 });
+    expect(scriptFromRun([])).toEqual({ layout: { agents: [], memoryDrop: sizes.live.memoryDrop, actionLaps: true }, events: [], steps: [], duration: 0, dropped: 0, list: [] });
   });
 
   it('stays the same for the events already shown when a run grows', () => {
@@ -400,6 +400,35 @@ describe('the recorded session built into the viewer', () => {
     expect(script.layout.harnesses).toHaveLength(1);
     expect(script.layout.pulses).toBe(true);
     expect(script.dropped).toBe(0);
+  });
+});
+
+describe('the step list of a run', () => {
+  const run = RECORDED_SESSION.events;
+  const list = scriptFromRun(run, 'real').list;
+
+  it('makes one numbered step of the events recorded at the same moment', () => {
+    expect(list.map((s) => s.n)).toEqual(list.map((_, i) => i + 1));
+    expect(list.length).toBeLessThan(run.length);
+    expect(list[0].text).toBe('Claude Code starts, with main as its main agent.');
+  });
+
+  it('says a subagent starting and its brief in one sentence, and a result with its finish', () => {
+    expect(list.map((s) => s.text)).toContain('main starts code-counter and sends it a brief of 35 tokens.');
+    expect(list.map((s) => s.text)).toContain('doc-reader sends main its result, 60 tokens, and finishes.');
+  });
+
+  it('keeps when each step was recorded and when it plays', () => {
+    const start = list.find((s) => s.text.startsWith('main starts code-counter'))!;
+    expect(start.recorded).toBeCloseTo(2.181, 3);
+    expect(start.at).toBeCloseTo(timings.live.leadIn + 2.181, 3);
+    const times = list.map((s) => s.at);
+    expect(times).toEqual([...times].sort((a, b) => a - b));
+  });
+
+  it('does not change the steps already made as a run grows', () => {
+    const early = scriptFromRun(run.slice(0, 12), 'real').list;
+    expect(list.slice(0, early.length - 1)).toEqual(early.slice(0, -1));
   });
 });
 
