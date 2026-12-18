@@ -11,6 +11,7 @@ import { captionFor } from './captions';
 import { DEFAULT_BUDGET, frameAgents, layoutRun, slotOffset } from './layout';
 import { paceRun } from './pace';
 import { LESSON_ONLY, parseRunLine, type EventBody, type RunEvent } from './runEvents';
+import { RECORDED_SESSION, recordedSeconds } from './recordedSession';
 import { blurred, scriptFromRun } from './runScript';
 import { emptyStream, runsFromResponse, streamReducer } from './stream';
 
@@ -387,3 +388,18 @@ describe('a harness line in a run file', () => {
     expect(parseRunLine('{"ts":1,"type":"agent_turn","agent":"a"}').ok).toBe(false);
   });
 });
+
+describe('the recorded session built into the viewer', () => {
+  it('is the whole sample, every line of it, about 13 seconds long', () => {
+    expect(RECORDED_SESSION.events).toHaveLength(claudeSessionText.trim().split('\n').length);
+    expect(recordedSeconds(RECORDED_SESSION.events)).toBeCloseTo(12.956, 3);
+  });
+
+  it('plays with every layer at real speed, needing no lab kit', () => {
+    const script = scriptFromRun(RECORDED_SESSION.events, 'real');
+    expect(script.layout.harnesses).toHaveLength(1);
+    expect(script.layout.pulses).toBe(true);
+    expect(script.dropped).toBe(0);
+  });
+});
+
