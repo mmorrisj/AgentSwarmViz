@@ -6,7 +6,8 @@ import type { PacketView, SceneState } from '../timeline/sceneState';
 import { agentRadius } from './agentSize';
 import { along, arcPoint, raise, trimSegment, type Vec3 } from './geometry';
 import type { LabelObstacle, SceneLabel } from './labels/types';
-import { callerAt, frameLabelAnchor, frameOf, inPortAt, outPortAt, shelfSpots, stationAt } from './harnessFrame';
+import { callerAt, frameLabelAnchor, frameOf, screenCentre, shelfSpots, stationAt, toolLayerLabelAnchor } from './harnessFrame';
+import { parseStation } from '../timeline/stations';
 import { memoryPoint } from './sceneLayout';
 
 const ringReach = (orchestrator: boolean) => agentRadius(orchestrator) * sizes.ring.radiusFactor;
@@ -36,13 +37,42 @@ export function packetEnds(packet: PacketView, scene: SceneState, layout: Layout
   return trimSegment(from.position, to.position, agentRadius(from.orchestrator), agentRadius(to.orchestrator));
 }
 
-/** Where a packet is right now. Messages between peers ride an arc; everything else goes straight. */
-export function packetPosition(packet: PacketView, scene: SceneState, layout: Layout): Vec3 {
+/**
+ * The route a packet travels, as points to pass through. A request or an answer goes by way of the
+ * caller's screen: caller, screen, agent (or back). Everything else goes straight from end to end.
+ */
+export function packetRoute(packet: PacketView, scene: SceneState, layout: Layout): Vec3[] | null {
   const ends = packetEnds(packet, scene, layout);
-  if (!ends) return [0, 0, 0];
+  if (!ends) return null;
+  const station = parseStation(packet.from) ?? parseStation(packet.to);
+  const frame = station && station.kind !== 'shelf' ? frameOf(layout, station.harness) : null;
+  if (!frame) return ends;
+  const screen = screenCentre(frame);
+  const agent = scene.agents.find((a) => a.id === (parseStation(packet.from) ? packet.to : packet.from));
+  if (!agent) return ends;
+  const [surface] = trimSegment(agent.position, screen, agentRadius(agent.orchestrator), 0);
+  return parseStation(packet.from) ? [ends[0], screen, surface] : [surface, screen, ends[1]];
+}
+
+/** A point `share` of the way along a route, by distance. */
+export function alongRoute(route: readonly Vec3[], share: number): Vec3 {
+  const legs = route.slice(1).map((p, i) => Math.hypot(p[0] - route[i][0], p[1] - route[i][1], p[2] - route[i][2]));
+  const total = legs.reduce((a, b) => a + b, 0);
+  let left = Math.max(0, Math.min(1, share)) * total;
+  for (let i = 0; i < legs.length; i++) {
+    if (left <= legs[i] || i === legs.length - 1) return along(route[i], route[i + 1], legs[i] === 0 ? 1 : Math.min(1, left / legs[i]));
+    left -= legs[i];
+  }
+  return route[route.length - 1];
+}
+
+/** Where a packet is right now. Messages between peers ride an arc; everything else follows its route. */
+export function packetPosition(packet: PacketView, scene: SceneState, layout: Layout): Vec3 {
+  const route = packetRoute(packet, scene, layout);
+  if (!route) return [0, 0, 0];
   return packet.kind === 'message'
-    ? arcPoint(ends[0], ends[1], sizes.tether.peerArcLift, packet.progress)
-    : along(ends[0], ends[1], packet.progress);
+    ? arcPoint(route[0], route[route.length - 1], sizes.tether.peerArcLift, packet.progress)
+    : alongRoute(route, packet.progress);
 }
 
 /** How strongly a harness shows for the current step: it fades with its agents when the step is about another harness. */
@@ -59,10 +89,9 @@ export function sceneLabels(scene: SceneState, layout: Layout, emphasis: (agent:
     if (!frame || h.show < shapes.nameAppearsAt) continue;
     const dim = h.show * harnessFocus(scene, h.around, emphasis);
     labels.push({ id: `harness-${h.id}`, kind: 'frame', anchor: frameLabelAnchor(frame), text: `Harness: ${h.label}`, dim });
-    if (h.ports) {
-      // Port names may move aside, like shelf names, so two harnesses side by side never stack theirs.
-      labels.push({ id: `in-${h.id}`, kind: 'shelf', anchor: inPortAt(frame), text: 'Requests in', dim, offset: sizes.port.labelOffset });
-      labels.push({ id: `out-${h.id}`, kind: 'shelf', anchor: outPortAt(frame), text: 'Answers out', dim, offset: sizes.port.labelOffset });
+    if (h.shelf.length > 0) {
+      // Names the tool ring, at its front.
+      labels.push({ id: `layer-${h.id}`, kind: 'frame', anchor: toolLayerLabelAnchor(frame), text: 'Tools and skills', dim });
     }
     if (h.caller) {
       labels.push({ id: `caller-${h.id}`, kind: 'name', anchor: raise(callerAt(frame), -(sizes.caller.bodyHeight / 2 + sizes.agent.nameDrop)), text: h.caller.name, dim });

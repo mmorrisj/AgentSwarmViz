@@ -1,65 +1,48 @@
-import { Edges, Line } from '@react-three/drei';
-import { DoubleSide } from 'three';
+import { Line } from '@react-three/drei';
 import type { HarnessLayout, ShelfItem } from '../lessons/types';
 import { look, palette, sizes } from '../theme';
+import type { ScreenLine } from '../timeline/sceneState';
 import { Caller } from './Caller';
 import { Glow } from './Glow';
-import { callerAt, frameOutline, inPortAt, outPortAt, shelfSpots, type Frame } from './harnessFrame';
+import { callerAt, onRing, ringOf, shelfAngles, shelfSpots, type Frame } from './harnessFrame';
 import { SkillCard } from './Packet';
 import { Screen } from './Screen';
-import type { ScreenLine } from '../timeline/sceneState';
 
 interface HarnessProps {
   frame: Frame;
   /** 0 to 1: how solid the whole harness is drawn. */
   show: number;
   shelf?: readonly ShelfItem[];
-  ports?: boolean;
   caller?: HarnessLayout['caller'];
-  /** What the caller sees, drawn on the slab's top face. */
+  /** What the caller sees, drawn on the screen at the centre of the harness ring. */
   screen?: readonly ScreenLine[];
   /** Shelf items lit for one agent right now, and how strongly (0 to 1). Others dim while any are lit. */
   lit?: { items: readonly string[]; strength: number };
 }
 
-/** A port: a small cone on the slab's top. "Requests in" points down into the harness; "answers out" points up to the caller. */
-function Port({ at, pointing, show }: { at: readonly [number, number, number]; pointing: 1 | -1; show: number }) {
-  const p = sizes.port;
-  return (
-    <mesh position={[...at]} rotation={[pointing === 1 ? Math.PI : 0, 0, 0]}>
-      <coneGeometry args={[p.size, p.height, 3]} />
-      <meshBasicMaterial color={palette.harness} transparent opacity={look.opacity.harnessLine * show} toneMapped={false} />
-    </mesh>
-  );
-}
+const asPoints = (points: readonly (readonly [number, number, number])[]) => points.map((p) => [...p] as [number, number, number]);
 
-/** A flat, see-through layer over the harness's footprint, at one height. */
-function Layer({ frame, y, fill, show }: { frame: Frame; y: number; fill: number; show: number }) {
-  const [x0, z0] = frame.min;
-  const [x1, z1] = frame.max;
-  return (
-    <>
-      <Line points={frameOutline({ ...frame, y }).map((p) => [...p] as [number, number, number])} color={palette.harness} lineWidth={sizes.harness.lineWidth} transparent opacity={look.opacity.harnessLine * show} />
-      <mesh position={[(x0 + x1) / 2, y, (z0 + z1) / 2]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[x1 - x0, z1 - z0]} />
-        <meshBasicMaterial color={palette.harness} transparent opacity={fill * show} depthWrite={false} side={DoubleSide} toneMapped={false} />
-      </mesh>
-    </>
-  );
+/** A flat circle round the rings' centre at one height. */
+function Circle({ frame, y, show }: { frame: Frame; y: number; show: number }) {
+  const { radius } = ringOf(frame);
+  const n = sizes.harness.ringSegments;
+  const points = Array.from({ length: n + 1 }, (_, i) => onRing(frame, (i / n) * Math.PI * 2, radius, y));
+  return <Line points={asPoints(points)} color={palette.harness} lineWidth={sizes.harness.ringWidth} transparent opacity={look.opacity.harnessLine * show} />;
 }
 
 /**
- * A harness, drawn as a stack over the agents it runs: the agents below are
- * its own. Above them, a see-through layer holds its tools and skills. On top, a slab is the harness itself, with the
- * ports where requests come in and answers go out, and its caller beside
- * them; on its top face, the caller's screen. It fades in when the program starts and out when it stops or folds,
- * and never moves.
+ * A harness, drawn as rings over the agents it runs. The upper ring is the
+ * harness itself, with the caller's screen at its centre and the caller
+ * above. The lower ring is its tools and skills: each one branches out from
+ * the ring on a short spoke. It fades in when the program starts and out when
+ * it stops or folds, and never moves.
  */
-export function Harness({ frame, show, shelf = [], ports = false, caller, screen = [], lit }: HarnessProps) {
+export function Harness({ frame, show, shelf = [], caller, screen = [], lit }: HarnessProps) {
   const h = sizes.harness;
-  const [x0, z0] = frame.min;
-  const [x1, z1] = frame.max;
+  const { radius } = ringOf(frame);
   const spots = shelfSpots(frame, shelf.length);
+  const angles = shelfAngles(shelf.length);
+  const line = { color: palette.harness, lineWidth: h.lineWidth, transparent: true, opacity: look.opacity.harnessLine * show };
   const level = (name: string) => {
     if (!lit || lit.strength === 0) return { scale: 1, opacity: 1 };
     return lit.items.includes(name)
@@ -68,33 +51,29 @@ export function Harness({ frame, show, shelf = [], ports = false, caller, screen
   };
   return (
     <group>
-      {/* The tool layer, with its tools and skills. */}
-      {shelf.length > 0 && <Layer frame={frame} y={h.tools} fill={look.opacity.layerFill} show={show} />}
+      <Circle frame={frame} y={h.slab} show={show} />
+      {shelf.length > 0 && <Circle frame={frame} y={h.tools} show={show} />}
+
       {shelf.map((item, i) => {
+        const onTools = onRing(frame, angles[i], radius, h.tools);
         const { scale, opacity } = level(item.name);
-        return item.kind === 'skill' ? (
-          <SkillCard key={item.name} position={spots[i]} opacity={opacity * show} scale={scale} />
-        ) : (
-          <mesh key={item.name} position={[...spots[i]]} scale={scale}>
-            <octahedronGeometry args={[sizes.tool.size, 0]} />
-            <Glow colour={palette.tool} strength={lit?.items.includes(item.name) ? look.glow.active : look.glow.quiet} opacity={opacity * show} />
-          </mesh>
+        return (
+          <group key={item.name}>
+            {/* The spoke out from the tool ring to the tool or skill. */}
+            <Line points={asPoints([onTools, spots[i]])} {...line} />
+            {item.kind === 'skill' ? (
+              <SkillCard position={spots[i]} opacity={opacity * show} scale={scale} />
+            ) : (
+              <mesh position={[...spots[i]]} scale={scale}>
+                <octahedronGeometry args={[sizes.tool.size, 0]} />
+                <Glow colour={palette.tool} strength={lit?.items.includes(item.name) ? look.glow.active : look.glow.quiet} opacity={opacity * show} />
+              </mesh>
+            )}
+          </group>
         );
       })}
 
-      {/* The slab on top: the harness itself. */}
-      <mesh position={[(x0 + x1) / 2, h.slab, (z0 + z1) / 2]}>
-        <boxGeometry args={[x1 - x0, h.slabThickness, z1 - z0]} />
-        <meshBasicMaterial color={palette.harness} transparent opacity={look.opacity.slabFill * show} depthWrite={false} toneMapped={false} />
-        <Edges color={palette.harness} transparent opacity={look.opacity.harnessLine * show} />
-      </mesh>
       {screen.length > 0 && <Screen frame={frame} lines={screen} show={show} />}
-      {ports && (
-        <>
-          <Port at={inPortAt(frame)} pointing={1} show={show} />
-          <Port at={outPortAt(frame)} pointing={-1} show={show} />
-        </>
-      )}
       {caller && <Caller kind={caller.kind} position={callerAt(frame)} opacity={show} />}
     </group>
   );

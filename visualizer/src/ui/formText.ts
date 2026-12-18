@@ -2,14 +2,14 @@ import type { FormId } from '../timeline/forms';
 
 /** What the legend says about each visual form: its name, and how to recognise it. */
 export const FORM_TEXT: Record<FormId, { name: string; cue: string }> = {
-  harness: { name: 'Harness', cue: 'a slab over its agents, with their tools below it' },
+  harness: { name: 'Harness', cue: 'rings over its agents, tools branching off the lower one' },
   agent: { name: 'Agent', cue: 'a glowing sphere' },
   working: { name: 'Working', cue: 'a slow swirl inside' },
   waiting: { name: 'Waiting', cue: 'a thin outline that pulses' },
   done: { name: 'Done', cue: 'a check mark' },
   error: { name: 'Error', cue: 'a jagged flicker and a warning sign' },
   context: { name: 'Context window', cue: 'a ring that fills clockwise' },
-  delegation: { name: 'Delegation', cue: 'a line from parent to subagent' },
+  delegation: { name: 'Delegation', cue: 'a line from caller to agent, or parent to subagent' },
   brief: { name: 'Brief', cue: 'a document of instructions' },
   result: { name: 'Result', cue: 'a block sent back; bigger means more' },
   summarising: { name: 'Summarising', cue: 'a big block shrinking' },
@@ -18,7 +18,7 @@ export const FORM_TEXT: Record<FormId, { name: string; cue: string }> = {
   tool: { name: 'Tool call', cue: 'a short beam to an angular shape' },
   skill: { name: 'Skill', cue: 'a card of instructions loaded from the shelf' },
   loop: { name: 'Agent loop', cue: 'one lap: think, act, see what happened' },
-  access: { name: 'Allowed tools', cue: 'the tools one agent may use light up' },
+  access: { name: 'Allowed tools', cue: 'dashed links up to the tools one agent may use' },
   memory: { name: 'Shared memory', cue: 'a disc below the agents' },
   conflict: { name: 'Conflict', cue: 'two writes clash' },
   failure: { name: 'Failure', cue: 'the packet shatters' },

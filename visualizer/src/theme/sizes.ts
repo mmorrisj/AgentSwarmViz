@@ -91,18 +91,18 @@ export const sizes = {
    * A harness drawn as a stack: the agents on the floor, its tools and skills on a layer above them,
    * and the harness itself as a slab on top. `tools` and `slab` are heights above the agents' centres.
    */
-  harness: { pad: 1.6, drop: 1.1, corner: 0.6, cornerSegments: 8, lineWidth: 1.3, tools: 2.6, slab: 5.0, slabThickness: 0.4, /** How far along the slab, from the caller's end, its screen and its name sit. */ screenAlong: 0.3, nameAlong: 0.75 },
+  harness: { pad: 1.6, drop: 1.1, corner: 0.6, cornerSegments: 8, lineWidth: 1.3, tools: 2.6, slab: 5.0, /** The rings' radius, as a share of the half the footprint that is narrower. */ ringShare: 0.78, ringWidth: 2.2, ringSegments: 128, /** How far a tool's spoke reaches out past the tool ring. */ spoke: 0.9, /** The arc (degrees) round the back of the tool ring that tools spread over. */ arc: 220, /** Where each ring's name sits: its angle (degrees, 90 is the front) and how far outside the ring. */ labelAngle: 40, labelOut: 0.6 },
   /** The shelf of tools and skills along the back of a harness frame. */
   shelf: { inset: 1.2, /** How far behind the middle of the layer the row of tools stands. */ back: -0.4, /** How far the tools float above their layer. */ lift: 0.35, cardWidth: 0.42, cardHeight: 0.56, ribbon: 0.12, litScale: 1.5, /** Where a shelf item's name starts, in pixels at the reference height: just above it. */ labelOffset: [0, -34] as const },
-  /** The ports on a harness frame where requests come in and answers go out. */
-  port: { size: 0.26, height: 0.5, /** How far apart the two ports sit, each side of the slab's middle. */ spread: 0.9, /** How far past the screen's edge they stand. */ gap: 0.6, /** Where a port's name starts, in pixels at the reference height: just below it. */ labelOffset: [0, 34] as const },
+  /** Links from an agent up to the tools it may use, shown while its tools are granted. */
+  access: { width: 1.1, dash: 0.16, gap: 0.12 },
   /**
    * The caller's screen on the slab: rows of thin bars that stand for text. `perRow` characters fit
    * across, `rows` rows fit from back to front. `width` and `margin` are in scene units.
    */
-  screen: { width: 4.4, margin: 0.6, lift: 0.01, perRow: 26, rows: 9, barDepth: 0.14, backingOpacity: 0.55 },
-  /** Whoever calls a harness: a person or a schedule, standing beside its ports. */
-  caller: { /** How high above the slab the caller stands, and how far in from the screen's back edge. */ above: 2.2, back: 0.6, head: 0.26, body: 0.3, bodyHeight: 0.75, clock: 0.42, /** Inner edge of the clock's rim, as a share of its radius. */ rim: 0.82, hand: 0.05, detail: 24 },
+  screen: { width: 3.4, depth: 2.4, lift: 0.01, perRow: 22, rows: 6, barDepth: 0.13, backingOpacity: 0.6 },
+  /** Whoever calls a harness: a person or a schedule, standing at the top of the stack. */
+  caller: { /** How high above the harness ring the caller stands, and how far behind the screen's middle. */ above: 2.0, back: 0.6, head: 0.26, body: 0.3, bodyHeight: 0.75, clock: 0.42, /** Inner edge of the clock's rim, as a share of its radius. */ rim: 0.82, hand: 0.05, detail: 24 },
   /** The agent loop: a track round the agent, and the marker that goes round it once per turn. */
   loop: { radiusFactor: 1.7, marker: 0.16, markerDetail: 16, width: 1.1, segments: 96, dash: 0.18, gap: 0.14 },
   ground: { y: -3.3 },

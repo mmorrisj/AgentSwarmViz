@@ -117,7 +117,7 @@ export const intro: LessonScript = {
       id: 'recap',
       at: 0,
       caption: 'You know this stack: a harness runs the agent loop, with its tools and skills below it, and a person calls it from outside. The agent the person talks to is about to hand out part of its job.',
-      notice: 'The screen on the slab is what the person sees: their request, typed out.',
+      notice: 'The screen in the harness ring is what the person sees: their request, typed out.',
       highlight: ['main'],
       camera: left,
     },
