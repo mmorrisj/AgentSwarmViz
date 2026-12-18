@@ -84,6 +84,9 @@ body {
   cursor: pointer;
 }
 .toggle:hover, .toggle:focus-visible { border-color: var(--c-text); outline: none; }
+/* Real time or slowed down, for a run: two choices side by side. */
+.pace-toggle { display: flex; flex-wrap: wrap; gap: var(--space-s); margin: var(--space-s) 0; }
+.pace-toggle .toggle[aria-checked='true'] { border-color: var(--c-text); }
 .toggle-box {
   display: inline-grid;
   place-items: center;

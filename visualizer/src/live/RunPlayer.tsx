@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import { createPlayback } from '../timeline/playback';
 import { usePlaybackClock } from '../timeline/usePlaybackClock';
@@ -35,7 +35,10 @@ function statusLine(stream: RunStream, shown: number): string {
  * Lab view: the learner's own run, drawn with the same pictures as the
  * lessons. It plays events as they arrive and can be replayed afterwards.
  */
-export function RunPlayer({ name, pace = 'watch', recorded }: { name: string; pace?: Pace; /** A run built into the page, played without the lab kit. */ recorded?: Recorded }) {
+export function RunPlayer({ name, pace: initialPace = 'watch', recorded }: { name: string; /** The timing it opens with. The learner can switch. */ pace?: Pace; /** A run built into the page, played without the lab kit. */ recorded?: Recorded }) {
+  const [pace, setPace] = useState<Pace>(initialPace);
+  // When the timing changes, the step to land on in the new timing, so the learner keeps their place.
+  const resume = useRef<number | null>(null);
   const followed = useRun(name, recorded === undefined);
   const stream = useMemo<RunStream>(() => (recorded ? { state: 'live', events: recorded.events, skipped: 0, generation: 0 } : followed), [recorded, followed]);
   const script = useMemo(() => scriptFromRun(stream.events, pace), [stream.events, pace]);
@@ -53,10 +56,25 @@ export function RunPlayer({ name, pace = 'watch', recorded }: { name: string; pa
     const following = state.playing || state.time >= state.duration;
     if (startedAgain) state.seek(0);
     state.extend(script);
+    if (resume.current !== null) {
+      const step = script.steps[Math.min(resume.current, script.steps.length - 1)];
+      if (step) state.seek(step.at);
+      resume.current = null;
+    }
     if ((following || startedAgain) && script.duration > playback.getState().time) playback.getState().play();
   }, [playback, script, stream.generation]);
 
   const stepIndex = useStore(playback, (s) => s.stepIndex);
+  const choosePace = (next: Pace) => {
+    if (next === pace) return;
+    resume.current = playback.getState().stepIndex;
+    setPace(next);
+    // Keep the choice in the address, so a shared link opens the same way.
+    const address = new URL(window.location.href);
+    if (next === 'real') address.searchParams.set('pace', 'real');
+    else address.searchParams.delete('pace');
+    window.history.replaceState(null, '', address);
+  };
   const time = useStore(playback, (s) => s.time);
   const calm = useReducedMotion();
   const unread = stream.skipped + script.dropped;
@@ -72,6 +90,7 @@ export function RunPlayer({ name, pace = 'watch', recorded }: { name: string; pa
         <>
           <h1>{title}</h1>
           <p>{recorded ? recorded.blurb : 'This is your own run, drawn from what your scripts recorded. In the labs, one token is one word.'}</p>
+          <PaceToggle pace={pace} onChoose={choosePace} />
           <p className="run-status" role="status">
             {recorded ? `A recorded session: ${plural(script.events.length, 'event')}.` : statusLine(stream, script.events.length)}
           </p>
@@ -92,5 +111,26 @@ export function RunPlayer({ name, pace = 'watch', recorded }: { name: string; pa
         )
       }
     />
+  );
+}
+
+/**
+ * Real time plays the run at the times it was recorded, with briefs and results firing along their
+ * lines. Slowed down gives each event its own moment, with packets travelling as in the lessons.
+ */
+function PaceToggle({ pace, onChoose }: { pace: Pace; onChoose: (pace: Pace) => void }) {
+  const options: { pace: Pace; label: string; hint: string }[] = [
+    { pace: 'real', label: 'Real time', hint: 'At the speed it was recorded' },
+    { pace: 'watch', label: 'Slowed down', hint: 'Each step gets its own moment, drawn as in the lessons' },
+  ];
+  return (
+    <div className="pace-toggle" role="radiogroup" aria-label="Timing">
+      {options.map((option) => (
+        <button key={option.pace} type="button" className="toggle" role="radio" aria-checked={pace === option.pace} title={option.hint} onClick={() => onChoose(option.pace)}>
+          <span className="toggle-box" aria-hidden="true">{pace === option.pace ? '✓' : ''}</span>
+          {option.label}
+        </button>
+      ))}
+    </div>
   );
 }

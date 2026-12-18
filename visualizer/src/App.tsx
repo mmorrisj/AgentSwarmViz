@@ -26,7 +26,8 @@ export function App() {
   if (!canDraw) return <NoWebGL />;
   if (run !== null) return <RunPlayer name={run} pace={pace} />;
   if (view === 'tile') return <StyleTilePage />;
-  if (view === RECORDED_SESSION.name) return <RunPlayer name={RECORDED_SESSION.name} pace="real" recorded={RECORDED_SESSION} />;
+  // It opens slowed down, so learners can follow each step first; they can switch to real time.
+  if (view === RECORDED_SESSION.name) return <RunPlayer name={RECORDED_SESSION.name} pace={pace} recorded={RECORDED_SESSION} />;
   if (view === 'events') return <LessonPlayer script={everyEvent} />;
   return (
     <LessonPlayer
