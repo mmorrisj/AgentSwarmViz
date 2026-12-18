@@ -11,7 +11,10 @@ import { PeerArc, Tether } from '../Tether';
 import { Tool, ToolOrbit } from '../Tool';
 import { tile } from './tileLayout';
 
-/** Draws the style tile. All positions and content come from tileLayout. */
+/**
+ * Draws the style tile. All positions and content come from tileLayout.
+ * The introductions' harness stack is not on the tile: it needs its own, taller view.
+ */
 export function StyleTile() {
   return (
     <>

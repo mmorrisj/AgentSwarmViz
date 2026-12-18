@@ -9,7 +9,7 @@ import { validateScript } from '../timeline/validate';
 import { captionFor } from './captions';
 import { DEFAULT_BUDGET, frameAgents, layoutRun, slotOffset } from './layout';
 import { paceRun } from './pace';
-import { parseRunLine, type EventBody, type RunEvent } from './runEvents';
+import { LESSON_ONLY, parseRunLine, type EventBody, type RunEvent } from './runEvents';
 import { scriptFromRun } from './runScript';
 import { emptyStream, runsFromResponse, streamReducer } from './stream';
 
@@ -209,7 +209,9 @@ describe('scriptFromRun', () => {
     const script = scriptFromRun(run);
     const last = script.events[script.events.length - 1];
     expect(script.duration).toBeCloseTo(last.t + timings.live.maxGap);
-    expect(timings.live.maxGap).toBeGreaterThan(Math.max(...Object.values(timings.travel)));
+    // Only events a lab run can record matter here; lesson-only ones never appear in a run.
+    const labTravel = Object.entries(timings.travel).filter(([type]) => !(LESSON_ONLY as readonly string[]).includes(type));
+    expect(timings.live.maxGap).toBeGreaterThan(Math.max(...labTravel.map(([, seconds]) => seconds)));
   });
 
   it('is empty for an empty run', () => {

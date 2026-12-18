@@ -32,6 +32,7 @@ export function describePacket(p: PacketView, nameOf: (id: string) => string): D
     message: 'Message between peers',
     memory_write: 'Memory write',
     memory_read: 'Memory read',
+    skill: 'Skill',
   };
   const amount = p.tokens > 0 ? ` ${tokens(p.tokens)}.` : '';
   return { title: titles[p.kind], detail: `From ${end(p.from)} to ${end(p.to)}.${amount}` };
@@ -45,6 +46,11 @@ export function describeMemory(memory: MemoryView): Description {
   const harm = damaged === 0 ? '' : damaged === 1 ? ' 1 was damaged by a conflict.' : ` ${damaged} were damaged by a conflict.`;
   return { title: 'Shared memory', detail: stored + harm };
 }
+
+export const describeHarness = (label: string): Description => ({
+  title: 'Harness',
+  detail: `The program that runs these agents: ${label}.`,
+});
 
 export const describeBaton = (holder: string): Description => ({ title: 'Baton', detail: `${holder} is in charge now.` });
 

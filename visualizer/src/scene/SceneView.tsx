@@ -7,13 +7,16 @@ import { Baton } from './Baton';
 import { Conflict } from './Conflict';
 import { ContextRing } from './ContextRing';
 import { FailureShatter } from './FailureShatter';
-import { describeAgent, describeBaton, describeEffect, describeMemory, describePacket, describeTether, describeToolCall } from '../ui/describe';
+import { describeAgent, describeBaton, describeEffect, describeHarness, describeMemory, describePacket, describeTether, describeToolCall } from '../ui/describe';
 import { along, arcPoint, raise, trimSegment, type Vec3 } from './geometry';
+import { Harness } from './Harness';
+import { frameOf, shelfToolFor } from './harnessFrame';
+import { Loop } from './Loop';
 import { Hover } from './Hover';
 import { MemoryDisc, MemoryEntry, MemoryItem } from './MemoryDisc';
-import { BriefPacket, PeerPacket, ResultPacket } from './Packet';
+import { BriefPacket, PeerPacket, ResultPacket, SkillCard } from './Packet';
 import { memoryCentre, resultRadius, toolPosition } from './sceneLayout';
-import { packetEnds, packetPosition } from './sceneLabels';
+import { harnessFocus, packetEnds, packetPosition } from './sceneLabels';
 import { PeerArc, Tether } from './Tether';
 import { Tool } from './Tool';
 
@@ -51,6 +54,8 @@ function Packet({ packet, scene, layout }: Props & { packet: PacketView }) {
       return <MemoryItem position={position} direction="write" from={from} opacity={opacity} />;
     case 'memory_read':
       return <MemoryItem position={position} direction="read" from={from} opacity={opacity} />;
+    case 'skill':
+      return <SkillCard position={position} from={from} opacity={opacity} />;
   }
 }
 
@@ -104,10 +109,27 @@ export function SceneView({ scene, layout, emphasis = () => 1 }: SceneViewProps)
 
   return (
     <>
+      {scene.harnesses.map((h) => {
+        const frame = frameOf(layout, h.id);
+        if (!frame) return null;
+        const grant = scene.grants.find((g) => g.harness === h.id);
+        return (
+          <Hover key={h.id} info={describeHarness(h.label)}>
+            <Harness frame={frame} show={h.show * harnessFocus(scene, h.around, emphasis)} shelf={h.shelf} ports={h.ports} caller={h.caller} lit={grant && { items: grant.allowed, strength: grant.strength }} />
+          </Hover>
+        );
+      })}
+
+      {scene.turns.map((turn) => {
+        const agent = agents.get(turn.agent);
+        if (!agent) return null;
+        return <Loop key={turn.id} centre={agent.position} radius={agentRadius(agent.orchestrator) * sizes.ring.radiusFactor} progress={turn.progress} calm={turn.calm} />;
+      })}
+
       {scene.agents.map((a) => (
         <Hover key={a.id} info={describeAgent(a)}>
-          <Agent position={a.position} state={a.status} orchestrator={a.orchestrator} appear={a.appear} dim={emphasis(a.id)} />
-          {a.appear === 1 && <ContextRing position={a.position} agentRadius={agentRadius(a.orchestrator)} fill={a.fill} dim={emphasis(a.id)} />}
+          <Agent position={a.position} state={a.status} orchestrator={a.orchestrator} appear={a.appear} dim={emphasis(a.id) * a.present} />
+          {a.appear === 1 && <ContextRing position={a.position} agentRadius={agentRadius(a.orchestrator)} fill={a.fill} dim={emphasis(a.id) * a.present} />}
         </Hover>
       ))}
 
@@ -119,7 +141,7 @@ export function SceneView({ scene, layout, emphasis = () => 1 }: SceneViewProps)
         const reach = along(p.position, c.position, c.appear);
         return (
           <Hover key={child} info={describeTether(p.name, c.name)}>
-            <Tether from={p.position} to={reach} fromRadius={agentRadius(p.orchestrator) * c.appear} toRadius={agentRadius(c.orchestrator) * c.appear} dim={Math.min(emphasis(parent), emphasis(child))} />
+            <Tether from={p.position} to={reach} fromRadius={agentRadius(p.orchestrator) * c.appear} toRadius={agentRadius(c.orchestrator) * c.appear} dim={Math.min(emphasis(parent) * p.present, emphasis(child) * c.present)} />
           </Hover>
         );
       })}
@@ -140,9 +162,11 @@ export function SceneView({ scene, layout, emphasis = () => 1 }: SceneViewProps)
         const agent = agents.get(call.agent);
         if (!agent) return null;
         const slot = scene.tools.indexOf(call.tool);
+        // A tool on the shelf of the agent's harness is reached where it stands, whichever agent calls it.
+        const position = shelfToolFor(layout, agent.id, call.tool) ?? toolPosition(layout, agent.position, slot);
         return (
           <Hover key={call.id} info={describeToolCall(agent.name, call.tool)}>
-            <Tool position={toolPosition(layout, agent.position, slot)} from={agent.position} fromRadius={agentRadius(agent.orchestrator)} />
+            <Tool position={position} from={agent.position} fromRadius={agentRadius(agent.orchestrator)} />
           </Hover>
         );
       })}

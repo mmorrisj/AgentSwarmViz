@@ -27,6 +27,17 @@ body {
   font-size: var(--text-s);
   letter-spacing: 0.02em;
 }
+/* A harness's name, its ports and its shelf: quieter than an agent's, in small capitals, so the two are never confused. */
+.label-frame, .label-shelf {
+  padding: 1px var(--space-s);
+  border: var(--line) solid var(--c-panelBorder);
+  border-radius: var(--radius);
+  background: var(--c-panel);
+  color: var(--c-harness);
+  font-size: var(--text-s);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
 .label-note {
   display: flex;
   flex-direction: column;

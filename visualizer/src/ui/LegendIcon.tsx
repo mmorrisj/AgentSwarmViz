@@ -9,6 +9,31 @@ const QUIET = 'var(--c-memoryRim)';
 const line = { fill: 'none', strokeWidth: 2, strokeLinecap: 'round' as const };
 
 const ICONS: Record<FormId, ReactNode> = {
+  skill: (
+    <>
+      <rect x="5" y="4" width="14" height="16" rx="2" fill="var(--c-harness)" />
+      <path d="M8 4v7l2-1.5L12 11V4" fill="var(--c-background)" />
+    </>
+  ),
+  loop: (
+    <>
+      <circle cx="12" cy="12" r="8.5" {...line} strokeWidth={1.2} stroke="var(--c-harness)" strokeDasharray="2 2.5" />
+      <circle cx="12" cy="12" r="4" fill={AGENT} />
+      <circle cx="18" cy="6" r="2.4" fill="var(--c-white)" />
+    </>
+  ),
+  access: (
+    <>
+      <circle cx="12" cy="12" r="9" fill="var(--c-harness)" fillOpacity="0.25" />
+      <path d="M12 6l5 6-5 6-5-6z" fill="var(--c-white)" />
+    </>
+  ),
+  harness: (
+    <>
+      <rect x="2.5" y="5" width="19" height="14" rx="3.5" {...line} fill="var(--c-harness)" fillOpacity="0.12" strokeWidth={1.5} stroke="var(--c-harness)" />
+      <circle cx="12" cy="12" r="3.5" fill={AGENT} />
+    </>
+  ),
   agent: <circle cx="12" cy="12" r="7" fill={AGENT} />,
   working: (
     <>

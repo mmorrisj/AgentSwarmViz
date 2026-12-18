@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { sizes } from '../theme';
 import { lessons } from '../lessons';
 import { sceneAt } from './sceneAt';
 import { calmPose, calmScene, wantsReducedMotion } from './reducedMotion';
@@ -58,7 +59,14 @@ describe('calmPose', () => {
       const pose = calmPose(lesson.layout);
       expect(calmPose(lesson.layout)).toEqual(pose);
       const xs = lesson.layout.agents.map((a) => a.position[0]);
-      expect(pose.target[0]).toBeCloseTo((Math.min(...xs) + Math.max(...xs)) / 2, 2);
+      if (lesson.layout.harnesses) {
+        // A stacked harness and its caller are framed too, so the view is centred on all of it, not on the agents alone.
+        expect(pose.target[0]).toBeGreaterThanOrEqual(Math.min(...xs) - sizes.caller.gap - sizes.harness.pad * 2);
+        expect(pose.target[0]).toBeLessThanOrEqual(Math.max(...xs));
+        expect(pose.target[1]).toBeGreaterThan(calmPose({ agents: lesson.layout.agents }).target[1]);
+      } else {
+        expect(pose.target[0]).toBeCloseTo((Math.min(...xs) + Math.max(...xs)) / 2, 2);
+      }
       for (const a of lesson.layout.agents) expect(pose.position[2]).toBeGreaterThan(a.position[2]);
     }
   });

@@ -1,5 +1,6 @@
 import type { LessonScript, TimelineEvent } from '../lessons/types';
 import { agentsIn, durationOf } from './sceneAt';
+import { allowedFor, harnessOf } from './stations';
 
 /** Trims float noise so messages read "3.6s", not "3.6000000000000001s". */
 const seconds = (t: number) => `${Number(t.toFixed(3))}s`;
@@ -19,6 +20,27 @@ export function validateScript(script: LessonScript): string[] {
       out.push(`The layout has more than one agent with the id "${id}". Give each agent its own id.`);
     }
   }
+
+  const harnesses = new Map((script.layout.harnesses ?? []).map((h) => [h.id, h]));
+  for (const h of harnesses.values()) {
+    for (const id of h.around) {
+      if (!known.has(id)) out.push(`The harness "${h.id}" is drawn round an agent called "${id}", but the layout has no agent with that id.`);
+    }
+    if (h.around.length === 0) out.push(`The harness "${h.id}" is drawn round no agents. List the agents it runs.`);
+    const names = (h.shelf ?? []).map((item) => item.name);
+    for (const name of new Set(names)) {
+      if (names.filter((n) => n === name).length > 1) out.push(`The harness "${h.id}" has more than one shelf item called "${name}". Give each its own name.`);
+    }
+  }
+  for (const agent of script.layout.agents) {
+    if (!agent.tools) continue;
+    const shelf = harnessOf(script.layout, agent.id)?.shelf;
+    if (!shelf) out.push(`The agent "${agent.id}" lists the tools it may use, but no harness with a shelf runs it.`);
+    for (const tool of agent.tools) {
+      if (shelf && !shelf.some((item) => item.name === tool)) out.push(`The agent "${agent.id}" may use "${tool}", but its harness's shelf has nothing called that.`);
+    }
+  }
+  const running = new Set<string>();
 
   // Walk events in time order (the order they will play in), keeping their written numbers for messages.
   const inOrder = script.events
@@ -41,6 +63,39 @@ export function validateScript(script: LessonScript): string[] {
       out.push(`${label} names an agent called "${id}", but the layout has no agent with that id. Add it to the layout or fix the name.`);
     }
     if (unknown.length > 0) continue;
+
+    if (event.type === 'harness_started' || event.type === 'harness_stopped' || event.type === 'harness_folded') {
+      if (!harnesses.has(event.harness)) {
+        out.push(`${label} names a harness called "${event.harness}", but the layout has no harness with that id. Add it to layout.harnesses or fix the name.`);
+      } else if (event.type === 'harness_started') {
+        if (running.has(event.harness)) out.push(`${label}: the harness "${event.harness}" is already running.`);
+        running.add(event.harness);
+      } else {
+        if (!running.has(event.harness)) out.push(`${label}: the harness "${event.harness}" stops before it has started.`);
+        running.delete(event.harness);
+      }
+      continue;
+    }
+
+    if (event.type === 'request_received' || event.type === 'answer_sent') {
+      const h = harnesses.get(event.harness);
+      if (!h) out.push(`${label} names a harness called "${event.harness}", but the layout has no harness with that id.`);
+      else if (!h.ports) out.push(`${label}: the harness "${event.harness}" has no ports. Add ports: true to it in the layout.`);
+      else if (!h.around.includes(event.agent)) out.push(`${label}: the harness "${event.harness}" does not run the agent "${event.agent}".`);
+    }
+    const allowed = 'agent' in event ? allowedFor(script.layout, event.agent) : [];
+    const shelf = 'agent' in event ? harnessOf(script.layout, event.agent)?.shelf : undefined;
+    if (event.type === 'skill_loaded') {
+      const item = shelf?.find((s) => s.name === event.skill);
+      if (!item || item.kind !== 'skill') out.push(`${label}: there is no skill called "${event.skill}" on the shelf of the harness that runs "${event.agent}".`);
+      else if (!allowed.includes(event.skill)) out.push(`${label}: "${event.agent}" is not allowed to use the skill "${event.skill}".`);
+    }
+    if (event.type === 'tool_call' && shelf) {
+      const item = shelf.find((s) => s.name === event.tool);
+      if (!item || item.kind !== 'tool') out.push(`${label}: there is no tool called "${event.tool}" on the shelf of the harness that runs "${event.agent}".`);
+      else if (!allowed.includes(event.tool)) out.push(`${label}: "${event.agent}" is not allowed to use the tool "${event.tool}".`);
+    }
+    if (event.type === 'tools_granted' && !shelf) out.push(`${label}: "${event.agent}" has no harness with a shelf, so there are no tools to light up.`);
 
     if (event.type === 'agent_spawned') {
       if (event.parent !== undefined && !spawned.has(event.parent)) out.push(notYet(label, event.parent));

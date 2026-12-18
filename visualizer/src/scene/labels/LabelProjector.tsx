@@ -51,7 +51,8 @@ export function LabelProjector({ labels, obstacles = [], overlay }: LabelProject
       const w = el.offsetWidth;
       const h = el.offsetHeight;
       anchors.set(label.id, { x: ax, y: ay, el });
-      if (label.kind === 'name') {
+      // Name tags and harness names hang just below their anchor and never move aside.
+      if (label.kind === 'name' || label.kind === 'frame') {
         boxes.push({ id: label.id, x: ax - w / 2, y: ay + sizes.label.nameGap, w, h, fixed: true });
       } else if (label.kind === 'badge') {
         boxes.push({ id: label.id, x: ax - w / 2, y: ay - h / 2, w, h, fixed: true });

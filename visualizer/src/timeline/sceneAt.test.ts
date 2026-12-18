@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { agentLoop } from '../lessons/agentLoop';
 import { everyEvent } from '../lessons/everyEvent';
+import { intro } from '../lessons/intro';
+import { calmScene } from './reducedMotion';
 import type { LessonScript, TimelineEvent } from '../lessons/types';
 import { timings } from '../theme';
 import { MEMORY, sceneAt } from './sceneAt';
@@ -206,5 +209,115 @@ describe('robustness', () => {
       { t: 1, type: 'context_changed', agent: 'w1', delta: 650 },
     ];
     expect(sceneAt({ ...everyEvent, events }, 5).agents[0].fill).toBe(1.3);
+  });
+});
+
+describe('harnesses', () => {
+  const frame = (t: number) => at(t).harnesses.find((h) => h.id === 'peers');
+  const FADE = timings.harnessFade;
+
+  it('are not shown until their program starts', () => {
+    expect(frame(26)).toBeUndefined();
+  });
+
+  it('fade in as the program starts, and say what the program is', () => {
+    const coming = frame(26.2 + FADE / 4)!;
+    expect(coming).toMatchObject({ label: 'a test program', around: ['pa', 'pb'] });
+    expect(coming.show).toBeGreaterThan(0);
+    expect(coming.show).toBeLessThan(1);
+  });
+
+  it('fade out once the program stops, and are gone after the fade', () => {
+    const events: TimelineEvent[] = [
+      { t: 1, type: 'harness_started', harness: 'peers' },
+      { t: 10, type: 'harness_stopped', harness: 'peers' },
+    ];
+    const show = (t: number) => sceneAt({ ...everyEvent, events }, t).harnesses.find((h) => h.id === 'peers')?.show ?? 0;
+    expect(show(10)).toBe(1);
+    expect(show(10 + FADE / 2)).toBeGreaterThan(0);
+    expect(show(10 + FADE / 2)).toBeLessThan(1);
+    expect(show(10 + FADE)).toBe(0);
+  });
+
+  it('stay fully shown while their program runs', () => {
+    const running: LessonScript = { ...everyEvent, events: everyEvent.events.filter((e) => e.type !== 'harness_stopped') };
+    expect(sceneAt(running, 26.2 + FADE).harnesses[0].show).toBe(1);
+    expect(sceneAt(running, 100).harnesses[0].show).toBe(1);
+  });
+
+  it('ignore a harness the layout does not have', () => {
+    const odd: LessonScript = { ...everyEvent, events: [...everyEvent.events, { t: 1, type: 'harness_started', harness: 'ghost' }] };
+    expect(sceneAt(odd, 2).harnesses).toEqual([]);
+  });
+
+  it('take the agents they run with them when they stop, keeping the tokens those agents used', () => {
+    const events: TimelineEvent[] = [
+      { t: 0, type: 'harness_started', harness: 'peers' },
+      { t: 1, type: 'agent_spawned', agent: 'pa' },
+      { t: 1, type: 'agent_spawned', agent: 'orchestrator' },
+      { t: 2, type: 'context_changed', agent: 'pa', delta: 100 },
+      { t: 5, type: 'harness_stopped', harness: 'peers' },
+    ];
+    const scene = (t: number) => sceneAt({ ...everyEvent, events }, t);
+    const pa = (t: number) => scene(t).agents.find((a) => a.id === 'pa');
+    expect(pa(4)?.present).toBe(1);
+    expect(pa(5 + FADE / 2)?.present).toBeGreaterThan(0);
+    expect(pa(5 + FADE / 2)?.present).toBeLessThan(1);
+    expect(pa(5 + FADE)).toBeUndefined();
+    // An agent outside the harness stays, and the cost already spent stays counted.
+    expect(scene(5 + FADE).agents.map((a) => a.id)).toEqual(['orchestrator']);
+    expect(scene(5 + FADE).tokens.total).toBe(100);
+  });
+});
+
+describe('inside a harness', () => {
+  const loop = (t: number) => sceneAt(agentLoop, t);
+  const two = (t: number) => sceneAt(intro, t);
+  const used = (scene: ReturnType<typeof loop>, id: string) => scene.agents.find((a) => a.id === id)?.contextUsed ?? 0;
+
+  it('brings a request in from the "requests in" port, and counts it once it arrives', () => {
+    const flying = loop(12).packets[0];
+    expect(flying).toMatchObject({ kind: 'brief', from: '@in:assistant', to: 'agent', tokens: 40 });
+    expect(used(loop(11), 'agent')).toBe(0);
+    expect(used(loop(16), 'agent')).toBe(40);
+  });
+
+  it('sends the answer out through the "answers out" port, without adding it to anyone', () => {
+    expect(loop(53.5).packets[0]).toMatchObject({ kind: 'result', from: 'agent', to: '@out:assistant' });
+    expect(loop(56).tokens.total).toBe(loop(52).tokens.total);
+  });
+
+  it('carries a skill from the shelf into the context window', () => {
+    expect(loop(40.5).packets[0]).toMatchObject({ kind: 'skill', from: '@shelf:assistant:code review', to: 'agent', tokens: 150 });
+    expect(used(loop(44), 'agent') - used(loop(39), 'agent')).toBe(150);
+  });
+
+  it('goes once round the loop for each turn, and only while the turn lasts', () => {
+    expect(loop(18).turns).toEqual([]);
+    const early = loop(19).turns[0].progress;
+    const late = loop(26).turns[0].progress;
+    expect(early).toBeGreaterThan(0);
+    expect(late).toBeGreaterThan(early);
+    expect(loop(27).turns).toEqual([]);
+  });
+
+  it('folds the harness away and keeps the agent', () => {
+    expect(loop(59).harnesses).toHaveLength(1);
+    expect(loop(70).harnesses).toEqual([]);
+    expect(loop(70).agents.map((a) => a.id)).toEqual(['agent']);
+  });
+
+  it('lights only the tools a subagent may use, strongest in the middle of the grant', () => {
+    const grant = two(15.75).grants[0];
+    expect(grant).toMatchObject({ agent: 'searcher', harness: 'assistant', allowed: ['read file'] });
+    expect(grant.strength).toBe(1);
+    expect(two(13.5).grants[0]?.strength ?? 0).toBe(0);
+    expect(two(19).grants).toEqual([]);
+    // The reviewer was set up with more tools, but never "start subagent".
+    expect(two(37).grants[0].allowed).toEqual(['read file', 'run tests', 'code review']);
+  });
+
+  it('shows a reduced-motion lap as the track alone, with nothing going round', () => {
+    expect(calmScene(loop(20)).turns[0].calm).toBe(true);
   });
 });

@@ -1,4 +1,4 @@
-import type { AgentStatus, Vec3 } from '../lessons/types';
+import type { AgentStatus, ShelfItem, Vec3 } from '../lessons/types';
 
 /** Everything the renderer needs to draw one instant. Plain data, no behaviour. */
 export interface SceneState {
@@ -17,6 +17,43 @@ export interface SceneState {
   /** Short-lived happenings: a failure or a conflict, while it plays. */
   effects: EffectView[];
   tokens: TokenView;
+  /** Programs running agents right now, or fading out after stopping. */
+  harnesses: HarnessView[];
+  /** Laps of the agent loop in progress. */
+  turns: TurnView[];
+  /** Agents whose allowed tools are lit on the shelf right now. */
+  grants: GrantView[];
+}
+
+export interface TurnView {
+  id: string;
+  agent: string;
+  /** 0 at the start of the lap, 1 at the end. Already eased. */
+  progress: number;
+  /** Only in reduced motion: the lap is shown by the track brightening and fading, with nothing moving round it. */
+  calm?: boolean;
+}
+
+export interface GrantView {
+  id: string;
+  agent: string;
+  harness: string;
+  /** The shelf items this agent may use. */
+  allowed: readonly string[];
+  /** 0 to 1 and back: how strongly the allowed items are lit. */
+  strength: number;
+}
+
+export interface HarnessView {
+  id: string;
+  label: string;
+  shelf: readonly ShelfItem[];
+  ports: boolean;
+  caller?: { kind: 'person' | 'schedule'; name: string };
+  /** The agents it runs, by id. */
+  around: readonly string[];
+  /** How solid the frame is, 0 to 1: it fades in as the program starts and out as it stops. Already eased. */
+  show: number;
 }
 
 export interface AgentView {
@@ -35,6 +72,8 @@ export interface AgentView {
   appear: number;
   /** How many times this agent has been retried. Shown as a counter badge. */
   retries: number;
+  /** 1 while it exists. When the harness running it stops, it fades towards 0 with the frame, and is then gone. Already eased. */
+  present: number;
 }
 
 export interface TetherView {
@@ -42,13 +81,13 @@ export interface TetherView {
   child: string;
 }
 
-export type PacketKind = 'brief' | 'result' | 'message' | 'memory_write' | 'memory_read';
+export type PacketKind = 'brief' | 'result' | 'message' | 'memory_write' | 'memory_read' | 'skill';
 
 export interface PacketView {
   /** Stable for the life of the packet, so the renderer can track it between frames. */
   id: string;
   kind: PacketKind;
-  /** An agent id, or MEMORY. */
+  /** An agent id, MEMORY, or a harness station (see stations.ts). */
   from: string;
   to: string;
   /** 0 at the sender, 1 at the receiver. Already eased. */

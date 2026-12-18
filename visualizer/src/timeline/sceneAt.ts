@@ -1,7 +1,8 @@
 import type { AgentStatus, Layout, TimelineEvent } from '../lessons/types';
 import { timings } from '../theme';
 import { easeInOut, progressAt } from './easing';
-import type { AgentView, BatonView, EffectView, PacketKind, PacketView, SceneState, ToolCallView } from './sceneState';
+import type { AgentView, BatonView, EffectView, GrantView, HarnessView, PacketKind, PacketView, SceneState, ToolCallView, TurnView } from './sceneState';
+import { allowedFor, harnessOf, inPort, outPort, shelfSpot } from './stations';
 
 /** The name used for shared memory when it is one end of a packet's journey. */
 export const MEMORY = '@memory';
@@ -25,6 +26,8 @@ interface Draft {
   entries: Map<string, { writer: string; conflicted: boolean }>;
   total: number;
   byAgent: Record<string, number>;
+  /** When each harness started and stopped, if it has. */
+  harnesses: Map<string, { started: number; stopped: number | null; folded: number | null }>;
 }
 
 /**
@@ -116,6 +119,25 @@ function momentsFor(e: TimelineEvent): Moment[] {
           receive(d, e.agent, e.tokens ?? 0, end, t);
         } },
       ];
+    case 'harness_started':
+      return [{ time: start, apply: (d) => { d.harnesses.set(e.harness, { started: start, stopped: null, folded: null }); } }];
+    case 'harness_stopped':
+      return [{ time: start, apply: (d) => {
+        const h = d.harnesses.get(e.harness);
+        if (h) h.stopped = start;
+      } }];
+    case 'harness_folded':
+      return [{ time: start, apply: (d) => {
+        const h = d.harnesses.get(e.harness);
+        if (h) h.folded = start;
+      } }];
+    case 'request_received':
+    case 'skill_loaded':
+      return [{ time: end, apply: (d, t) => receive(d, e.agent, e.tokens, end, t) }];
+    case 'answer_sent':
+    case 'agent_turn':
+    case 'tools_granted':
+      return [];
   }
 }
 
@@ -132,6 +154,10 @@ export function agentsIn(e: TimelineEvent): string[] {
       return e.from === undefined ? [e.to] : [e.from, e.to];
     case 'conflict':
       return [...e.agents];
+    case 'harness_started':
+    case 'harness_stopped':
+    case 'harness_folded':
+      return [];
     default:
       return [e.agent];
   }
@@ -176,10 +202,13 @@ const PACKET_KIND: Partial<Record<TimelineEvent['type'], PacketKind>> = {
   message_sent: 'message',
   memory_write: 'memory_write',
   memory_read: 'memory_read',
+  request_received: 'brief',
+  answer_sent: 'result',
+  skill_loaded: 'skill',
 };
 
 /** The packet an event shows while it is in flight, if it shows one. */
-function packetFor(id: string, e: TimelineEvent, p: number, parentOf: (agent: string) => string | null): PacketView | null {
+function packetFor(id: string, e: TimelineEvent, p: number, parentOf: (agent: string) => string | null, layout: Layout): PacketView | null {
   const kind = PACKET_KIND[e.type];
   if (!kind) return null;
   const base = { id, kind, progress: p, retry: 0, summarising: false };
@@ -199,6 +228,14 @@ function packetFor(id: string, e: TimelineEvent, p: number, parentOf: (agent: st
       return { ...base, from: e.agent, to: MEMORY, tokens: 0 };
     case 'memory_read':
       return { ...base, from: MEMORY, to: e.agent, tokens: e.tokens ?? 0 };
+    case 'request_received':
+      return { ...base, from: inPort(e.harness), to: e.agent, tokens: e.tokens };
+    case 'answer_sent':
+      return { ...base, from: e.agent, to: outPort(e.harness), tokens: e.tokens };
+    case 'skill_loaded': {
+      const harness = harnessOf(layout, e.agent);
+      return harness ? { ...base, from: shelfSpot(harness.id, e.skill), to: e.agent, tokens: e.tokens } : null;
+    }
     default:
       return null;
   }
@@ -212,12 +249,13 @@ function packetFor(id: string, e: TimelineEvent, p: number, parentOf: (agent: st
  */
 export function sceneAt(script: { layout: Layout; events: readonly TimelineEvent[] }, t: number): SceneState {
   const { events, moments } = compile(script.layout, script.events);
+  const layout = script.layout;
 
   const draft: Draft = {
     agents: new Map(
       script.layout.agents.map((a) => [
         a.id,
-        { id: a.id, name: a.name, position: a.position, orchestrator: a.orchestrator ?? false, parent: null, status: 'idle', contextUsed: 0, contextBudget: a.contextBudget, fill: 0, appear: 0, retries: 0, spawnedAt: null },
+        { id: a.id, name: a.name, position: a.position, orchestrator: a.orchestrator ?? false, parent: null, status: 'idle', contextUsed: 0, contextBudget: a.contextBudget, fill: 0, appear: 0, retries: 0, present: 1, spawnedAt: null },
       ]),
     ),
     baton: null,
@@ -226,6 +264,7 @@ export function sceneAt(script: { layout: Layout; events: readonly TimelineEvent
     entries: new Map(),
     total: 0,
     byAgent: {},
+    harnesses: new Map(),
   };
 
   for (const moment of moments) {
@@ -236,31 +275,63 @@ export function sceneAt(script: { layout: Layout; events: readonly TimelineEvent
   const packets: PacketView[] = [];
   const toolCalls: ToolCallView[] = [];
   const effects: EffectView[] = [];
+  const turns: TurnView[] = [];
+  const grants: GrantView[] = [];
   const parentOf = (agent: string) => draft.agents.get(agent)?.parent ?? null;
   for (const { id, event: e } of events) {
     if (e.t > t) break;
     const duration = durationOf(e);
     if (duration === 0 || t >= e.t + duration) continue;
     const p = easeInOut(progressAt(t, e.t, duration));
-    const packet = packetFor(id, e, p, parentOf);
+    const packet = packetFor(id, e, p, parentOf, layout);
     if (packet) packets.push(packet);
+    else if (e.type === 'agent_turn') turns.push({ id, agent: e.agent, progress: p });
+    else if (e.type === 'tools_granted') {
+      const harness = harnessOf(layout, e.agent);
+      // Lit quickly, held, then let go: strongest in the middle of the grant.
+      const strength = Math.min(1, 4 * p, 4 * (1 - p));
+      if (harness) grants.push({ id, agent: e.agent, harness: harness.id, allowed: allowedFor(layout, e.agent), strength });
+    }
     else if (e.type === 'tool_call') toolCalls.push({ id, agent: e.agent, tool: e.tool, progress: p });
     else if (e.type === 'failure') effects.push({ id, kind: 'failure', agent: e.agent, toward: parentOf(e.agent), progress: p });
     else if (e.type === 'conflict') effects.push({ id, kind: 'conflict', agents: e.agents, key: e.key, progress: p });
   }
 
+  // When a harness stops, the agents it ran fade out with its frame: the team exists only while its program runs.
+  const leaving = (agent: string): number => {
+    let present = 1;
+    for (const h of script.layout.harnesses ?? []) {
+      const run = draft.harnesses.get(h.id);
+      if (run?.stopped == null || !h.around.includes(agent)) continue;
+      present = Math.min(present, 1 - easeInOut(progressAt(t, run.stopped, timings.harnessFade)));
+    }
+    return present;
+  };
   const agents = [...draft.agents.values()]
     .filter((a) => a.spawnedAt !== null)
     .map(({ spawnedAt, ...a }) => ({
       ...a,
       fill: a.contextBudget > 0 ? a.contextUsed / a.contextBudget : 0,
       appear: easeInOut(progressAt(t, spawnedAt!, timings.spawn)),
-    }));
+      present: leaving(a.id),
+    }))
+    .filter((a) => a.present > 0);
   const baton: BatonView | null = draft.baton && {
     holder: draft.baton.holder,
     from: draft.baton.from,
     progress: easeInOut(progressAt(t, draft.baton.start, draft.baton.duration)),
   };
+
+  // A harness fades in as its program starts and out as it stops. Only its opacity changes: it never moves.
+  const harnesses: HarnessView[] = [];
+  for (const h of script.layout.harnesses ?? []) {
+    const run = draft.harnesses.get(h.id);
+    if (!run) continue;
+    const coming = easeInOut(progressAt(t, run.started, timings.harnessFade));
+    const going = (at: number | null) => (at === null ? 0 : easeInOut(progressAt(t, at, timings.harnessFade)));
+    const show = Math.min(coming, 1 - going(run.stopped), 1 - going(run.folded));
+    if (show > 0) harnesses.push({ id: h.id, label: h.label, around: h.around, shelf: h.shelf ?? [], ports: h.ports ?? false, caller: h.caller, show });
+  }
 
   return {
     t,
@@ -273,5 +344,8 @@ export function sceneAt(script: { layout: Layout; events: readonly TimelineEvent
     memory: { visible: draft.memoryUsed, entries: [...draft.entries].map(([key, entry]) => ({ key, ...entry })) },
     effects,
     tokens: { total: draft.total, byAgent: draft.byAgent },
+    harnesses,
+    turns,
+    grants,
   };
 }
