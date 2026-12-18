@@ -27,19 +27,6 @@ body {
   font-size: var(--text-s);
   letter-spacing: 0.02em;
 }
-/* The harness's screen: what its caller sees. A small chat panel on the slab. */
-.label-screen {
-  width: var(--screen-width);
-  padding: var(--space-s) var(--space-m);
-  border: var(--line) solid var(--c-harness);
-  border-radius: var(--radius);
-  background: var(--c-background);
-  white-space: normal;
-}
-.label-screen .label-text { display: block; margin-bottom: var(--space-xs); color: var(--c-harness); font-size: var(--text-s); letter-spacing: 0.08em; text-transform: uppercase; }
-.screen-line { margin: var(--space-xs) 0 0; font-size: var(--text-m); line-height: 1.35; }
-.screen-line strong { color: var(--c-agent); font-weight: 650; }
-.screen-cursor { display: inline-block; width: 0.5em; height: 1em; margin-left: 1px; vertical-align: text-bottom; background: var(--c-text); }
 /* A harness's name, its ports and its shelf: quieter than an agent's, in small capitals, so the two are never confused. */
 .label-frame, .label-shelf {
   padding: 1px var(--space-s);

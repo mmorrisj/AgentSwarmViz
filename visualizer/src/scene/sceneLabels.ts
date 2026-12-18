@@ -6,7 +6,7 @@ import type { PacketView, SceneState } from '../timeline/sceneState';
 import { agentRadius } from './agentSize';
 import { along, arcPoint, raise, trimSegment, type Vec3 } from './geometry';
 import type { LabelObstacle, SceneLabel } from './labels/types';
-import { callerAt, frameLabelAnchor, frameOf, inPortAt, outPortAt, screenAt, shelfSpots, stationAt } from './harnessFrame';
+import { callerAt, frameLabelAnchor, frameOf, inPortAt, outPortAt, shelfSpots, stationAt } from './harnessFrame';
 import { memoryPoint } from './sceneLayout';
 
 const ringReach = (orchestrator: boolean) => agentRadius(orchestrator) * sizes.ring.radiusFactor;
@@ -63,11 +63,6 @@ export function sceneLabels(scene: SceneState, layout: Layout, emphasis: (agent:
       // Port names may move aside, like shelf names, so two harnesses side by side never stack theirs.
       labels.push({ id: `in-${h.id}`, kind: 'shelf', anchor: inPortAt(frame), text: 'Requests in', dim, offset: sizes.port.labelOffset });
       labels.push({ id: `out-${h.id}`, kind: 'shelf', anchor: outPortAt(frame), text: 'Answers out', dim, offset: sizes.port.labelOffset });
-    }
-    if (h.screen.length > 0) {
-      // The caller's view of the conversation. Only the caller's requests and the answers reach it.
-      const speaker = (who: 'caller' | 'agent') => (who === 'caller' ? h.caller?.name ?? 'caller' : scene.agents.find((a) => h.around.includes(a.id) && a.orchestrator)?.name ?? 'agent');
-      labels.push({ id: `screen-${h.id}`, kind: 'screen', anchor: screenAt(frame), text: 'Screen', dim, lines: h.screen.map((line) => ({ who: speaker(line.who), text: line.text, shown: line.shown })) });
     }
     if (h.caller) {
       labels.push({ id: `caller-${h.id}`, kind: 'name', anchor: raise(callerAt(frame), -(sizes.caller.bodyHeight / 2 + sizes.agent.nameDrop)), text: h.caller.name, dim });

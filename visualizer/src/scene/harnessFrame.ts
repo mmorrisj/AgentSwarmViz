@@ -74,9 +74,12 @@ export function frameLabelAnchor(frame: Frame): Vec3 {
   return onSlab(frame, sizes.harness.nameAlong);
 }
 
-/** Where the caller's screen sits: on the slab's top face, near the caller. */
-export function screenAt(frame: Frame): Vec3 {
-  return onSlab(frame, sizes.harness.screenAlong);
+/** The caller's screen: a patch of the slab's top face near the caller, as its corners [x, z] and the height of the face. */
+export function screenArea(frame: Frame): { min: readonly [number, number]; max: readonly [number, number]; y: number } {
+  const s = sizes.screen;
+  const [cx, y, cz] = onSlab(frame, sizes.harness.screenAlong);
+  const half = (frame.max[1] - frame.min[1]) / 2 - s.margin;
+  return { min: [cx - s.width / 2, cz - half], max: [cx + s.width / 2, cz + half], y: y + s.lift };
 }
 
 /** The "requests in" port: on the slab's left end, the caller's end, towards the back. */

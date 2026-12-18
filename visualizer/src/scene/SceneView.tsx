@@ -115,7 +115,7 @@ export function SceneView({ scene, layout, emphasis = () => 1 }: SceneViewProps)
         const grant = scene.grants.find((g) => g.harness === h.id);
         return (
           <Hover key={h.id} info={describeHarness(h.label)}>
-            <Harness frame={frame} show={h.show * harnessFocus(scene, h.around, emphasis)} shelf={h.shelf} ports={h.ports} caller={h.caller} lit={grant && { items: grant.allowed, strength: grant.strength }} />
+            <Harness frame={frame} show={h.show * harnessFocus(scene, h.around, emphasis)} shelf={h.shelf} ports={h.ports} caller={h.caller} screen={h.screen} lit={grant && { items: grant.allowed, strength: grant.strength }} />
           </Hover>
         );
       })}
