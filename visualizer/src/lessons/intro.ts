@@ -60,7 +60,7 @@ export const intro: LessonScript = {
     // The stack they know: a person's request, the loop, a tool
     { t: 1, type: 'harness_started', harness: 'assistant' },
     { t: 2, type: 'agent_spawned', agent: 'main' },
-    { t: 3.5, type: 'request_received', harness: 'assistant', agent: 'main', tokens: 60, duration: 2.2 },
+    { t: 3.5, type: 'request_received', harness: 'assistant', agent: 'main', tokens: 60, duration: 2.2, text: 'Why are the login tests failing?' },
     { t: 6, type: 'agent_status_changed', agent: 'main', status: 'working' },
     { t: 6.5, type: 'agent_turn', agent: 'main', duration: 5 },
     { t: 8.5, type: 'tool_call', agent: 'main', tool: 'read file', tokens: 120, duration: 1.6 },
@@ -82,12 +82,12 @@ export const intro: LessonScript = {
     // The orchestrator answers the person
     { t: 45.5, type: 'agent_status_changed', agent: 'main', status: 'working' },
     { t: 46, type: 'skill_loaded', agent: 'main', skill: 'code review', tokens: 120, duration: 2 },
-    { t: 49.5, type: 'answer_sent', harness: 'assistant', agent: 'main', tokens: 50, duration: 2 },
+    { t: 49.5, type: 'answer_sent', harness: 'assistant', agent: 'main', tokens: 50, duration: 2, text: 'Two login tests fail because the session timeout changed. I can update them to the new value.' },
     { t: 52, type: 'agent_finished', agent: 'main' },
     // The same mapping in a program a schedule starts
     { t: 55, type: 'harness_started', harness: 'program' },
     { t: 56, type: 'agent_spawned', agent: 'lead' },
-    { t: 57, type: 'request_received', harness: 'program', agent: 'lead', tokens: 40, duration: 2.2 },
+    { t: 57, type: 'request_received', harness: 'program', agent: 'lead', tokens: 40, duration: 2.2, text: "Nightly run: summarise yesterday's error logs." },
     { t: 59.5, type: 'agent_status_changed', agent: 'lead', status: 'working' },
     { t: 60, type: 'agent_turn', agent: 'lead', duration: 4 },
     { t: 61, type: 'tool_call', agent: 'lead', tool: 'start subagent', duration: 1.4 },
@@ -106,7 +106,7 @@ export const intro: LessonScript = {
     { t: 75, type: 'agent_finished', agent: 'w1' },
     { t: 76, type: 'agent_finished', agent: 'w2' },
     { t: 76, type: 'agent_status_changed', agent: 'lead', status: 'working' },
-    { t: 77, type: 'answer_sent', harness: 'program', agent: 'lead', tokens: 40, duration: 2 },
+    { t: 77, type: 'answer_sent', harness: 'program', agent: 'lead', tokens: 40, duration: 2, text: 'Summary saved: 3 new errors, 1 fixed.' },
     { t: 79.5, type: 'agent_finished', agent: 'lead' },
     { t: 81, type: 'harness_stopped', harness: 'program' },
     // Folded: every sphere stands for this stack
@@ -117,7 +117,7 @@ export const intro: LessonScript = {
       id: 'recap',
       at: 0,
       caption: 'You know this stack: a harness runs the agent loop, with its tools and skills below it, and a person calls it from outside. The agent the person talks to is about to hand out part of its job.',
-      notice: 'Requests come in, and answers go out, at the caller\'s end of the slab.',
+      notice: 'The screen on the slab is what the person sees: their request, typed out.',
       highlight: ['main'],
       camera: left,
     },
@@ -152,6 +152,7 @@ export const intro: LessonScript = {
       id: 'result',
       at: 39,
       caption: "Its result goes back to its caller, the orchestrator, as an answer goes back to a person. Only the result enters the orchestrator's context window.",
+      notice: "Nothing the subagent does appears on the person's screen.",
       highlight: ['main', 'searcher'],
       tags: [
         { agent: 'main', text: "searcher's caller" },
@@ -163,6 +164,7 @@ export const intro: LessonScript = {
       id: 'answer',
       at: 45,
       caption: 'The orchestrator loads its review skill, checks the result, and answers the person. The person never talks to the subagent.',
+      notice: "The answer streams onto the person's screen as it arrives.",
       highlight: ['main'],
       camera: left,
     },

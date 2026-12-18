@@ -82,9 +82,9 @@ export type TimelineEvent = At &
     /** The harness is drawn folded from now on: the frame and its stations fade, and the agents stay. */
     | { type: 'harness_folded'; harness: string }
     /** A request arrives at the harness's "requests in" port and travels to the agent. */
-    | ({ type: 'request_received'; harness: string; agent: string; tokens: number } & Travels)
+    | ({ type: 'request_received'; harness: string; agent: string; tokens: number; /** What the caller asks, typed out on the harness's screen. */ text?: string } & Travels)
     /** The agent's answer leaves through the harness's "answers out" port. */
-    | ({ type: 'answer_sent'; harness: string; agent: string; tokens: number } & Travels)
+    | ({ type: 'answer_sent'; harness: string; agent: string; tokens: number; /** The answer, streamed onto the harness's screen as it arrives. */ text?: string } & Travels)
     /** A skill's instructions travel from the shelf into the agent's context window. */
     | ({ type: 'skill_loaded'; agent: string; skill: string; tokens: number } & Travels)
     /** One lap of the agent loop: think, act, see what happened. */

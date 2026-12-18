@@ -52,24 +52,29 @@ describe('a harness frame', () => {
     }
   });
 
-  it('stacks the layers: tools above the agents, the harness slab on top with its name on its top face', () => {
+  it('stacks the layers: tools above the agents, the harness slab on top with its name on its top face, away from the caller', () => {
     const frame = frameOf(agentLoop.layout, 'assistant')!;
     const h = sizes.harness;
     const [lx, ly, lz] = frameLabelAnchor(frame);
-    expect([lx, ly]).toEqual([0, h.slab + h.slabThickness / 2]);
+    expect([lx, ly]).toEqual([-6 + 12 * h.nameAlong, h.slab + h.slabThickness / 2]);
     expect(lz).toBeCloseTo(1.4);
     for (const spot of shelfSpots(frame, 3)) expect(spot[1]).toBe(h.tools + sizes.shelf.lift);
     expect(h.slab).toBeGreaterThan(h.tools + sizes.shelf.lift);
   });
 
-  it('puts both ports on the caller\'s end of the slab, with the caller just outside them', () => {
+  it('puts the caller at the top of the stack, above the screen, and the ports on the slab beside it', () => {
     const frame = frameOf(agentLoop.layout, 'assistant')!;
+    const top = sizes.harness.slab + sizes.harness.slabThickness / 2;
     const [ix, iy, iz] = inPortAt(frame);
     const [ox, oy, oz] = outPortAt(frame);
-    expect([ix, iy, ox, oy]).toEqual([-6, sizes.harness.slab, -6, sizes.harness.slab]);
+    expect(ix).toBe(ox);
+    expect(iy).toBeGreaterThan(top);
+    expect(oy).toBe(iy);
     expect(oz - iz).toBeCloseTo(2 * sizes.port.spread);
-    expect(callerAt(frame)[0]).toBeLessThan(ix);
-    expect(callerAt(frame)[2]).toBeCloseTo((iz + oz) / 2);
+    const [cx, cy] = callerAt(frame);
+    expect(cy).toBeGreaterThan(iy);
+    expect(cx).toBeGreaterThan(ix);
+    expect(cx).toBeLessThan(frame.max[0]);
   });
 
   it('spaces the tools and skills evenly in a row across the tool layer, in the order the layout lists them', () => {

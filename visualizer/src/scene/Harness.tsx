@@ -6,6 +6,8 @@ import { Caller } from './Caller';
 import { Glow } from './Glow';
 import { callerAt, frameOutline, inPortAt, outPortAt, shelfSpots, type Frame } from './harnessFrame';
 import { SkillCard } from './Packet';
+import { Screen } from './Screen';
+import type { ScreenLine } from '../timeline/sceneState';
 
 interface HarnessProps {
   frame: Frame;
@@ -14,15 +16,17 @@ interface HarnessProps {
   shelf?: readonly ShelfItem[];
   ports?: boolean;
   caller?: HarnessLayout['caller'];
+  /** What the caller sees, drawn on the slab's top face. */
+  screen?: readonly ScreenLine[];
   /** Shelf items lit for one agent right now, and how strongly (0 to 1). Others dim while any are lit. */
   lit?: { items: readonly string[]; strength: number };
 }
 
-/** A port: a small cone on the slab's end. "Requests in" points into the harness; "answers out" points back out. */
+/** A port: a small cone on the slab's top. "Requests in" points down into the harness; "answers out" points up to the caller. */
 function Port({ at, pointing, show }: { at: readonly [number, number, number]; pointing: 1 | -1; show: number }) {
   const p = sizes.port;
   return (
-    <mesh position={[...at]} rotation={[0, 0, (-pointing * Math.PI) / 2]}>
+    <mesh position={[...at]} rotation={[pointing === 1 ? Math.PI : 0, 0, 0]}>
       <coneGeometry args={[p.size, p.height, 3]} />
       <meshBasicMaterial color={palette.harness} transparent opacity={look.opacity.harnessLine * show} toneMapped={false} />
     </mesh>
@@ -48,10 +52,10 @@ function Layer({ frame, y, fill, show }: { frame: Frame; y: number; fill: number
  * A harness, drawn as a stack over the agents it runs: the agents below are
  * its own. Above them, a see-through layer holds its tools and skills. On top, a slab is the harness itself, with the
  * ports where requests come in and answers go out, and its caller beside
- * them. It fades in when the program starts and out when it stops or folds,
+ * them; on its top face, the caller's screen. It fades in when the program starts and out when it stops or folds,
  * and never moves.
  */
-export function Harness({ frame, show, shelf = [], ports = false, caller, lit }: HarnessProps) {
+export function Harness({ frame, show, shelf = [], ports = false, caller, screen = [], lit }: HarnessProps) {
   const h = sizes.harness;
   const [x0, z0] = frame.min;
   const [x1, z1] = frame.max;
@@ -84,6 +88,7 @@ export function Harness({ frame, show, shelf = [], ports = false, caller, lit }:
         <meshBasicMaterial color={palette.harness} transparent opacity={look.opacity.slabFill * show} depthWrite={false} toneMapped={false} />
         <Edges color={palette.harness} transparent opacity={look.opacity.harnessLine * show} />
       </mesh>
+      {screen.length > 0 && <Screen frame={frame} lines={screen} show={show} />}
       {ports && (
         <>
           <Port at={inPortAt(frame)} pointing={1} show={show} />

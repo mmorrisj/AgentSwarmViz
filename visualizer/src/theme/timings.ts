@@ -29,6 +29,8 @@ export const timings = {
   },
   /** How long an agent takes to grow in when it is spawned. */
   spawn: 0.5,
+  /** The harness's screen: how fast a request is typed and an answer streams in, in characters per second. */
+  screen: { typing: 22, streaming: 45 },
   /** How long a harness frame takes to fade in when its program starts, or out when it stops. */
   harnessFade: 1.2,
   /** How long a context ring takes to fill after tokens arrive. */
