@@ -52,11 +52,15 @@ function RippleRing({ frame, y, u, show }: { frame: Frame; y: number; u: number;
   const { radius } = ringOf(frame);
   const n = h.ringSegments;
   const ring = (r: number) => asPoints(Array.from({ length: n + 1 }, (_, i) => onRing(frame, (i / n) * Math.PI * 2, r, y)));
-  const fade = look.opacity.ripple * (1 - u) * show;
+  const echoes = Array.from({ length: k.echoes }, (_, i) => u - i * k.echoGap).filter((e) => e > 0 && e < 1);
   return (
     <>
-      <Line points={ring(radius)} color={palette.harness} lineWidth={h.ringWidth * k.bright} transparent opacity={fade} />
-      <Line points={ring(radius * (1 + k.spread * u))} color={palette.harness} lineWidth={h.ringWidth} transparent opacity={fade * (1 - u)} />
+      {/* The ring that was hit flashes white, then fades. */}
+      <Line points={ring(radius)} color={palette.white} lineWidth={h.ringWidth * k.bright} transparent opacity={look.opacity.ripple * (1 - u) * show} />
+      {/* Rings spread out from it, one after another. */}
+      {echoes.map((e, i) => (
+        <Line key={i} points={ring(radius * (1 + k.spread * e))} color={palette.white} lineWidth={h.ringWidth * k.echoWidth} transparent opacity={look.opacity.rippleEcho * (1 - e) * show} />
+      ))}
     </>
   );
 }

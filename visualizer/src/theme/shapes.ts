@@ -48,13 +48,14 @@ export const shapes = {
    * packet's own shape shows at the receiver and fades, so the kind is never told by colour alone.
    * `samples` is how many points draw the lit segment.
    */
-  pulse: { sweep: 0.55, length: 0.35, land: 0.45, samples: 24 },
+  pulse: { sweep: 0.55, length: 0.45, land: 0.45, samples: 24 },
   /**
    * A ring of a harness is hit (a call reaches a tool, or a request or answer passes the screen): the
    * ring brightens and a copy of it spreads out by `spread` of its radius and fades, over `share` of
-   * the hitting event's time. `bright` is how much wider the brightened ring is drawn.
+   * the hitting event's time. `bright` is how much wider the flashing ring is drawn; `echoes` rings
+   * spread out one after another, each `echoGap` of the ripple behind the one before.
    */
-  ripple: { share: 0.45, spread: 0.12, bright: 2 },
+  ripple: { share: 0.7, spread: 0.35, bright: 3.5, echoes: 2, echoGap: 0.3, echoWidth: 1.6 },
   trail: { /** On a route with a corner, how far back along it (0 to 1) a packet's streak starts. */ routeBack: 0.06, widthFactor: 2 },
   /** The retry badge's circular arrow, as SVG paths on a 24-unit grid. */
   retryIcon: { size: 13, box: '0 0 24 24', arc: 'M12 5a7 7 0 1 1-6.6 4.7', head: 'M12 1.2 7.4 5l4.6 3.8z', stroke: 2.6 },

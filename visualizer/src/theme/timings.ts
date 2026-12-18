@@ -10,7 +10,7 @@ export const timings = {
    * A run replayed at real speed draws briefs, results and messages as a pulse along their line,
    * not a packet travelling: this is how long one takes, so it keeps up with a real session.
    */
-  pulse: { travel: 0.7 },
+  pulse: { travel: 0.9 },
   /** Working: one slow turn of the inner swirl. */
   swirlPeriod: 4.5,
   /** Waiting: one outline pulse. */

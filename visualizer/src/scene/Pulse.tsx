@@ -2,6 +2,7 @@ import { Line } from '@react-three/drei';
 import type { Vec3 } from '../lessons/types';
 import { look, palette, shapes, sizes } from '../theme';
 import type { PacketView } from '../timeline/sceneState';
+import { Glow } from './Glow';
 import { BriefPacket, PeerPacket, ResultPacket } from './Packet';
 import { pulseAt } from './pulse';
 import { alongRoute } from './sceneLabels';
@@ -24,7 +25,18 @@ export function Pulse({ kind, route, fade, progress, resultRadius }: { kind: Pul
   return (
     <>
       {lit.length > 1 && (
-        <Line points={lit.map((p) => [...p] as [number, number, number])} color={COLOUR[kind]} lineWidth={sizes.pulse.width} transparent opacity={look.opacity.pulse * (still ? fade : 1)} />
+        <>
+          {/* A soft glow round the lit segment, then its bright core. */}
+          <Line points={lit.map((p) => [...p] as [number, number, number])} color={COLOUR[kind]} lineWidth={sizes.pulse.halo} transparent opacity={look.opacity.pulseHalo * (still ? fade : 1)} />
+          <Line points={lit.map((p) => [...p] as [number, number, number])} color={COLOUR[kind]} lineWidth={sizes.pulse.width} transparent opacity={look.opacity.pulse * (still ? fade : 1)} />
+        </>
+      )}
+      {/* The front of the pulse, while it is still on its way. */}
+      {!still && head > tail && head < 1 && (
+        <mesh position={[...alongRoute(route, head)]}>
+          <sphereGeometry args={[sizes.pulse.head, 16, 12]} />
+          <Glow colour={COLOUR[kind]} strength={look.glow.packet} />
+        </mesh>
       )}
       {mark > 0 && kind === 'brief' && <BriefPacket position={end} opacity={mark} />}
       {mark > 0 && kind === 'result' && <ResultPacket position={end} radius={resultRadius} opacity={mark} />}
