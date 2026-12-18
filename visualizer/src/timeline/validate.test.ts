@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { everyEvent } from '../lessons/everyEvent';
-import type { LessonScript } from '../lessons/types';
+import { agentLoop } from '../lessons/agentLoop';
+import { intro } from '../lessons/intro';
+import type { LessonScript, TimelineEvent } from '../lessons/types';
 import { validateScript } from './validate';
 
 const withChanges = (changes: Partial<LessonScript>): LessonScript => ({ ...everyEvent, ...changes });
@@ -105,5 +107,30 @@ describe('validateScript', () => {
     const base = everyEvent.events.filter((e) => e.type !== 'harness_started' && e.type !== 'harness_stopped');
     expect(problems({ events: [...base, { t: 3, type: 'harness_stopped', harness: 'peers' }] })).toContain('stops before it has started');
     expect(problems({ events: [...base, { t: 3, type: 'harness_started', harness: 'peers' }, { t: 4, type: 'harness_started', harness: 'peers' }] })).toContain('already running');
+  });
+
+  describe('inside a harness', () => {
+    const withEvent = (extra: TimelineEvent) => validateScript({ ...intro, events: [...intro.events, extra] }).join('\n');
+
+    it('finds nothing wrong with the two introductions', () => {
+      expect(validateScript(agentLoop)).toEqual([]);
+      expect(validateScript(intro)).toEqual([]);
+    });
+
+    it('reports a tool that is not on the shelf, or that the agent may not use', () => {
+      expect(withEvent({ t: 26, type: 'tool_call', agent: 'searcher', tool: 'make coffee' })).toContain('no tool called "make coffee"');
+      expect(withEvent({ t: 26, type: 'tool_call', agent: 'searcher', tool: 'start subagent' })).toContain('not allowed to use the tool "start subagent"');
+    });
+
+    it('reports a skill the agent may not load', () => {
+      expect(withEvent({ t: 26, type: 'skill_loaded', agent: 'searcher', skill: 'code review', tokens: 10 })).toContain('not allowed to use the skill');
+    });
+
+    it('reports a request to a harness without ports, and an agent listing tools its shelf lacks', () => {
+      const noPorts = { ...intro.layout, harnesses: intro.layout.harnesses!.map((h) => ({ ...h, ports: false })) };
+      expect(validateScript({ ...intro, layout: noPorts }).join('\n')).toContain('has no ports');
+      const odd = { ...intro.layout, agents: intro.layout.agents.map((a) => (a.id === 'w1' ? { ...a, tools: ['run tests'] } : a)) };
+      expect(validateScript({ ...intro, layout: odd }).join('\n')).toContain('may use "run tests"');
+    });
   });
 });

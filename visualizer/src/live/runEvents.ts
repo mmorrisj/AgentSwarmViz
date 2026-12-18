@@ -1,7 +1,11 @@
 import type { TimelineEvent } from '../lessons/types';
 
-/** The events the lab kit can record. Harness events belong to lessons only: a lab run never draws one. */
-type LabEvent = Exclude<TimelineEvent, { type: 'harness_started' | 'harness_stopped' }>;
+/** Events that only lessons use, to show the inside of a harness. A lab run never records them. */
+export const LESSON_ONLY = ['harness_started', 'harness_stopped', 'harness_folded', 'request_received', 'answer_sent', 'skill_loaded', 'agent_turn', 'tools_granted'] as const;
+type LessonOnly = (typeof LESSON_ONLY)[number];
+
+/** The events the lab kit can record. */
+type LabEvent = Exclude<TimelineEvent, { type: LessonOnly }>;
 type LabEventType = LabEvent['type'];
 
 /** A timeline event before the viewer has decided when to show it. */

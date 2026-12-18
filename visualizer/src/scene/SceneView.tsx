@@ -10,10 +10,11 @@ import { FailureShatter } from './FailureShatter';
 import { describeAgent, describeBaton, describeEffect, describeHarness, describeMemory, describePacket, describeTether, describeToolCall } from '../ui/describe';
 import { along, arcPoint, raise, trimSegment, type Vec3 } from './geometry';
 import { Harness } from './Harness';
-import { harnessFrame } from './harnessFrame';
+import { frameOf, shelfToolFor } from './harnessFrame';
+import { Loop } from './Loop';
 import { Hover } from './Hover';
 import { MemoryDisc, MemoryEntry, MemoryItem } from './MemoryDisc';
-import { BriefPacket, PeerPacket, ResultPacket } from './Packet';
+import { BriefPacket, PeerPacket, ResultPacket, SkillCard } from './Packet';
 import { memoryCentre, resultRadius, toolPosition } from './sceneLayout';
 import { packetEnds, packetPosition } from './sceneLabels';
 import { PeerArc, Tether } from './Tether';
@@ -53,6 +54,8 @@ function Packet({ packet, scene, layout }: Props & { packet: PacketView }) {
       return <MemoryItem position={position} direction="write" from={from} opacity={opacity} />;
     case 'memory_read':
       return <MemoryItem position={position} direction="read" from={from} opacity={opacity} />;
+    case 'skill':
+      return <SkillCard position={position} from={from} opacity={opacity} />;
   }
 }
 
@@ -107,13 +110,20 @@ export function SceneView({ scene, layout, emphasis = () => 1 }: SceneViewProps)
   return (
     <>
       {scene.harnesses.map((h) => {
-        const frame = harnessFrame(layout, h.around);
+        const frame = frameOf(layout, h.id);
         if (!frame) return null;
+        const grant = scene.grants.find((g) => g.harness === h.id);
         return (
           <Hover key={h.id} info={describeHarness(h.label)}>
-            <Harness frame={frame} show={h.show} />
+            <Harness frame={frame} show={h.show} shelf={h.shelf} ports={h.ports} lit={grant && { items: grant.allowed, strength: grant.strength }} />
           </Hover>
         );
+      })}
+
+      {scene.turns.map((turn) => {
+        const agent = agents.get(turn.agent);
+        if (!agent) return null;
+        return <Loop key={turn.id} centre={agent.position} radius={agentRadius(agent.orchestrator) * sizes.ring.radiusFactor} progress={turn.progress} calm={turn.calm} />;
       })}
 
       {scene.agents.map((a) => (
@@ -152,9 +162,11 @@ export function SceneView({ scene, layout, emphasis = () => 1 }: SceneViewProps)
         const agent = agents.get(call.agent);
         if (!agent) return null;
         const slot = scene.tools.indexOf(call.tool);
+        // A tool on the shelf of the agent's harness is reached where it stands, whichever agent calls it.
+        const position = shelfToolFor(layout, agent.id, call.tool) ?? toolPosition(layout, agent.position, slot);
         return (
           <Hover key={call.id} info={describeToolCall(agent.name, call.tool)}>
-            <Tool position={toolPosition(layout, agent.position, slot)} from={agent.position} fromRadius={agentRadius(agent.orchestrator)} />
+            <Tool position={position} from={agent.position} fromRadius={agentRadius(agent.orchestrator)} />
           </Hover>
         );
       })}

@@ -1,5 +1,6 @@
 /** Where a harness frame lies: a rounded rectangle on a level just below the agents it runs. Pure, so it can be tested. */
-import type { Layout } from '../lessons/types';
+import type { HarnessLayout, Layout } from '../lessons/types';
+import { harnessOf, parseStation } from '../timeline/stations';
 import { sizes } from '../theme';
 import type { Vec3 } from './geometry';
 
@@ -11,9 +12,21 @@ export interface Frame {
   y: number;
 }
 
-/** The frame round the given agents, from where the layout puts them. It never changes size during a lesson. */
-export function harnessFrame(layout: Layout, around: readonly string[]): Frame | null {
-  return frameAround(layout.agents.filter((a) => around.includes(a.id)).map((a) => a.position));
+/**
+ * The frame of a harness: the extent its layout gives, or else round the agents it runs.
+ * It never changes size during a lesson.
+ */
+export function harnessFrame(layout: Layout, harness: Pick<HarnessLayout, 'around' | 'extent'>): Frame | null {
+  const placed = layout.agents.filter((a) => harness.around.includes(a.id)).map((a) => a.position);
+  const round = frameAround(placed);
+  if (!round || !harness.extent) return round;
+  return { min: harness.extent.min, max: harness.extent.max, y: round.y };
+}
+
+/** The frame of the harness with this id in the layout. */
+export function frameOf(layout: Layout, id: string): Frame | null {
+  const harness = layout.harnesses?.find((h) => h.id === id);
+  return harness ? harnessFrame(layout, harness) : null;
 }
 
 /** The frame round agents standing at these points. */
@@ -54,4 +67,47 @@ export function frameOutline(frame: Frame): Vec3[] {
 /** Where the harness's name sits: the middle of the frame's front edge. */
 export function frameLabelAnchor(frame: Frame): Vec3 {
   return [(frame.min[0] + frame.max[0]) / 2, frame.y, frame.max[1]];
+}
+
+/** The "requests in" port: the middle of the frame's left edge, at the agents' height. */
+export function inPortAt(frame: Frame): Vec3 {
+  return [frame.min[0], 0, (frame.min[1] + frame.max[1]) / 2];
+}
+
+/** The "answers out" port: the middle of the frame's right edge, at the agents' height. */
+export function outPortAt(frame: Frame): Vec3 {
+  return [frame.max[0], 0, (frame.min[1] + frame.max[1]) / 2];
+}
+
+/** Where each shelf item stands: spaced evenly along the back of the frame, at the agents' height. */
+export function shelfSpots(frame: Frame, count: number): Vec3[] {
+  const inset = sizes.shelf.inset;
+  const x0 = frame.min[0] + inset;
+  const width = frame.max[0] - inset - x0;
+  const z = frame.min[1] + sizes.shelf.back;
+  return Array.from({ length: count }, (_, i) => [x0 + ((i + 0.5) * width) / count, sizes.shelf.lift, z] as Vec3);
+}
+
+/** Where a shelf item stands, by harness id and item name. */
+export function shelfItemAt(layout: Layout, harness: string, item: string): Vec3 | null {
+  const h = layout.harnesses?.find((x) => x.id === harness);
+  const frame = h && harnessFrame(layout, h);
+  const i = h?.shelf?.findIndex((s) => s.name === item) ?? -1;
+  return frame && i >= 0 ? shelfSpots(frame, h!.shelf!.length)[i] : null;
+}
+
+/** Where a station named in a packet (a port or a shelf item) is, or null if the id is not a station. */
+export function stationAt(layout: Layout, id: string): Vec3 | null {
+  const station = parseStation(id);
+  if (!station) return null;
+  if (station.kind === 'shelf') return shelfItemAt(layout, station.harness, station.item);
+  const frame = frameOf(layout, station.harness);
+  if (!frame) return null;
+  return station.kind === 'in' ? inPortAt(frame) : outPortAt(frame);
+}
+
+/** Where a tool an agent calls stands, if it is on the shelf of the agent's harness. */
+export function shelfToolFor(layout: Layout, agent: string, tool: string): Vec3 | null {
+  const harness = harnessOf(layout, agent);
+  return harness ? shelfItemAt(layout, harness.id, tool) : null;
 }

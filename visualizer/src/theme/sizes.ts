@@ -88,6 +88,12 @@ export const sizes = {
   },
   /** The frame round the agents a harness runs: how far it reaches past them, and how far below their centres it lies. */
   harness: { pad: 1.6, drop: 1.1, corner: 0.6, cornerSegments: 8, lineWidth: 1.3 },
+  /** The shelf of tools and skills along the back of a harness frame. */
+  shelf: { inset: 1.2, back: 0.9, lift: 0, cardWidth: 0.42, cardHeight: 0.56, ribbon: 0.12, litScale: 1.5, /** Where a shelf item's name starts, in pixels at the reference height: just above it. */ labelOffset: [0, -34] as const },
+  /** The ports on a harness frame where requests come in and answers go out. */
+  port: { size: 0.26, height: 0.5, /** Where a port's name starts, in pixels at the reference height: just below it. */ labelOffset: [0, 34] as const },
+  /** The agent loop: a track round the agent, and the marker that goes round it once per turn. */
+  loop: { radiusFactor: 1.7, marker: 0.16, markerDetail: 16, width: 1.1, segments: 96, dash: 0.18, gap: 0.14 },
   ground: { y: -3.3 },
   label: { gap: 6, margin: 10, nameGap: 4, maxPasses: 60, /** Label offsets are authored for a window this tall, in pixels, and scale with it. */ referenceHeight: 1000 },
 } as const;

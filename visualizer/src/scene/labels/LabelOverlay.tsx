@@ -24,7 +24,7 @@ export function LabelOverlay({ labels, ref }: { labels: readonly SceneLabel[]; r
     <div className="label-layer" ref={ref}>
       <svg className="leader-layer" aria-hidden="true">
         {labels
-          .filter((l) => l.kind === 'note')
+          .filter((l) => l.kind === 'note' || l.kind === 'shelf')
           .map((l) => (
             <g key={l.id} data-leader={l.id}>
               <line />

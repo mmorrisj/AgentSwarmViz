@@ -32,6 +32,7 @@ export function describePacket(p: PacketView, nameOf: (id: string) => string): D
     message: 'Message between peers',
     memory_write: 'Memory write',
     memory_read: 'Memory read',
+    skill: 'Skill',
   };
   const amount = p.tokens > 0 ? ` ${tokens(p.tokens)}.` : '';
   return { title: titles[p.kind], detail: `From ${end(p.from)} to ${end(p.to)}.${amount}` };

@@ -21,6 +21,11 @@ export const timings = {
     conflict: 1.4,
     failure: 1.2,
     retry: 1.6,
+    request_received: 1.8,
+    answer_sent: 1.8,
+    skill_loaded: 1.6,
+    agent_turn: 4,
+    tools_granted: 3.5,
   },
   /** How long an agent takes to grow in when it is spawned. */
   spawn: 0.5,

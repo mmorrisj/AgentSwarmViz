@@ -3,9 +3,10 @@
  * fade from place to place instead of travelling, and the camera stays still.
  * Both are pure changes to what is drawn, so nothing a lesson teaches is lost.
  */
-import type { Layout } from '../lessons/types';
+import type { Layout, Vec3 } from '../lessons/types';
 import { view } from '../lessons/views';
 import { frameAgents } from '../live/layout';
+import { harnessFrame } from '../scene/harnessFrame';
 import type { CameraPose } from './camera';
 import type { SceneState } from './sceneState';
 
@@ -29,10 +30,17 @@ export function calmScene(scene: SceneState): SceneState {
     packets: scene.packets.map((p) => ({ ...p, progress: p.progress < 0.5 ? 0 : 1, fade: Math.abs(1 - 2 * p.progress) })),
     baton: scene.baton && { ...scene.baton, progress: 1 },
     effects: scene.effects.map((e) => ({ ...e, calm: true })),
+    turns: scene.turns.map((turn) => ({ ...turn, calm: true })),
   };
 }
 
-/** One still view with every agent of the layout in it, at the angle the lessons use. */
+/** One still view with every agent of the layout in it, and every harness frame, at the angle the lessons use. */
 export function calmPose(layout: Layout): CameraPose {
-  return frameAgents(layout.agents, view);
+  // A harness's corners are framed as if agents stood there, so its shelf, ports and name stay in view.
+  const corners = (layout.harnesses ?? []).flatMap((h) => {
+    const frame = harnessFrame(layout, h);
+    if (!frame) return [];
+    return [frame.min, frame.max].map(([x, z], i) => ({ id: `${h.id}-${i}`, name: '', position: [x, 0, z] as Vec3, contextBudget: 0 }));
+  });
+  return frameAgents([...layout.agents, ...corners], view);
 }

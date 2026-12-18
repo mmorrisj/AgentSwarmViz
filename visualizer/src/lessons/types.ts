@@ -14,6 +14,14 @@ export interface AgentLayout {
   orchestrator?: boolean;
   /** How many tokens fit in this agent's context window. */
   contextBudget: number;
+  /** The shelf items of its harness this agent may use. Missing means all of them. */
+  tools?: readonly string[];
+}
+
+/** Something on a harness's shelf: a tool the agent can run, or a skill whose instructions it can load. */
+export interface ShelfItem {
+  name: string;
+  kind: 'tool' | 'skill';
 }
 
 /** A harness: the program that runs some agents. Drawn as a frame round them. */
@@ -21,8 +29,14 @@ export interface HarnessLayout {
   id: string;
   /** What the program is, in a few words, such as "a coding assistant". */
   label: string;
-  /** The agents it runs. The frame is drawn round where they stand. */
+  /** The agents it runs. The frame is drawn round where they stand, unless `extent` says otherwise. */
   around: readonly string[];
+  /** Tools and skills every agent it runs can reach, standing along the back of the frame. */
+  shelf?: readonly ShelfItem[];
+  /** Show the ports where requests come in and answers go out, on the left and right of the frame. */
+  ports?: boolean;
+  /** The frame's corners on the floor, [x, z], when it should be larger than its agents need (to make room for a shelf). */
+  extent?: { min: readonly [number, number]; max: readonly [number, number] };
 }
 
 export interface Layout {
@@ -63,6 +77,18 @@ export type TimelineEvent = At &
     | { type: 'agent_finished'; agent: string; ok?: boolean }
     | { type: 'harness_started'; harness: string }
     | { type: 'harness_stopped'; harness: string }
+    /** The harness is drawn folded from now on: the frame and its stations fade, and the agents stay. */
+    | { type: 'harness_folded'; harness: string }
+    /** A request arrives at the harness's "requests in" port and travels to the agent. */
+    | ({ type: 'request_received'; harness: string; agent: string; tokens: number } & Travels)
+    /** The agent's answer leaves through the harness's "answers out" port. */
+    | ({ type: 'answer_sent'; harness: string; agent: string; tokens: number } & Travels)
+    /** A skill's instructions travel from the shelf into the agent's context window. */
+    | ({ type: 'skill_loaded'; agent: string; skill: string; tokens: number } & Travels)
+    /** One lap of the agent loop: think, act, see what happened. */
+    | ({ type: 'agent_turn'; agent: string } & Travels)
+    /** The shelf items this agent may use light up, and the others stay dim, for the duration. */
+    | ({ type: 'tools_granted'; agent: string } & Travels)
   );
 
 export type EventType = TimelineEvent['type'];

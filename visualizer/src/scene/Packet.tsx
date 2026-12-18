@@ -76,3 +76,24 @@ export function PeerPacket({ position, from, opacity = 1 }: TravelProps) {
     </>
   );
 }
+
+/** Skill: a card of instructions with a ribbon, on a harness's shelf or travelling into an agent's context. */
+export function SkillCard({ position, from, opacity = 1, scale = 1 }: TravelProps & { scale?: number }) {
+  const s = sizes.shelf;
+  return (
+    <>
+      {from && <Trail at={position} from={from} colour={palette.skill} />}
+      <Billboard position={[...position]} scale={scale}>
+        <mesh>
+          <planeGeometry args={[s.cardWidth, s.cardHeight]} />
+          <meshBasicMaterial color={palette.skill} transparent opacity={opacity} toneMapped={false} />
+        </mesh>
+        {/* The ribbon down the top edge is what tells a skill from a brief. */}
+        <mesh position={[-s.cardWidth / 4, s.cardHeight / 2 - s.cardHeight / 4, shapes.layer]}>
+          <planeGeometry args={[s.ribbon, s.cardHeight / 2]} />
+          <meshBasicMaterial color={palette.background} transparent opacity={opacity} toneMapped={false} />
+        </mesh>
+      </Billboard>
+    </>
+  );
+}
