@@ -1,7 +1,17 @@
 import type { TimelineEvent } from '../lessons/types';
 
-/** Events that only lessons use, to show the inside of a harness. A lab run never records them. */
-export const LESSON_ONLY = ['harness_started', 'harness_stopped', 'harness_folded', 'request_received', 'answer_sent', 'skill_loaded', 'agent_turn', 'tools_granted'] as const;
+/** Events that only lessons use. A run never records them. (A run recorded from a real harness may record the harness, its requests and its answers.) */
+export const LESSON_ONLY = ['harness_stopped', 'harness_folded', 'skill_loaded', 'agent_turn', 'tools_granted'] as const;
+
+/** What a run says about the harness it was recorded in, on its harness_started line. */
+export interface RunHarness {
+  label: string;
+  /** Who calls it, such as "you". */
+  caller: string;
+  machine?: string;
+  /** The tools on its tool ring, in order. Fixed for the run, so none ever moves. */
+  tools: string[];
+}
 type LessonOnly = (typeof LESSON_ONLY)[number];
 
 /** The events the lab kit can record. */
@@ -19,6 +29,8 @@ export interface RunEvent {
   /** For agent_spawned: how many tokens fit in the agent's context window. */
   budget?: number;
   orchestrator?: boolean;
+  /** For harness_started: the stack to draw. */
+  harness?: RunHarness;
 }
 
 export type Parsed = { ok: true; event: RunEvent } | { ok: false; problem: string };
@@ -41,6 +53,9 @@ const FIELDS: Record<LabEventType, Record<string, Kind>> = {
   failure: { agent: 'agent' },
   retry: { agent: 'agent', attempt: 'count', tokens: 'count?' },
   agent_finished: { agent: 'agent', ok: 'flag?' },
+  harness_started: { harness: 'text' },
+  request_received: { harness: 'text', agent: 'agent', tokens: 'count' },
+  answer_sent: { harness: 'text', agent: 'agent', tokens: 'count' },
 };
 
 const isText = (v: unknown): v is string => typeof v === 'string' && v.length > 0;
@@ -83,6 +98,12 @@ export function parseRunLine(line: string): Parsed {
   if (type === 'agent_spawned') {
     if (isNumber(record.budget) && record.budget > 0) event.budget = record.budget;
     if (record.orchestrator === true) event.orchestrator = true;
+  }
+  if (type === 'harness_started') {
+    const tools = Array.isArray(record.tools) ? record.tools.filter(isText) : [];
+    if (isText(record.label) && isText(record.caller) && tools.length > 0) {
+      event.harness = { label: record.label, caller: record.caller, tools, ...(isText(record.machine) ? { machine: record.machine } : {}) };
+    }
   }
   return { ok: true, event };
 }

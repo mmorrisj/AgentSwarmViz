@@ -1,11 +1,12 @@
 """The `swarm` command line. Each subcommand records one thing that happened."""
 
 import argparse
+import json
 import sys
 from pathlib import Path
 from typing import List, Optional
 
-from . import __version__, plan, runs, server
+from . import __version__, bridge, plan, runs, server
 from . import run as runner
 
 EPILOG = """\
@@ -130,6 +131,19 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("run", help="run a plan file: start its agents and record what they do")
     p.add_argument("plan")
 
+    p = sub.add_parser("bridge", help="record a real Claude Code session and replay it in the viewer")
+    bsub = p.add_subparsers(dest="bridge_command", metavar="action", required=True)
+    q = bsub.add_parser("settings", help="print Claude Code hook settings that record a session")
+    q.add_argument("--live", metavar="RUN", help="also draw the session in this run as it happens")
+    q = bsub.add_parser("record", help="(run by Claude Code as a hook) keep one event, without its text")
+    q.add_argument("--run", help="also add the event to this run as it happens")
+    q = bsub.add_parser("show", help="print a recording as a timeline, with each event's time and JSON")
+    q.add_argument("log", nargs="?", help="the recording (default: claude-hooks.jsonl in the runs folder)")
+    q = bsub.add_parser("convert", help="turn a recording into a run, timed as it really happened")
+    q.add_argument("name", help="name for the new run")
+    q.add_argument("log", nargs="?", help="the recording (default: claude-hooks.jsonl in the runs folder)")
+    q.add_argument("--replace", action="store_true", help="start the run again if it already exists")
+
     p = sub.add_parser("serve", help="show your runs in the browser")
     p.add_argument("--port", type=int, default=8000)
     p.add_argument("--all-interfaces", action="store_true", help="let other computers on the network reach the viewer")
@@ -213,8 +227,31 @@ def _run(args: argparse.Namespace) -> int:
         print(f"{args.plan} looks good: {summary}.")
     elif command == "run":
         return runner.execute(Path(args.plan))
+    elif command == "bridge":
+        return _bridge(args)
     elif command == "serve":
         return server.serve(args.port, args.all_interfaces)
+    return 0
+
+
+def _bridge(args: argparse.Namespace) -> int:
+    action = args.bridge_command
+    if action == "settings":
+        if args.live is not None:
+            runs.check_name(args.live, "a run name")
+        print(json.dumps(bridge.settings(args.live), indent=2))
+        return 0
+    if action == "record":
+        bridge.record(sys.stdin.read(), run=args.run)
+        return 0  # Never fail: a hook must not disturb the session it watches.
+    log = Path(args.log) if args.log else bridge.log_path()
+    if not log.is_file():
+        raise runs.SwarmError(f"There is no recording at {log}. Record a session first: see swarm bridge settings")
+    if action == "show":
+        print(bridge.timeline(bridge.read_log(log)))
+    elif action == "convert":
+        count = bridge.convert(log, args.name, args.replace)
+        print(f"Wrote {count} events to run '{args.name}'. Watch it at real speed: http://localhost:8000/?run={args.name}&pace=real")
     return 0
 
 

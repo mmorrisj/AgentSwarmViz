@@ -1,8 +1,15 @@
 import type { FormId } from '../timeline/forms';
 
 /** What the legend says about each visual form: its name, and how to recognise it. */
+/** In a run replayed at real speed, briefs, results and messages fire along their line instead of travelling. */
+export const PULSE_TEXT: Partial<Record<FormId, { name: string; cue: string }>> = {
+  brief: { name: 'Brief', cue: 'a white pulse along the line, ending in a document' },
+  result: { name: 'Result', cue: 'a green pulse along the line, ending in a block' },
+  message: { name: 'Message', cue: 'a pink pulse along an arc, ending in a round packet' },
+};
+
 export const FORM_TEXT: Record<FormId, { name: string; cue: string }> = {
-  harness: { name: 'Harness', cue: 'rings over its agents, tools branching off the lower one; the dashed ring under them is the machine the tools act on' },
+  harness: { name: 'Harness', cue: 'rings over its agents, tools branching off the lower one; a ring ripples when it is used; the dashed ring under them is the machine the tools act on' },
   agent: { name: 'Agent', cue: 'a glowing sphere' },
   working: { name: 'Working', cue: 'a slow swirl inside' },
   waiting: { name: 'Waiting', cue: 'a thin outline that pulses' },

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 // The same file the lab kit's own tests check its output against.
 import contractText from '../../../labkit/tests/contract.jsonl?raw';
+import claudeSessionText from '../../../labkit/sample/claude-session/run.jsonl?raw';
 import type { TimelineEvent } from '../lessons/types';
 import { view } from '../lessons/views';
 import { sizes, timings } from '../theme';
@@ -10,7 +11,7 @@ import { captionFor } from './captions';
 import { DEFAULT_BUDGET, frameAgents, layoutRun, slotOffset } from './layout';
 import { paceRun } from './pace';
 import { LESSON_ONLY, parseRunLine, type EventBody, type RunEvent } from './runEvents';
-import { scriptFromRun } from './runScript';
+import { blurred, scriptFromRun } from './runScript';
 import { emptyStream, runsFromResponse, streamReducer } from './stream';
 
 const contract = contractText.trim().split('\n');
@@ -296,5 +297,93 @@ describe('runsFromResponse', () => {
     ]);
     expect(runsFromResponse({ problem: 'no' })).toEqual([]);
     expect(runsFromResponse('<html>')).toEqual([]);
+  });
+});
+
+describe('a recorded real Claude Code session', () => {
+  const parsed = claudeSessionText.trim().split('\n').map(parseRunLine);
+  const run = parsed.flatMap((p) => (p.ok ? [p.event] : []));
+
+  it('is written in the run format, every line of it', () => {
+    expect(parsed.filter((p) => !p.ok)).toEqual([]);
+  });
+
+  it('plays at the times it was recorded with pace=real, and is re-spaced without it', () => {
+    const real = scriptFromRun(run, 'real');
+    const first = run[0].ts;
+    real.events.forEach((event, i) => expect(event.t).toBeCloseTo(timings.live.leadIn + run[i].ts - first, 6));
+    const watched = scriptFromRun(run);
+    expect(watched.events[watched.events.length - 1].t).toBeGreaterThan(real.events[real.events.length - 1].t);
+  });
+
+  it('fires briefs, results and messages along their line at real speed, and only then', () => {
+    const real = scriptFromRun(run, 'real');
+    expect(real.layout.pulses).toBe(true);
+    const sent = real.events.filter((e) => e.type === 'brief_sent' || e.type === 'result_returned');
+    expect(sent.length).toBeGreaterThan(0);
+    expect(sent.every((e) => 'duration' in e && e.duration === timings.pulse.travel)).toBe(true);
+    const watched = scriptFromRun(run);
+    expect(watched.layout.pulses).toBeUndefined();
+    expect(watched.events.some((e) => 'duration' in e && e.duration !== undefined)).toBe(false);
+  });
+
+  it('says on every step when it really happened', () => {
+    const steps = scriptFromRun(run, 'real').steps;
+    expect(steps[0].notice).toBe('Recorded at +0.000 s.');
+    expect(steps.every((step) => /^Recorded at \+\d+\.\d{3} s\./.test(step.notice ?? ''))).toBe(true);
+    expect(scriptFromRun(run).steps.some((step) => step.notice?.startsWith('Recorded at'))).toBe(false);
+  });
+
+  it('shows both subagents at work under the main agent at the same time', () => {
+    const script = scriptFromRun(run, 'real');
+    const scene = sceneAt(script, timings.live.leadIn + 5);
+    const working = scene.agents.filter((a) => a.status === 'working').map((a) => a.id);
+    expect(working.sort()).toEqual(['code-counter', 'doc-reader']);
+    expect(scene.tethers).toEqual(expect.arrayContaining([{ parent: 'main', child: 'code-counter' }, { parent: 'main', child: 'doc-reader' }]));
+  });
+
+  it('draws the whole harness stack round it, fixed in place, with the tools in a set order', () => {
+    const { layout } = scriptFromRun(run, 'real');
+    const harness = layout.harnesses?.[0];
+    expect(harness).toMatchObject({ id: 'claude', label: 'Claude Code', caller: { kind: 'person', name: 'you' }, machine: 'this computer', access: false, ports: true });
+    expect(harness?.shelf?.map((item) => item.name)).toEqual(['Read', 'Glob', 'Grep', 'Edit', 'Write', 'Bash', 'WebFetch', 'Agent']);
+    expect(harness?.around).toEqual(['main', 'code-counter', 'doc-reader']);
+    // The frame is the same however many agents have joined.
+    const early = scriptFromRun(run.slice(0, 3), 'real').layout.harnesses?.[0];
+    expect(early?.extent).toEqual(harness?.extent);
+  });
+
+  it('brings the request in through the screen and sends each reply out, shown as bars, not words', () => {
+    const script = scriptFromRun(run, 'real');
+    const request = script.events.find((e) => e.type === 'request_received');
+    expect(request && 'text' in request && request.text).toBe(blurred(66, sizes.live.requestChars));
+    const screen = sceneAt(script, script.duration).harnesses[0].screen;
+    expect(screen.map((line) => line.who)).toEqual(['caller', 'agent', 'agent', 'agent']);
+    expect(screen.every((line) => /^x+( x+)*$/.test(line.text))).toBe(true);
+  });
+
+  it('lifts the camera to show the stack', () => {
+    const lifted = scriptFromRun(run, 'real').steps[1].camera!;
+    const flat = scriptFromRun(run.filter((e) => e.body.type !== 'harness_started'), 'real').steps[0].camera!;
+    expect(lifted.target[1]).toBeGreaterThan(flat.target[1]);
+  });
+});
+
+describe('blurred screen text', () => {
+  it('has the right number of words, up to its limit, and never more characters than allowed', () => {
+    expect(blurred(3, 100).split(' ')).toHaveLength(3);
+    expect(blurred(500, 44).length).toBeLessThanOrEqual(44);
+    expect(blurred(0, 44).length).toBeGreaterThan(0);
+  });
+});
+
+describe('a harness line in a run file', () => {
+  it('carries the stack to draw', () => {
+    const parsed = parseRunLine('{"ts":1,"type":"harness_started","harness":"claude","label":"Claude Code","caller":"you","machine":"this computer","tools":["Read","Bash"]}');
+    expect(parsed).toEqual({ ok: true, event: { ts: 1, body: { type: 'harness_started', harness: 'claude' }, harness: { label: 'Claude Code', caller: 'you', machine: 'this computer', tools: ['Read', 'Bash'] } } });
+  });
+
+  it('is still a lesson-only event when it is a lap of the loop or a grant', () => {
+    expect(parseRunLine('{"ts":1,"type":"agent_turn","agent":"a"}').ok).toBe(false);
   });
 });

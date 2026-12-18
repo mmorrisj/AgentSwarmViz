@@ -16,6 +16,8 @@ function partsOf(body: EventBody): { actors: string[]; busy: string[] } {
       return { actors: [body.from ?? body.to], busy: [body.to] };
     case 'conflict':
       return { actors: [...body.agents], busy: [...body.agents] };
+    case 'harness_started':
+      return { actors: [], busy: [] };
     default:
       return { actors: [body.agent], busy: [body.agent] };
   }
@@ -37,8 +39,17 @@ function lengthOf(body: EventBody): number {
  * Each time depends only on the events before it, so a run that is still
  * growing never changes the times already shown.
  */
-export function paceRun(events: readonly RunEvent[]): number[] {
+/**
+ * How a run is timed: `watch` re-spaces events so each can be followed (the default for lab
+ * runs); `real` keeps the recorded times exactly, for a recorded real session replayed at speed.
+ */
+export type Pace = 'watch' | 'real';
+
+export function paceRun(events: readonly RunEvent[], pace: Pace = 'watch'): number[] {
   const { stagger, maxGap, leadIn } = timings.live;
+  // Real time: when each event happened, from the first one. Nothing is re-spaced, so a packet may
+  // still be drawn travelling when its receiver acts; in reality the hand-over is instant.
+  if (pace === 'real') return events.map((event) => leadIn + Math.max(0, event.ts - (events[0]?.ts ?? event.ts)));
   const freeAt = new Map<string, number>();
   const times: number[] = [];
   events.forEach((event, i) => {

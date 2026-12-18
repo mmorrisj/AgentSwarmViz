@@ -294,7 +294,8 @@ def summarise(name: str) -> dict:
             gain(e.get("to"), e.get("tokens"))
         elif kind == "context_changed":
             gain(e.get("agent"), e.get("delta"))
-        elif kind in ("tool_call", "memory_read", "retry"):
+        elif kind in ("tool_call", "memory_read", "retry", "request_received"):
+            # A request (recorded from a real harness) reaches its agent as the viewer draws it.
             gain(e.get("agent"), e.get("tokens", 0))
         if kind == "agent_status_changed" and e.get("agent") in agents:
             agents[e["agent"]]["status"] = e.get("status")

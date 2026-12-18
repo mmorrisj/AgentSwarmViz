@@ -13,6 +13,8 @@ const params = new URLSearchParams(window.location.search);
 const view = params.get('view');
 const asked = params.get('lesson');
 const run = params.get('run');
+// `&pace=real` replays a run at the times it was recorded, for a recorded real session.
+const pace = params.get('pace') === 'real' ? 'real' : 'watch';
 const lesson = findLesson(lessons, asked);
 const next = lessonAfter(lessons, lesson.id);
 
@@ -21,7 +23,7 @@ export function App() {
   // The landing page is plain text and pictures, so it works even where the 3D scene cannot.
   if (view === null && asked === null && run === null) return <LandingPage lessons={lessons} />;
   if (!canDraw) return <NoWebGL />;
-  if (run !== null) return <RunPlayer name={run} />;
+  if (run !== null) return <RunPlayer name={run} pace={pace} />;
   if (view === 'tile') return <StyleTilePage />;
   if (view === 'events') return <LessonPlayer script={everyEvent} />;
   return (

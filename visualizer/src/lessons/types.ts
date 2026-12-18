@@ -44,6 +44,8 @@ export interface HarnessLayout {
   machine?: string;
   /** The frame's corners on the floor, [x, z], when it should be larger than its agents need (to make room for a shelf). */
   extent?: { min: readonly [number, number]; max: readonly [number, number] };
+  /** Draw the faint links from each agent up to the tools it may use (default true). Runs turn them off: what a real agent may use is not recorded. */
+  access?: boolean;
 }
 
 export interface Layout {
@@ -54,6 +56,11 @@ export interface Layout {
   memoryDrop?: number;
   /** Draw one lap of the agent loop before each thing an agent does, without the script writing turns. */
   actionLaps?: boolean;
+  /**
+   * Draw briefs, results and messages as a quick pulse along their line, ending in the packet's shape,
+   * instead of a packet travelling. Set for runs replayed at real speed, so the picture keeps up.
+   */
+  pulses?: boolean;
   /** Show the shared memory disc from the start. Otherwise it appears on first use. */
   memory?: boolean;
 }

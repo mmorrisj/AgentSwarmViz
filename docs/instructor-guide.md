@@ -332,6 +332,25 @@ the input and what to send back, and a verify step that uses
   event per step. Pause with the space bar and use the arrow keys, or pick a
   slower speed.
 
+## Watching a real Claude Code session (optional demo)
+
+Where Claude Code is allowed, the viewer can draw a real session live, with
+the same stack as the introduction: person and screen, harness ring, tool
+ring, agents, machine. It needs no internet on the viewer's side, but Claude
+Code itself needs model access, so on learner machines with no internet this
+is an instructor demo, projected for the class. Setup is in
+`labkit/sample/claude-session/README.md`. Without Claude Code, replay the
+recorded sample: `swarm bridge convert claude-demo
+~/swarm-labkit/sample/claude-session/hooks.jsonl`, then open
+`?run=claude-demo&pace=real`.
+
+A good prompt asks for two subagents in parallel on a small folder. Ask the
+class to predict the picture first: which agent calls the Agent tool, where
+the subagents appear, which tools they use, and whether the person ever
+talks to a subagent (no: every reply comes from `main`). At real speed,
+briefs and results fire along their lines instead of travelling, because a
+real session moves faster than the lesson pictures; the legend says so.
+
 ## Known limits
 
 These are listed in full in [audit.md](audit.md). The ones that matter in

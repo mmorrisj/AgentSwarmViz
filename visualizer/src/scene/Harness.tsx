@@ -1,6 +1,6 @@
 import { Line } from '@react-three/drei';
 import type { HarnessLayout, ShelfItem } from '../lessons/types';
-import { look, palette, sizes } from '../theme';
+import { look, palette, shapes, sizes } from '../theme';
 import type { ScreenLine } from '../timeline/sceneState';
 import { Caller } from './Caller';
 import { Glow } from './Glow';
@@ -20,6 +20,8 @@ interface HarnessProps {
   lit?: { items: readonly string[]; strength: number };
   /** Draw the machine the harness runs on: a dashed ring under the agents, with each tool dropping down to it. */
   machine?: boolean;
+  /** Rings being hit right now: by height, and how far through the ripple (0 to 1). */
+  ripples?: readonly { y: number; u: number }[];
 }
 
 const asPoints = (points: readonly (readonly [number, number, number])[]) => points.map((p) => [...p] as [number, number, number]);
@@ -42,13 +44,31 @@ function MachineRing({ frame, show }: { frame: Frame; show: number }) {
 }
 
 /**
+ * A ring being hit: it brightens, and a copy of it spreads outward and fades. `u` runs 0 to 1.
+ */
+function RippleRing({ frame, y, u, show }: { frame: Frame; y: number; u: number; show: number }) {
+  const h = sizes.harness;
+  const k = shapes.ripple;
+  const { radius } = ringOf(frame);
+  const n = h.ringSegments;
+  const ring = (r: number) => asPoints(Array.from({ length: n + 1 }, (_, i) => onRing(frame, (i / n) * Math.PI * 2, r, y)));
+  const fade = look.opacity.ripple * (1 - u) * show;
+  return (
+    <>
+      <Line points={ring(radius)} color={palette.harness} lineWidth={h.ringWidth * k.bright} transparent opacity={fade} />
+      <Line points={ring(radius * (1 + k.spread * u))} color={palette.harness} lineWidth={h.ringWidth} transparent opacity={fade * (1 - u)} />
+    </>
+  );
+}
+
+/**
  * A harness, drawn as rings over the agents it runs. The upper ring is the
  * harness itself, with the caller's screen at its centre and the caller
  * above. The lower ring is its tools and skills: each one branches out from
  * the ring on a short spoke. It fades in when the program starts and out when
  * it stops or folds, and never moves.
  */
-export function Harness({ frame, show, shelf = [], caller, screen = [], lit, machine = false }: HarnessProps) {
+export function Harness({ frame, show, shelf = [], caller, screen = [], lit, machine = false, ripples = [] }: HarnessProps) {
   const h = sizes.harness;
   const { radius } = ringOf(frame);
   const spots = shelfSpots(frame, shelf.length);
@@ -65,6 +85,7 @@ export function Harness({ frame, show, shelf = [], caller, screen = [], lit, mac
       <Circle frame={frame} y={h.slab} show={show} />
       {shelf.length > 0 && <Circle frame={frame} y={h.tools} show={show} />}
       {machine && <MachineRing frame={frame} show={show} />}
+      {ripples.map((r, i) => <RippleRing key={i} frame={frame} y={r.y} u={r.u} show={show} />)}
 
       {shelf.map((item, i) => {
         const onTools = onRing(frame, angles[i], radius, h.tools);

@@ -1,11 +1,28 @@
 import type { Layout, Step, TimelineEvent } from '../lessons/types';
-import { view } from '../lessons/views';
-import { timings } from '../theme';
+import { STACK_LIFT, view } from '../lessons/views';
+import { sizes, timings } from '../theme';
 import { agentsIn, durationOf } from '../timeline/sceneAt';
 import { captionFor } from './captions';
 import { frameAgents, layoutRun } from './layout';
-import { paceRun } from './pace';
+import { paceRun, type Pace } from './pace';
 import type { RunEvent } from './runEvents';
+
+/** Stand-in text of `words` words, at most `max` characters, for the screen to draw as bars. */
+export function blurred(words: number, max: number): string {
+  const lengths = [4, 2, 6, 3, 5, 7, 3, 4];
+  const out: string[] = [];
+  let used = 0;
+  for (let i = 0; i < Math.max(1, words); i++) {
+    const word = 'x'.repeat(lengths[i % lengths.length]);
+    if (used + word.length + (out.length ? 1 : 0) > max) break;
+    out.push(word);
+    used += word.length + (out.length > 1 ? 1 : 0);
+  }
+  return out.join(' ');
+}
+
+/** The events drawn as a pulse along their line in a run at real speed. */
+const PULSED = new Set(['brief_sent', 'result_returned', 'message_sent', 'request_received', 'answer_sent']);
 
 /** A run in the same form as a lesson, so the same timeline and renderer can draw it. */
 export interface RunScript {
@@ -41,7 +58,7 @@ function received(e: TimelineEvent): { agent: string; tokens: number } | null {
  * adding events to the end never changes the layout, times or captions of the
  * events already there.
  */
-export function scriptFromRun(run: readonly RunEvent[]): RunScript {
+export function scriptFromRun(run: readonly RunEvent[], pace: Pace = 'watch'): RunScript {
   // An event can only be drawn once every agent it names has started.
   const started = new Set<string>();
   const usable = run.filter((event) => {
@@ -55,9 +72,21 @@ export function scriptFromRun(run: readonly RunEvent[]): RunScript {
     return names.every((name) => started.has(name));
   });
 
-  const layout = layoutRun(usable);
-  const times = paceRun(usable);
-  const events = usable.map((event, i) => ({ ...event.body, t: times[i] }) as TimelineEvent);
+  // At real speed, briefs, results and messages fire along their line, quickly enough to keep up.
+  const layout = pace === 'real' ? { ...layoutRun(usable), pulses: true } : layoutRun(usable);
+  const times = paceRun(usable, pace);
+  const events = usable.map((event, i) => {
+    const pulsed = pace === 'real' && PULSED.has(event.body.type);
+    // The screen shows a request or answer as bars of the right length: a run keeps no words.
+    const screen = event.body.type === 'request_received' || event.body.type === 'answer_sent'
+      ? { text: blurred(event.body.tokens, event.body.type === 'request_received' ? sizes.live.requestChars : sizes.live.answerChars) }
+      : {};
+    return ({ ...event.body, t: times[i], ...screen, ...(pulsed ? { duration: timings.pulse.travel } : {}) }) as TimelineEvent;
+  });
+  // With a harness, the camera rises and stands back far enough to show the whole stack.
+  const frame = layout.harnesses?.length
+    ? (x: number, z: number, distance: number) => view(x, z, Math.max(distance, sizes.live.stackDistance), STACK_LIFT)
+    : view;
 
   const budgets = new Map(layout.agents.map((a) => [a.id, a.contextBudget]));
   const held = new Map<string, number>();
@@ -69,7 +98,7 @@ export function scriptFromRun(run: readonly RunEvent[]): RunScript {
       at: i === 0 ? 0 : event.t,
       caption: captionFor(usable[i].body, usable[i].orchestrator),
       // The camera steps back as the team grows, and only then.
-      camera: frameAgents(layout.agents.slice(0, shown), view),
+      camera: frameAgents(layout.agents.slice(0, shown), frame),
     };
     const gain = received(event);
     if (gain) {
@@ -84,6 +113,11 @@ export function scriptFromRun(run: readonly RunEvent[]): RunScript {
             ? `When this arrives, ${gain.agent} holds ${after} tokens, which is more than its budget of ${budget}. Its ring overflows.`
             : `${gain.agent} now holds ${after} tokens, which is more than its budget of ${budget}. Its ring overflows.`;
       }
+    }
+    if (pace === 'real') {
+      // A real session replayed at its own speed: say when this really happened.
+      const when = `Recorded at +${(usable[i].ts - usable[0].ts).toFixed(3)} s.`;
+      step.notice = step.notice ? `${when} ${step.notice}` : when;
     }
     return step;
   });
