@@ -1,0 +1,151 @@
+# Feasibility: watching a real Claude Code session in the viewer
+
+**Question.** Can a student run Claude Code from the command line and watch its
+subagents work, live, in the 3D viewer, through a "middle man" that takes what
+Claude Code does and turns it into the viewer's events?
+
+**Answer: yes, and most of the pipe already exists.** The viewer already
+follows a run file live (`swarm serve` streams new lines over server-sent
+events). A bridge only has to write Claude Code's activity into a run file in
+the same JSON-lines format the lab scripts use. Claude Code's **hooks** give
+exactly the signals needed, including which subagent each tool call belongs to.
+Two real limits need design work: the viewer's pacing (it can fall behind a
+busy session) and model access on machines with no internet.
+
+Facts below are from the Claude Code documentation as read on 2026-12-18
+(hooks, sub-agents, headless, sessions, monitoring and Agent SDK pages). The
+container this was written in has Claude Code 2.1.352, newer than every
+version requirement mentioned. Nothing here has been tried against a live
+session yet: verifying it is the first step of the plan.
+
+## What we already have
+
+- **Run files**: one JSON object per line, `{"ts": <seconds>, "type": ..., ...}`,
+  appended by `swarm` (`labkit/lib/swarmkit/runs.py`, `append`).
+- **Live stream**: `swarm serve` serves the viewer, `GET /api/runs` and
+  `GET /api/runs/<name>/events` (server-sent events: a line is pushed whenever
+  the run file grows).
+- **Viewer**: `?run=<name>` follows a run live. It lays agents out by rule
+  (root agents in a row, subagents on a ring round their parent), re-spaces
+  events for watching, and since PR 24 draws a lap of the agent loop before
+  each action.
+
+So the bridge needs no new server and no new viewer route.
+
+## Ways to observe a Claude Code session
+
+| Source | Live? | Works for the interactive CLI? | Tells subagents apart? | Token counts | Verdict |
+|---|---|---|---|---|---|
+| **Hooks** (command hooks in settings) | yes, per event | yes | yes: tool events inside a subagent carry `agent_id` and `agent_type`; `SubagentStart` / `SubagentStop` fire | on the finished `Agent` call (`tool_response.usage`, `totalTokens`) | **Best fit** |
+| `claude -p --output-format stream-json --verbose` | yes | no, headless only | yes: subagent messages carry `parent_tool_use_id`; `--forward-subagent-text` adds nesting depth | not guaranteed per message | Good for scripted demos |
+| OpenTelemetry events (`CLAUDE_CODE_ENABLE_TELEMETRY=1`) | yes, after exporter batching | yes | yes: `agent_id` and `parent_agent_id` on events (v2.1.310+) | yes: `api_request` has input/output/cache tokens | Best for tokens, but needs an OTLP receiver |
+| Transcript files (`~/.claude/projects/.../*.jsonl`, `subagents/agent-<id>.jsonl`) | tail-able | yes | yes | yes, but the format is documented as internal and may change | Avoid |
+| Agent SDK (Python/TypeScript) | yes | no, it is our own program | yes: `SubagentStart`/`SubagentStop` hooks, `parent_tool_use_id` | yes | Most control, most work |
+
+**Recommendation: hooks first.** They work in the normal interactive CLI a
+student uses, need no extra service, and give per-event subagent identity.
+Run them with `"async": true` so the viewer can never slow Claude Code down.
+
+## The bridge: `swarm hook`
+
+A new `swarm` subcommand that a hook calls. It reads the hook's JSON from
+stdin, maps it to zero or more viewer events, and appends them to the current
+run with the existing `runs.append`. It uses only the Python standard library,
+like the rest of the kit.
+
+Configuration a student adds (project `.claude/settings.json`, or a plugin's
+`hooks/hooks.json`):
+
+```json
+{
+  "hooks": {
+    "SessionStart":  [{ "hooks": [{ "type": "command", "command": "swarm hook", "async": true }] }],
+    "SubagentStart": [{ "hooks": [{ "type": "command", "command": "swarm hook", "async": true }] }],
+    "SubagentStop":  [{ "hooks": [{ "type": "command", "command": "swarm hook", "async": true }] }],
+    "PreToolUse":    [{ "hooks": [{ "type": "command", "command": "swarm hook", "async": true }] }],
+    "PostToolUse":   [{ "hooks": [{ "type": "command", "command": "swarm hook", "async": true }] }],
+    "Stop":          [{ "hooks": [{ "type": "command", "command": "swarm hook", "async": true }] }]
+  }
+}
+```
+
+### Mapping hook events to viewer events
+
+`main` below is the session's own agent (the orchestrator). Inside a subagent,
+tool events carry `agent_id`; outside, they do not.
+
+| Hook event | Viewer events written |
+|---|---|
+| `SessionStart` | start a run named after the session; `agent_spawned` main, `orchestrator: true` |
+| `PreToolUse` with `tool_name` `Agent` | `brief_sent` from the caller (`agent_id` or main) to the subagent, tokens ≈ words in `tool_input.prompt` |
+| `SubagentStart` | `agent_spawned` `agent_id`, parent = the caller of the pending `Agent` call, name = `agent_type` (e.g. "Explore"), then `agent_status_changed` working |
+| `PreToolUse` (any other tool) | `tool_call` agent = `agent_id` or main, tool = `tool_name` |
+| `PostToolUse` with `tool_name` `Agent` | `result_returned` from the subagent to its caller, tokens from `tool_response.usage` / `totalTokens` |
+| `PostToolUse` (other tools) | `context_changed` for the caller, if a size is worth showing |
+| `SubagentStop` | `agent_finished` `agent_id` |
+| `Stop` | `agent_status_changed` main idle (the turn is over) |
+
+The viewer needs no changes for this mapping: every event above is one the
+lab kit already records.
+
+### Open questions to settle with a test run
+
+1. **Linking a brief to its subagent.** `PreToolUse` for `Agent` has a
+   `tool_use_id`, and `SubagentStart` has an `agent_id`, but the docs don't say
+   `SubagentStart` carries the `tool_use_id`. If it doesn't, match them first
+   in, first out per caller. That is exact for one subagent at a time, and a
+   best guess when several start in the same instant.
+2. **Full `SubagentStart` / `Stop` inputs.** The docs list the common fields
+   but not every event-specific field. Record one real session's hook inputs
+   as test fixtures before writing the mapping.
+3. **Nested subagents.** If a subagent starts its own subagent, its `Agent`
+   call carries its own `agent_id`, which gives the parent. The layout already
+   handles rings within rings.
+4. **Concurrent appends.** Async hooks may run in parallel. Appending one
+   short line with a single `write` call in append mode is safe in practice
+   on Linux. A lock file makes it certain.
+
+## Real limits
+
+1. **The viewer paces runs for watching.** It puts at least 1.2 s between
+   events (`timings.live.stagger`). A real session can make dozens of tool
+   calls a minute, so the picture would fall behind and stay behind. Options,
+   smallest first:
+   - write only what teaches (spawns, briefs, results, finishes) and leave
+     ordinary tool calls out, or merge a burst into one;
+   - add a "live" pacing mode that shortens the stagger when the queue grows
+     and catches up to real time;
+   - a "summary" mode that shows the subagent tree and counts, not every call.
+2. **Learner machines have no internet.** Claude Code needs model access. This
+   works only where the organisation provides Claude Code through an approved
+   route (for example an internal gateway or a cloud provider it already
+   uses). Otherwise it is an **instructor demo** on a machine with access,
+   projected for the class, while learners keep the scripted labs.
+3. **Privacy.** Hook inputs contain prompts, file paths and command text. The
+   bridge should store only names, sizes and counts, never prompt text, so
+   run files are safe to share and to show on a projector.
+4. **Lesson-only pictures.** Harness rings, the screen and skills are lesson
+   events today (`LESSON_ONLY`). A later step could draw a real session inside
+   a harness (`UserPromptSubmit` → request, `Stop` → answer), but that is a
+   design change, not needed for a first version.
+
+## Plan
+
+Each step is a separate small change, as the rest of the project was built.
+
+1. **Record.** A throwaway hook that saves raw hook inputs from one real
+   session with two subagents. Turn them into test fixtures (with prompt text
+   removed). This settles the open questions.
+2. **`swarm hook`.** Map hook inputs to run events as in the table above,
+   with unit tests on the fixtures and a contract test that the viewer can
+   parse every line it writes. Add `swarm hook --print-settings` to print the
+   settings snippet.
+3. **Pacing.** Filter or merge tool calls by default (`--detail low|full`),
+   then try the live pacing mode in the viewer if it is still needed.
+4. **Lab 10 (optional).** "Watch a real agent": run Claude Code on a small
+   task that uses subagents, predict the tree, then watch it.
+
+**Effort.** Steps 1 and 2 are small: one Python module and its tests, no
+viewer changes. Step 3 is small for filtering and moderate for live pacing.
+The main risk is not the code. It is whether Claude Code is available on the
+target machines, which the transfer team or IT would have to confirm.
