@@ -1,0 +1,224 @@
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "# Lab 6 in code: Pass the baton\n",
+    "\n",
+    "This notebook is the coded version of **Lab 6, Pass the baton**. It goes with\n",
+    "**Lesson 6: Peer swarms and handoffs**.\n",
+    "\n",
+    "**The idea:** in a *swarm*, agents are *peers* (equals). Nobody is in charge\n",
+    "of the others, so they pass a *baton* to show whose turn it is. The rule:\n",
+    "there is exactly one baton, and only its holder may act.\n",
+    "\n",
+    "Three peers share a job of six steps that must be done once each, in order.\n",
+    "Each peer runs in its own *thread*, so they really do work at the same time.\n",
+    "\n",
+    "**Before you start:** the viewer must be running (`swarm serve`)."
+   ],
+   "id": "cell-0"
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "import os\n",
+    "import threading\n",
+    "import time\n",
+    "\n",
+    "from swarmlab import Agent, runs, show_viewer\n",
+    "\n",
+    "WORK_SECONDS = float(os.environ.get(\"WORK_SECONDS\", \"2\"))\n",
+    "NAMES = [\"peer-1\", \"peer-2\", \"peer-3\"]"
+   ],
+   "id": "cell-1"
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## The peers\n",
+    "\n",
+    "`batons` is the set of peers that hold a baton right now. A peer waits until\n",
+    "it holds one, does the next step, sends the next peer a message, and passes\n",
+    "the baton on. How it passes the baton is the whole lab."
+   ],
+   "id": "cell-2"
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "def move(batons, me, to):\n",
+    "    \"\"\"The rule: the baton leaves me as it reaches the next peer.\"\"\"\n",
+    "    batons.discard(me)\n",
+    "    batons.add(to)\n",
+    "\n",
+    "\n",
+    "def copy(batons, me, to):\n",
+    "    \"\"\"Broken: the next peer gets a baton, and I keep mine.\"\"\"\n",
+    "    batons.add(to)\n",
+    "\n",
+    "\n",
+    "def peer(run, me, to, batons, steps, pass_on, most):\n",
+    "    for turn in (1, 2):\n",
+    "        while me.name not in batons:\n",
+    "            time.sleep(0.05)\n",
+    "        step = len(steps) + 1             # \"the next step\" is one more than the steps done so far\n",
+    "        me.status(\"working\")\n",
+    "        time.sleep(WORK_SECONDS)\n",
+    "        steps.append(f\"step {step} done by {me.name} (its turn {turn})\")\n",
+    "        me.status(\"idle\")\n",
+    "        me.message(to, f\"Step {step} is done. It is your turn.\")\n",
+    "        pass_on(batons, me.name, to.name)\n",
+    "        runs.handoff(run, to.name, sender=me.name)\n",
+    "        most[0] = max(most[0], len(batons))\n",
+    "\n",
+    "\n",
+    "def run_swarm(run, pass_on):\n",
+    "    runs.new_run(run, replace=True)\n",
+    "    peers = [Agent(run, name) for name in NAMES]\n",
+    "    batons, steps, most = {\"peer-1\"}, [], [1]\n",
+    "    runs.handoff(run, \"peer-1\")\n",
+    "    threads = [\n",
+    "        threading.Thread(target=peer, args=(run, peers[i], peers[(i + 1) % 3], batons, steps, pass_on, most))\n",
+    "        for i in range(3)\n",
+    "    ]\n",
+    "    for thread in threads:\n",
+    "        thread.start()\n",
+    "    for thread in threads:\n",
+    "        thread.join()\n",
+    "    for p in peers:\n",
+    "        p.finish()\n",
+    "    done = [int(line.split()[1]) for line in steps]\n",
+    "    print(\"\\n\".join(steps))\n",
+    "    print(f\"\\nMost batons at one moment: {most[0]}\")\n",
+    "    print(\"Steps done twice:\", sorted({s for s in done if done.count(s) > 1}) or \"none\")\n",
+    "    print(\"Steps never done:\", [s for s in range(1, 7) if s not in done] or \"none\")"
+   ],
+   "id": "cell-3"
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Predict\n",
+    "\n",
+    "Suppose two peers each believe they hold the baton and both do \"the next\n",
+    "step\" at the same moment. What happens to the six steps?"
+   ],
+   "id": "cell-4"
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "my_prediction = \"I think that ...\""
+   ],
+   "id": "cell-5"
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Do and watch, part 1: with the rule"
+   ],
+   "id": "cell-6"
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "run_swarm(\"nb6-rule\", move)\n",
+    "show_viewer(\"nb6-rule\")"
+   ],
+   "id": "cell-7"
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Do and watch, part 2: the rule broken\n",
+    "\n",
+    "The only change: the baton is copied, not moved."
+   ],
+   "id": "cell-8"
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "run_swarm(\"nb6-broken\", copy)\n",
+    "show_viewer(\"nb6-broken\")"
+   ],
+   "id": "cell-9"
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "The viewer still draws one baton, because one baton is what the picture\n",
+    "means. The lines printed above are where you can see that there were more.\n",
+    "\n",
+    "## Explain\n",
+    "\n",
+    "Nothing printed an error. Why did the job still go wrong?"
+   ],
+   "id": "cell-10"
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "my_explanation = \"The job went wrong because ...\""
+   ],
+   "id": "cell-11"
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Try it yourself\n",
+    "\n",
+    "1. In `copy`, the peer keeps its baton. Which peer does the extra steps?\n",
+    "2. Set `WORK_SECONDS = 0` and run the broken swarm a few times. Does it\n",
+    "   always go wrong in the same way? Why might that make this kind of fault\n",
+    "   hard to find?\n",
+    "\n",
+    "## What to take away\n",
+    "\n",
+    "The baton only works if there is exactly one. Moving it keeps that true, and\n",
+    "copying it does not. With more than one baton, two peers each did \"the next\n",
+    "step\" without knowing about the other, so some steps were done twice and\n",
+    "others were never done, and no error told anyone."
+   ],
+   "id": "cell-12"
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "Python 3",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "name": "python"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 5
+}

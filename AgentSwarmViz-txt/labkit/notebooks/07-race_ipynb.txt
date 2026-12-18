@@ -1,0 +1,198 @@
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "# Lab 7 in code: The race\n",
+    "\n",
+    "This notebook is the coded version of **Lab 7, The race**. It goes with\n",
+    "**Lesson 7: Shared memory**.\n",
+    "\n",
+    "**The idea:** *shared memory* is a place every agent can read and write,\n",
+    "like a shared notes file. It saves sending messages, but two agents writing\n",
+    "to the same place at the same moment can damage each other's work.\n",
+    "\n",
+    "Two workers each write five lines to one shared notes file. Each line is\n",
+    "written in two parts with a short pause in the middle, as a real agent\n",
+    "might write the start of a line, work out the rest, then write the end.\n",
+    "\n",
+    "**Before you start:** the viewer must be running (`swarm serve`)."
+   ],
+   "id": "cell-0"
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "import re\n",
+    "import threading\n",
+    "import time\n",
+    "\n",
+    "from swarmlab import Agent, runs, show_viewer\n",
+    "\n",
+    "WHOLE = re.compile(r\"worker-[12] finding [1-5]: checked and fine\")\n",
+    "\n",
+    "\n",
+    "def write_line(notes, name, number):\n",
+    "    notes.append(f\"{name} finding {number}: \")\n",
+    "    time.sleep(0.3)                  # working out the rest of the line\n",
+    "    notes.append(\"checked and fine\\n\")\n",
+    "\n",
+    "\n",
+    "def writer(me, notes, lock):\n",
+    "    me.status(\"working\")\n",
+    "    for number in range(1, 6):\n",
+    "        if lock is None:\n",
+    "            write_line(notes, me.name, number)\n",
+    "        else:\n",
+    "            with lock:               # only one writer at a time, for as long as one line takes\n",
+    "                write_line(notes, me.name, number)\n",
+    "        runs.memory_write(me.run, me.name, \"findings\")\n",
+    "    me.finish()\n",
+    "\n",
+    "\n",
+    "def run_writers(run, lock=None):\n",
+    "    runs.new_run(run, replace=True)\n",
+    "    lead = Agent(run, \"lead\", orchestrator=True)\n",
+    "    workers = [Agent(run, name, parent=lead) for name in (\"worker-1\", \"worker-2\")]\n",
+    "    for w in workers:\n",
+    "        lead.brief(w, \"Write your five findings in the shared notes file.\")\n",
+    "    lead.status(\"waiting\")\n",
+    "    notes = []\n",
+    "    threads = [threading.Thread(target=writer, args=(w, notes, lock)) for w in workers]\n",
+    "    threads[0].start()\n",
+    "    time.sleep(0.15)\n",
+    "    threads[1].start()\n",
+    "    for t in threads:\n",
+    "        t.join()\n",
+    "    text = \"\".join(notes)\n",
+    "    whole = sum(1 for line in text.splitlines() if WHOLE.fullmatch(line))\n",
+    "    if whole < 10:\n",
+    "        runs.conflict(run, \"worker-1\", \"worker-2\", \"findings\")\n",
+    "    lead.status(\"working\")\n",
+    "    runs.memory_read(run, \"lead\", \"findings\", text)\n",
+    "    lead.finish(ok=(whole == 10))\n",
+    "    print(text)\n",
+    "    print(f\"Whole lines: {whole} of 10\")"
+   ],
+   "id": "cell-1"
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Predict\n",
+    "\n",
+    "Two workers each add five lines at the same time. How many of the ten lines\n",
+    "do you think will come out whole?"
+   ],
+   "id": "cell-2"
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "my_prediction = \"I think ... of the 10 lines will be whole.\""
+   ],
+   "id": "cell-3"
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Do and watch, part 1: the race"
+   ],
+   "id": "cell-4"
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "run_writers(\"nb7-race\")\n",
+    "show_viewer(\"nb7-race\")"
+   ],
+   "id": "cell-5"
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Do and watch, part 2: with a lock\n",
+    "\n",
+    "A *lock* lets one writer say \"wait until I have finished this line\". Python's\n",
+    "`threading.Lock` does the same job as `flock` in the shell lab."
+   ],
+   "id": "cell-6"
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "run_writers(\"nb7-locked\", threading.Lock())\n",
+    "show_viewer(\"nb7-locked\")"
+   ],
+   "id": "cell-7"
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Explain\n",
+    "\n",
+    "The two workers still ran at the same time in the second run. Why did their\n",
+    "lines no longer get mixed up?"
+   ],
+   "id": "cell-8"
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "my_explanation = \"The lines stayed whole because ...\""
+   ],
+   "id": "cell-9"
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Try it yourself\n",
+    "\n",
+    "1. Move `with lock:` so it wraps the whole `for` loop. The lines stay whole.\n",
+    "   What did you lose?\n",
+    "2. Run the race a few times. Do you always get the same count?\n",
+    "\n",
+    "## What to take away\n",
+    "\n",
+    "Shared memory saves sending messages, but two agents writing to the same\n",
+    "place at the same moment damage each other's work, and no error is printed.\n",
+    "A lock makes them take turns for the short time each write lasts. The rest\n",
+    "of their work still happens side by side."
+   ],
+   "id": "cell-10"
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "Python 3",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "name": "python"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 5
+}

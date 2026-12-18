@@ -1,0 +1,10 @@
+{
+  "run": "lab5-pipeline",
+  "shape": "pipeline",
+  "input": "data/server-log.txt",
+  "agents": [
+    {"name": "finder", "budget": 600, "command": "grep -o 'ERROR.*'"},
+    {"name": "counter", "budget": 100, "command": "sort | uniq -c | sort -rn"},
+    {"name": "reporter", "budget": 100, "command": "head -n 3"}
+  ]
+}

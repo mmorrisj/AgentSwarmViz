@@ -1,0 +1,42 @@
+/* Sizes for the HTML layer. Colours arrive as --c-* variables set from palette.ts in main.tsx. */
+:root {
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Liberation Sans', Arial, sans-serif;
+  --text-s: 11px;
+  --text-m: 12.5px;
+  --text-l: 15px;
+  --text-xl: 26px;
+  --space-xs: 3px;
+  --space-s: 6px;
+  --space-m: 12px;
+  --space-l: 18px;
+  --radius: 7px;
+  --radius-pill: 999px;
+  --line: 1px;
+  --meter-width: 230px;
+  --meter-bar: 6px;
+  --transport-width: 760px;
+  --title-width: 280px;
+  --title-narrow: 200px;
+  --caption-min: 150px;
+  /* The caption, styled like a title. Its size follows the window, between these bounds. */
+  --text-headline: clamp(20px, 1.95vw, 30px);
+  --headline-width: 900px;
+  /* The scrim behind the caption: how opaque it is at its middle, and how far out it stays that way. */
+  --scrim-strength: 88%;
+  --scrim-solid: 78%;
+  /* How long a new caption takes to arrive, and how far it rises as it does. */
+  --caption-in: 520ms;
+  --caption-rise: 10px;
+  --main-button: 96px;
+  --text-caption: 18px;
+  --text-title: 30px;
+  --space-xl: 32px;
+  --landing-width: 1100px;
+  --measure: 640px;
+  --card-min: 230px;
+  --icon: 22px;
+  --dot: 12px;
+  --dot-now: 16px;
+  --bar: 2px;
+  --tooltip-width: 260px;
+}
