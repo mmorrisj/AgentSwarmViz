@@ -8,12 +8,15 @@ export function CaptionPanel({ step, index, count, noun = 'Step' }: { step: Step
       <div className="caption-step">
         {noun} {index + 1} of {count}
       </div>
-      <p className="caption-text">{step.caption}</p>
-      {step.notice && (
-        <p className="caption-notice">
-          <strong>What to notice:</strong> {step.notice}
-        </p>
-      )}
+      {/* A new key for each step, so each caption arrives with its own short title-style entrance. */}
+      <div className="caption-body" key={index}>
+        <p className="caption-text">{step.caption}</p>
+        {step.notice && (
+          <p className="caption-notice">
+            <strong>What to notice:</strong> {step.notice}
+          </p>
+        )}
+      </div>
     </section>
   );
 }

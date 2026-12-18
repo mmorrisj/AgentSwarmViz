@@ -69,7 +69,7 @@ export function PlayerFrame({
   clock.current = calm ? timings.stillAt : time;
 
   return (
-    <div className="stage">
+    <div className={calm ? 'stage calm' : 'stage'}>
       <Stage pose={pose} covered={covered} still={!playing}>
         <SceneClock.Provider value={clock}>
           <SceneView scene={scene} layout={layout} emphasis={emphasis} />

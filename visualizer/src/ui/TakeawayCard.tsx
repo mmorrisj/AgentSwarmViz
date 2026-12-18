@@ -15,12 +15,14 @@ export function TakeawayCard({
   return (
     <section className="panel takeaway" aria-live="polite">
       <div className="caption-step">Takeaway</div>
-      <p className="takeaway-text">{takeaway}</p>
-      {lab && (
-        <p className="caption-notice">
-          <strong>Next, in your terminal:</strong> {lab}
-        </p>
-      )}
+      <div className="caption-body">
+        <p className="takeaway-text">{takeaway}</p>
+        {lab && (
+          <p className="caption-notice">
+            <strong>Next, in your terminal:</strong> {lab}
+          </p>
+        )}
+      </div>
       <div className="takeaway-actions">
         <button type="button" className="toggle" onClick={onReplay}>
           Watch again

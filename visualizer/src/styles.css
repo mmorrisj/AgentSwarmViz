@@ -149,7 +149,40 @@ body {
   flex-direction: column;
   gap: var(--space-s);
 }
-.headline { top: var(--space-l); }
+.headline { top: var(--space-l); max-width: var(--headline-width); }
+
+/* The caption reads like a title: large, centred, on the background itself. It keeps the
+   panel class, so labels still keep clear of it, but drops the box. */
+.headline .panel { border-color: transparent; background: transparent; text-align: center; }
+.headline .caption-text, .headline .takeaway-text {
+  margin-top: var(--space-s);
+  font-size: var(--text-headline);
+  font-weight: 500;
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.headline .takeaway-text { font-weight: 650; }
+.headline .caption-notice {
+  display: inline-block;
+  max-width: var(--measure);
+  margin-top: var(--space-m);
+  padding: var(--space-xs) var(--space-m);
+  border-left: 0;
+  border-radius: var(--radius);
+  background: var(--c-panel);
+  color: var(--c-textMuted);
+}
+.headline .caption-notice strong { color: var(--c-baton); font-weight: 650; }
+.headline .takeaway-actions { justify-content: center; }
+.caption-body { animation: caption-in var(--caption-in) ease-out both; }
+@keyframes caption-in {
+  from { opacity: 0; transform: translateY(var(--caption-rise)); }
+  to { opacity: 1; transform: none; }
+}
+/* Reduced motion: the new caption still fades in, but does not move. */
+.calm .caption-body { animation-name: caption-fade; }
+@keyframes caption-fade { from { opacity: 0; } to { opacity: 1; } }
 .dock { bottom: var(--space-l); }
 /* A steady height, so the scene's frame does not shift when a caption is longer or shorter. */
 .caption, .takeaway { min-height: var(--caption-min); }

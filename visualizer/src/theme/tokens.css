@@ -17,7 +17,13 @@
   --transport-width: 760px;
   --title-width: 280px;
   --title-narrow: 200px;
-  --caption-min: 132px;
+  --caption-min: 150px;
+  /* The caption, styled like a title. Its size follows the window, between these bounds. */
+  --text-headline: clamp(20px, 1.95vw, 30px);
+  --headline-width: 900px;
+  /* How long a new caption takes to arrive, and how far it rises as it does. */
+  --caption-in: 520ms;
+  --caption-rise: 10px;
   --main-button: 96px;
   --text-caption: 18px;
   --text-title: 30px;
