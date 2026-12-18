@@ -1,4 +1,5 @@
 import { useMemo, useRef, type ReactNode } from 'react';
+import { playedEvents } from '../timeline/laps';
 import { useStore } from 'zustand';
 import type { StoreApi } from 'zustand/vanilla';
 import type { Layout, Step, TimelineEvent } from '../lessons/types';
@@ -48,14 +49,14 @@ export function PlayerFrame({
 }) {
   const time = useStore(playback, (s) => s.time);
   const playing = useStore(playback, (s) => s.playing);
-  const { steps, layout, events } = script;
+  const { steps, layout } = script;
 
   const calm = useReducedMotion();
   const scene = useMemo(() => (calm ? calmScene(sceneAt(script, time)) : sceneAt(script, time)), [script, time, calm]);
   const emphasis = (agent: string) => emphasisAt(steps, time, agent);
   const labels = [...sceneLabels(scene, layout, emphasis), ...stepTags(scene, steps[stepIndexAt(steps, time)]?.tags)];
   const obstacles = useMemo(() => sceneObstacles(scene), [scene]);
-  const forms = formsSeen(events, time);
+  const forms = formsSeen(playedEvents(script), time);
   const still = useMemo(() => calmPose(layout), [layout]);
   const pose = calm ? still : cameraAt(steps, time, DEFAULT_POSE);
   // Every agent on screen, and every agent that has spent tokens: a team that has finished and gone still cost what it cost.

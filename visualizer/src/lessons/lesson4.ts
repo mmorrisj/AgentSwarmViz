@@ -15,6 +15,7 @@ export const lesson4: LessonScript = {
   lab: 'Lab 4, Serial versus parallel. Go to the folder ~/swarm-labkit/labs/04-parallel and follow its README.',
   duration: 70,
   layout: {
+    actionLaps: true,
     agents: [
       { id: 'lead', name: 'orchestrator', position: [0, 0, -1.5], orchestrator: true, contextBudget: 1000 },
       { id: 'w1', name: 'checker-1', position: [-5.4, 0, 1.2], contextBudget: 500 },
