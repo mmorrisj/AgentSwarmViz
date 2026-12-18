@@ -111,6 +111,7 @@ If you saw that, you are set up.
 
 | To do this | Do this |
 |---|---|
+| See what is happening now | Read the caption at the top of the page. |
 | Play or pause | Press the space bar, or use the button at the bottom. |
 | Go to the next or previous step | Press the right or left arrow key. |
 | Look around | Drag the picture. Scroll to move closer or further away. |

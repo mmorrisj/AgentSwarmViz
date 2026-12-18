@@ -60,15 +60,16 @@ export function PlayerFrame({
   const meter = scene.agents.map((a) => ({ name: a.name, tokens: scene.tokens.byAgent[a.id] ?? 0 }));
 
   const side = useRef<HTMLDivElement>(null);
+  const head = useRef<HTMLDivElement>(null);
   const dock = useRef<HTMLDivElement>(null);
-  const covered = useCovered(side, dock);
+  const covered = useCovered(side, head, dock);
   const overlay = useRef<HTMLDivElement>(null);
   // The loops that show a state (swirl, pulse, flicker) run on this clock. In reduced motion it stands still.
   const clock = useRef(time);
   clock.current = calm ? timings.stillAt : time;
 
   return (
-    <div className="stage">
+    <div className={calm ? 'stage calm' : 'stage'}>
       <Stage pose={pose} covered={covered} still={!playing}>
         <SceneClock.Provider value={clock}>
           <SceneView scene={scene} layout={layout} emphasis={emphasis} />
@@ -87,8 +88,11 @@ export function PlayerFrame({
       {/* The meter appears with the first tokens, like any other form. */}
       {forms.includes('cost') && <TokenMeter agents={meter} />}
 
-      <div className="dock" ref={dock}>
+      {/* What is happening now, at the top where the eye starts. */}
+      <div className="headline" ref={head}>
         {card}
+      </div>
+      <div className="dock" ref={dock}>
         <Transport playback={playback} steps={steps} noun={noun} />
       </div>
       <Tooltip />

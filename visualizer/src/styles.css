@@ -138,18 +138,52 @@ body {
 .legend-icon { flex: none; width: var(--icon); height: var(--icon); }
 .legend-cue { color: var(--c-textMuted); font-size: var(--text-s); }
 
-/* Bottom: caption, then controls */
-.dock {
+/* Top: the caption, between the title column and the token meter. Bottom: the controls. */
+.headline, .dock {
   position: absolute;
   left: calc(var(--title-width) + 2 * var(--space-l));
-  right: var(--space-l);
-  bottom: var(--space-l);
+  right: calc(var(--meter-width) + 2 * var(--space-l));
   max-width: var(--transport-width);
   margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: var(--space-s);
 }
+.headline { top: var(--space-l); max-width: var(--headline-width); }
+
+/* The caption reads like a title: large, centred, on the background itself. It keeps the
+   panel class, so labels still keep clear of it, but drops the box. */
+.headline .panel { border-color: transparent; background: transparent; text-align: center; }
+.headline .caption-text, .headline .takeaway-text {
+  margin-top: var(--space-s);
+  font-size: var(--text-headline);
+  font-weight: 500;
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.headline .takeaway-text { font-weight: 650; }
+.headline .caption-notice {
+  display: inline-block;
+  max-width: var(--measure);
+  margin-top: var(--space-m);
+  padding: var(--space-xs) var(--space-m);
+  border-left: 0;
+  border-radius: var(--radius);
+  background: var(--c-panel);
+  color: var(--c-textMuted);
+}
+.headline .caption-notice strong { color: var(--c-baton); font-weight: 650; }
+.headline .takeaway-actions { justify-content: center; }
+.caption-body { animation: caption-in var(--caption-in) ease-out both; }
+@keyframes caption-in {
+  from { opacity: 0; transform: translateY(var(--caption-rise)); }
+  to { opacity: 1; transform: none; }
+}
+/* Reduced motion: the new caption still fades in, but does not move. */
+.calm .caption-body { animation-name: caption-fade; }
+@keyframes caption-fade { from { opacity: 0; } to { opacity: 1; } }
+.dock { bottom: var(--space-l); }
 /* A steady height, so the scene's frame does not shift when a caption is longer or shorter. */
 .caption, .takeaway { min-height: var(--caption-min); }
 .caption-step { color: var(--c-textMuted); font-size: var(--text-s); text-transform: uppercase; letter-spacing: 0.08em; }
@@ -200,7 +234,9 @@ body {
 @media (max-width: 1100px) {
   .legend-cue { display: none; }
   .side { width: var(--title-narrow); }
-  .dock { left: calc(var(--title-narrow) + 2 * var(--space-l)); }
+  .headline, .dock { left: calc(var(--title-narrow) + 2 * var(--space-l)); }
+  /* The meter sits at the top only, so on a narrow window the controls take the full width rather than wrap. */
+  .dock { right: var(--space-l); }
 }
 .picker { display: flex; flex-direction: column; gap: var(--space-xs); color: var(--c-textMuted); font-size: var(--text-s); }
 .picker select, .transport-speed select { max-width: 100%; }

@@ -22,10 +22,11 @@ export function fovForAspect(aspect: number): number {
 /** How much of the window is covered by panels, in pixels. The scene is framed in what is left. */
 export interface Covered {
   left: number;
+  top: number;
   bottom: number;
 }
 
-const NOTHING_COVERED: Covered = { left: 0, bottom: 0 };
+const NOTHING_COVERED: Covered = { left: 0, top: 0, bottom: 0 };
 
 /**
  * Frames the authored view in the part of the window that panels do not
@@ -37,12 +38,12 @@ function FitCameraToWindow({ covered }: { covered: Covered }) {
   const { width, height } = useThree((s) => s.size);
   useLayoutEffect(() => {
     const freeWidth = Math.max(width - covered.left, 1);
-    const freeHeight = Math.max(height - covered.bottom, 1);
+    const freeHeight = Math.max(height - covered.top - covered.bottom, 1);
     camera.aspect = freeWidth / freeHeight;
     camera.fov = fovForAspect(camera.aspect);
-    camera.setViewOffset(freeWidth, freeHeight, -covered.left, 0, width, height);
+    camera.setViewOffset(freeWidth, freeHeight, -covered.left, -covered.top, width, height);
     camera.updateProjectionMatrix();
-  }, [camera, width, height, covered.left, covered.bottom]);
+  }, [camera, width, height, covered.left, covered.top, covered.bottom]);
   return null;
 }
 
