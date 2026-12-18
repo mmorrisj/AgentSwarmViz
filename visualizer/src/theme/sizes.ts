@@ -91,18 +91,16 @@ export const sizes = {
    * A harness drawn as a stack: the agents on the floor, its tools and skills on a layer above them,
    * and the harness itself as a slab on top. `tools` and `slab` are heights above the agents' centres.
    */
-  harness: { pad: 1.6, drop: 1.1, corner: 0.6, cornerSegments: 8, lineWidth: 1.3, tools: 2.6, slab: 5.0, slabThickness: 0.4, /** How far along the slab, from the caller's end, its name sits. */ nameAlong: 0.75 },
+  harness: { pad: 1.6, drop: 1.1, corner: 0.6, cornerSegments: 8, lineWidth: 1.3, tools: 2.6, slab: 5.0, slabThickness: 0.4, /** How far along the slab, from the caller's end, its screen and its name sit. */ screenAlong: 0.3, nameAlong: 0.75 },
   /** The shelf of tools and skills along the back of a harness frame. */
   shelf: { inset: 1.2, /** How far behind the middle of the layer the row of tools stands. */ back: -0.4, /** How far the tools float above their layer. */ lift: 0.35, cardWidth: 0.42, cardHeight: 0.56, ribbon: 0.12, litScale: 1.5, /** Where a shelf item's name starts, in pixels at the reference height: just above it. */ labelOffset: [0, -34] as const },
   /** The ports on a harness frame where requests come in and answers go out. */
   port: { size: 0.26, height: 0.5, /** How far apart the two ports sit along the slab's end, each side of its middle. */ spread: 0.9, /** Where a port's name starts, in pixels at the reference height: just below it. */ labelOffset: [0, 34] as const },
   /**
-   * The caller's screen: a monitor standing on the slab's caller end, turned towards the caller.
-   * Rows of thin bars stand for text: `perRow` characters fit across, `rows` rows fit top to bottom.
-   * `inset` is how far in from the slab's end it stands; `turn` is how far (degrees) it faces round
-   * towards the caller from facing the viewer.
+   * The caller's screen on the slab: rows of thin bars that stand for text. `perRow` characters fit
+   * across, `rows` rows fit from back to front. `width` and `margin` are in scene units.
    */
-  screen: { width: 2.8, height: 1.8, inset: 1.2, stand: 0.35, standWidth: 0.08, turn: 35, pad: 0.16, perRow: 22, rows: 7, barHeight: 0.1, depth: 0.06, layer: 0.01, backingOpacity: 0.9 },
+  screen: { width: 4.4, margin: 0.6, lift: 0.01, perRow: 26, rows: 9, barDepth: 0.14, backingOpacity: 0.55 },
   /** Whoever calls a harness: a person or a schedule, standing beside its ports. */
   caller: { gap: 1.6, head: 0.26, body: 0.3, bodyHeight: 0.75, clock: 0.42, /** Inner edge of the clock's rim, as a share of its radius. */ rim: 0.82, hand: 0.05, detail: 24 },
   /** The agent loop: a track round the agent, and the marker that goes round it once per turn. */
