@@ -1,7 +1,7 @@
 import type { AgentStatus, Layout, TimelineEvent } from '../lessons/types';
 import { timings } from '../theme';
 import { easeInOut, progressAt } from './easing';
-import type { AgentView, BatonView, EffectView, GrantView, HarnessView, PacketKind, PacketView, SceneState, ToolCallView, TurnView } from './sceneState';
+import type { AgentView, BatonView, EffectView, GrantView, HarnessView, PacketKind, PacketView, SceneState, ScreenLine, ToolCallView, TurnView } from './sceneState';
 import { allowedFor, harnessOf, inPort, outPort, shelfSpot } from './stations';
 
 /** The name used for shared memory when it is one end of a packet's journey. */
@@ -242,6 +242,25 @@ function packetFor(id: string, e: TimelineEvent, p: number, parentOf: (agent: st
 }
 
 /**
+ * What a harness's screen shows at time `t`. A request is typed out from the
+ * moment it is sent; an answer streams in from the moment it reaches the
+ * "answers out" port. Both are plain functions of time.
+ */
+function screenAt(events: readonly { event: TimelineEvent }[], harness: string, t: number): ScreenLine[] {
+  const lines: ScreenLine[] = [];
+  for (const { event: e } of events) {
+    if (e.t > t) break;
+    if ((e.type !== 'request_received' && e.type !== 'answer_sent') || e.harness !== harness || !e.text) continue;
+    const typed = e.type === 'request_received';
+    const from = typed ? e.t : e.t + durationOf(e);
+    const rate = typed ? timings.screen.typing : timings.screen.streaming;
+    const shown = Math.min(e.text.length, Math.max(0, Math.floor((t - from) * rate)));
+    if (typed || shown > 0) lines.push({ who: typed ? 'caller' : 'agent', text: e.text, shown });
+  }
+  return lines;
+}
+
+/**
  * The whole scene at time `t`.
  *
  * Pure: the answer depends only on the script and `t`, never on what was
@@ -330,7 +349,7 @@ export function sceneAt(script: { layout: Layout; events: readonly TimelineEvent
     const coming = easeInOut(progressAt(t, run.started, timings.harnessFade));
     const going = (at: number | null) => (at === null ? 0 : easeInOut(progressAt(t, at, timings.harnessFade)));
     const show = Math.min(coming, 1 - going(run.stopped), 1 - going(run.folded));
-    if (show > 0) harnesses.push({ id: h.id, label: h.label, around: h.around, shelf: h.shelf ?? [], ports: h.ports ?? false, caller: h.caller, show });
+    if (show > 0) harnesses.push({ id: h.id, label: h.label, around: h.around, shelf: h.shelf ?? [], ports: h.ports ?? false, caller: h.caller, screen: screenAt(events, h.id, t), show });
   }
 
   return {

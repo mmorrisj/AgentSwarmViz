@@ -44,6 +44,15 @@ export interface GrantView {
   strength: number;
 }
 
+export interface ScreenLine {
+  /** Who wrote it: the caller, or the agent answering. */
+  who: 'caller' | 'agent';
+  /** The whole text. */
+  text: string;
+  /** How many characters have appeared so far. Equal to the text's length once it is all there. */
+  shown: number;
+}
+
 export interface HarnessView {
   id: string;
   label: string;
@@ -52,6 +61,8 @@ export interface HarnessView {
   caller?: { kind: 'person' | 'schedule'; name: string };
   /** The agents it runs, by id. */
   around: readonly string[];
+  /** What the caller sees on the harness's screen: the requests and answers so far, each as much as has appeared. */
+  screen: ScreenLine[];
   /** How solid the frame is, 0 to 1: it fades in as the program starts and out as it stops. Already eased. */
   show: number;
 }

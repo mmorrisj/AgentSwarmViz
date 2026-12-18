@@ -91,7 +91,7 @@ export const sizes = {
    * A harness drawn as a stack: the agents on the floor, its tools and skills on a layer above them,
    * and the harness itself as a slab on top. `tools` and `slab` are heights above the agents' centres.
    */
-  harness: { pad: 1.6, drop: 1.1, corner: 0.6, cornerSegments: 8, lineWidth: 1.3, tools: 2.6, slab: 5.0, slabThickness: 0.4 },
+  harness: { pad: 1.6, drop: 1.1, corner: 0.6, cornerSegments: 8, lineWidth: 1.3, tools: 2.6, slab: 5.0, slabThickness: 0.4, /** How far along the slab, from the caller's end, its screen and its name sit. */ screenAlong: 0.3, nameAlong: 0.75 },
   /** The shelf of tools and skills along the back of a harness frame. */
   shelf: { inset: 1.2, /** How far behind the middle of the layer the row of tools stands. */ back: -0.4, /** How far the tools float above their layer. */ lift: 0.35, cardWidth: 0.42, cardHeight: 0.56, ribbon: 0.12, litScale: 1.5, /** Where a shelf item's name starts, in pixels at the reference height: just above it. */ labelOffset: [0, -34] as const },
   /** The ports on a harness frame where requests come in and answers go out. */

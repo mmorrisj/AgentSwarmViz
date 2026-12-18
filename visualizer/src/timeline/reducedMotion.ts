@@ -31,6 +31,8 @@ export function calmScene(scene: SceneState): SceneState {
     baton: scene.baton && { ...scene.baton, progress: 1 },
     effects: scene.effects.map((e) => ({ ...e, calm: true })),
     turns: scene.turns.map((turn) => ({ ...turn, calm: true })),
+    // Text appears whole rather than being typed or streamed.
+    harnesses: scene.harnesses.map((h) => ({ ...h, screen: h.screen.map((line) => ({ ...line, shown: line.text.length })) })),
   };
 }
 

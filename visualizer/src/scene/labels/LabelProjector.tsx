@@ -54,7 +54,7 @@ export function LabelProjector({ labels, obstacles = [], overlay }: LabelProject
       // Name tags and harness names hang just below their anchor and never move aside.
       if (label.kind === 'name' || label.kind === 'frame') {
         boxes.push({ id: label.id, x: ax - w / 2, y: ay + sizes.label.nameGap, w, h, fixed: true });
-      } else if (label.kind === 'badge') {
+      } else if (label.kind === 'badge' || label.kind === 'screen') {
         boxes.push({ id: label.id, x: ax - w / 2, y: ay - h / 2, w, h, fixed: true });
       } else {
         const [dx, dy] = label.offset ?? [0, 0];
@@ -76,16 +76,23 @@ export function LabelProjector({ labels, obstacles = [], overlay }: LabelProject
 
     // Panels (title, token meter) are fixed too, so notes never slide underneath them.
     const origin = root.getBoundingClientRect();
+    const panels: LabelBox[] = [];
     root.parentElement?.querySelectorAll('.panel').forEach((panel, i) => {
       const r = panel.getBoundingClientRect();
-      boxes.push({ id: `panel-${i}`, x: r.left - origin.left, y: r.top - origin.top, w: r.width, h: r.height, fixed: true });
+      panels.push({ id: `panel-${i}`, x: r.left - origin.left, y: r.top - origin.top, w: r.width, h: r.height, fixed: true });
     });
+    boxes.push(...panels);
 
     for (const box of separateLabels(boxes, size)) {
       const anchor = anchors.get(box.id);
       if (!anchor) continue;
       const transform = `translate(${box.x.toFixed(1)}px, ${box.y.toFixed(1)}px)`;
       if (anchor.el.style.transform !== transform) anchor.el.style.transform = transform;
+      // A label that cannot move aside is hidden while a panel covers it, rather than showing through.
+      const covered = panels.some((p) => box.x < p.x + p.w && box.x + box.w > p.x && box.y < p.y + p.h && box.y + box.h > p.y);
+      const visibility = covered ? 'hidden' : 'visible';
+      if (anchor.el.style.visibility !== visibility) anchor.el.style.visibility = visibility;
+      root.querySelector<SVGGElement>(`[data-leader="${box.id}"]`)?.setAttribute('visibility', visibility);
 
       const leader = root.querySelector<SVGGElement>(`[data-leader="${box.id}"]`);
       const line = leader?.querySelector('line');

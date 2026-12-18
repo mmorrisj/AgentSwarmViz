@@ -64,9 +64,19 @@ export function frameOutline(frame: Frame): Vec3[] {
   return points;
 }
 
-/** Where the harness's name sits: the middle of the slab's top face, where nothing else is drawn. */
+/** A point on the slab's top face, `share` of the way along it from the caller's end. */
+function onSlab(frame: Frame, share: number): Vec3 {
+  return [frame.min[0] + (frame.max[0] - frame.min[0]) * share, sizes.harness.slab + sizes.harness.slabThickness / 2, (frame.min[1] + frame.max[1]) / 2];
+}
+
+/** Where the harness's name sits: on the slab's top face, away from the caller's end. */
 export function frameLabelAnchor(frame: Frame): Vec3 {
-  return [(frame.min[0] + frame.max[0]) / 2, sizes.harness.slab + sizes.harness.slabThickness / 2, (frame.min[1] + frame.max[1]) / 2];
+  return onSlab(frame, sizes.harness.nameAlong);
+}
+
+/** Where the caller's screen sits: on the slab's top face, near the caller. */
+export function screenAt(frame: Frame): Vec3 {
+  return onSlab(frame, sizes.harness.screenAlong);
 }
 
 /** The "requests in" port: on the slab's left end, the caller's end, towards the back. */

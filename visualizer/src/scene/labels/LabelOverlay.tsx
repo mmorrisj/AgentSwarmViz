@@ -36,6 +36,12 @@ export function LabelOverlay({ labels, ref }: { labels: readonly SceneLabel[]; r
         <div key={l.id} className={`label label-${l.kind}`} data-label={l.id} style={l.dim === undefined ? undefined : { opacity: l.dim }}>
           {l.kind === 'badge' && <RetryIcon />}
           <span className="label-text">{l.text}</span>
+          {l.lines?.map((line, i) => (
+            <p key={i} className="screen-line">
+              <strong>{line.who}</strong> {line.text.slice(0, line.shown)}
+              {line.shown < line.text.length && <span className="screen-cursor" aria-hidden="true" />}
+            </p>
+          ))}
           {l.hint && <span className="label-hint">{l.hint}</span>}
         </div>
       ))}

@@ -88,7 +88,9 @@ ideas onto orchestrators and subagents. It draws the harness as a stack: a
 slab on top (the harness, with "requests in" and "answers out" ports and its
 caller beside them), a see-through layer of tools and skills below it, and
 the agents on the floor. A dashed track with a marker going round an agent is
-one turn of its loop.
+one turn of its loop. A small screen on the slab shows what the caller sees:
+the request typed out, then the answer streaming in. Point out that nothing
+the subagent does ever appears on that screen.
 
 The one idea: **a subagent runs the same agent loop, in the same harness,
 and its caller is the orchestrator.** The lesson pins short tags to the

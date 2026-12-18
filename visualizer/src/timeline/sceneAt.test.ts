@@ -315,4 +315,27 @@ describe('inside a harness', () => {
   it('shows a reduced-motion lap as the track alone, with nothing going round', () => {
     expect(calmScene(at(8)).turns[0].calm).toBe(true);
   });
+
+  it("types the person's request onto the screen, and streams the answer in once it arrives", () => {
+    const screen = (t: number) => at(t).harnesses.find((h) => h.id === 'assistant')!.screen;
+    expect(screen(3)).toEqual([]);
+    const typing = screen(4)[0];
+    expect(typing.who).toBe('caller');
+    expect(typing.shown).toBeGreaterThan(0);
+    expect(typing.shown).toBeLessThan(typing.text.length);
+    expect(screen(10)[0].shown).toBe(typing.text.length);
+    // The answer appears only once it reaches the port, then streams.
+    expect(screen(51)).toHaveLength(1);
+    const streaming = screen(52)[1];
+    expect(streaming.who).toBe('agent');
+    expect(streaming.shown).toBeLessThan(streaming.text.length);
+    expect(screen(60)[1].shown).toBe(streaming.text.length);
+    // A subagent's work never reaches the screen.
+    expect(screen(45).map((line) => line.who)).toEqual(['caller']);
+  });
+
+  it('shows screen text whole in reduced motion', () => {
+    const line = calmScene(at(4)).harnesses[0].screen[0];
+    expect(line.shown).toBe(line.text.length);
+  });
 });
