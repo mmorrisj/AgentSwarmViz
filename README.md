@@ -34,6 +34,8 @@ watched live in the viewer.
 - `docs/` holds the instructor guide, the learner setup guide and the design
   audit. `docs/screenshots/` holds pictures from each milestone.
 - `docs/superpowers/` holds the design note and plan for each milestone.
+- `tools/txt_transfer.py` converts the whole repository to `.txt` files and
+  back, for transfer routes that only accept `.txt` (see below).
 
 ## Run the visualizer
 
@@ -81,6 +83,28 @@ same whether you play, seek or scrub backward to it. It also checks the camera
 moves, dimming, legend and tooltip wording, and that every lesson script is
 well formed. `npm run build` type-checks and writes
 the static site to `visualizer/dist/`.
+
+## Moving the repository as .txt files
+
+Some transfer routes accept only `.txt` files and reject any name that merely
+contains an extension such as `.js`. To move the project through one:
+
+```bash
+python3 tools/txt_transfer.py convert            # writes ../AgentSwarmViz-txt
+python3 tools/txt_transfer.py revert COPY DEST   # on the other side
+```
+
+Text files are copied unchanged and binaries are stored as base64. Every
+stored name has exactly one dot, the one before `txt`, and `TXT_MANIFEST.txt`
+records each file's real path, permissions and SHA-256, so `revert` restores
+the exact folder and refuses to write anything if a file changed in transit.
+Add `--text-only` to leave binaries out for routes that reject encoded
+content. Only the Python 3.9 standard library is used.
+
+Run `convert` where git is installed: it then copies exactly what git tracks.
+Without git it copies every file in the folder, build output included
+(`visualizer/dist/`, `labkit/dist/`). The tests run with
+`python3 -m unittest discover -s tools`.
 
 ## Where things live
 
