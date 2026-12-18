@@ -59,15 +59,15 @@ cd ~/swarm-labkit/labs/07-race
    lines with your prediction. The number can change from run to run, because
    it depends on exactly when each worker writes.
 
-5. Now fix it. Make a copy of the worker script and open the copy in your
-   text editor:
+5. Now fix it. Make a copy of the worker script and open the copy in the
+   text editor `vi`:
 
    ```bash
    cp writer.sh writer-locked.sh
    ```
 
    ```bash
-   nano writer-locked.sh
+   vi writer-locked.sh
    ```
 
 6. Find the line that starts with `./write-line.sh`. Put the lock in front
@@ -81,7 +81,7 @@ cd ~/swarm-labkit/labs/07-race
    a file, here `work/notes.lock`. While one worker holds it, any other worker
    that asks for the same lock waits its turn.
 
-   Save the file and leave the editor.
+   Save the file and leave vi: press `Esc`, then type `:wq` and press `Enter`.
 
 7. Run the two workers again, this time with your script:
 

@@ -21,9 +21,10 @@ terminal and watched live in the same viewer, drawn with the same pictures.
    machine, nothing more is needed. If it runs on their own laptop, they use
    SSH port forwarding (in the learner guide). Only if that is impossible does
    an administrator need to open port 8000 (`labkit/README.md`, "Option 2").
-4. Check which text editor the machines have. The labs say `nano`. If the
-   machines only have `vi`, tell the class before lab 2, the first lab that
-   edits a file.
+4. The labs edit files with `vi`. Lab 2, the first lab that edits a file,
+   has a short box on using it, and the learner setup guide has a table of
+   the keys. If your learners have never used vi, spend five minutes on it
+   before lab 2: open a file, press `i`, type, press `Esc`, type `:wq`.
 5. Do lab 1 yourself on one learner machine, start to finish, with the viewer
    open. It takes about fifteen minutes and proves the whole chain works.
 
@@ -212,6 +213,8 @@ the input and what to send back, and a verify step that uses
 | `Address already in use` | `swarm serve` is already running in another terminal. | Use that one, or `swarm serve --port 8001`. |
 | The check says a prediction "still has the ... from the example" | The example line was copied without filling it in. | Write the guess in their own words. |
 | `Permission denied` running a script | The learner typed `script.sh` instead of `./script.sh`, or is in the wrong folder. | `pwd`, then `ls`. |
+| Typing in vi does odd things, or nothing appears | The learner is not in insert mode, so their keys are vi commands. | `Esc`, then `i`, then type. If the file is now a mess, `Esc`, `:q!`, `Enter` leaves without saving. |
+| vi opens with a "swap file" warning | vi was closed without saving earlier, often by closing the terminal. | Press `e` to edit anyway. |
 
 ### Lab by lab
 

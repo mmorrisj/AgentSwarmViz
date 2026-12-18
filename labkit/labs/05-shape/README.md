@@ -99,14 +99,14 @@ cd ~/swarm-labkit/labs/05-shape
    Compare the `holds` number for the reporter with your prediction.
 
 7. Now give the same three agents an orchestrator. Make a copy of the plan
-   and open the copy in your text editor:
+   and open the copy in the text editor `vi`:
 
    ```bash
    cp pipeline.json orchestrator.json
    ```
 
    ```bash
-   nano orchestrator.json
+   vi orchestrator.json
    ```
 
    Make three changes:
@@ -132,7 +132,7 @@ cd ~/swarm-labkit/labs/05-shape
    }
    ```
 
-   Save the file and leave the editor.
+   Save the file and leave vi: press `Esc`, then type `:wq` and press `Enter`.
 
 8. Check your plan. If it finds a problem, it names the line and says how to
    fix it. Fix it and check again until it says the plan looks good:

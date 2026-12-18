@@ -147,6 +147,28 @@ At any point in a lab, this tells you what you have done and what to do next:
 ./check.sh
 ```
 
+## Editing files with vi
+
+From lab 2 on, some steps ask you to change a file. The labs use the text
+editor `vi`, which every lab machine has. Open a file with `vi` and its name,
+for example `vi brief.txt`.
+
+vi has two modes. When it opens, keys are *commands*, not text, so typing a
+word does not put it in the file.
+
+| To do this | Press |
+|---|---|
+| Move around | The arrow keys. The mouse does not work in vi. |
+| Start typing at the end of the line | `A` (capital A). The bottom line says `-- INSERT --`. |
+| Start typing just before the cursor | `i` |
+| Stop typing | `Esc` |
+| Save and leave | `Esc`, then type `:wq` and press `Enter` |
+| Leave without saving | `Esc`, then type `:q!` and press `Enter` |
+| Undo the last change | `Esc`, then `u` |
+
+If vi opens with a message about a *swap file*, a copy was left behind when vi
+last closed without saving. Press `e` to edit the file anyway.
+
 ## If something goes wrong
 
 | What you see | What to do |
@@ -155,5 +177,6 @@ At any point in a lab, this tells you what you have done and what to do next:
 | `Address already in use` when you start the viewer | The viewer is already running in another terminal. Use that one. If you cannot find it, run `swarm serve --port 8001` and use 8001 in place of 8000 in the address. |
 | The browser says it cannot connect | Check that the terminal running `swarm serve` is still open. If your browser is on your own computer, check that your `ssh -L` connection is still open. |
 | The viewer shows no run | Choose **Watch your current run live** under **My runs**, then run the lab step again. |
+| Typing in vi does strange things, or nothing appears | You are not in insert mode. Press `Esc`, then `i`, and type again. If the file is in a mess, press `Esc`, type `:q!` and press `Enter` to leave without saving. |
 | A lab file is in a mess and you want to start over | Run the `tar` command from step 1 again. It puts the lab files back as they were. Files you made yourself, such as your answers, are kept. |
 | Anything else | Run `./check.sh` in the lab folder, read what it says, and if that does not help, ask your instructor. |

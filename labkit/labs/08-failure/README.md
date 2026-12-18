@@ -85,10 +85,10 @@ cd ~/swarm-labkit/labs/08-failure
    time the exit code is 1, which just means "something went wrong".
 
 7. A busy tool may be free a moment later, so it is worth asking again. Open
-   your team script in your text editor:
+   your team script in the text editor `vi`:
 
    ```bash
-   nano my-team.sh
+   vi my-team.sh
    ```
 
 8. Find the comment that says `YOUR JOB`. Under it is one line, which gives
@@ -111,7 +111,7 @@ cd ~/swarm-labkit/labs/08-failure
    loop early. So the middle line says: try the worker, and if it worked,
    stop trying.
 
-   Save the file and leave the editor.
+   Save the file and leave vi: press `Esc`, then type `:wq` and press `Enter`.
 
 10. Run the team, and call this run `retry`:
 
@@ -139,7 +139,7 @@ cd ~/swarm-labkit/labs/08-failure
     again:
 
     ```bash
-    nano my-team.sh
+    vi my-team.sh
     ```
 
 13. Change the middle line of your loop so that a try only counts if the
@@ -151,7 +151,7 @@ cd ~/swarm-labkit/labs/08-failure
     done
     ```
 
-    Save the file and leave the editor.
+    Save the file and leave vi: press `Esc`, then type `:wq` and press `Enter`.
 
 14. Run the team, and call this run `checked`:
 

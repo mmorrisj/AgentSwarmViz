@@ -52,10 +52,11 @@ cd ~/swarm-labkit/labs/04-parallel
    tail -n 8 serial.sh
    ```
 
-5. Open `parallel.sh` in your text editor:
+5. Open `parallel.sh` in the text editor `vi`. Lab 2 has a box on using vi
+   if you need a reminder:
 
    ```bash
-   nano parallel.sh
+   vi parallel.sh
    ```
 
    It is a copy of `serial.sh`. Near the end are three lines that each start a
@@ -75,7 +76,7 @@ cd ~/swarm-labkit/labs/04-parallel
    wait
    ```
 
-   Save the file and leave the editor.
+   Save the file and leave vi: press `Esc`, then type `:wq` and press `Enter`.
 
    If the script stops working after your changes and you cannot see why,
    start again from a fresh copy and make the two changes again:

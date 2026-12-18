@@ -66,14 +66,14 @@ cd ~/swarm-labkit/labs/06-baton
    ```
 
 6. Now break the rule. Make a copy of the peer script and open the copy in
-   your text editor:
+   the text editor `vi`:
 
    ```bash
    cp peer.sh peer-broken.sh
    ```
 
    ```bash
-   nano peer-broken.sh
+   vi peer-broken.sh
    ```
 
    Near the end, find the line that begins with the word `mv`. It is the
@@ -85,7 +85,7 @@ cd ~/swarm-labkit/labs/06-baton
    cp "work/baton/$name" "work/baton/$next"
    ```
 
-   Save the file and leave the editor.
+   Save the file and leave vi: press `Esc`, then type `:wq` and press `Enter`.
 
 7. Run the peers again, this time with your broken script:
 
