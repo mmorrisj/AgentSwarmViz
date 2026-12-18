@@ -108,6 +108,52 @@ class RecordedSessionTest(unittest.TestCase):
         self.assertEqual((SAMPLE / "run.jsonl").read_text(), bridge.run_events_text(self.events))
 
 
+class LiveTest(RunsFolderTest):
+    """`record --run`: each hook adds its events to the run as it happens."""
+
+    def feed_sample(self, run="live"):
+        for r in bridge.read_log(SAMPLE / "hooks.jsonl"):
+            bridge.draw_live(r, run)
+
+    def test_live_drawing_gives_the_same_run_as_converting_afterwards(self):
+        self.feed_sample()
+        self.assertEqual(runs.read_events("live"), bridge.to_events(bridge.read_log(SAMPLE / "hooks.jsonl")))
+
+    def test_the_run_grows_as_each_hook_arrives(self):
+        records = bridge.read_log(SAMPLE / "hooks.jsonl")
+        bridge.draw_live(records[0], "live")
+        self.assertEqual([e["type"] for e in runs.read_events("live")], ["agent_spawned"])
+        bridge.draw_live(records[1], "live")
+        self.assertEqual(len(runs.read_events("live")), 3)
+
+    def test_a_new_session_starts_the_run_again_and_a_resumed_one_carries_on(self):
+        self.feed_sample()
+        start = {"recv": 100.0, "event": "SessionStart"}
+        bridge.draw_live({**start, "source": "resume"}, "live")
+        self.assertGreater(len(runs.read_events("live")), 3)
+        bridge.draw_live({**start, "source": "startup"}, "live")
+        self.assertEqual([e["type"] for e in runs.read_events("live")], ["agent_spawned"])
+
+    def test_record_with_a_run_draws_it_live_and_still_keeps_the_log(self):
+        log = self.folder / "hooks.jsonl"
+        bridge.record(json.dumps(hook("SessionStart", source="startup")), received=1.0, path=log, run="live")
+        bridge.record(json.dumps(hook("UserPromptSubmit", prompt="count the files")), received=2.0, path=log, run="live")
+        self.assertEqual(len(log.read_text().splitlines()), 2)
+        self.assertEqual([e["type"] for e in runs.read_events("live")], ["agent_spawned", "agent_status_changed", "context_changed"])
+
+    def test_a_subagent_is_named_from_its_call_even_when_it_starts_first(self):
+        records = [
+            {"recv": 1.0, "event": "SessionStart"},
+            {"recv": 2.0, "event": "PreToolUse", "tool_name": "Agent", "tool_use_id": "t1", "description": "finder", "subagent_type": "Explore", "words": 5},
+            {"recv": 2.1, "event": "SubagentStart", "agent_id": "a1", "agent_type": "Explore"},
+            {"recv": 2.2, "event": "PostToolUse", "tool_name": "Agent", "tool_use_id": "t1", "started": "a1"},
+        ]
+        for r in records:
+            bridge.draw_live(r, "live")
+        spawned = [e for e in runs.read_events("live") if e["type"] == "agent_spawned"]
+        self.assertEqual(spawned[-1]["agent"], "finder")
+
+
 class CommandTest(RunsFolderTest):
     def run_cli(self, *argv):
         out = io.StringIO()
@@ -135,6 +181,8 @@ class CommandTest(RunsFolderTest):
         self.assertEqual(set(hooks), set(bridge.EVENTS))
         entry = hooks["PreToolUse"][0]["hooks"][0]
         self.assertEqual((entry["command"], entry["async"]), ("swarm bridge record", True))
+        code, out = self.run_cli("bridge", "settings", "--live", "claude-live")
+        self.assertEqual(json.loads(out)["hooks"]["Stop"][0]["hooks"][0]["command"], "swarm bridge record --run claude-live")
 
     def test_a_missing_recording_is_explained(self):
         err = io.StringIO()

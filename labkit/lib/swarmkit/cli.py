@@ -133,8 +133,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("bridge", help="record a real Claude Code session and replay it in the viewer")
     bsub = p.add_subparsers(dest="bridge_command", metavar="action", required=True)
-    bsub.add_parser("settings", help="print Claude Code hook settings that record a session")
-    bsub.add_parser("record", help="(run by Claude Code as a hook) keep one event, without its text")
+    q = bsub.add_parser("settings", help="print Claude Code hook settings that record a session")
+    q.add_argument("--live", metavar="RUN", help="also draw the session in this run as it happens")
+    q = bsub.add_parser("record", help="(run by Claude Code as a hook) keep one event, without its text")
+    q.add_argument("--run", help="also add the event to this run as it happens")
     q = bsub.add_parser("show", help="print a recording as a timeline, with each event's time and JSON")
     q.add_argument("log", nargs="?", help="the recording (default: claude-hooks.jsonl in the runs folder)")
     q = bsub.add_parser("convert", help="turn a recording into a run, timed as it really happened")
@@ -235,10 +237,12 @@ def _run(args: argparse.Namespace) -> int:
 def _bridge(args: argparse.Namespace) -> int:
     action = args.bridge_command
     if action == "settings":
-        print(json.dumps(bridge.settings(), indent=2))
+        if args.live is not None:
+            runs.check_name(args.live, "a run name")
+        print(json.dumps(bridge.settings(args.live), indent=2))
         return 0
     if action == "record":
-        bridge.record(sys.stdin.read())
+        bridge.record(sys.stdin.read(), run=args.run)
         return 0  # Never fail: a hook must not disturb the session it watches.
     log = Path(args.log) if args.log else bridge.log_path()
     if not log.is_file():
