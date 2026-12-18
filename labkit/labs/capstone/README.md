@@ -68,14 +68,15 @@ cd ~/swarm-labkit/labs/capstone
    Give each agent a little more than it needs, and no more. A brief counts
    too.
 
-4. Make your own copy of the starting plan and open it in your text editor:
+4. Make your own copy of the starting plan and open it in the text editor
+   `vi`:
 
    ```bash
    cp plan-start.json plan.json
    ```
 
    ```bash
-   nano plan.json
+   vi plan.json
    ```
 
 5. Fill in the plan. Everywhere it says `...`, put your own choice:
@@ -95,6 +96,9 @@ cd ~/swarm-labkit/labs/capstone
    Lab 5 has two finished plans you can look at for the layout:
    `../05-shape/pipeline.json` and the one printed in its README.
 
+   Save the file and leave vi: press `Esc`, then type `:wq` and press
+   `Enter`. Lab 2 has a box on using vi if you need a reminder.
+
 6. Write a brief for each working agent, as you did in lab 2. Each brief
    needs three lines: the goal, the input, and the expected output. For an
    agent called `finder` you could start like this, with your own words in
@@ -105,7 +109,7 @@ cd ~/swarm-labkit/labs/capstone
    ```
 
    ```bash
-   nano briefs/finder.txt
+   vi briefs/finder.txt
    ```
 
    ```text
@@ -113,6 +117,8 @@ cd ~/swarm-labkit/labs/capstone
    Input: ...
    Expected output: ...
    ```
+
+   Save each brief the same way: `Esc`, then `:wq` and `Enter`.
 
    In these labs the agents are scripts, so they do not read their briefs.
    A real agent would have nothing else to go on. The words in a brief still
@@ -149,12 +155,15 @@ cd ~/swarm-labkit/labs/capstone
 
 10. Present your team. Write two or three sentences that someone who has not
     seen your plan could follow: which shape you chose and why, what each
-    agent does, and what the verify step protects against. Use your text
-    editor, and save the file as `present.txt`:
+    agent does, and what the verify step protects against. Write them in
+    vi, in a new file called `present.txt`:
 
     ```bash
-    nano present.txt
+    vi present.txt
     ```
+
+    Press `i` to start typing. When you are done, press `Esc`, then type `:wq`
+    and press `Enter`.
 
     If your class presents out loud, play your run in the viewer and read
     this out.

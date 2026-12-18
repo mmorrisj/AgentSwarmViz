@@ -100,6 +100,9 @@ less README.md
 
 In `less`, the arrow keys scroll and `q` leaves.
 
+From lab 2 on, some steps change a file with the text editor `vi`. Lab 2's
+README has a short box on how to use it.
+
 The lab scripts pause for a second between steps so you can follow along in
 the viewer. Unpacking the lab kit again puts the lab files back as they were,
 but keeps the files you made yourself, such as your `predict.txt` and

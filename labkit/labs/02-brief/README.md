@@ -56,16 +56,16 @@ cd ~/swarm-labkit/labs/02-brief
    ls data
    ```
 
-6. Open `brief.txt` in a text editor. This lab uses `nano`. If your instructor
-   showed you a different editor, use that one:
+6. Open `brief.txt` in the text editor `vi`. This is the first lab that edits
+   a file, so read the box "Using vi" below before you start:
 
    ```bash
-   nano brief.txt
+   vi brief.txt
    ```
 
    The file has three labels. Leave the labels as they are, and write the rest
    of each line after the colon, on the same line. Use the arrow keys to move
-   around; the mouse does not work in nano.
+   around; the mouse does not work in vi.
 
    - **Goal:** what to count. The worker is only a script, so say plainly
      whether it should count *words* or *lines*.
@@ -75,7 +75,23 @@ cd ~/swarm-labkit/labs/02-brief
    - **Expected output:** what the answer should look like, for example
      `one number and nothing else`.
 
-   In nano, save with `Ctrl+O` then `Enter`, and leave with `Ctrl+X`.
+   > **Using vi.** vi has two modes. When it opens, keys are *commands*, not
+   > text, so typing a word does not put it in the file.
+   >
+   > 1. Move to the line you want to change with the arrow keys.
+   > 2. Press `A` (capital A) to start typing at the end of that line. This
+   >    is *insert mode*, and the bottom line says `-- INSERT --`.
+   >    (Lower-case `i` starts typing just before the cursor instead.)
+   > 3. Type your text. `Backspace` deletes.
+   > 4. Press `Esc` to stop typing. To change the next line, go back to step 1.
+   > 5. Type `:wq` and press `Enter` to save and leave (`w` is write,
+   >    `q` is quit).
+   >
+   > If something goes wrong, press `Esc`, type `:q!` and press `Enter`. That
+   > leaves without saving, so you can open the file and try again. While not
+   > typing, `u` undoes the last change.
+
+   Save the file and leave vi: press `Esc`, then type `:wq` and press `Enter`.
 
 7. Send your brief, and watch the viewer:
 
