@@ -84,6 +84,10 @@ the lab. Every lab has its own folder with a `README.md` to follow, and a
 | 9. Count the cost | `~/swarm-labkit/labs/09-cost` | Lesson 9: Cost, and when not to |
 | Capstone: Design a swarm | `~/swarm-labkit/labs/capstone` | All nine lessons |
 
+Lab 1 also has a coded version, a Jupyter notebook, for learners who want to
+see the same thing as Python. It is an extra and needs Jupyter: see
+`~/swarm-labkit/notebooks/README.md`.
+
 To start a lab, go to its folder and read its README:
 
 ```bash
