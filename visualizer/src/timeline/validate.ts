@@ -140,6 +140,9 @@ function checkSteps(script: LessonScript, known: Set<string>): string[] {
     if (step.caption.trim() === '') out.push(`${label} has no caption. Every step needs one or two plain sentences.`);
     const sentences = step.caption.split(/[.!?]+(?=\s+[A-Z]|\s*$)/).filter((part) => part.trim() !== '').length;
     if (sentences > 2) out.push(`${label}: the caption has ${sentences} sentences. Keep each caption to one or two, or split the step.`);
+    for (const tag of step.tags ?? []) {
+      if (!known.has(tag.agent)) out.push(`${label} tags an agent called "${tag.agent}", but the layout has no agent with that id.`);
+    }
     for (const id of step.highlight ?? []) {
       if (!known.has(id)) out.push(`${label} highlights an agent called "${id}", but the layout has no agent with that id.`);
     }

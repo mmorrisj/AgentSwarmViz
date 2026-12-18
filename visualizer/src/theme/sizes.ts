@@ -101,5 +101,5 @@ export const sizes = {
   /** The agent loop: a track round the agent, and the marker that goes round it once per turn. */
   loop: { radiusFactor: 1.7, marker: 0.16, markerDetail: 16, width: 1.1, segments: 96, dash: 0.18, gap: 0.14 },
   ground: { y: -3.3 },
-  label: { gap: 6, margin: 10, nameGap: 4, maxPasses: 60, /** Label offsets are authored for a window this tall, in pixels, and scale with it. */ referenceHeight: 1000 },
+  label: { gap: 6, margin: 10, nameGap: 4, maxPasses: 60, /** Where a step's tag on an agent starts, in pixels at the reference height: above it. */ tagOffset: [0, -70] as const, /** Label offsets are authored for a window this tall, in pixels, and scale with it. */ referenceHeight: 1000 },
 } as const;

@@ -4,8 +4,8 @@ This guide is for the person teaching the module. It covers how to prepare,
 how long each part takes, the answer to every predict question, and the
 mistakes learners most often make.
 
-The module has twelve short lessons (lesson 0, two introductions, then
-lessons 1 to 9), nine labs and a capstone. Each
+The module has eleven short lessons (lesson 0, an introduction, then lessons
+1 to 9), nine labs and a capstone. Each
 lesson is a narrated 3D animation in the viewer. Each lab is done in the
 terminal and watched live in the same viewer, drawn with the same pictures.
 
@@ -47,8 +47,7 @@ point.
 |---|---|---|---|
 | Setup | | 15 min | Install, sample run, find the viewer. |
 | 0. Reading the picture | 10 min | none | Go slowly. Every later lesson relies on it. |
-| Introduction 1: The agent loop | 10 min | none | The whole course rests on "every sphere is this stack". Pause on the fold. |
-| Introduction 2: Orchestrators and subagents | 12 min | none | Leave time to connect it to tools the class already uses. |
+| Introduction: Harness, orchestrator and subagent | 12 min | none | Hand out the mapping table below. Pause on the fold: every later sphere stands for this stack. |
 | 1. Why subagents | 8 min | 20 min | First lab, so allow time for the viewer routine. |
 | 2. The brief | 8 min | 25 min | First file edit. |
 | 3. Context isolation | 8 min | 20 min | |
@@ -60,8 +59,8 @@ point.
 | 9. Cost, and when not to | 8 min | 20 min | |
 | Capstone | | 50 min | Plus two minutes per learner if they present. |
 
-In total, about two hours of lessons and four and a half hours of
-labs. It fits two half days: lesson 0, the two introductions and lessons 1 to 4
+In total, about an hour and three quarters of lessons and four and a half hours of
+labs. It fits two half days: lesson 0, the introduction and lessons 1 to 4
 with their labs, then 5 to 9 and the capstone.
 
 ## How to run a lesson
@@ -81,44 +80,44 @@ with their labs, then 5 to 9 and the capstone.
   their path to the other and the view stays still. You can force this with
   `?motion=reduce` in the address to see what they see.
 
-## Teaching the two introductions
+## Teaching the introduction
 
-The introductions come straight after lesson 0. They answer the questions
-learners ask first: what actually runs an agent, and where do orchestrators
-and subagents live? Both draw the agent's *harness*, the program that keeps
-it running, as a stack you can see into:
+The introduction comes straight after lesson 0. Learners already know the
+agent loop and the harness from earlier in the class; this lesson maps those
+ideas onto orchestrators and subagents. It draws the harness as a stack: a
+slab on top (the harness, with "requests in" and "answers out" ports and its
+caller beside them), a see-through layer of tools and skills below it, and
+the agents on the floor. A dashed track with a marker going round an agent is
+one turn of its loop.
 
-- **On top, a slab: the harness itself.** At one end are its two ports,
-  "requests in" and "answers out", and beside them its caller: a person, or
-  a clock for a program a schedule starts.
-- **Below the slab, a see-through layer of tools and skills.** Tools are the
-  angular shapes that tool calls reach; skills are cards of ready-made
-  instructions.
-- **On the floor, the agents.** A dashed track round an agent, with a marker
-  going round it, is one turn of the agent loop: think, act, see what
-  happened.
+The one idea: **a subagent runs the same agent loop, in the same harness,
+and its caller is the orchestrator.** The lesson pins short tags to the
+agents to make this visible: the orchestrator is "searcher's caller" while
+its brief arrives where a person's request would, and the searcher's result
+is "its answer". When the subagent appears, the tools it may use light up;
+"start subagent" stays dark, because subagents cannot start their own.
 
-**Introduction 1, the agent loop,** follows one request: it comes in, the
-model goes round its loop, calls tools (beams up to the tool layer), loads a
-skill (a card coming down into its context ring), and sends its answer back
-to the person. The stack then fades, leaving the sphere: from here on, every
-sphere stands for this whole stack. Make sure the class sees that moment.
+Hand out this table, or put it on the board, and walk through it after the
+lesson:
 
-**Introduction 2, orchestrators and subagents,** shows that "start
-subagent" is just another tool. The subagent runs in the same harness, with
-its own loop and its own empty context window. As it appears, the tools it
-may use light up (it may not start subagents of its own), and when it reads a
-file its beam reaches the same tool the orchestrator would use: same tools,
-separate context windows. The person only ever talks to the main agent.
+| Harness concept | Orchestrator (main agent) | Subagent |
+|---|---|---|
+| Caller | A person, or a trigger such as a schedule | The orchestrator that started it |
+| Request in | The person's request | The orchestrator's brief |
+| Agent loop | Its own loop | Its own loop |
+| Context window | The whole conversation so far | Starts with the brief and nothing else |
+| Tools | Everything the harness offers | The same tools or fewer; usually not "start subagent" |
+| Skills | Any it needs | Only those it is allowed |
+| Answer out | Back to the person | Its result, back to the orchestrator |
 
-Introduction 2 also shows three places an orchestrator lives. Connect each to
-something the class can recognise. The examples below are current at the
-time of writing; products change, so check them before you teach.
+The lesson also shows where an orchestrator lives. Connect each to something
+the class can recognise. The examples below are current at the time of
+writing; products change, so check them before you teach.
 
 | Where | In the lesson | Examples to give |
 |---|---|---|
-| The harness itself | The main agent in a coding assistant starts a subagent with a tool. | A coding assistant such as Claude Code: the agent you talk to can start subagents with a built-in tool. Subagents get the same tools, or fewer, and cannot start subagents themselves. |
-| Set up in the harness | A "reviewer" subagent described in advance, with its own allowed tools and a skill. | Subagent definitions saved with a project, each with a name, a job, instructions and allowed tools (in Claude Code, files in `.claude/agents/`). |
+| A tool you use | The main agent in a coding assistant starts a subagent with a tool. | A coding assistant such as Claude Code: the agent you talk to can start subagents with a built-in tool. Subagents get the same tools, or fewer, and cannot start subagents themselves. |
+| Set up in that tool | Described in the guide only: subagents defined in advance, each with its own allowed tools. | Subagent definitions saved with a project, each with a name, a job, instructions and allowed tools (in Claude Code, files in `.claude/agents/`). |
 | Your own program, started by a trigger | A program started by a nightly schedule builds a team, runs it and stops. | A script or an agent SDK program, run by a schedule (cron) or a CI job when code is pushed. In this course, the lab scripts such as `team.sh`. |
 
 Questions to ask after it:

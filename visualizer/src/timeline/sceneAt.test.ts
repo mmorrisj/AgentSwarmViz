@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { agentLoop } from '../lessons/agentLoop';
 import { everyEvent } from '../lessons/everyEvent';
 import { intro } from '../lessons/intro';
 import { calmScene } from './reducedMotion';
@@ -271,53 +270,49 @@ describe('harnesses', () => {
 });
 
 describe('inside a harness', () => {
-  const loop = (t: number) => sceneAt(agentLoop, t);
-  const two = (t: number) => sceneAt(intro, t);
-  const used = (scene: ReturnType<typeof loop>, id: string) => scene.agents.find((a) => a.id === id)?.contextUsed ?? 0;
+  const at = (t: number) => sceneAt(intro, t);
+  const used = (scene: ReturnType<typeof at>, id: string) => scene.agents.find((a) => a.id === id)?.contextUsed ?? 0;
 
   it('brings a request in from the "requests in" port, and counts it once it arrives', () => {
-    const flying = loop(12).packets[0];
-    expect(flying).toMatchObject({ kind: 'brief', from: '@in:assistant', to: 'agent', tokens: 40 });
-    expect(used(loop(11), 'agent')).toBe(0);
-    expect(used(loop(16), 'agent')).toBe(40);
+    expect(at(4.5).packets[0]).toMatchObject({ kind: 'brief', from: '@in:assistant', to: 'main', tokens: 60 });
+    expect(used(at(3), 'main')).toBe(0);
+    expect(used(at(7), 'main')).toBe(60);
   });
 
   it('sends the answer out through the "answers out" port, without adding it to anyone', () => {
-    expect(loop(53.5).packets[0]).toMatchObject({ kind: 'result', from: 'agent', to: '@out:assistant' });
-    expect(loop(56).tokens.total).toBe(loop(52).tokens.total);
+    expect(at(50.5).packets[0]).toMatchObject({ kind: 'result', from: 'main', to: '@out:assistant' });
+    expect(at(53).tokens.total).toBe(at(49.4).tokens.total);
   });
 
   it('carries a skill from the shelf into the context window', () => {
-    expect(loop(40.5).packets[0]).toMatchObject({ kind: 'skill', from: '@shelf:assistant:code review', to: 'agent', tokens: 150 });
-    expect(used(loop(44), 'agent') - used(loop(39), 'agent')).toBe(150);
+    expect(at(47).packets[0]).toMatchObject({ kind: 'skill', from: '@shelf:assistant:code review', to: 'main', tokens: 120 });
+    expect(used(at(49.4), 'main') - used(at(45.9), 'main')).toBe(120);
   });
 
   it('goes once round the loop for each turn, and only while the turn lasts', () => {
-    expect(loop(18).turns).toEqual([]);
-    const early = loop(19).turns[0].progress;
-    const late = loop(26).turns[0].progress;
+    expect(at(6.4).turns).toEqual([]);
+    const early = at(7).turns[0].progress;
+    const late = at(11).turns[0].progress;
     expect(early).toBeGreaterThan(0);
     expect(late).toBeGreaterThan(early);
-    expect(loop(27).turns).toEqual([]);
+    expect(at(12).turns).toEqual([]);
   });
 
-  it('folds the harness away and keeps the agent', () => {
-    expect(loop(59).harnesses).toHaveLength(1);
-    expect(loop(70).harnesses).toEqual([]);
-    expect(loop(70).agents.map((a) => a.id)).toEqual(['agent']);
+  it('folds the harness away and keeps its agents', () => {
+    expect(at(84).harnesses.map((h) => h.id)).toEqual(['assistant']);
+    expect(at(96).harnesses).toEqual([]);
+    expect(at(96).agents.map((a) => a.id)).toEqual(['main', 'searcher']);
   });
 
   it('lights only the tools a subagent may use, strongest in the middle of the grant', () => {
-    const grant = two(15.75).grants[0];
+    const grant = at(31.75).grants[0];
     expect(grant).toMatchObject({ agent: 'searcher', harness: 'assistant', allowed: ['read file'] });
     expect(grant.strength).toBe(1);
-    expect(two(13.5).grants[0]?.strength ?? 0).toBe(0);
-    expect(two(19).grants).toEqual([]);
-    // The reviewer was set up with more tools, but never "start subagent".
-    expect(two(37).grants[0].allowed).toEqual(['read file', 'run tests', 'code review']);
+    expect(at(29.5).grants[0]?.strength ?? 0).toBe(0);
+    expect(at(34.5).grants).toEqual([]);
   });
 
   it('shows a reduced-motion lap as the track alone, with nothing going round', () => {
-    expect(calmScene(loop(20)).turns[0].calm).toBe(true);
+    expect(calmScene(at(8)).turns[0].calm).toBe(true);
   });
 });
