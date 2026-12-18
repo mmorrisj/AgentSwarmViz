@@ -22,7 +22,7 @@ watched live in the viewer.
 
 - `visualizer/` is the 3D viewer (Vite, TypeScript, React, React Three Fiber).
   It opens on the landing page, which lists every lesson. Add `?lesson=2` to
-  the address to open a lesson directly, or use the list under the title. Add `?view=claude-session` to replay a real Claude Code session recorded with `swarm bridge` (built into the site, so it also works on the preview), `?view=events` to the address for a
+  the address to open a lesson directly, or use the list under the title. Add `?view=claude-session` to replay a real Claude Code session recorded with `swarm bridge` (built into the site, so it also works on the preview; it opens slowed down, and a switch on the page plays it in real time), `?view=events` to the address for a
   test script that plays every kind of event, or `?view=tile` for the *style
   tile*, which shows every visual form at once.
 - `labkit/` is what learners install on their Rocky Linux 9 machine: the
