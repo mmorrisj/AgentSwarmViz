@@ -1,0 +1,3 @@
+# Only the notebooks need this. The labs themselves need nothing installed.
+# Install from the class package mirror: see README.md in this folder.
+notebook

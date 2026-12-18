@@ -1,0 +1,2260 @@
+{
+ "format": 1,
+ "files": [
+  {
+   "path": ".github/workflows/pages.yml",
+   "stored": "dot-github/workflows/pages_yml.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "a68624ecb90cbb8fd84eb561f338ed83b508ef52630d53d675c093a2c117a673"
+  },
+  {
+   "path": "README.md",
+   "stored": "README_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "2bb1fea19de3c653d0fe26172b58666cb9241e7c50eb4a3e1cc43aace839252d"
+  },
+  {
+   "path": "docs/audit.md",
+   "stored": "docs/audit_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "3707fd74ef8d1c4f8466d47ef8fd3e8a1c57eec0428149e559440d5eb098741f"
+  },
+  {
+   "path": "docs/instructor-guide.md",
+   "stored": "docs/instructor-guide_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "e2eba8e1dad144aedd1fbc957496f5faa1be75c2554199f183c669ec75f99d2f"
+  },
+  {
+   "path": "docs/learner-setup.md",
+   "stored": "docs/learner-setup_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "9b757626a46b2b0f23a359dfe1a2aeb1756cfcbb0fb73b54e0a9b9a9251d016d"
+  },
+  {
+   "path": "docs/screenshots/caption-top-l4.jpg",
+   "stored": "docs/screenshots/caption-top-l4_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "4689bd2c01e9a7d0106b10c8c6e76a53ef869bc0984436eccc981db4b1ec7d5b"
+  },
+  {
+   "path": "docs/screenshots/caption-top-small.jpg",
+   "stored": "docs/screenshots/caption-top-small_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "2c0e72818075c95c7933adf7f1729540b9cfc60091e04b11c5430ccae03abd97"
+  },
+  {
+   "path": "docs/screenshots/caption-top-takeaway.jpg",
+   "stored": "docs/screenshots/caption-top-takeaway_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "89ab0a9b799290084200921120681f5401aa3fedccd182322f4fcdd88224bfa6"
+  },
+  {
+   "path": "docs/screenshots/intro-answer.jpg",
+   "stored": "docs/screenshots/intro-answer_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "94b2839dc1b1ca4d39ab441901baced7bfebc84de81073b5a5b2800d4b111341"
+  },
+  {
+   "path": "docs/screenshots/intro-caller-above.jpg",
+   "stored": "docs/screenshots/intro-caller-above_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "47a4bb260a10c9f6b484797ce2d6886125ffed60ab393d4d2a6c197edda407dd"
+  },
+  {
+   "path": "docs/screenshots/intro-caller.jpg",
+   "stored": "docs/screenshots/intro-caller_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "b952a32e8ddcf800dab500a22ceb6bcd6bd58a2ebc7ff42b29630d9d65343f26"
+  },
+  {
+   "path": "docs/screenshots/intro-links.jpg",
+   "stored": "docs/screenshots/intro-links_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "2e73a672cea8583e4e1effc8af914f1246e3e3159a69ac0e37961f0232fcb566"
+  },
+  {
+   "path": "docs/screenshots/intro-loop.jpg",
+   "stored": "docs/screenshots/intro-loop_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "d92415758210e835842a5e4cd14f8a079156217d8eb8c3c436dca2c0f7ada95f"
+  },
+  {
+   "path": "docs/screenshots/intro-machine.jpg",
+   "stored": "docs/screenshots/intro-machine_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "0368c7dac9efe898c7565b610191c6e0bec8b748b8751b0ad6b34fdbe7ffcef2"
+  },
+  {
+   "path": "docs/screenshots/intro-own-program.jpg",
+   "stored": "docs/screenshots/intro-own-program_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "67a80d92d88fb2390e29cb810ae87f486ff086218b5f0d96bce5af3b34c42e68"
+  },
+  {
+   "path": "docs/screenshots/intro-parallel.jpg",
+   "stored": "docs/screenshots/intro-parallel_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "a2b26e3c8616909aa6103d402af9a07bebbba836ef8d1d2857fbe21249bb689c"
+  },
+  {
+   "path": "docs/screenshots/intro-route.jpg",
+   "stored": "docs/screenshots/intro-route_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "ef17bd1b092a93b0785e44f590e77f2acceb2fbe3ef757bf0cd5dedc0d12e3d1"
+  },
+  {
+   "path": "docs/screenshots/intro-screen.jpg",
+   "stored": "docs/screenshots/intro-screen_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "513fcab34e7e2fe716aab5258066963d1be837e9a9efeae3ce63576a18e2effd"
+  },
+  {
+   "path": "docs/screenshots/lab-laps.jpg",
+   "stored": "docs/screenshots/lab-laps_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "d515e2fc7121b0ec096a91178a179f63ff60d93b89028941c292977afd803a8f"
+  },
+  {
+   "path": "docs/screenshots/lesson4-laps.jpg",
+   "stored": "docs/screenshots/lesson4-laps_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "789faf100f48e7f1f95dbfaced0a1a95b0a0c060af51c55dabc70525b354ca8f"
+  },
+  {
+   "path": "docs/screenshots/lesson9-laps.jpg",
+   "stored": "docs/screenshots/lesson9-laps_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "2b9f90099137dbd3fbe9ec8070a5a44d43e5fc0772b89b68dd83ba084f58135f"
+  },
+  {
+   "path": "docs/screenshots/m1-style-tile-full.png",
+   "stored": "docs/screenshots/m1-style-tile-full_png_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "68e55f262d3bd993edae582f706a4a729362a8d6c6a09530f6ca820abdfe556f"
+  },
+  {
+   "path": "docs/screenshots/m1-style-tile-low.png",
+   "stored": "docs/screenshots/m1-style-tile-low_png_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "21acb75c00fdf4e7fe73d059a82aaceaed78e8e9f8b64aebc9ba4293df08b803"
+  },
+  {
+   "path": "docs/screenshots/m1-style-tile-small-window.png",
+   "stored": "docs/screenshots/m1-style-tile-small-window_png_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "f5ad89e6c22773c5427c1cb65b13bae2f71260b07b34a8049cccccc6d69d720f"
+  },
+  {
+   "path": "docs/screenshots/m10-lab5-orchestrator.jpg",
+   "stored": "docs/screenshots/m10-lab5-orchestrator_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "b7a331dce233d04e7cebc136ff5d3a7183685095f04d1d491addd844c37e0c2d"
+  },
+  {
+   "path": "docs/screenshots/m10-lab6-baton.jpg",
+   "stored": "docs/screenshots/m10-lab6-baton_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "30893f2e74cb4054ff24e272aceaad0ab1abbecbfbec61e0b7c53d5e45f7b12a"
+  },
+  {
+   "path": "docs/screenshots/m10-lab7-race.jpg",
+   "stored": "docs/screenshots/m10-lab7-race_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "3662a2e44ac3b1e0e144acd5c1b82c814bbc8a8eec03740a2c4e943678bf050e"
+  },
+  {
+   "path": "docs/screenshots/m10-lab8-checked.jpg",
+   "stored": "docs/screenshots/m10-lab8-checked_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "03c647f04adce20445e1cc0538ffdf5beedd24615754f20105d9f14f11f258ba"
+  },
+  {
+   "path": "docs/screenshots/m11-colour-deuteranopia.jpg",
+   "stored": "docs/screenshots/m11-colour-deuteranopia_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "3e5b920e85a8461c402c261e3017094d08f5d4680ff2d8aa805faeab429d4595"
+  },
+  {
+   "path": "docs/screenshots/m11-colour-protanopia.jpg",
+   "stored": "docs/screenshots/m11-colour-protanopia_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "53d9b9674cc33ddd2b7237489f85bbc2c011599d5abff5d4e8462b7bc2400de4"
+  },
+  {
+   "path": "docs/screenshots/m11-colour-tritanopia.jpg",
+   "stored": "docs/screenshots/m11-colour-tritanopia_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "4ef4f3f4000565427e26e280f93403dde82018274da60d562eb53453fafedb2d"
+  },
+  {
+   "path": "docs/screenshots/m11-lab5-pipeline.jpg",
+   "stored": "docs/screenshots/m11-lab5-pipeline_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "6fbd1d8cb0907c97b6c57baace78845b1859d2412ea2ccb53131d8fd610314ae"
+  },
+  {
+   "path": "docs/screenshots/m11-reduced-motion-l4.jpg",
+   "stored": "docs/screenshots/m11-reduced-motion-l4_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "8c5bb70b4eec9d320fcb334248b4b0a26dbdc05bfee30b44b3448909f464d5ec"
+  },
+  {
+   "path": "docs/screenshots/m11-reduced-motion-l7.jpg",
+   "stored": "docs/screenshots/m11-reduced-motion-l7_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "3b4e62f5ee4408697c74310904e828a80935dc3dffb72073676ae6c318d98a8b"
+  },
+  {
+   "path": "docs/screenshots/m3-moments-full.jpg",
+   "stored": "docs/screenshots/m3-moments-full_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "d73c3a4ae7c60ddd7e7c8daa94ebee4ef0a2ec91dd7bbb80df65805f9be44c6d"
+  },
+  {
+   "path": "docs/screenshots/m3-moments-low.jpg",
+   "stored": "docs/screenshots/m3-moments-low_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "31c51183ca08d8de7fa4993c53795698355810f2fc111975eb1b01dc8875cc6f"
+  },
+  {
+   "path": "docs/screenshots/m4-step2-full.jpg",
+   "stored": "docs/screenshots/m4-step2-full_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "85325ddc45d890a955dc0b8e5ee2a4603e6eb47dce50056b21ea19f414cdbe20"
+  },
+  {
+   "path": "docs/screenshots/m4-step4-low.jpg",
+   "stored": "docs/screenshots/m4-step4-low_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "f8788b4b2281df92a923c5e5918738b1cac0682f7b9170abd1395ba6c823f189"
+  },
+  {
+   "path": "docs/screenshots/m4-step5-auto-low.jpg",
+   "stored": "docs/screenshots/m4-step5-auto-low_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "ed97f67a319871ccc339e05f67e62d168af27e749aa26ea4964089cc105e6c55"
+  },
+  {
+   "path": "docs/screenshots/m4-takeaway-full.jpg",
+   "stored": "docs/screenshots/m4-takeaway-full_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "d98f03ec46f6cd916966568a9a68ef957fbacc916294ecd6285dbab65f6cb9de"
+  },
+  {
+   "path": "docs/screenshots/m5-l0.jpg",
+   "stored": "docs/screenshots/m5-l0_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "b89730c32bd5da48b769333207b010d6f1039affabbb425f1977a43b083b2b0d"
+  },
+  {
+   "path": "docs/screenshots/m5-l1-low.jpg",
+   "stored": "docs/screenshots/m5-l1-low_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "cc00dec175039b5c065b00d828ca5843f26b01602bb1609bf2cf34ef25a1e046"
+  },
+  {
+   "path": "docs/screenshots/m5-l2.jpg",
+   "stored": "docs/screenshots/m5-l2_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "e00865d8b616d611562052df70383253b6df526071e7d817bc6543b193c9abfb"
+  },
+  {
+   "path": "docs/screenshots/m5-l3-low.jpg",
+   "stored": "docs/screenshots/m5-l3-low_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "579af89e8080713ec223901c95c353b6a56ebef8e83e7bcf3eacd5d5839b52da"
+  },
+  {
+   "path": "docs/screenshots/m6-l4-low.jpg",
+   "stored": "docs/screenshots/m6-l4-low_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "438b02ece7b149b53aaefbd26357214f1dac643e46f4d036de8bfd505370319e"
+  },
+  {
+   "path": "docs/screenshots/m6-l5-low.jpg",
+   "stored": "docs/screenshots/m6-l5-low_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "0fb44d7c85b6efc3e0c2cae14ed7261d6811e462e884178586e85cc7c96eada1"
+  },
+  {
+   "path": "docs/screenshots/m6-l6-low.jpg",
+   "stored": "docs/screenshots/m6-l6-low_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "4ff1191dbb1f6308bb1d9710ab4a188d833bac4e8c0ba3a22c8c998972d514de"
+  },
+  {
+   "path": "docs/screenshots/m7-l7-low.jpg",
+   "stored": "docs/screenshots/m7-l7-low_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "47fd5b274c6933006921eb83df1b7af8b5d113303bf8c3dda57d9bf6b995c6df"
+  },
+  {
+   "path": "docs/screenshots/m7-l8-low.jpg",
+   "stored": "docs/screenshots/m7-l8-low_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "dc8a940d9be631cbcecc20ef916fa74bfff061afc3b1c609e16d380fd9fbb2ed"
+  },
+  {
+   "path": "docs/screenshots/m7-l9-low.jpg",
+   "stored": "docs/screenshots/m7-l9-low_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "3602350d1658f26f8d32216cb12d1d552aa8e456c46391ce746c19b35f29c358"
+  },
+  {
+   "path": "docs/screenshots/m7-landing.jpg",
+   "stored": "docs/screenshots/m7-landing_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "bad0621adb2f99f4287d04bb9433abb4d1edfe97e5d8f71226ba465ba15e3b6c"
+  },
+  {
+   "path": "docs/screenshots/m8-live-run.jpg",
+   "stored": "docs/screenshots/m8-live-run_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "2cd2dce197d2b3e83dbcee51825beaf04a40ea1e4c18b6baee5aa5281ccfeaec"
+  },
+  {
+   "path": "docs/screenshots/m8-my-runs.jpg",
+   "stored": "docs/screenshots/m8-my-runs_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "b07fb812baef8ebac6823bb8c989bae614ad65f24a2caf2234541cb813a8685f"
+  },
+  {
+   "path": "docs/screenshots/m9-lab1-solo.jpg",
+   "stored": "docs/screenshots/m9-lab1-solo_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "76312d12e4267027030d808768ae000ed0bc7735e310ece26807fcb9633ba4e1"
+  },
+  {
+   "path": "docs/screenshots/m9-lab1-team.jpg",
+   "stored": "docs/screenshots/m9-lab1-team_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "5e050196f98facc1fe6ff9cd61ee5d211172c43b26db317c69e22d90f3e10376"
+  },
+  {
+   "path": "docs/screenshots/m9-lab3-full.jpg",
+   "stored": "docs/screenshots/m9-lab3-full_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "14353c342bcf080a9110d2829dd041921bf7d8457fadea48e7b1616fb2ee5ba4"
+  },
+  {
+   "path": "docs/screenshots/m9-lab4-parallel.jpg",
+   "stored": "docs/screenshots/m9-lab4-parallel_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "c5a541087fac5c7b558d61f052371e84790fbd21ecd744556c9c2c699da4e2c3"
+  },
+  {
+   "path": "docs/screenshots/notebook-capstone.jpg",
+   "stored": "docs/screenshots/notebook-capstone_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "b09176c538e1746a762f9fb8bfcd931ba7ffbf71965b55be5b1387a77302594c"
+  },
+  {
+   "path": "docs/screenshots/notebook-lab1.jpg",
+   "stored": "docs/screenshots/notebook-lab1_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "f23c59631ac8b46c4119acc00b9dbcda8d47e0edd71a8a212c2d0c39edc74c2b"
+  },
+  {
+   "path": "docs/screenshots/notebook-lab6.jpg",
+   "stored": "docs/screenshots/notebook-lab6_jpg_b64.txt",
+   "encoding": "base64",
+   "mode": 438,
+   "sha256": "9433b1a6b34f7f608451d27824da77f577d914046782f4f02b9743e6be58f2d1"
+  },
+  {
+   "path": "docs/superpowers/plans/2026-12-17-m1-style-tile.md",
+   "stored": "docs/superpowers/plans/2026-12-17-m1-style-tile_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "214b5c885d443c13f697f4738a5758ca33dd1e1e926728656ee9b708281d9bb9"
+  },
+  {
+   "path": "docs/superpowers/specs/2026-12-17-m1-style-tile-design.md",
+   "stored": "docs/superpowers/specs/2026-12-17-m1-style-tile-design_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "29a629eb8fa20c704973a6f7b4e909a1f58a3fa0bede6c27c43d84c4ce5ebfb7"
+  },
+  {
+   "path": "docs/superpowers/specs/2026-12-17-m2-timeline-design.md",
+   "stored": "docs/superpowers/specs/2026-12-17-m2-timeline-design_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "f4b0406ecbba86bf0850702c643a01bb8957c0769c3dba677d3ceddb9e3317f8"
+  },
+  {
+   "path": "labkit/.gitignore",
+   "stored": "labkit/dot-gitignore.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "715ac91f2a76e5d28775cba7e7a3a768a0d60b12f06fcc7267a14a2ba7c94104"
+  },
+  {
+   "path": "labkit/DEVELOPING.md",
+   "stored": "labkit/DEVELOPING_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "cc7047f1d06cdd8efc96cc3ad602ee9010d84d99ee15baa56788d0b409075edf"
+  },
+  {
+   "path": "labkit/README.md",
+   "stored": "labkit/README_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "94965816cbec72c387572b9ed4de2d519b7e17776a018160932228c2d7f8520d"
+  },
+  {
+   "path": "labkit/agents/brief-worker.sh",
+   "stored": "labkit/agents/brief-worker_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "5b4742b0a482b4a4dd31dd6cc8fdd0c456f8ace8279ae4d7617490c6329dcd1b"
+  },
+  {
+   "path": "labkit/agents/count-errors.sh",
+   "stored": "labkit/agents/count-errors_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "ec34523384c9409adfc35a76a6aeec5d0de78a89217a4ed7a6eb46d5803e999e"
+  },
+  {
+   "path": "labkit/agents/reporter.sh",
+   "stored": "labkit/agents/reporter_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "9c5b0c7339bf9b478860ef85fa8b3256ffc54b63065a964a6889f1311a7aaab0"
+  },
+  {
+   "path": "labkit/agents/slow-worker.sh",
+   "stored": "labkit/agents/slow-worker_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "be17a8292e42d106a129386a02ae7c922e8c3c9da6c216924358c0eec2b3a472"
+  },
+  {
+   "path": "labkit/bin/swarm",
+   "stored": "labkit/bin/swarm.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "038c61ce0cf98f84de044ce68da60c995f373d4065270fc221e960bba65fa68f"
+  },
+  {
+   "path": "labkit/build.sh",
+   "stored": "labkit/build_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "961ec336296be1948de4004cf2cd73f687b80f3cb9408e9b5b4056867bfcc766"
+  },
+  {
+   "path": "labkit/install.sh",
+   "stored": "labkit/install_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "8fb9394e1ccd983892a228f2fa5c82f493be5d8d94aa1aa204302e5e836d6683"
+  },
+  {
+   "path": "labkit/labs/01-overflow/README.md",
+   "stored": "labkit/labs/01-overflow/README_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "97206b2a79b95af43d1cd17af40d59057fb465c6a821197a9f12a7479558f2a5"
+  },
+  {
+   "path": "labkit/labs/01-overflow/check.sh",
+   "stored": "labkit/labs/01-overflow/check_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "a4d2ac8fa109dd10e63544d980d5deb6d922823e5d70cfcbce9dda3fc375430a"
+  },
+  {
+   "path": "labkit/labs/01-overflow/data/log-1.txt",
+   "stored": "labkit/labs/01-overflow/data/log-1_txt.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "146b294a3f78a167dd8e9e1e26b7115cae29ae291e833ca72fc4ea3983e61fbf"
+  },
+  {
+   "path": "labkit/labs/01-overflow/data/log-2.txt",
+   "stored": "labkit/labs/01-overflow/data/log-2_txt.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "b2f13a30d543feadcb559aa8397bc3f6279214ed80411ed1c0ee3ec123da48e2"
+  },
+  {
+   "path": "labkit/labs/01-overflow/data/log-3.txt",
+   "stored": "labkit/labs/01-overflow/data/log-3_txt.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "8c55368339c2396056b484969e803a376b97a95a63b85b8acbe6621926d98420"
+  },
+  {
+   "path": "labkit/labs/01-overflow/data/log-4.txt",
+   "stored": "labkit/labs/01-overflow/data/log-4_txt.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "45b199ac2bab79e3fd52a4fe87299d74716b70287a13a2e418bc61b8e0fa0a62"
+  },
+  {
+   "path": "labkit/labs/01-overflow/data/log-5.txt",
+   "stored": "labkit/labs/01-overflow/data/log-5_txt.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "25f8ef4cc175726c668ff414c6d1d6bead41351ce45ccc64c27fb2a5a10b2033"
+  },
+  {
+   "path": "labkit/labs/01-overflow/solo.sh",
+   "stored": "labkit/labs/01-overflow/solo_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "1b45209a33624259cc6dd208fec8322b684e7998e5154530996cd0aee847a098"
+  },
+  {
+   "path": "labkit/labs/01-overflow/team.sh",
+   "stored": "labkit/labs/01-overflow/team_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "9ddf5113846a385277d5c3ebd1d0077ecdc5a994596011ed8083ee01bceacb52"
+  },
+  {
+   "path": "labkit/labs/02-brief/README.md",
+   "stored": "labkit/labs/02-brief/README_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "9d122caadf61c6ee776e2a5c1e3f668636caac8becd63440dd22258325c9bf55"
+  },
+  {
+   "path": "labkit/labs/02-brief/brief-vague.txt",
+   "stored": "labkit/labs/02-brief/brief-vague_txt.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "c353d38e185eb5df1b7869e411bdea47c3769005c98c7094946b4995a4c83840"
+  },
+  {
+   "path": "labkit/labs/02-brief/brief.txt",
+   "stored": "labkit/labs/02-brief/brief_txt.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "5d5f7db3838f14443d01a29628c3098693cf11df676f3458c9bacc4251659caa"
+  },
+  {
+   "path": "labkit/labs/02-brief/check.sh",
+   "stored": "labkit/labs/02-brief/check_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "1351d7a140b9558fe0ba99afad062614bbb87f3226cee771548faf7d72248fa7"
+  },
+  {
+   "path": "labkit/labs/02-brief/data/draft-notes.txt",
+   "stored": "labkit/labs/02-brief/data/draft-notes_txt.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "ec9713066676ce3f23907fff68d0a7996a020102be110d0d7013b735fc4d9fa6"
+  },
+  {
+   "path": "labkit/labs/02-brief/data/meeting-notes.txt",
+   "stored": "labkit/labs/02-brief/data/meeting-notes_txt.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "be9243bbb28498c61bc7fd8d30cf6cb3e2e28e30075c92928007be757faae000"
+  },
+  {
+   "path": "labkit/labs/02-brief/run.sh",
+   "stored": "labkit/labs/02-brief/run_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "fe5ced113f1a095491c3d54faf246f89377b4dcf1fe9c73de1130ca30df53002"
+  },
+  {
+   "path": "labkit/labs/03-summary/README.md",
+   "stored": "labkit/labs/03-summary/README_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "b79edb32b921a2cebdde388d8b9c14fa20afb9839270c6cf4e37c6453075c735"
+  },
+  {
+   "path": "labkit/labs/03-summary/check.sh",
+   "stored": "labkit/labs/03-summary/check_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "0a4d2d298e633b6a8b79518983bba05a077a001313ce7c1a74e4cd83280ac108"
+  },
+  {
+   "path": "labkit/labs/03-summary/make-report.sh",
+   "stored": "labkit/labs/03-summary/make-report_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "373f8c28bc5d5a467c9eaa30212917904f01e95255f7b188cc61fe6be48ecc42"
+  },
+  {
+   "path": "labkit/labs/03-summary/return.sh",
+   "stored": "labkit/labs/03-summary/return_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "27b67f0a75cdd38afaa69eb735c5240a2ee3ba85ebe98c960f86169c18b20e2a"
+  },
+  {
+   "path": "labkit/labs/04-parallel/README.md",
+   "stored": "labkit/labs/04-parallel/README_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "12c3ed356783d4a7b2a0b608c89664517251dba75b585e3cc71b5e6d5a259e2d"
+  },
+  {
+   "path": "labkit/labs/04-parallel/check.sh",
+   "stored": "labkit/labs/04-parallel/check_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "e75adbb9cb42664342811ad632f0b0de4adb4f2fbddf2930b66759f527c82586"
+  },
+  {
+   "path": "labkit/labs/04-parallel/parallel.sh",
+   "stored": "labkit/labs/04-parallel/parallel_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "d9bbe42fa32610b543a4d41f14d6c006d884edf6ead374c0578fe5c565c4c4f7"
+  },
+  {
+   "path": "labkit/labs/04-parallel/serial.sh",
+   "stored": "labkit/labs/04-parallel/serial_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "a596f468988175095be1732211905c6cd04576f13b87579aa9e2d1d1f415b5a7"
+  },
+  {
+   "path": "labkit/labs/05-shape/README.md",
+   "stored": "labkit/labs/05-shape/README_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "275fb48aa76212afcf32f2137024ff0b1d1dbeb9c75324ef704e828ad1613908"
+  },
+  {
+   "path": "labkit/labs/05-shape/check.sh",
+   "stored": "labkit/labs/05-shape/check_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "bfef9b07750bfcf3d00350ebf5b8999899f999a0181017c7db062427508b64d6"
+  },
+  {
+   "path": "labkit/labs/05-shape/data/server-log.txt",
+   "stored": "labkit/labs/05-shape/data/server-log_txt.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "8c42e2beff97f8fa84a59b50a889802c06424836b61d7dc93a17c6c618123719"
+  },
+  {
+   "path": "labkit/labs/05-shape/pipeline.json",
+   "stored": "labkit/labs/05-shape/pipeline_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "0f9a418eb18d9f2f231fa07b3ca82c96021c2a8541f2d89529104c6ed30a5f70"
+  },
+  {
+   "path": "labkit/labs/06-baton/README.md",
+   "stored": "labkit/labs/06-baton/README_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "fbd7df663631dd2545575112a0befcb66bd3f102407142562645e6f574357955"
+  },
+  {
+   "path": "labkit/labs/06-baton/check.sh",
+   "stored": "labkit/labs/06-baton/check_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "c4d1480ccd51d4958308d55457e2eca4cb6b34cf3dca4f549f93ec07147dc537"
+  },
+  {
+   "path": "labkit/labs/06-baton/peer.sh",
+   "stored": "labkit/labs/06-baton/peer_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "0974f91c079ee80ce182d4ac4722ab031d27d3f9ac50753c1bc3b410cefc7aff"
+  },
+  {
+   "path": "labkit/labs/06-baton/run.sh",
+   "stored": "labkit/labs/06-baton/run_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "b36515e4ca8f2dd32e2e367c7dc239e05c04e3c3c7155ee0221902f451920472"
+  },
+  {
+   "path": "labkit/labs/07-race/README.md",
+   "stored": "labkit/labs/07-race/README_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "eea51b3c5b46ada9c68b34598076d2b9bdaa0e527d7a1e330f5bdacfff934488"
+  },
+  {
+   "path": "labkit/labs/07-race/check.sh",
+   "stored": "labkit/labs/07-race/check_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "66d5a192119c0a7679264653f36723f0d093976b251d7e9ea4510a8a5abb9386"
+  },
+  {
+   "path": "labkit/labs/07-race/run.sh",
+   "stored": "labkit/labs/07-race/run_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "df96c943a6e2c889f5891f9b5da4ada17a7cdaa57b0bbb87e737f27a9ff79e0b"
+  },
+  {
+   "path": "labkit/labs/07-race/write-line.sh",
+   "stored": "labkit/labs/07-race/write-line_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "66d97c93180421b356ec12014f2da72b01c010f33116b106fa4edacef03afbb2"
+  },
+  {
+   "path": "labkit/labs/07-race/writer.sh",
+   "stored": "labkit/labs/07-race/writer_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "037ec1fca9454c9caef4fefb20ebef459119e2e3a65a192dea94658210c16562"
+  },
+  {
+   "path": "labkit/labs/08-failure/README.md",
+   "stored": "labkit/labs/08-failure/README_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "777079fcc5974ce734bdb18cd2e6bcde13c8904060181694cd8f10e196f1094b"
+  },
+  {
+   "path": "labkit/labs/08-failure/check.sh",
+   "stored": "labkit/labs/08-failure/check_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "d72416da053f1d4ebfd3d311d9e5a2b3ba43aab99ed8c6b5f1587612289694ae"
+  },
+  {
+   "path": "labkit/labs/08-failure/checker.sh",
+   "stored": "labkit/labs/08-failure/checker_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "54c63517eb8d6393695afbf246e516d9ef5b649aef2aa3c49a1d08e13f24d08c"
+  },
+  {
+   "path": "labkit/labs/08-failure/data/amounts.txt",
+   "stored": "labkit/labs/08-failure/data/amounts_txt.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "62a50f664c86b7343ed39be3cf6c621ef66cae47cc18df674952255bda7778ac"
+  },
+  {
+   "path": "labkit/labs/08-failure/team-start.sh",
+   "stored": "labkit/labs/08-failure/team-start_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "25a6ee45f8d8d2b2ecb3f16713bc5dab424b483967dfa63d70c651ac0137a76c"
+  },
+  {
+   "path": "labkit/labs/08-failure/worker.sh",
+   "stored": "labkit/labs/08-failure/worker_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "b17c1ff949f92d90ba7721bcaa031cf5c4872b8d8b259f516a7b9ff65c2aae11"
+  },
+  {
+   "path": "labkit/labs/09-cost/README.md",
+   "stored": "labkit/labs/09-cost/README_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "d4f9847bba3e7c998d48ddd6ed7598792e8bad4a2c4e36d5f98627b9a2b54746"
+  },
+  {
+   "path": "labkit/labs/09-cost/check.sh",
+   "stored": "labkit/labs/09-cost/check_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "04e9e0c4be28dccb4df25b4ce0a287e2fad74df528209c97799006d7961299fb"
+  },
+  {
+   "path": "labkit/labs/09-cost/compare.sh",
+   "stored": "labkit/labs/09-cost/compare_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "cb4e36c424a7094e2e02f82295b74737dbcb7f1551b31ddc862d5d7fbd43050a"
+  },
+  {
+   "path": "labkit/labs/09-cost/data/big-1.txt",
+   "stored": "labkit/labs/09-cost/data/big-1_txt.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "146b294a3f78a167dd8e9e1e26b7115cae29ae291e833ca72fc4ea3983e61fbf"
+  },
+  {
+   "path": "labkit/labs/09-cost/data/big-2.txt",
+   "stored": "labkit/labs/09-cost/data/big-2_txt.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "b2f13a30d543feadcb559aa8397bc3f6279214ed80411ed1c0ee3ec123da48e2"
+  },
+  {
+   "path": "labkit/labs/09-cost/data/big-3.txt",
+   "stored": "labkit/labs/09-cost/data/big-3_txt.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "8c55368339c2396056b484969e803a376b97a95a63b85b8acbe6621926d98420"
+  },
+  {
+   "path": "labkit/labs/09-cost/data/big-4.txt",
+   "stored": "labkit/labs/09-cost/data/big-4_txt.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "45b199ac2bab79e3fd52a4fe87299d74716b70287a13a2e418bc61b8e0fa0a62"
+  },
+  {
+   "path": "labkit/labs/09-cost/data/big-5.txt",
+   "stored": "labkit/labs/09-cost/data/big-5_txt.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "25f8ef4cc175726c668ff414c6d1d6bead41351ce45ccc64c27fb2a5a10b2033"
+  },
+  {
+   "path": "labkit/labs/09-cost/data/small.txt",
+   "stored": "labkit/labs/09-cost/data/small_txt.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "ab14afe5643c251f230d85c19921d7c26d017170eeb47c4e581bea18b2fcc3b3"
+  },
+  {
+   "path": "labkit/labs/09-cost/run.sh",
+   "stored": "labkit/labs/09-cost/run_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "3f95155f3356fd6dba8ce8146ae68559f785f99b836b6c12f27413bc3db714dd"
+  },
+  {
+   "path": "labkit/labs/capstone/README.md",
+   "stored": "labkit/labs/capstone/README_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "2264b2485891fcff0c1c49baee1947abe305a3c1a86fe21f47f7f82c93e34346"
+  },
+  {
+   "path": "labkit/labs/capstone/check.sh",
+   "stored": "labkit/labs/capstone/check_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "98f40b090433fe060f8652fba77885412e772e726c8175bf3f752d41f6c830e3"
+  },
+  {
+   "path": "labkit/labs/capstone/data/orders.txt",
+   "stored": "labkit/labs/capstone/data/orders_txt.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "79faef6d01f7450aaae0762cac3a40c97af959cf1ff3b835f3b54be52a221d2a"
+  },
+  {
+   "path": "labkit/labs/capstone/plan-start.json",
+   "stored": "labkit/labs/capstone/plan-start_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "e6e93ebea8ff09182054e3077331d0b69f5eed9685ccc2357e1d5b671fefbb2f"
+  },
+  {
+   "path": "labkit/labs/capstone/tools/add-items.sh",
+   "stored": "labkit/labs/capstone/tools/add-items_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "544621b8fb490e45c22eb9873ab41d5e9d567d54f63c7899aea891f37ad6d5ca"
+  },
+  {
+   "path": "labkit/labs/capstone/tools/check-report.sh",
+   "stored": "labkit/labs/capstone/tools/check-report_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "359336e771e1a946afc7838b994c33ef0483eb0f56da1f351f042ef4b0c8b8f3"
+  },
+  {
+   "path": "labkit/labs/capstone/tools/find-late.sh",
+   "stored": "labkit/labs/capstone/tools/find-late_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "e315279b05f4032826315c1905def35e6b8dfb78743c408e0bff59c8e6dc24c8"
+  },
+  {
+   "path": "labkit/labs/capstone/tools/write-report.sh",
+   "stored": "labkit/labs/capstone/tools/write-report_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "f359ff1fec2e14d48654aa2a2c004d613c9424e35467071cd34b57382bf48344"
+  },
+  {
+   "path": "labkit/labs/check-lib.sh",
+   "stored": "labkit/labs/check-lib_sh.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "a75f08954a6a24d1807e5abbe059bbe33baeb02b4c64a201745f26983d55c755"
+  },
+  {
+   "path": "labkit/lib/swarmkit/__init__.py",
+   "stored": "labkit/lib/swarmkit/__init___py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "928a2a8716014cf32767c82cefc9281117f4c8e9479fa19a59e6eb970798a8a9"
+  },
+  {
+   "path": "labkit/lib/swarmkit/__main__.py",
+   "stored": "labkit/lib/swarmkit/__main___py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "2bfeb6444a6534c0a5d21d5466787c6f4a232d9ce06e88a723beaff0944bb365"
+  },
+  {
+   "path": "labkit/lib/swarmkit/cli.py",
+   "stored": "labkit/lib/swarmkit/cli_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "ed8bf894e7cc72058ea8bc955f4c21d6c74ff1be56c4a59242da171665701cea"
+  },
+  {
+   "path": "labkit/lib/swarmkit/plan.py",
+   "stored": "labkit/lib/swarmkit/plan_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "7014519f60f2dbb63ae467878e6da52d0fda1c5094b8517bc30ca7f7940d662f"
+  },
+  {
+   "path": "labkit/lib/swarmkit/run.py",
+   "stored": "labkit/lib/swarmkit/run_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "711698ac7d9edd8ed5f106c0831066138569b6abe959d27fb01c24360b6a2daa"
+  },
+  {
+   "path": "labkit/lib/swarmkit/runs.py",
+   "stored": "labkit/lib/swarmkit/runs_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "1676f08b13020b63fc1be681ad06aa11af4b0fcf2a8612ded3cc22953a32c595"
+  },
+  {
+   "path": "labkit/lib/swarmkit/server.py",
+   "stored": "labkit/lib/swarmkit/server_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "efac9d8de0c05b3b1ad0f9b2ff36082657752a236abc53b9c0fe2c1279dfe55a"
+  },
+  {
+   "path": "labkit/notebooks/01-overflow.ipynb",
+   "stored": "labkit/notebooks/01-overflow_ipynb.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "dff8883aca9ceaecee9979c673b34ecf1e857c0af61927e61894ce666442085b"
+  },
+  {
+   "path": "labkit/notebooks/02-brief.ipynb",
+   "stored": "labkit/notebooks/02-brief_ipynb.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "ae0aa1a9e17c4be2e466764b49664f1dd3fd3fca02563c33dbc87cd09fa57497"
+  },
+  {
+   "path": "labkit/notebooks/03-summary.ipynb",
+   "stored": "labkit/notebooks/03-summary_ipynb.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "2b056e527ba44c60b9885c80fd2aaeb93b9e8e788f326343257afecfdccd0aa8"
+  },
+  {
+   "path": "labkit/notebooks/04-parallel.ipynb",
+   "stored": "labkit/notebooks/04-parallel_ipynb.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "dac47f41ea9032d6848aeadd624488f7e5899c32490dadd0ab5c547092e359d5"
+  },
+  {
+   "path": "labkit/notebooks/05-shape.ipynb",
+   "stored": "labkit/notebooks/05-shape_ipynb.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "42c6a4b11071d6f3c04be4ed97ac0c59f75238add40dc9cbf6c005c6fbf4dda2"
+  },
+  {
+   "path": "labkit/notebooks/06-baton.ipynb",
+   "stored": "labkit/notebooks/06-baton_ipynb.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "36f17a5b0f2e06801d8683633f834a79ed8f09bda6bd152c3fcc0ebea31c13bd"
+  },
+  {
+   "path": "labkit/notebooks/07-race.ipynb",
+   "stored": "labkit/notebooks/07-race_ipynb.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "723915b6d51e64cb6a31e40da7ecb562f050548c155fa50aef5d549b738b0b9c"
+  },
+  {
+   "path": "labkit/notebooks/08-failure.ipynb",
+   "stored": "labkit/notebooks/08-failure_ipynb.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "ba4310588d7793b8cb2a20df4d1a03ac34c791f6e2e849e9d7d8d845368b9753"
+  },
+  {
+   "path": "labkit/notebooks/09-cost.ipynb",
+   "stored": "labkit/notebooks/09-cost_ipynb.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "5746a98a6b11368146b6fb36b63cc513153409b00f202b0e96d185332e3173ed"
+  },
+  {
+   "path": "labkit/notebooks/10-capstone.ipynb",
+   "stored": "labkit/notebooks/10-capstone_ipynb.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "eb5b45af311492c74c6b449fd07579c50bc94bb2139b838c23455128765f786b"
+  },
+  {
+   "path": "labkit/notebooks/README.md",
+   "stored": "labkit/notebooks/README_md.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "4261a2ca53cc828883589f5cda22d1d6548616ecfa1d02259875f8ebc4a2de69"
+  },
+  {
+   "path": "labkit/notebooks/requirements.txt",
+   "stored": "labkit/notebooks/requirements_txt.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "1742f9320f3cad9129b5ac2da080fa795652c1f5654c39ef3f477f590825e5d7"
+  },
+  {
+   "path": "labkit/notebooks/src/01_overflow.py",
+   "stored": "labkit/notebooks/src/01_overflow_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "848fde1c0369b7b0b6c2d060aead58b1d628293bef7f4a13e6872414ad48818a"
+  },
+  {
+   "path": "labkit/notebooks/src/02_brief.py",
+   "stored": "labkit/notebooks/src/02_brief_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "f0fcad5eae478d7d0a3c325f004ad6914c71522fcec2a20a8eec2a75c366b074"
+  },
+  {
+   "path": "labkit/notebooks/src/03_summary.py",
+   "stored": "labkit/notebooks/src/03_summary_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "1b3969b82d83dc1b8b9f6eaa6afc8d0656f565fa4c33caa3d77fa97a27348b9c"
+  },
+  {
+   "path": "labkit/notebooks/src/04_parallel.py",
+   "stored": "labkit/notebooks/src/04_parallel_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "f847c49587d69265d41ce092ad922c893c38e9519b69f8ee9c60b2fca6a0b105"
+  },
+  {
+   "path": "labkit/notebooks/src/05_shape.py",
+   "stored": "labkit/notebooks/src/05_shape_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "eb14b491900139aef29786b0cf283231ce21e279a52aa26a74d5515d57f79d54"
+  },
+  {
+   "path": "labkit/notebooks/src/06_baton.py",
+   "stored": "labkit/notebooks/src/06_baton_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "8b8a8ca2c86798a8f12d60be62b579c15778a48dd882e76b4f11efa54fe7dbe1"
+  },
+  {
+   "path": "labkit/notebooks/src/07_race.py",
+   "stored": "labkit/notebooks/src/07_race_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "7e61077ca95fa8036035cbeac6e784e5bf055a8329e0ea22b1a53cbb27e6e068"
+  },
+  {
+   "path": "labkit/notebooks/src/08_failure.py",
+   "stored": "labkit/notebooks/src/08_failure_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "5cd8e62aca5c672bb3feba593f7e03e330023603ecbf937139b6f1dfeb690970"
+  },
+  {
+   "path": "labkit/notebooks/src/09_cost.py",
+   "stored": "labkit/notebooks/src/09_cost_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "8c9ab81532cc9778f58105a0d39688eaceef5df127aa76ff15d0d8b4fcbb2286"
+  },
+  {
+   "path": "labkit/notebooks/src/10_capstone.py",
+   "stored": "labkit/notebooks/src/10_capstone_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "676d7e74f57fc4ca88b4c79f5dc00a687d1feb9eacbba1dea5e487017851d0dd"
+  },
+  {
+   "path": "labkit/notebooks/swarmlab.py",
+   "stored": "labkit/notebooks/swarmlab_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "0377735a86f21f55f3a3a6cdb490fd2c3350a69e32326014c376dcfea6d84cbe"
+  },
+  {
+   "path": "labkit/sample/briefs/worker-1.txt",
+   "stored": "labkit/sample/briefs/worker-1_txt.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "90b56795b2c6e243ab190d9331a763b7c7447ab62c198ec13b14009020d3b885"
+  },
+  {
+   "path": "labkit/sample/briefs/worker-2.txt",
+   "stored": "labkit/sample/briefs/worker-2_txt.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "37a7f262e0f0364b9911e78daf05f12e4837bbf1adeaadf68e50ae7b92257f94"
+  },
+  {
+   "path": "labkit/sample/notes.txt",
+   "stored": "labkit/sample/notes_txt.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "f21ca04b5717a3297a5ac17bc266bf3ce1cd79cd974f4a12824cb542c72be183"
+  },
+  {
+   "path": "labkit/sample/plan.json",
+   "stored": "labkit/sample/plan_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "b186a61a57e2141a120e785fd4b4f707d85d9fbe6542dcbde87d1d44a0e9e604"
+  },
+  {
+   "path": "labkit/sample/sample-run.sh",
+   "stored": "labkit/sample/sample-run_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "f6e066b1673d6e09f0dd29a32ce705358c99736eeee9caf37426c9e28ce74319"
+  },
+  {
+   "path": "labkit/tests/__init__.py",
+   "stored": "labkit/tests/__init___py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "labkit/tests/contract.jsonl",
+   "stored": "labkit/tests/contract_jsonl.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "9f8ff84c3ef77e5d7999c76728dc24f76d64a4da95c7edaf92e4b43ce3e61509"
+  },
+  {
+   "path": "labkit/tests/helpers.py",
+   "stored": "labkit/tests/helpers_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "01119c86dee34fb014f6876dd4cf0781b16eea6e3c1e38e34797bd1295b37226"
+  },
+  {
+   "path": "labkit/tests/rocky9.sh",
+   "stored": "labkit/tests/rocky9_sh.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "89ebb822873e764ba653945c3646aa664b863d07d8b7ebdd7855f11c2668b5a6"
+  },
+  {
+   "path": "labkit/tests/test_labs.py",
+   "stored": "labkit/tests/test_labs_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "c125e02fda66a8d12980f882132c556b782a126fc3ef12a85d860a8c179869b6"
+  },
+  {
+   "path": "labkit/tests/test_notebooks.py",
+   "stored": "labkit/tests/test_notebooks_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "391a2ff3a5f5bb73f9874b477e8a1b29db803322177cdb9c9e5d87cf8ac6019a"
+  },
+  {
+   "path": "labkit/tests/test_plan.py",
+   "stored": "labkit/tests/test_plan_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "0d8ae88cc58646c09844a8d288e16597d86272488bed4c78023e794ce56428a4"
+  },
+  {
+   "path": "labkit/tests/test_run.py",
+   "stored": "labkit/tests/test_run_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "a74c6beae27ec60a2126b01c10825ad94f03f603da8e08388c52175fca790693"
+  },
+  {
+   "path": "labkit/tests/test_runs.py",
+   "stored": "labkit/tests/test_runs_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "a1c604b4cf0e444f4d16962794916428ebe45d7f77b345b6c6e5cf8deffc8426"
+  },
+  {
+   "path": "labkit/tests/test_server.py",
+   "stored": "labkit/tests/test_server_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "7accf80982b350c3e7da76b050909ec3fd9827fa18d30e2e9f7806eb5622e332"
+  },
+  {
+   "path": "labkit/tests/test_show.py",
+   "stored": "labkit/tests/test_show_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "b783a1836803f251408e81e92d344755a82ecfb2e5d14e92b14a8c9a5ff229d7"
+  },
+  {
+   "path": "labkit/tools/make_lab_data.py",
+   "stored": "labkit/tools/make_lab_data_py.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "908284827dfd7c0737ff06c0c3ba26ba0b635fb0eff523498259b5b3068d10b0"
+  },
+  {
+   "path": "labkit/tools/make_notebooks.py",
+   "stored": "labkit/tools/make_notebooks_py.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "182c6da438ec44f73487d556234ff6babd5a673a15e131fb7cb85298289dbe4d"
+  },
+  {
+   "path": "tools/.gitignore",
+   "stored": "tools/dot-gitignore.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b"
+  },
+  {
+   "path": "tools/test_txt_transfer.py",
+   "stored": "tools/test_txt_transfer_py.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "0ad32c2b83d283629cb7134162ebf6a662672e851586fa1dcdd0a530d6a4889d"
+  },
+  {
+   "path": "tools/txt_transfer.py",
+   "stored": "tools/txt_transfer_py.txt",
+   "encoding": "text",
+   "mode": 511,
+   "sha256": "865c0ca33183e0db46237738c94c6db3e8c93eb562c55bed9dccd04adb308ebb"
+  },
+  {
+   "path": "visualizer/.gitignore",
+   "stored": "visualizer/dot-gitignore.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "c8015948b6eaefde5eaa3862f2fe5ce0245fcde4d6e66f7441dcdcbbed46e652"
+  },
+  {
+   "path": "visualizer/index.html",
+   "stored": "visualizer/index_html.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "8ab97dbd7eeb757b610d4efac985162d804050afe51c5682d0c8e04b277ce58b"
+  },
+  {
+   "path": "visualizer/package-lock.json",
+   "stored": "visualizer/package-lock_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "4bd5bf9dbb4dc9963346122b9f9ab50dc52389129d51be68056c8583328f24b5"
+  },
+  {
+   "path": "visualizer/package.json",
+   "stored": "visualizer/package_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "0c311fbfc4cae3f87040fe932826db4fce9a04d12df85c5175943d45b5ce6ba9"
+  },
+  {
+   "path": "visualizer/src/App.tsx",
+   "stored": "visualizer/src/App_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "cc4d2dade8d39955b2d25f09c132dbb734bd6c55e4bac2f21f8c8c9850a36346"
+  },
+  {
+   "path": "visualizer/src/lessons/everyEvent.ts",
+   "stored": "visualizer/src/lessons/everyEvent_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "d95acaadeb195112c5d97337736e321b18b5a5569588d8f2b3ae8e3aee8e1786"
+  },
+  {
+   "path": "visualizer/src/lessons/find.test.ts",
+   "stored": "visualizer/src/lessons/find_test_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "2c940d621d944c842be61b0826300df68af02db91078cc4a5246d0c334621400"
+  },
+  {
+   "path": "visualizer/src/lessons/find.ts",
+   "stored": "visualizer/src/lessons/find_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "88baecdd665974299a5003f2ddfe0cb6d202063edc33dd86de528378943d0223"
+  },
+  {
+   "path": "visualizer/src/lessons/index.ts",
+   "stored": "visualizer/src/lessons/index_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "0ead61e8e7bf637bf8b90810276b82ef3263ed16fee5a40e13f4dfdfb5176866"
+  },
+  {
+   "path": "visualizer/src/lessons/intro.ts",
+   "stored": "visualizer/src/lessons/intro_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "7407cbfb0065c19163c308bdca78388cb98625b1be6d927330fef12eb9514ee6"
+  },
+  {
+   "path": "visualizer/src/lessons/lesson0.ts",
+   "stored": "visualizer/src/lessons/lesson0_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "77bde25911f42ee3f05410775aa6cd7b86b83ea064a28c95461587fffcc19cbc"
+  },
+  {
+   "path": "visualizer/src/lessons/lesson1.ts",
+   "stored": "visualizer/src/lessons/lesson1_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "261e91286a5203f7b9b575b4e23cd2138d355129fab7214234ee49c6d0bbf778"
+  },
+  {
+   "path": "visualizer/src/lessons/lesson2.ts",
+   "stored": "visualizer/src/lessons/lesson2_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "47605ca1cd9977959f96d8da0bd770389587f438bd113cf11b6897ba57af3781"
+  },
+  {
+   "path": "visualizer/src/lessons/lesson3.ts",
+   "stored": "visualizer/src/lessons/lesson3_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "53716b7d6cafa3ae38d680f790f1a9b90ddf26fa64d65c72f7b40046e5a901e9"
+  },
+  {
+   "path": "visualizer/src/lessons/lesson4.ts",
+   "stored": "visualizer/src/lessons/lesson4_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "acaa806cd1b7a0bb40ceab494cc2ca7b1edfbc721dc1476f5a06a90700dfd424"
+  },
+  {
+   "path": "visualizer/src/lessons/lesson5.ts",
+   "stored": "visualizer/src/lessons/lesson5_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "950460146cfd00fc0909b29b82b6704a07f3ed488e10a3d764244a8d090e44fb"
+  },
+  {
+   "path": "visualizer/src/lessons/lesson6.ts",
+   "stored": "visualizer/src/lessons/lesson6_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "835cda4d1bfc491693fcd1eba157c49f598be50a75e8628b0e1165908882fa5d"
+  },
+  {
+   "path": "visualizer/src/lessons/lesson7.ts",
+   "stored": "visualizer/src/lessons/lesson7_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "921b41346233b64349295e638c8fe0b8478e3ef89a9f703670b444eb12cafb66"
+  },
+  {
+   "path": "visualizer/src/lessons/lesson8.ts",
+   "stored": "visualizer/src/lessons/lesson8_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "5f572f7ee25c21a0db0483993179333bfbd1947ba8ee677693c1ccf72f84dea4"
+  },
+  {
+   "path": "visualizer/src/lessons/lesson9.ts",
+   "stored": "visualizer/src/lessons/lesson9_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "55710456ef6ee889581e99d12e8596f6ade01fd66a9d0a4662c2c4215769db35"
+  },
+  {
+   "path": "visualizer/src/lessons/lessons.test.ts",
+   "stored": "visualizer/src/lessons/lessons_test_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "c3604fe92924d5e4d272e771f7da37cd63bd05f3bbf2c84ec869983dc014271d"
+  },
+  {
+   "path": "visualizer/src/lessons/types.ts",
+   "stored": "visualizer/src/lessons/types_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "8b6a1e70a13aa6a2bcecbd683201bacd5a4d57e674d314de54886b5da060c72b"
+  },
+  {
+   "path": "visualizer/src/lessons/views.ts",
+   "stored": "visualizer/src/lessons/views_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "1182a78f79ac3830af2e177bda29b6fbd315ddae433f839fd34d4796ac0876bd"
+  },
+  {
+   "path": "visualizer/src/live/.gitkeep",
+   "stored": "visualizer/src/live/dot-gitkeep.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "path": "visualizer/src/live/RunPlayer.tsx",
+   "stored": "visualizer/src/live/RunPlayer_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "c9a48314f49e891c7bb7e8a07784045f245f6d655d4ec06c5fb252a7bcf20930"
+  },
+  {
+   "path": "visualizer/src/live/RunsList.tsx",
+   "stored": "visualizer/src/live/RunsList_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "7adb1cc03a61456224e79db2eccd57a9d91a69b279e80e53b471afbaae2d4ec4"
+  },
+  {
+   "path": "visualizer/src/live/captions.ts",
+   "stored": "visualizer/src/live/captions_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "9a906d436fc76c7cdcb66da2d19cf4ce06172f5b0488565bf8bc8b326a6936d8"
+  },
+  {
+   "path": "visualizer/src/live/layout.ts",
+   "stored": "visualizer/src/live/layout_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "0e6640feb6f0574468838bedf2297acfabce1418e377783e14bc17a40492480b"
+  },
+  {
+   "path": "visualizer/src/live/live.test.ts",
+   "stored": "visualizer/src/live/live_test_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "14ea064954b330ada78f4d691e571f13b1a7ad3d79a725580e8b061ea1d3018f"
+  },
+  {
+   "path": "visualizer/src/live/pace.ts",
+   "stored": "visualizer/src/live/pace_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "ce890f360e88d5e142b22df0d9107a4e2d23941bea40e17e8e9f70f52783f11e"
+  },
+  {
+   "path": "visualizer/src/live/runEvents.ts",
+   "stored": "visualizer/src/live/runEvents_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "a20de64c0599b943b7869ad35437a15fa51935cdbe3688f1cf63f33da696a1eb"
+  },
+  {
+   "path": "visualizer/src/live/runScript.ts",
+   "stored": "visualizer/src/live/runScript_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "a0ba3f666be2a2507ec499352ad348c5e2c263398875b9d344d46f5c0c72487a"
+  },
+  {
+   "path": "visualizer/src/live/stream.ts",
+   "stored": "visualizer/src/live/stream_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "5181b96464019b53f5eed1065772b68c7d5bfc9363e41557f658f4638972173c"
+  },
+  {
+   "path": "visualizer/src/live/useRun.ts",
+   "stored": "visualizer/src/live/useRun_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "df4417080bba394416e247943a5ed4ad61a850d33648aad75d7af9090ef706c4"
+  },
+  {
+   "path": "visualizer/src/main.tsx",
+   "stored": "visualizer/src/main_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "5ded56c768b5ebe63139a2cb399adc92a8482d7d9c8177201e2311bcc8134665"
+  },
+  {
+   "path": "visualizer/src/scene/Agent.tsx",
+   "stored": "visualizer/src/scene/Agent_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "73e4be30f99201b0052d4f8be90f0f698aec5410a8c2e630bbc5c42f1f04bd1a"
+  },
+  {
+   "path": "visualizer/src/scene/Baton.tsx",
+   "stored": "visualizer/src/scene/Baton_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "52ffb7e87b160514057118a9231e5ee6f36c0e278dedcf66f0e9a063b8583a92"
+  },
+  {
+   "path": "visualizer/src/scene/Caller.tsx",
+   "stored": "visualizer/src/scene/Caller_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "e6b46a014beca4ad8588039bf6a1a42fd4bf9bfb8810a81b24e87fb4d56b87c5"
+  },
+  {
+   "path": "visualizer/src/scene/Conflict.tsx",
+   "stored": "visualizer/src/scene/Conflict_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "5a3c798e20c8e32614d27f5ea3036ce3dfecc67e8cde772e7d572ce027994206"
+  },
+  {
+   "path": "visualizer/src/scene/ContextRing.tsx",
+   "stored": "visualizer/src/scene/ContextRing_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "ea8b0ed785f66d4b332e7b75e0ad2d123aa859b18697917236c16de09bed43e8"
+  },
+  {
+   "path": "visualizer/src/scene/FailureShatter.tsx",
+   "stored": "visualizer/src/scene/FailureShatter_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "e463c194e97909ecfc29fda94d5602eb2839f248c7e72cecdae7f9b4e9bbbbcf"
+  },
+  {
+   "path": "visualizer/src/scene/Glow.tsx",
+   "stored": "visualizer/src/scene/Glow_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "85c53ee554f3e1dd316058e4b0014369ad1de2fd46c86dc5b063cd454dca7ff7"
+  },
+  {
+   "path": "visualizer/src/scene/Harness.tsx",
+   "stored": "visualizer/src/scene/Harness_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "e5f68a5d0f6e70da2f617dfe3502e62d691e9b89f852222870c140eed649b60b"
+  },
+  {
+   "path": "visualizer/src/scene/Hover.tsx",
+   "stored": "visualizer/src/scene/Hover_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "c40d21e05c27465e1f3381ca92d614574e2621a3dfb0a831e30b5d87a029f69f"
+  },
+  {
+   "path": "visualizer/src/scene/Icons.tsx",
+   "stored": "visualizer/src/scene/Icons_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "2d5bb8f3a42039242e1f6710d180fb13429921eb5a75e942410d5087b6058d69"
+  },
+  {
+   "path": "visualizer/src/scene/Loop.tsx",
+   "stored": "visualizer/src/scene/Loop_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "204499624443702c05695d4f59f73f0f43ebd4f8230a3ce27942339fcbf4755d"
+  },
+  {
+   "path": "visualizer/src/scene/MemoryDisc.tsx",
+   "stored": "visualizer/src/scene/MemoryDisc_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "b9f7d65aaa957acea1f9a855211b0748073626b1069eb30f0cd690e1753eee8b"
+  },
+  {
+   "path": "visualizer/src/scene/Packet.tsx",
+   "stored": "visualizer/src/scene/Packet_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "24e7bd4c92bb5a01037acb3c2924c914386675830cf08cb96c2fe942d4f78394"
+  },
+  {
+   "path": "visualizer/src/scene/SceneClock.tsx",
+   "stored": "visualizer/src/scene/SceneClock_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "3c5f9a91870689ef995106f087f9e6482e61726eb1380508a39adcebebe801cc"
+  },
+  {
+   "path": "visualizer/src/scene/SceneView.tsx",
+   "stored": "visualizer/src/scene/SceneView_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "6368914f2297b656c5a71f4db08674ba8b6bf36de7cbff89a43f34defd9530d5"
+  },
+  {
+   "path": "visualizer/src/scene/Screen.tsx",
+   "stored": "visualizer/src/scene/Screen_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "e5871b636a3b2fc0c06908cd887c530a3a937c6fb97d47658b2a5dfac66054c4"
+  },
+  {
+   "path": "visualizer/src/scene/Stage.tsx",
+   "stored": "visualizer/src/scene/Stage_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "f55735eaf1d62a43cd320a473108a8510fc01b2f25b9de032b9b67401eabc1b8"
+  },
+  {
+   "path": "visualizer/src/scene/Summarising.tsx",
+   "stored": "visualizer/src/scene/Summarising_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "fe5017809f668b1887f085a23622552c281b5e8c02403837bae818353fad3b84"
+  },
+  {
+   "path": "visualizer/src/scene/Tether.tsx",
+   "stored": "visualizer/src/scene/Tether_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "eaf255fbe5959aa0546605d2be8bac43fe6a34f73eee45505657be8c93110256"
+  },
+  {
+   "path": "visualizer/src/scene/Tool.tsx",
+   "stored": "visualizer/src/scene/Tool_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "befb14a3c45f5195b2f9b35a4c39ac9d7d39870723aad576700b17f172b6fa64"
+  },
+  {
+   "path": "visualizer/src/scene/agentSize.ts",
+   "stored": "visualizer/src/scene/agentSize_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "8fe375ad756fa88567c9e3ee49778d4bd6a1d2f344c408a52c947d6d81b87d11"
+  },
+  {
+   "path": "visualizer/src/scene/geometry.ts",
+   "stored": "visualizer/src/scene/geometry_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "a0b03482ec561043772a9da09a4fea90ecbb41a575947ddf79444709fbdf7839"
+  },
+  {
+   "path": "visualizer/src/scene/harnessFrame.test.ts",
+   "stored": "visualizer/src/scene/harnessFrame_test_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "0cec2dbe844cffd20d0b83867af55753a0459aac556f16d84e0bd6e574a23041"
+  },
+  {
+   "path": "visualizer/src/scene/harnessFrame.ts",
+   "stored": "visualizer/src/scene/harnessFrame_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "58aeb2e82928991c56c80a0d982eccb5b694017e4c6e7dce391b97004f7836d6"
+  },
+  {
+   "path": "visualizer/src/scene/labels/LabelOverlay.tsx",
+   "stored": "visualizer/src/scene/labels/LabelOverlay_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "19208b1fe53c582ce3e04d25394a1fbce15ef187cbebed2606bd9f87a1cdc00e"
+  },
+  {
+   "path": "visualizer/src/scene/labels/LabelProjector.tsx",
+   "stored": "visualizer/src/scene/labels/LabelProjector_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "072d13cf4f4d145a7a87a96e03cfe7af1f953dc4f83247ec0a7e9e467d3d601e"
+  },
+  {
+   "path": "visualizer/src/scene/labels/separateLabels.test.ts",
+   "stored": "visualizer/src/scene/labels/separateLabels_test_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "1349f026f87e6fe7621533d02944e0bb42a599a6daa8ae34658dd35e8c99016e"
+  },
+  {
+   "path": "visualizer/src/scene/labels/separateLabels.ts",
+   "stored": "visualizer/src/scene/labels/separateLabels_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "8d39d48ea0e74f71de1f3dc1a1a7d25c01aa00b42775e3b49aa3c319d1bdffee"
+  },
+  {
+   "path": "visualizer/src/scene/labels/types.ts",
+   "stored": "visualizer/src/scene/labels/types_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "e9273d5fcd82fc42f61425eea89fab4106af7792fa00e0692833a0aa7cd10957"
+  },
+  {
+   "path": "visualizer/src/scene/ringLevel.ts",
+   "stored": "visualizer/src/scene/ringLevel_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "673207d750c63a1f63ccecee7076e0506e20f458a36358688a3390a11d94caa1"
+  },
+  {
+   "path": "visualizer/src/scene/sceneLabels.test.ts",
+   "stored": "visualizer/src/scene/sceneLabels_test_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "410a3106d447c62f35ea164827545cd485359b7cb035a13a933f5d2a769804b1"
+  },
+  {
+   "path": "visualizer/src/scene/sceneLabels.ts",
+   "stored": "visualizer/src/scene/sceneLabels_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "770b747946590ad0472c3d838805f7e549e05a41b1e1f8233a8da73fe3193a14"
+  },
+  {
+   "path": "visualizer/src/scene/sceneLayout.test.ts",
+   "stored": "visualizer/src/scene/sceneLayout_test_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "1766f5febf5e831169ac3227d30bce969e9ce3e6b09f5a08801ee1430105ea8d"
+  },
+  {
+   "path": "visualizer/src/scene/sceneLayout.ts",
+   "stored": "visualizer/src/scene/sceneLayout_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "57fd5a78f86d8f9165e951f551e88d91417d65b031e41fce9da27641590b1fdb"
+  },
+  {
+   "path": "visualizer/src/scene/screenBars.test.ts",
+   "stored": "visualizer/src/scene/screenBars_test_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "a323cd1a2582ac6bfc7c851276a953766e8212d19b458b5470ab4f8c9010b031"
+  },
+  {
+   "path": "visualizer/src/scene/screenBars.ts",
+   "stored": "visualizer/src/scene/screenBars_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "ca2a1ac80200ff08a3cd06eb3ddb9349144a82cc90684597f9163c814a98d308"
+  },
+  {
+   "path": "visualizer/src/scene/tile/StyleTile.tsx",
+   "stored": "visualizer/src/scene/tile/StyleTile_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "572419cdca0f7053e1e1406b373bfea6aa3872a784247fcf8e01404cd1538b57"
+  },
+  {
+   "path": "visualizer/src/scene/tile/tileLayout.ts",
+   "stored": "visualizer/src/scene/tile/tileLayout_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "ce0cba6fc034ac7a62dde01ef4bb503b585e442f0e30986a0e3b2e1fdf71bb4e"
+  },
+  {
+   "path": "visualizer/src/styles.css",
+   "stored": "visualizer/src/styles_css.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "3623076b54f393af55e4c59b61a54f1bbcdd1b4207235f62675408113d7aac26"
+  },
+  {
+   "path": "visualizer/src/theme/colourVision.ts",
+   "stored": "visualizer/src/theme/colourVision_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "716c338df46cd23fb220aaeba2f0859eb77310d3c3605906c0cfc2885c1ef7fd"
+  },
+  {
+   "path": "visualizer/src/theme/effects.ts",
+   "stored": "visualizer/src/theme/effects_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "df982b784603234d144ed966cb57f63925cd0b9cee111d08dd5412935bdc5f9b"
+  },
+  {
+   "path": "visualizer/src/theme/index.ts",
+   "stored": "visualizer/src/theme/index_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "e4e233cbd86ba515582b6fd921f5a2ff8a386b8c25b524c60398f95e265796f7"
+  },
+  {
+   "path": "visualizer/src/theme/palette.test.ts",
+   "stored": "visualizer/src/theme/palette_test_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "8497c11d784af82709cfd34a02e7524bc4eff24e74d7044f27d7fe3807bab762"
+  },
+  {
+   "path": "visualizer/src/theme/palette.ts",
+   "stored": "visualizer/src/theme/palette_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "dfa13d8e8c3de3f8aac542a72f7df33cee284f40e0025e141d4d9542695b1274"
+  },
+  {
+   "path": "visualizer/src/theme/shapes.ts",
+   "stored": "visualizer/src/theme/shapes_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "41d9bf3a2985a54d712fa3b5c59f3ee304b89116e428a9739ac1cd216dd64009"
+  },
+  {
+   "path": "visualizer/src/theme/sizes.ts",
+   "stored": "visualizer/src/theme/sizes_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "6da9f4f325e5740dc2ecc7bcd1d05040521c8ac06818a9051ada78373a6ac467"
+  },
+  {
+   "path": "visualizer/src/theme/timings.ts",
+   "stored": "visualizer/src/theme/timings_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "cc8998d0abb04d1e99a4c6e580091ae52b1c6c68ac0d1810e017ea18ea80cbcf"
+  },
+  {
+   "path": "visualizer/src/theme/tokens.css",
+   "stored": "visualizer/src/theme/tokens_css.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "b71eb7883b531509d086f89532daf36b301b22bee196a4c08fdd48430b2df412"
+  },
+  {
+   "path": "visualizer/src/timeline/camera.test.ts",
+   "stored": "visualizer/src/timeline/camera_test_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "92651703fb74aae26c5345f36a4b5546757f2304072ecbd57d4c9702c6610e8e"
+  },
+  {
+   "path": "visualizer/src/timeline/camera.ts",
+   "stored": "visualizer/src/timeline/camera_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "37001860d9c9cd7a270441a70f312ab9d68746bc22942436e1ce3d3858c75b9a"
+  },
+  {
+   "path": "visualizer/src/timeline/easing.ts",
+   "stored": "visualizer/src/timeline/easing_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "8ba6fa63b14e5d1d9ca18cc8f8e575abad2f152e38557c93c16d4e44448378e5"
+  },
+  {
+   "path": "visualizer/src/timeline/emphasis.test.ts",
+   "stored": "visualizer/src/timeline/emphasis_test_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "a40e72022ae68a0012d1b2eaae19ac43fd35a1d153cef68be7e728c47b629d61"
+  },
+  {
+   "path": "visualizer/src/timeline/emphasis.ts",
+   "stored": "visualizer/src/timeline/emphasis_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "41b81c98232a05ac19c70e1393988700657c20d6b799a82fbfd3c46c79069cde"
+  },
+  {
+   "path": "visualizer/src/timeline/forms.test.ts",
+   "stored": "visualizer/src/timeline/forms_test_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "6e9f89a4d6bffe9609e11d5a187ea3d87400936e9d51dd5569a2446f0e5ca223"
+  },
+  {
+   "path": "visualizer/src/timeline/forms.ts",
+   "stored": "visualizer/src/timeline/forms_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "ed6bba8bd5b847ca55812a15f272a3ebd7eba8ac150913a08b419443ffa442e5"
+  },
+  {
+   "path": "visualizer/src/timeline/laps.test.ts",
+   "stored": "visualizer/src/timeline/laps_test_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "3c38076a55be5743f4a153a59d15725d86b8c2a196743e8fa956f60777ebcf6d"
+  },
+  {
+   "path": "visualizer/src/timeline/laps.ts",
+   "stored": "visualizer/src/timeline/laps_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "4ffff34a565d6706ed8cadf54897f2e25d394796b53828eab151ba3b677d054e"
+  },
+  {
+   "path": "visualizer/src/timeline/playback.test.ts",
+   "stored": "visualizer/src/timeline/playback_test_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "37159d6351af40bcddadf9e4c5887079a45b6322bd9067618a5e9449138537c7"
+  },
+  {
+   "path": "visualizer/src/timeline/playback.ts",
+   "stored": "visualizer/src/timeline/playback_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "fa22f92d44a6c919789ef43d9d955e58f6558f7bf74168d8a3c297b6b521f0cc"
+  },
+  {
+   "path": "visualizer/src/timeline/reducedMotion.test.ts",
+   "stored": "visualizer/src/timeline/reducedMotion_test_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "cb7bb82c05025ceb53cc0d6fc5e280ae39c83b9c26e8635a26854cddb69c072c"
+  },
+  {
+   "path": "visualizer/src/timeline/reducedMotion.ts",
+   "stored": "visualizer/src/timeline/reducedMotion_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "64bb3a8f6294c130b1d1a76aa91212c003e291f0c7d3c89d85bfd63700d936a6"
+  },
+  {
+   "path": "visualizer/src/timeline/sceneAt.test.ts",
+   "stored": "visualizer/src/timeline/sceneAt_test_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "c351aa5a181a8a8aa5cd41c6bb34f236762aee0c29e0ab6a70e1e06dc4e30198"
+  },
+  {
+   "path": "visualizer/src/timeline/sceneAt.ts",
+   "stored": "visualizer/src/timeline/sceneAt_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "7856d0c0bf0b2314a263f2e36f7d10ab217aba3949df7b1d88e4c98ed9e62f22"
+  },
+  {
+   "path": "visualizer/src/timeline/sceneState.ts",
+   "stored": "visualizer/src/timeline/sceneState_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "884578493412bef0b53acb10b8547b65dd4eba635f7d974fe9c9383007d142c2"
+  },
+  {
+   "path": "visualizer/src/timeline/stations.ts",
+   "stored": "visualizer/src/timeline/stations_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "0571f9b3fedd420a98164e34fa4af22f1ec3cf3bc28d4cf491ceeedd213ff509"
+  },
+  {
+   "path": "visualizer/src/timeline/steps.test.ts",
+   "stored": "visualizer/src/timeline/steps_test_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "e39097f8d868ec28d974895f3fcc09a85f09c3782c3a8d82883adfe796020336"
+  },
+  {
+   "path": "visualizer/src/timeline/steps.ts",
+   "stored": "visualizer/src/timeline/steps_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "8082daf4f92a9365f647eac974a8ea7a28556b68ed6d721cc5aa754eee016f73"
+  },
+  {
+   "path": "visualizer/src/timeline/usePlaybackClock.ts",
+   "stored": "visualizer/src/timeline/usePlaybackClock_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "cc80b62f5a556a206b46b2d7314b302afedf3311021ad9f9e57db4253178f4b3"
+  },
+  {
+   "path": "visualizer/src/timeline/validate.test.ts",
+   "stored": "visualizer/src/timeline/validate_test_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "bf8c6821b6ddea07eb5b05453ed186817a78ec2f5c1c35762b8068da6e48ea5e"
+  },
+  {
+   "path": "visualizer/src/timeline/validate.ts",
+   "stored": "visualizer/src/timeline/validate_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "31c8bd4814c1315326be7e7135eeb24dc676d90a874a3d1e8e4cb74114751b1a"
+  },
+  {
+   "path": "visualizer/src/ui/CaptionPanel.tsx",
+   "stored": "visualizer/src/ui/CaptionPanel_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "fad1553ffa14917b8ef568c3b698429f5a5118f358ace90dea27a2292c0a925b"
+  },
+  {
+   "path": "visualizer/src/ui/EffectsToggle.tsx",
+   "stored": "visualizer/src/ui/EffectsToggle_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "7d021cf82797c90230a30a6251cf475ab886a80b81cb3594175c42ab58e94f83"
+  },
+  {
+   "path": "visualizer/src/ui/LandingPage.tsx",
+   "stored": "visualizer/src/ui/LandingPage_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "184a0170e97924530258ef7c468e10be5cbc8fdf43d4cd1781492be71c07b195"
+  },
+  {
+   "path": "visualizer/src/ui/Legend.tsx",
+   "stored": "visualizer/src/ui/Legend_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "41bf6cbaa7f90c05956e35cd7d3c4d5be643106b96207a7a28dcfc7318e1f8e4"
+  },
+  {
+   "path": "visualizer/src/ui/LegendIcon.tsx",
+   "stored": "visualizer/src/ui/LegendIcon_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "f4ea4bb8b3679d3a858f103e55ffc329ef96d93ab8d2b4e0f8d80c3af6f06baa"
+  },
+  {
+   "path": "visualizer/src/ui/LessonPicker.tsx",
+   "stored": "visualizer/src/ui/LessonPicker_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "23c99cfd5d02dcbb39f1bb4f0ea657cd1d6f11cf97c2c113dfd71da6c6cb57f6"
+  },
+  {
+   "path": "visualizer/src/ui/LessonPlayer.tsx",
+   "stored": "visualizer/src/ui/LessonPlayer_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "252243b5b77871079a4688feb37302b76b5fc1ed8731da8d24b9e91315b2a59e"
+  },
+  {
+   "path": "visualizer/src/ui/LessonThumbnail.tsx",
+   "stored": "visualizer/src/ui/LessonThumbnail_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "e4a96315c133d7038e92bd0726d71e53fd4ce17cd02a76aed57077590db4daba"
+  },
+  {
+   "path": "visualizer/src/ui/NoWebGL.tsx",
+   "stored": "visualizer/src/ui/NoWebGL_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "cebe34dae1fae13adfb49fefab909ad2189a43db2ea33c1f4d80a967112084cc"
+  },
+  {
+   "path": "visualizer/src/ui/PlayerFrame.tsx",
+   "stored": "visualizer/src/ui/PlayerFrame_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "573fc2218cb6a5f6f9e37203d16fc45895f959cae1f07af9d58fbd219caa9ead"
+  },
+  {
+   "path": "visualizer/src/ui/StyleTilePage.tsx",
+   "stored": "visualizer/src/ui/StyleTilePage_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "48f66e3601de3bbb53fec8d495617e6b965758f977ad0ae4c7dcdb03461b1f2b"
+  },
+  {
+   "path": "visualizer/src/ui/TakeawayCard.tsx",
+   "stored": "visualizer/src/ui/TakeawayCard_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "76285701596679802c03a3a873068ebabc0cab61692d8c34fde2f66465424b5f"
+  },
+  {
+   "path": "visualizer/src/ui/TokenMeter.tsx",
+   "stored": "visualizer/src/ui/TokenMeter_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "04864e4f14d356a7b01af2842fb84af5ec16fa9045586717495d59021df2b498"
+  },
+  {
+   "path": "visualizer/src/ui/Tooltip.tsx",
+   "stored": "visualizer/src/ui/Tooltip_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "74872ec0b39995438c126b087ebfda285acd60d612fe29af9d73c23de768af62"
+  },
+  {
+   "path": "visualizer/src/ui/Transport.tsx",
+   "stored": "visualizer/src/ui/Transport_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "a31bf252e300f15462f52acf5c59fdda385e74be5ac43585d9b9c9aee6a50114"
+  },
+  {
+   "path": "visualizer/src/ui/ViewControls.tsx",
+   "stored": "visualizer/src/ui/ViewControls_tsx.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "eb303d41d0015babd57f2aa73043aff32cec89c28b245bcec237d5009e0d599b"
+  },
+  {
+   "path": "visualizer/src/ui/describe.test.ts",
+   "stored": "visualizer/src/ui/describe_test_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "bd39c9aacd886307240f9d2c9e135a71d29b5c7b9b9d7c9d79f3b29492d63753"
+  },
+  {
+   "path": "visualizer/src/ui/describe.ts",
+   "stored": "visualizer/src/ui/describe_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "edc6aaa29e71e123eef696f6150272f04ee4c1f75fb4aa072522af3593b7bf9c"
+  },
+  {
+   "path": "visualizer/src/ui/formText.ts",
+   "stored": "visualizer/src/ui/formText_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "58d0341bc5fafb6c11dab2d0832f0d1d6f305f6f95260893c607487d03d3b51f"
+  },
+  {
+   "path": "visualizer/src/ui/frameRate.test.ts",
+   "stored": "visualizer/src/ui/frameRate_test_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "c8716f40b0d7baa0f6ffb4bd376a12c8f9c89bbaef5aace78e97f739bf51624e"
+  },
+  {
+   "path": "visualizer/src/ui/frameRate.ts",
+   "stored": "visualizer/src/ui/frameRate_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "ac90c85973e3cda8793f51bc1f404a36bc4a56ce3b3eb8d01b0cca54a494a280"
+  },
+  {
+   "path": "visualizer/src/ui/settingsStore.test.ts",
+   "stored": "visualizer/src/ui/settingsStore_test_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "b611af591dae9efcebdb6a6c560186ec8ed70c48182fff4eceec79a5b677faf0"
+  },
+  {
+   "path": "visualizer/src/ui/settingsStore.ts",
+   "stored": "visualizer/src/ui/settingsStore_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "a9fd67c3164474e2b05008e0b37552ac8acfc077cef21ca1406e0953f3b83864"
+  },
+  {
+   "path": "visualizer/src/ui/thumbnail.test.ts",
+   "stored": "visualizer/src/ui/thumbnail_test_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "6aad20264590987618621e4eb1b59e29352d20b59c82cd9ad89be917d129594d"
+  },
+  {
+   "path": "visualizer/src/ui/thumbnail.ts",
+   "stored": "visualizer/src/ui/thumbnail_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "4a9ecd648bc17421d2ce48968f4ce136c3d908f3a59acf14182481f6ecd43e77"
+  },
+  {
+   "path": "visualizer/src/ui/tooltipStore.ts",
+   "stored": "visualizer/src/ui/tooltipStore_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "384d0b0efcd1267a9cecaa062d674cfde5bf330258d37ab56f4ccc08a449987c"
+  },
+  {
+   "path": "visualizer/src/ui/useCovered.ts",
+   "stored": "visualizer/src/ui/useCovered_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "b0f61a8c0849bf255677bf64b45e3b8d09fe04e737b0cafc20c4e3ce605dc2c0"
+  },
+  {
+   "path": "visualizer/src/ui/useLessonKeys.ts",
+   "stored": "visualizer/src/ui/useLessonKeys_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "7e89d98889a2ecc3998dce53686ba20edc2dc8ab8b86b0ee14c095592c4b4095"
+  },
+  {
+   "path": "visualizer/src/ui/useReducedMotion.ts",
+   "stored": "visualizer/src/ui/useReducedMotion_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "41a14c872dc187ba9fb7816345050ed1d8d0ea527e723d4a63a8719c04431f4c"
+  },
+  {
+   "path": "visualizer/tsconfig.json",
+   "stored": "visualizer/tsconfig_json.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "54151ff4cec8d842f59a61aaeca09bb25bb12bc289fcfa37d71cfd557c358660"
+  },
+  {
+   "path": "visualizer/vite.config.ts",
+   "stored": "visualizer/vite_config_ts.txt",
+   "encoding": "text",
+   "mode": 438,
+   "sha256": "f7fb3a4e7b4409937ca3dd1ef537648d0bdf517635877f6a1024b6c6373a84da"
+  }
+ ],
+ "left_out": []
+}

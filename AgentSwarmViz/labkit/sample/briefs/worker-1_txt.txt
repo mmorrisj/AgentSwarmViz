@@ -1,0 +1,3 @@
+Goal: count how many lines in notes.txt mention the word "error".
+Input: the file notes.txt in this folder.
+Expected output: one line with the number, and nothing else.

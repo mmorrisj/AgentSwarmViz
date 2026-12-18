@@ -1,0 +1,300 @@
+import { describe, expect, it } from 'vitest';
+// The same file the lab kit's own tests check its output against.
+import contractText from '../../../labkit/tests/contract.jsonl?raw';
+import type { TimelineEvent } from '../lessons/types';
+import { view } from '../lessons/views';
+import { sizes, timings } from '../theme';
+import { sceneAt } from '../timeline/sceneAt';
+import { validateScript } from '../timeline/validate';
+import { captionFor } from './captions';
+import { DEFAULT_BUDGET, frameAgents, layoutRun, slotOffset } from './layout';
+import { paceRun } from './pace';
+import { LESSON_ONLY, parseRunLine, type EventBody, type RunEvent } from './runEvents';
+import { scriptFromRun } from './runScript';
+import { emptyStream, runsFromResponse, streamReducer } from './stream';
+
+const contract = contractText.trim().split('\n');
+
+const at = (ts: number, body: EventBody, extra: Partial<RunEvent> = {}): RunEvent => ({ ts, body, ...extra });
+const spawn = (ts: number, agent: string, parent?: string, extra: Partial<RunEvent> = {}) =>
+  at(ts, parent === undefined ? { type: 'agent_spawned', agent } : { type: 'agent_spawned', agent, parent }, extra);
+
+describe('parseRunLine', () => {
+  it('reads every line the lab kit writes', () => {
+    const parsed = contract.map(parseRunLine);
+    expect(parsed.every((p) => p.ok)).toBe(true);
+    const first = parsed[0];
+    expect(first.ok && first.event).toEqual({ ts: 100, body: { type: 'agent_spawned', agent: 'lead' }, budget: 400, orchestrator: true });
+    const result = parsed[5];
+    expect(result.ok && result.event.body).toEqual({ type: 'result_returned', from: 'w1', to: 'lead', tokens: 2, rawTokens: 300 });
+  });
+
+  it('reports a line it cannot use, and never throws', () => {
+    const bad = ['', 'not json', '[]', 'null', '{"type":"party","ts":1}', '{"type":"brief_sent","ts":1,"from":"a","to":"b"}', '{"type":"agent_spawned","agent":"a"}', '{"type":"agent_status_changed","ts":1,"agent":"a","status":"asleep"}', '{"type":"conflict","ts":1,"agents":["a"],"key":"k"}', '{"type":"toString","ts":1}'];
+    for (const line of bad) {
+      const parsed = parseRunLine(line);
+      expect(parsed.ok, line).toBe(false);
+      expect(!parsed.ok && parsed.problem.length > 0).toBe(true);
+    }
+  });
+
+  it('keeps only the fields the timeline knows', () => {
+    const parsed = parseRunLine('{"ts":1,"type":"failure","agent":"a","t":99,"duration":50,"extra":true}');
+    expect(parsed.ok && parsed.event.body).toEqual({ type: 'failure', agent: 'a' });
+  });
+});
+
+describe('paceRun', () => {
+  const { stagger, maxGap, leadIn } = timings.live;
+
+  it('spreads out events that were recorded in the same instant', () => {
+    const times = paceRun([spawn(5, 'a'), spawn(5, 'b'), spawn(5.001, 'c')]);
+    expect(times[0]).toBe(leadIn);
+    expect(times[1] - times[0]).toBeCloseTo(stagger);
+    expect(times[2] - times[1]).toBeCloseTo(stagger);
+  });
+
+  it('keeps a real gap that is easy to follow, and shortens a long wait', () => {
+    const times = paceRun([spawn(0, 'a'), spawn(2, 'b'), spawn(600, 'c')]);
+    expect(times[1] - times[0]).toBeCloseTo(2);
+    expect(times[2] - times[1]).toBeCloseTo(maxGap);
+  });
+
+  it('does not let an agent answer before its brief has arrived', () => {
+    const run = [spawn(0, 'lead'), spawn(0, 'w', 'lead'), at(0, { type: 'brief_sent', from: 'lead', to: 'w', tokens: 5 }), at(0, { type: 'result_returned', from: 'w', to: 'lead', tokens: 5 })];
+    const times = paceRun(run);
+    expect(times[3]).toBeGreaterThanOrEqual(times[2] + timings.travel.brief_sent);
+  });
+
+  it('lets an orchestrator send briefs close together, so a fan-out looks like one', () => {
+    const run = [spawn(0, 'lead'), spawn(0, 'a', 'lead'), spawn(0, 'b', 'lead'), at(1, { type: 'brief_sent', from: 'lead', to: 'a', tokens: 5 }), at(1, { type: 'brief_sent', from: 'lead', to: 'b', tokens: 5 })];
+    const times = paceRun(run);
+    expect(times[4] - times[3]).toBeCloseTo(stagger);
+  });
+
+  it('never changes earlier times when a run grows', () => {
+    const run = contract.map(parseRunLine).flatMap((p) => (p.ok ? [p.event] : []));
+    const whole = paceRun(run);
+    for (let n = 1; n <= run.length; n++) expect(paceRun(run.slice(0, n))).toEqual(whole.slice(0, n));
+    for (let i = 1; i < whole.length; i++) expect(whole[i]).toBeGreaterThan(whole[i - 1]);
+  });
+
+  it('copes with a clock that went backwards', () => {
+    const times = paceRun([spawn(10, 'a'), spawn(3, 'b')]);
+    expect(times[1] - times[0]).toBeCloseTo(stagger);
+  });
+});
+
+describe('layoutRun', () => {
+  it('puts the first two subagents front left and front right of their parent', () => {
+    const { agents } = layoutRun([spawn(0, 'lead', undefined, { orchestrator: true, budget: 300 }), spawn(0, 'w1', 'lead'), spawn(0, 'w2', 'lead')]);
+    const [lead, w1, w2] = agents;
+    expect(lead).toEqual({ id: 'lead', name: 'lead', position: [0, 0, 0], contextBudget: 300, orchestrator: true });
+    expect(w1.position[0]).toBeLessThan(0);
+    expect(w2.position[0]).toBeCloseTo(-w1.position[0]);
+    expect(w1.position[2]).toBeGreaterThan(0);
+    expect(w2.position[2]).toBeCloseTo(w1.position[2]);
+    expect(w1.contextBudget).toBe(DEFAULT_BUDGET);
+  });
+
+  it('never moves an agent when more join', () => {
+    const run = [spawn(0, 'lead'), ...Array.from({ length: 14 }, (_, i) => spawn(0, `w${i}`, 'lead')), spawn(0, 'peer'), spawn(0, 'deep', 'w0')];
+    const whole = layoutRun(run).agents;
+    for (let n = 1; n <= run.length; n++) expect(layoutRun(run.slice(0, n)).agents).toEqual(whole.slice(0, n));
+  });
+
+  it('gives every agent its own place', () => {
+    const run = [spawn(0, 'lead'), ...Array.from({ length: 18 }, (_, i) => spawn(0, `w${i}`, 'lead'))];
+    const { agents } = layoutRun(run);
+    for (const a of agents) {
+      for (const b of agents) {
+        if (a === b) continue;
+        expect(Math.hypot(a.position[0] - b.position[0], a.position[2] - b.position[2]), `${a.id} and ${b.id}`).toBeGreaterThan(2.5);
+      }
+    }
+  });
+
+  it('stands agents with no parent in a row, left to right', () => {
+    const { agents } = layoutRun([spawn(0, 'a'), spawn(0, 'b'), spawn(0, 'c')]);
+    expect(agents.map((a) => a.position)).toEqual([[0, 0, 0], [sizes.live.rootSpacing, 0, 0], [2 * sizes.live.rootSpacing, 0, 0]]);
+  });
+
+  it('fills the first ring before starting a wider one', () => {
+    const near = Math.hypot(...slotOffset(sizes.live.perRing - 1, 1));
+    const far = Math.hypot(...slotOffset(sizes.live.perRing, 1));
+    expect(near).toBeCloseTo(1);
+    expect(far).toBeGreaterThan(1);
+  });
+
+  it('frames one agent closely and a wide team from further back', () => {
+    const one = layoutRun([spawn(0, 'a')]).agents;
+    const team = layoutRun([spawn(0, 'a'), spawn(0, 'b'), spawn(0, 'c'), spawn(0, 'd')]).agents;
+    const close = frameAgents(one, view);
+    const wide = frameAgents(team, view);
+    expect(close.target[0]).toBe(0);
+    expect(wide.target[0]).toBeCloseTo(1.5 * sizes.live.rootSpacing);
+    expect(wide.position[2] - wide.target[2]).toBeGreaterThan(close.position[2] - close.target[2]);
+    expect(frameAgents([], view)).toEqual(view(0, 0, sizes.live.camera.min));
+  });
+});
+
+describe('captionFor', () => {
+  const bodies: EventBody[] = [
+    { type: 'agent_spawned', agent: 'a' },
+    { type: 'agent_spawned', agent: 'a', parent: 'b' },
+    { type: 'agent_status_changed', agent: 'a', status: 'idle' },
+    { type: 'brief_sent', from: 'a', to: 'b', tokens: 1 },
+    { type: 'result_returned', from: 'a', to: 'b', tokens: 3 },
+    { type: 'result_returned', from: 'a', to: 'b', tokens: 3, rawTokens: 90 },
+    { type: 'message_sent', from: 'a', to: 'b', tokens: 3 },
+    { type: 'handoff', to: 'b' },
+    { type: 'handoff', from: 'a', to: 'b' },
+    { type: 'tool_call', agent: 'a', tool: 'search' },
+    { type: 'context_changed', agent: 'a', delta: 40 },
+    { type: 'context_changed', agent: 'a', delta: -40 },
+    { type: 'memory_write', agent: 'a', key: 'plan' },
+    { type: 'memory_read', agent: 'a', key: 'plan' },
+    { type: 'conflict', agents: ['a', 'b'], key: 'plan' },
+    { type: 'failure', agent: 'a' },
+    { type: 'retry', agent: 'a', attempt: 2 },
+    { type: 'agent_finished', agent: 'a' },
+    { type: 'agent_finished', agent: 'a', ok: false },
+  ];
+
+  it('writes one or two plain sentences for every kind of event', () => {
+    for (const body of bodies) {
+      const caption = captionFor(body);
+      expect(caption, body.type).toMatch(/^[a-z].*\.$/);
+      expect(caption.split('. ').length, caption).toBeLessThanOrEqual(2);
+      expect(caption).not.toMatch(/undefined|NaN/);
+    }
+  });
+
+  it('says the numbers, with the right word for one', () => {
+    expect(captionFor(bodies[3])).toBe('a sends a brief of 1 token to b.');
+    expect(captionFor(bodies[5])).toBe('a sums up 90 tokens of work in 3 tokens and returns that to b.');
+    expect(captionFor(bodies[0], true)).toContain('orchestrator');
+  });
+});
+
+describe('scriptFromRun', () => {
+  // The first eight lines are one small team from start to finish.
+  const run = contract.slice(0, 8).map(parseRunLine).flatMap((p) => (p.ok ? [p.event] : []));
+  const whole = contract.map(parseRunLine).flatMap((p) => (p.ok ? [p.event] : []));
+
+  it('makes a script the timeline accepts and draws', () => {
+    const script = scriptFromRun(run);
+    expect(script.dropped).toBe(0);
+    expect(script.steps).toHaveLength(run.length);
+    expect(validateScript({ ...script, id: 'run', title: 'Run', principle: 'p.', takeaway: 't.' })).toEqual([]);
+    const end = sceneAt(script, script.duration);
+    expect(end.agents.map((a) => [a.id, a.status])).toEqual([['lead', 'error'], ['w1', 'done']]);
+    expect(end.tokens.total).toBe(6 + 3 + 2);
+    expect(end.packets).toEqual([]);
+  });
+
+  it('draws every kind of event the lab kit can record', () => {
+    const script = scriptFromRun(whole);
+    expect(script.dropped).toBe(0);
+    expect(validateScript({ ...script, id: 'run', title: 'Run', principle: 'p.', takeaway: 't.' })).toEqual([]);
+    const end = sceneAt(script, script.duration);
+    expect(end.baton?.holder).toBe('peer');
+    expect(end.memory).toEqual({ visible: true, entries: [{ key: 'findings', writer: 'w1', conflicted: true }] });
+    expect(end.tools).toEqual(['search']);
+    expect(end.agents.find((a) => a.id === 'w1')?.retries).toBe(2);
+    expect(script.steps.map((step) => step.caption)).toContain('w1 and peer both write the note findings at the same moment, and their writes collide.');
+  });
+
+  it('leaves room at the end for the last event to finish', () => {
+    const script = scriptFromRun(run);
+    const last = script.events[script.events.length - 1];
+    expect(script.duration).toBeCloseTo(last.t + timings.live.maxGap);
+    // Only events a lab run can record matter here; lesson-only ones never appear in a run.
+    const labTravel = Object.entries(timings.travel).filter(([type]) => !(LESSON_ONLY as readonly string[]).includes(type));
+    expect(timings.live.maxGap).toBeGreaterThan(Math.max(...labTravel.map(([, seconds]) => seconds)));
+  });
+
+  it('draws a lap of the loop before an action, as the lessons do', () => {
+    const script = scriptFromRun([spawn(0, 'a'), at(5, { type: 'tool_call', agent: 'a', tool: 'search' })]);
+    const call = script.events.find((e) => e.type === 'tool_call')!;
+    expect(sceneAt(script, call.t - 0.5).turns.map((turn) => turn.agent)).toEqual(['a']);
+    expect(sceneAt(script, call.t + 0.5).turns).toEqual([]);
+  });
+
+  it('is empty for an empty run', () => {
+    expect(scriptFromRun([])).toEqual({ layout: { agents: [], memoryDrop: sizes.live.memoryDrop, actionLaps: true }, events: [], steps: [], duration: 0, dropped: 0 });
+  });
+
+  it('stays the same for the events already shown when a run grows', () => {
+    const whole = scriptFromRun(run);
+    for (let n = 1; n <= run.length; n++) {
+      const part = scriptFromRun(run.slice(0, n));
+      expect(part.events).toEqual(whole.events.slice(0, n));
+      expect(part.steps).toEqual(whole.steps.slice(0, n));
+    }
+  });
+
+  it('drops events about agents that never started, and counts them', () => {
+    const script = scriptFromRun([spawn(0, 'a'), at(1, { type: 'failure', agent: 'ghost' }), spawn(2, 'a'), spawn(3, 'b', 'ghost'), at(4, { type: 'failure', agent: 'a' })]);
+    expect(script.events.map((e: TimelineEvent) => e.type)).toEqual(['agent_spawned', 'failure']);
+    expect(script.dropped).toBe(3);
+  });
+
+  it('points out the moment an agent goes over its budget, once', () => {
+    const script = scriptFromRun([
+      spawn(0, 'a', undefined, { budget: 100 }),
+      at(1, { type: 'context_changed', agent: 'a', delta: 80 }),
+      at(2, { type: 'context_changed', agent: 'a', delta: 80 }),
+      at(3, { type: 'context_changed', agent: 'a', delta: 80 }),
+    ]);
+    expect(script.steps.map((s) => s.notice !== undefined)).toEqual([false, false, true, false]);
+    expect(script.steps[2].notice).toBe('a now holds 160 tokens, which is more than its budget of 100. Its ring overflows.');
+  });
+
+  it('does not say a result has arrived while it is still on its way', () => {
+    const script = scriptFromRun([spawn(0, 'lead', undefined, { budget: 10 }), spawn(0, 'w', 'lead'), at(1, { type: 'result_returned', from: 'w', to: 'lead', tokens: 50 })]);
+    expect(script.steps[2].notice).toBe('When this arrives, lead holds 50 tokens, which is more than its budget of 10. Its ring overflows.');
+  });
+
+  it('moves the camera only when the team grows', () => {
+    const script = scriptFromRun(run);
+    expect(script.steps[0].camera).not.toEqual(script.steps[1].camera);
+    for (let i = 2; i < script.steps.length; i++) expect(script.steps[i].camera).toEqual(script.steps[1].camera);
+  });
+});
+
+describe('streamReducer', () => {
+  it('gathers events and counts lines it could not read', () => {
+    let s = streamReducer(emptyStream, { type: 'opened' });
+    s = streamReducer(s, { type: 'lines', lines: [contract[0], 'broken', contract[1]] });
+    expect(s.state).toBe('live');
+    expect(s.events).toHaveLength(2);
+    expect(s.skipped).toBe(1);
+    expect(s.generation).toBe(0);
+  });
+
+  it('starts clean when the run starts again or the connection comes back', () => {
+    let s = streamReducer(emptyStream, { type: 'opened' });
+    s = streamReducer(s, { type: 'lines', lines: [contract[0]] });
+    const again = streamReducer(s, { type: 'reset' });
+    expect(again.events).toEqual([]);
+    expect(again.generation).toBe(1);
+    const lost = streamReducer(s, { type: 'lost' });
+    expect(lost.state).toBe('lost');
+    expect(lost.events).toHaveLength(1);
+    const back = streamReducer(lost, { type: 'opened' });
+    expect(back.events).toEqual([]);
+    expect(back.generation).toBe(1);
+  });
+});
+
+describe('runsFromResponse', () => {
+  it('reads the list of runs and leaves out anything odd', () => {
+    expect(runsFromResponse([{ name: 'lab-1', events: 4, modified: 10, current: true }, { name: '../x' }, 7, null, { name: 'b' }])).toEqual([
+      { name: 'lab-1', events: 4, modified: 10, current: true },
+      { name: 'b', events: 0, modified: 0, current: false },
+    ]);
+    expect(runsFromResponse({ problem: 'no' })).toEqual([]);
+    expect(runsFromResponse('<html>')).toEqual([]);
+  });
+});

@@ -1,0 +1,239 @@
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "# Lab 2 in code: Write the brief\n",
+    "\n",
+    "This notebook is the coded version of **Lab 2, Write the brief**. It goes\n",
+    "with **Lesson 2: The brief**.\n",
+    "\n",
+    "**The idea:** a subagent knows only what its *brief* (its instructions)\n",
+    "tells it. Whatever the brief leaves out, the subagent has to guess.\n",
+    "\n",
+    "The job: **find out how many words are in `data/meeting-notes.txt`, as a\n",
+    "number and nothing else.** The lead will send a subagent a brief and see\n",
+    "what comes back.\n",
+    "\n",
+    "**Before you start:** the viewer must be running (`swarm serve`)."
+   ],
+   "id": "cell-0"
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "import re\n",
+    "\n",
+    "from swarmlab import LABS, Agent, pause, runs, show_viewer\n",
+    "\n",
+    "FOLDER = LABS / \"02-brief\"\n",
+    "NEEDED = len((FOLDER / \"data\" / \"meeting-notes.txt\").read_text().split())"
+   ],
+   "id": "cell-1"
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## The subagent\n",
+    "\n",
+    "The `worker` function below plays the subagent. Read it: it is the whole\n",
+    "of what the subagent \"understands\". It looks for three lines in the brief,\n",
+    "`Goal:`, `Input:` and `Expected output:`, and guesses whatever is missing.\n",
+    "\n",
+    "It is only a few lines of Python, so it understands a brief by looking for\n",
+    "a few words. A real AI agent reads much more flexibly, but it still has to\n",
+    "guess anything the brief does not say."
+   ],
+   "id": "cell-2"
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "def line_after(label, brief):\n",
+    "    \"\"\"The text after a label such as 'Goal:', or '' if the brief has no such line.\"\"\"\n",
+    "    found = re.search(rf\"^\\s*{label}\\s*:\\s*(.*)$\", brief, re.IGNORECASE | re.MULTILINE)\n",
+    "    return found.group(1).strip().rstrip(\".\") if found else \"\"\n",
+    "\n",
+    "\n",
+    "def worker(brief):\n",
+    "    \"\"\"Returns what the worker read, and its answer.\"\"\"\n",
+    "    goal, name, expected = line_after(\"Goal\", brief), line_after(\"Input\", brief), line_after(\"Expected output\", brief)\n",
+    "\n",
+    "    path = FOLDER / name if name else None\n",
+    "    if not name or not path.is_file():\n",
+    "        guess = sorted((FOLDER / \"data\").iterdir())[0]\n",
+    "        print(f\"worker: the brief does not name a file I can find, so I am guessing: data/{guess.name}\")\n",
+    "        path = guess\n",
+    "    text = path.read_text()\n",
+    "\n",
+    "    if \"word\" in goal.lower():\n",
+    "        what, count = \"words\", len(text.split())\n",
+    "    elif \"line\" in goal.lower():\n",
+    "        what, count = \"lines\", len(text.splitlines())\n",
+    "    else:\n",
+    "        print(\"worker: I cannot tell whether to count words or lines, so I am guessing: lines\")\n",
+    "        what, count = \"lines\", len(text.splitlines())\n",
+    "    print(f\"worker: I am counting the {what} in {path.relative_to(FOLDER)}\")\n",
+    "\n",
+    "    if re.search(r\"number|digit|figure|count|total|[0-9]\", expected, re.IGNORECASE):\n",
+    "        return text, str(count)\n",
+    "    print(\"worker: I cannot tell that the answer should be just a number, so I am writing a few sentences.\")\n",
+    "    return text, f\"I had a look at {path.name}. It was quite interesting. I counted the {what} and I believe there are {count} of them. I hope that helps.\"\n",
+    "\n",
+    "\n",
+    "def send(run, brief):\n",
+    "    \"\"\"The lead starts a subagent, sends it the brief, and checks what comes back.\"\"\"\n",
+    "    runs.new_run(run, replace=True)\n",
+    "    lead = Agent(run, \"lead\", 300, orchestrator=True)\n",
+    "    lead.status(\"working\")\n",
+    "    pause()\n",
+    "    sub = Agent(run, \"worker\", 300, parent=lead)\n",
+    "    lead.brief(sub, brief)\n",
+    "    lead.status(\"waiting\")\n",
+    "    sub.status(\"working\")\n",
+    "    text, answer = worker(brief)\n",
+    "    sub.read(text)                       # reading the file fills the worker's context window\n",
+    "    pause()\n",
+    "    sub.send_result(lead, answer)\n",
+    "    sub.finish()\n",
+    "    lead.finish(ok=(answer == str(NEEDED)))\n",
+    "    print(f\"\\nThe worker's answer:  {answer}\")\n",
+    "    print(f\"What the lead needed: {NEEDED}\")\n",
+    "    print(\"Exactly what the lead needed.\" if answer == str(NEEDED) else \"That is not what the lead needed.\")"
+   ],
+   "id": "cell-3"
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Predict\n",
+    "\n",
+    "Here is a vague brief. The subagent gets only this sentence. What do you\n",
+    "think it will send back?"
+   ],
+   "id": "cell-4"
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "VAGUE = \"Have a look at the notes and tell me about them.\"\n",
+    "my_prediction = \"I think the worker will ...\""
+   ],
+   "id": "cell-5"
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Do and watch, part 1: the vague brief"
+   ],
+   "id": "cell-6"
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "send(\"nb2-vague\", VAGUE)\n",
+    "show_viewer(\"nb2-vague\")"
+   ],
+   "id": "cell-7"
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Read the worker's lines above. Each \"guessing\" is something the brief\n",
+    "should have said.\n",
+    "\n",
+    "## Do and watch, part 2: your brief\n",
+    "\n",
+    "This brief says all three things: the goal, the input (with the file's\n",
+    "full path, `data/meeting-notes.txt`) and what the answer should look like.\n",
+    "Read it, then run it."
+   ],
+   "id": "cell-8"
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "MY_BRIEF = \"\"\"\n",
+    "Goal: count the words in the file\n",
+    "Input: data/meeting-notes.txt\n",
+    "Expected output: the number only\n",
+    "\"\"\"\n",
+    "\n",
+    "send(\"nb2-mine\", MY_BRIEF)\n",
+    "show_viewer(\"nb2-mine\")"
+   ],
+   "id": "cell-9"
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Explain\n",
+    "\n",
+    "What did your brief tell the worker that the vague one did not?"
+   ],
+   "id": "cell-10"
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "my_explanation = \"My brief told the worker ...\""
+   ],
+   "id": "cell-11"
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Try it yourself\n",
+    "\n",
+    "1. Write only `meeting-notes.txt` as the input, without `data/`. What happens?\n",
+    "2. Change \"words\" to \"lines\" in the goal. The worker is just as able, and\n",
+    "   gives a different number. Whose mistake is that?\n",
+    "3. Leave out the expected output line. What comes back now?\n",
+    "\n",
+    "## What to take away\n",
+    "\n",
+    "The subagent was just as able both times. The only thing that changed was\n",
+    "the brief. A good brief says the goal, the input and what the answer should\n",
+    "look like, because the subagent will guess anything you leave out."
+   ],
+   "id": "cell-12"
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "Python 3",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "name": "python"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 5
+}
