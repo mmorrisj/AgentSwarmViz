@@ -113,8 +113,8 @@ export const sizes = {
   screen: { width: 3.4, depth: 2.4, lift: 0.01, perRow: 22, rows: 6, barDepth: 0.13, backingOpacity: 0.6 },
   /** Whoever calls a harness: a person or a schedule, standing at the top of the stack. */
   caller: { /** How high above the harness ring the caller stands, and how far behind the screen's middle. */ above: 2.0, back: 0.6, head: 0.26, body: 0.3, bodyHeight: 0.75, clock: 0.42, /** Inner edge of the clock's rim, as a share of its radius. */ rim: 0.82, hand: 0.05, detail: 24 },
-  /** A pulse along a line, in a run at real speed: the lit segment's width in pixels. */
-  pulse: { width: 3.2 },
+  /** A pulse along a line, in a run at real speed: the lit core's width and its soft glow's, in pixels, and the bright head's radius. */
+  pulse: { width: 6, halo: 16, head: 0.13 },
   /** The agent loop: a track round the agent, and the marker that goes round it once per turn. */
   loop: { radiusFactor: 1.7, marker: 0.16, markerDetail: 16, width: 1.1, segments: 96, dash: 0.18, gap: 0.14 },
   ground: { y: -3.3 },
