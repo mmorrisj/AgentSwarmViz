@@ -1,4 +1,5 @@
 import type { LessonScript } from '../lessons/types';
+import { RECORDED_SESSION, recordedSeconds } from '../live/recordedSession';
 import { RunsList } from '../live/RunsList';
 import { lessonAddress } from './LessonPicker';
 import { LessonThumbnail } from './LessonThumbnail';
@@ -39,6 +40,19 @@ export function LandingPage({ lessons }: { lessons: readonly LessonScript[] }) {
               </li>
             );
           })}
+        </ol>
+      </section>
+
+      <section aria-labelledby="real-heading">
+        <h2 id="real-heading">A real session</h2>
+        <ol className="cards">
+          <li>
+            <a className="panel card" href={RECORDED_SESSION.address}>
+              <span className="card-label">Recorded · {Math.round(recordedSeconds(RECORDED_SESSION.events))} seconds at real speed</span>
+              <span className="card-name">{RECORDED_SESSION.title}</span>
+              <span className="card-principle">The same pictures, drawn from a real Claude Code session: every layer of the harness, and two subagents working at once.</span>
+            </a>
+          </li>
         </ol>
       </section>
 

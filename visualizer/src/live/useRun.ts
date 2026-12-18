@@ -6,10 +6,12 @@ import { emptyStream, streamReducer, type RunStream } from './stream';
  * Follows one run of the lab kit as it is recorded. The lab kit sends every
  * line the run file already has, then each new line as it is written.
  */
-export function useRun(name: string): RunStream {
+export function useRun(name: string, follow = true): RunStream {
   const [stream, dispatch] = useReducer(streamReducer, emptyStream);
 
   useEffect(() => {
+    // A recorded run built into the page has nothing to follow.
+    if (!follow) return undefined;
     // The address is relative, so it works wherever the lab kit serves the viewer from.
     const source = new EventSource(`api/runs/${encodeURIComponent(name)}/events`);
     // A run that already exists arrives as a burst of lines. Gather them, then draw once.
@@ -46,7 +48,7 @@ export function useRun(name: string): RunStream {
       drop();
       source.close();
     };
-  }, [name]);
+  }, [name, follow]);
 
   return stream;
 }

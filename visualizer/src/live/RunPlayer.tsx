@@ -8,8 +8,16 @@ import { PlayerFrame } from '../ui/PlayerFrame';
 import { useLessonKeys } from '../ui/useLessonKeys';
 import type { Pace } from './pace';
 import { scriptFromRun } from './runScript';
+import type { RunEvent } from './runEvents';
 import { CURRENT_RUN, type RunStream } from './stream';
 import { useRun } from './useRun';
+
+/** A run built into the page: its events, and what the title column says about it. */
+export interface Recorded {
+  events: readonly RunEvent[];
+  title: string;
+  blurb: string;
+}
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
@@ -25,8 +33,9 @@ function statusLine(stream: RunStream, shown: number): string {
  * Lab view: the learner's own run, drawn with the same pictures as the
  * lessons. It plays events as they arrive and can be replayed afterwards.
  */
-export function RunPlayer({ name, pace = 'watch' }: { name: string; pace?: Pace }) {
-  const stream = useRun(name);
+export function RunPlayer({ name, pace = 'watch', recorded }: { name: string; pace?: Pace; /** A run built into the page, played without the lab kit. */ recorded?: Recorded }) {
+  const followed = useRun(name, recorded === undefined);
+  const stream = useMemo<RunStream>(() => (recorded ? { state: 'live', events: recorded.events, skipped: 0, generation: 0 } : followed), [recorded, followed]);
   const script = useMemo(() => scriptFromRun(stream.events, pace), [stream.events, pace]);
   const playback = useMemo(() => createPlayback({ duration: 0, steps: [] }), []);
   usePlaybackClock(playback);
@@ -47,7 +56,7 @@ export function RunPlayer({ name, pace = 'watch' }: { name: string; pace?: Pace 
 
   const stepIndex = useStore(playback, (s) => s.stepIndex);
   const unread = stream.skipped + script.dropped;
-  const title = name === CURRENT_RUN ? 'Your current run' : `Run: ${name}`;
+  const title = recorded ? recorded.title : name === CURRENT_RUN ? 'Your current run' : `Run: ${name}`;
 
   return (
     <PlayerFrame
@@ -57,9 +66,9 @@ export function RunPlayer({ name, pace = 'watch' }: { name: string; pace?: Pace 
       heading={
         <>
           <h1>{title}</h1>
-          <p>This is your own run, drawn from what your scripts recorded. In the labs, one token is one word.</p>
+          <p>{recorded ? recorded.blurb : 'This is your own run, drawn from what your scripts recorded. In the labs, one token is one word.'}</p>
           <p className="run-status" role="status">
-            {statusLine(stream, script.events.length)}
+            {recorded ? `A recorded session: ${plural(script.events.length, 'event')}.` : statusLine(stream, script.events.length)}
           </p>
           {unread > 0 && <p className="run-status">{plural(unread, 'line')} in the run file could not be drawn and were left out.</p>}
           <p className="run-status">
