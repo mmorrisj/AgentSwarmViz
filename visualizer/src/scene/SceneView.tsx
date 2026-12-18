@@ -10,14 +10,14 @@ import { FailureShatter } from './FailureShatter';
 import { describeAgent, describeBaton, describeEffect, describeHarness, describeMemory, describePacket, describeTether, describeToolCall } from '../ui/describe';
 import { along, arcPoint, raise, trimSegment, type Vec3 } from './geometry';
 import { Harness } from './Harness';
-import { frameOf, shelfToolFor } from './harnessFrame';
+import { callerAt, frameOf, shelfItemAt, shelfToolFor } from './harnessFrame';
 import { Loop } from './Loop';
 import { Hover } from './Hover';
 import { MemoryDisc, MemoryEntry, MemoryItem } from './MemoryDisc';
 import { BriefPacket, PeerPacket, ResultPacket, SkillCard } from './Packet';
 import { memoryCentre, resultRadius, toolPosition } from './sceneLayout';
 import { harnessFocus, packetEnds, packetPosition } from './sceneLabels';
-import { PeerArc, Tether } from './Tether';
+import { AccessLink, PeerArc, Tether } from './Tether';
 import { Tool } from './Tool';
 
 interface Props {
@@ -115,9 +115,32 @@ export function SceneView({ scene, layout, emphasis = () => 1 }: SceneViewProps)
         const grant = scene.grants.find((g) => g.harness === h.id);
         return (
           <Hover key={h.id} info={describeHarness(h.label)}>
-            <Harness frame={frame} show={h.show * harnessFocus(scene, h.around, emphasis)} shelf={h.shelf} ports={h.ports} caller={h.caller} screen={h.screen} lit={grant && { items: grant.allowed, strength: grant.strength }} />
+            <Harness frame={frame} show={h.show * harnessFocus(scene, h.around, emphasis)} shelf={h.shelf} caller={h.caller} screen={h.screen} lit={grant && { items: grant.allowed, strength: grant.strength }} />
           </Hover>
         );
+      })}
+
+      {/* The caller's link: from the caller down to the agent it calls, drawn like the link from a parent to its subagent. */}
+      {scene.harnesses.map((h) => {
+        const frame = frameOf(layout, h.id);
+        const agent = scene.agents.find((a) => h.around.includes(a.id) && a.orchestrator);
+        if (!frame || !h.caller || !agent || agent.appear === 0) return null;
+        const from = callerAt(frame);
+        return (
+          <Hover key={`caller-${h.id}`} info={describeTether(h.caller.name, agent.name)}>
+            <Tether from={from} to={along(from, agent.position, agent.appear)} fromRadius={sizes.caller.body} toRadius={agentRadius(agent.orchestrator) * agent.appear} dim={h.show * harnessFocus(scene, h.around, emphasis) * agent.present} />
+          </Hover>
+        );
+      })}
+
+      {/* While an agent's tools are granted, links reach up from it to each tool and skill it may use. */}
+      {scene.grants.flatMap((g) => {
+        const agent = agents.get(g.agent);
+        if (!agent) return [];
+        return g.allowed.map((item) => {
+          const spot = shelfItemAt(layout, g.harness, item);
+          return spot && <AccessLink key={`${g.id}-${item}`} from={agent.position} to={spot} fromRadius={agentRadius(agent.orchestrator)} strength={g.strength} />;
+        });
       })}
 
       {scene.turns.map((turn) => {

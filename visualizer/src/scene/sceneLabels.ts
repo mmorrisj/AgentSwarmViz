@@ -6,7 +6,7 @@ import type { PacketView, SceneState } from '../timeline/sceneState';
 import { agentRadius } from './agentSize';
 import { along, arcPoint, raise, trimSegment, type Vec3 } from './geometry';
 import type { LabelObstacle, SceneLabel } from './labels/types';
-import { callerAt, frameLabelAnchor, frameOf, inPortAt, outPortAt, shelfSpots, stationAt } from './harnessFrame';
+import { callerAt, frameLabelAnchor, frameOf, shelfSpots, stationAt } from './harnessFrame';
 import { memoryPoint } from './sceneLayout';
 
 const ringReach = (orchestrator: boolean) => agentRadius(orchestrator) * sizes.ring.radiusFactor;
@@ -59,10 +59,9 @@ export function sceneLabels(scene: SceneState, layout: Layout, emphasis: (agent:
     if (!frame || h.show < shapes.nameAppearsAt) continue;
     const dim = h.show * harnessFocus(scene, h.around, emphasis);
     labels.push({ id: `harness-${h.id}`, kind: 'frame', anchor: frameLabelAnchor(frame), text: `Harness: ${h.label}`, dim });
-    if (h.ports) {
-      // Port names may move aside, like shelf names, so two harnesses side by side never stack theirs.
-      labels.push({ id: `in-${h.id}`, kind: 'shelf', anchor: inPortAt(frame), text: 'Requests in', dim, offset: sizes.port.labelOffset });
-      labels.push({ id: `out-${h.id}`, kind: 'shelf', anchor: outPortAt(frame), text: 'Answers out', dim, offset: sizes.port.labelOffset });
+    if (h.shelf.length > 0) {
+      // Names the middle layer, at its front left corner.
+      labels.push({ id: `layer-${h.id}`, kind: 'frame', anchor: [frame.min[0] + sizes.shelf.inset, sizes.harness.tools, frame.max[1]], text: 'Tools and skills', dim });
     }
     if (h.caller) {
       labels.push({ id: `caller-${h.id}`, kind: 'name', anchor: raise(callerAt(frame), -(sizes.caller.bodyHeight / 2 + sizes.agent.nameDrop)), text: h.caller.name, dim });

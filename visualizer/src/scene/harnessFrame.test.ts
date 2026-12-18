@@ -62,19 +62,15 @@ describe('a harness frame', () => {
     expect(h.slab).toBeGreaterThan(h.tools + sizes.shelf.lift);
   });
 
-  it('puts the caller at the top of the stack, above the screen, and the ports on the slab beside it', () => {
+  it('puts the caller at the top of the stack, above the screen, where requests start and answers end', () => {
     const frame = frameOf(agentLoop.layout, 'assistant')!;
-    const top = sizes.harness.slab + sizes.harness.slabThickness / 2;
-    const [ix, iy, iz] = inPortAt(frame);
-    const [ox, oy, oz] = outPortAt(frame);
-    expect(ix).toBe(ox);
-    expect(iy).toBeGreaterThan(top);
-    expect(oy).toBe(iy);
-    expect(oz - iz).toBeCloseTo(2 * sizes.port.spread);
     const [cx, cy] = callerAt(frame);
-    expect(cy).toBeGreaterThan(iy);
-    expect(cx).toBeGreaterThan(ix);
+    expect(cy).toBeGreaterThan(sizes.harness.slab + sizes.harness.slabThickness / 2);
+    expect(cx).toBeGreaterThan(frame.min[0]);
     expect(cx).toBeLessThan(frame.max[0]);
+    // Requests and answers travel along the caller's link, so both ends of it are the caller.
+    expect(inPortAt(frame)).toEqual(callerAt(frame));
+    expect(outPortAt(frame)).toEqual(callerAt(frame));
   });
 
   it('spaces the tools and skills evenly in a row across the tool layer, in the order the layout lists them', () => {

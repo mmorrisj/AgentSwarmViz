@@ -30,3 +30,20 @@ export function PeerArc({ from, to }: { from: Vec3; to: Vec3 }) {
 export function Trail({ at, from, colour, length = sizes.packet.trailLength }: { at: Vec3; from: Vec3; colour: string; length?: number }) {
   return <Line points={asPoints([behind(at, from, length), at])} color={colour} lineWidth={sizes.tether.width * shapes.trail.widthFactor} transparent opacity={look.opacity.trail} />;
 }
+
+/** Access: a dashed link from an agent up to a tool or skill it may use. Shown while its tools are granted. */
+export function AccessLink({ from, to, fromRadius, strength }: { from: Vec3; to: Vec3; fromRadius: number; strength: number }) {
+  const ends = trimSegment(from, to, fromRadius, 0);
+  return (
+    <Line
+      points={asPoints(ends)}
+      color={palette.harness}
+      lineWidth={sizes.access.width}
+      dashed
+      dashSize={sizes.access.dash}
+      gapSize={sizes.access.gap}
+      transparent
+      opacity={look.opacity.tether * strength}
+    />
+  );
+}

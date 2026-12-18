@@ -82,21 +82,17 @@ export function screenArea(frame: Frame): { min: readonly [number, number]; max:
   return { min: [cx - s.width / 2, cz - half], max: [cx + s.width / 2, cz + half], y: y + s.lift };
 }
 
-/** Where the ports stand: on the slab's top face, just past the caller's end of the screen. */
-function portsAt(frame: Frame, side: -1 | 1): Vec3 {
-  const area = screenArea(frame);
-  const top = sizes.harness.slab + sizes.harness.slabThickness / 2 + sizes.port.height / 2;
-  return [area.min[0] - sizes.port.gap, top, (frame.min[1] + frame.max[1]) / 2 + side * sizes.port.spread];
-}
-
-/** The "requests in" port, towards the back: requests go down through it into the harness. */
+/**
+ * Where requests start and answers end: at the caller. They travel along the link from the caller
+ * down to the agent it calls, as a brief travels along the link from an orchestrator to a subagent.
+ */
 export function inPortAt(frame: Frame): Vec3 {
-  return portsAt(frame, -1);
+  return callerAt(frame);
 }
 
-/** The "answers out" port, towards the front: answers come up through it to the caller. */
+/** Where answers end: back at the caller, along the same link. */
 export function outPortAt(frame: Frame): Vec3 {
-  return portsAt(frame, 1);
+  return callerAt(frame);
 }
 
 /** Where the caller stands: at the top of the stack, above the screen, looking down at it. */
