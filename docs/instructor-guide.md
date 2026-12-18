@@ -85,8 +85,8 @@ with their labs, then 5 to 9 and the capstone.
 The introduction comes straight after lesson 0. Learners already know the
 agent loop and the harness from earlier in the class; this lesson maps those
 ideas onto orchestrators and subagents. It draws the harness as a stack: a
-slab on top (the harness, with "requests in" and "answers out" ports and its
-caller beside them), a see-through layer of tools and skills below it, and
+slab (the harness, with "requests in" and "answers out" ports on its top),
+its caller standing above it at the very top, a see-through layer of tools and skills below it, and
 the agents on the floor. A dashed track with a marker going round an agent is
 one turn of its loop. A screen on the slab's top face shows what the caller
 sees, as rows of short bars that stand for words: the request typed out in

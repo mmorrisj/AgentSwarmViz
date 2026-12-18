@@ -82,19 +82,27 @@ export function screenArea(frame: Frame): { min: readonly [number, number]; max:
   return { min: [cx - s.width / 2, cz - half], max: [cx + s.width / 2, cz + half], y: y + s.lift };
 }
 
-/** The "requests in" port: on the slab's left end, the caller's end, towards the back. */
+/** Where the ports stand: on the slab's top face, just past the caller's end of the screen. */
+function portsAt(frame: Frame, side: -1 | 1): Vec3 {
+  const area = screenArea(frame);
+  const top = sizes.harness.slab + sizes.harness.slabThickness / 2 + sizes.port.height / 2;
+  return [area.min[0] - sizes.port.gap, top, (frame.min[1] + frame.max[1]) / 2 + side * sizes.port.spread];
+}
+
+/** The "requests in" port, towards the back: requests go down through it into the harness. */
 export function inPortAt(frame: Frame): Vec3 {
-  return [frame.min[0], sizes.harness.slab, (frame.min[1] + frame.max[1]) / 2 - sizes.port.spread];
+  return portsAt(frame, -1);
 }
 
-/** The "answers out" port: on the same end as "requests in", towards the front, so answers go back to the caller. */
+/** The "answers out" port, towards the front: answers come up through it to the caller. */
 export function outPortAt(frame: Frame): Vec3 {
-  return [frame.min[0], sizes.harness.slab, (frame.min[1] + frame.max[1]) / 2 + sizes.port.spread];
+  return portsAt(frame, 1);
 }
 
-/** Where the caller stands: just outside the ports, level with the slab. */
+/** Where the caller stands: at the top of the stack, above the screen, looking down at it. */
 export function callerAt(frame: Frame): Vec3 {
-  return [frame.min[0] - sizes.caller.gap, sizes.harness.slab, (frame.min[1] + frame.max[1]) / 2];
+  const area = screenArea(frame);
+  return [(area.min[0] + area.max[0]) / 2, sizes.harness.slab + sizes.caller.above, area.min[1] + sizes.caller.back];
 }
 
 /** Where each tool and skill stands: in a row across the middle of the tool layer, above the agents. */

@@ -60,8 +60,8 @@ describe('calmPose', () => {
       expect(calmPose(lesson.layout)).toEqual(pose);
       const xs = lesson.layout.agents.map((a) => a.position[0]);
       if (lesson.layout.harnesses) {
-        // A stacked harness and its caller are framed too, so the view is centred on all of it, not on the agents alone.
-        expect(pose.target[0]).toBeGreaterThanOrEqual(Math.min(...xs) - sizes.caller.gap - sizes.harness.pad * 2);
+        // A stacked harness is framed too, so the view is centred on all of it, not on the agents alone.
+        expect(pose.target[0]).toBeGreaterThanOrEqual(Math.min(...xs) - sizes.harness.pad * 2);
         expect(pose.target[0]).toBeLessThanOrEqual(Math.max(...xs));
         expect(pose.target[1]).toBeGreaterThan(calmPose({ agents: lesson.layout.agents }).target[1]);
       } else {

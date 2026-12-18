@@ -22,11 +22,11 @@ interface HarnessProps {
   lit?: { items: readonly string[]; strength: number };
 }
 
-/** A port: a small cone on the slab's end. "Requests in" points into the harness; "answers out" points back out. */
+/** A port: a small cone on the slab's top. "Requests in" points down into the harness; "answers out" points up to the caller. */
 function Port({ at, pointing, show }: { at: readonly [number, number, number]; pointing: 1 | -1; show: number }) {
   const p = sizes.port;
   return (
-    <mesh position={[...at]} rotation={[0, 0, (-pointing * Math.PI) / 2]}>
+    <mesh position={[...at]} rotation={[pointing === 1 ? Math.PI : 0, 0, 0]}>
       <coneGeometry args={[p.size, p.height, 3]} />
       <meshBasicMaterial color={palette.harness} transparent opacity={look.opacity.harnessLine * show} toneMapped={false} />
     </mesh>

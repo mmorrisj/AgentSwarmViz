@@ -6,7 +6,7 @@
 import type { Layout, Vec3 } from '../lessons/types';
 import { STACK_LIFT, view } from '../lessons/views';
 import { frameAgents } from '../live/layout';
-import { callerAt, harnessFrame } from '../scene/harnessFrame';
+import { harnessFrame } from '../scene/harnessFrame';
 import type { CameraPose } from './camera';
 import type { SceneState } from './sceneState';
 
@@ -42,7 +42,7 @@ export function calmPose(layout: Layout): CameraPose {
   const corners = (layout.harnesses ?? []).flatMap((h) => {
     const frame = harnessFrame(layout, h);
     if (!frame) return [];
-    const points = [frame.min, frame.max, ...(h.caller ? [[callerAt(frame)[0], frame.min[1]] as const] : [])];
+    const points = [frame.min, frame.max];
     return points.map(([x, z], i) => ({ id: `${h.id}-${i}`, name: '', position: [x, 0, z] as Vec3, contextBudget: 0 }));
   });
   // A stacked harness is tall, so the view looks higher, at the same angle.
