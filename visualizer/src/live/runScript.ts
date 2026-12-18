@@ -4,7 +4,7 @@ import { timings } from '../theme';
 import { agentsIn, durationOf } from '../timeline/sceneAt';
 import { captionFor } from './captions';
 import { frameAgents, layoutRun } from './layout';
-import { paceRun } from './pace';
+import { paceRun, type Pace } from './pace';
 import type { RunEvent } from './runEvents';
 
 /** A run in the same form as a lesson, so the same timeline and renderer can draw it. */
@@ -41,7 +41,7 @@ function received(e: TimelineEvent): { agent: string; tokens: number } | null {
  * adding events to the end never changes the layout, times or captions of the
  * events already there.
  */
-export function scriptFromRun(run: readonly RunEvent[]): RunScript {
+export function scriptFromRun(run: readonly RunEvent[], pace: Pace = 'watch'): RunScript {
   // An event can only be drawn once every agent it names has started.
   const started = new Set<string>();
   const usable = run.filter((event) => {
@@ -56,7 +56,7 @@ export function scriptFromRun(run: readonly RunEvent[]): RunScript {
   });
 
   const layout = layoutRun(usable);
-  const times = paceRun(usable);
+  const times = paceRun(usable, pace);
   const events = usable.map((event, i) => ({ ...event.body, t: times[i] }) as TimelineEvent);
 
   const budgets = new Map(layout.agents.map((a) => [a.id, a.contextBudget]));
@@ -84,6 +84,11 @@ export function scriptFromRun(run: readonly RunEvent[]): RunScript {
             ? `When this arrives, ${gain.agent} holds ${after} tokens, which is more than its budget of ${budget}. Its ring overflows.`
             : `${gain.agent} now holds ${after} tokens, which is more than its budget of ${budget}. Its ring overflows.`;
       }
+    }
+    if (pace === 'real') {
+      // A real session replayed at its own speed: say when this really happened.
+      const when = `Recorded at +${(usable[i].ts - usable[0].ts).toFixed(3)} s.`;
+      step.notice = step.notice ? `${when} ${step.notice}` : when;
     }
     return step;
   });

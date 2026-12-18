@@ -6,6 +6,7 @@ import { CaptionPanel } from '../ui/CaptionPanel';
 import { HOME_ADDRESS } from '../ui/LessonPicker';
 import { PlayerFrame } from '../ui/PlayerFrame';
 import { useLessonKeys } from '../ui/useLessonKeys';
+import type { Pace } from './pace';
 import { scriptFromRun } from './runScript';
 import { CURRENT_RUN, type RunStream } from './stream';
 import { useRun } from './useRun';
@@ -24,9 +25,9 @@ function statusLine(stream: RunStream, shown: number): string {
  * Lab view: the learner's own run, drawn with the same pictures as the
  * lessons. It plays events as they arrive and can be replayed afterwards.
  */
-export function RunPlayer({ name }: { name: string }) {
+export function RunPlayer({ name, pace = 'watch' }: { name: string; pace?: Pace }) {
   const stream = useRun(name);
-  const script = useMemo(() => scriptFromRun(stream.events), [stream.events]);
+  const script = useMemo(() => scriptFromRun(stream.events, pace), [stream.events, pace]);
   const playback = useMemo(() => createPlayback({ duration: 0, steps: [] }), []);
   usePlaybackClock(playback);
   useLessonKeys(playback);

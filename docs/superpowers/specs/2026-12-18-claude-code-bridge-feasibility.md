@@ -129,13 +129,51 @@ lab kit already records.
    a harness (`UserPromptSubmit` → request, `Stop` → answer), but that is a
    design change, not needed for a first version.
 
+## Step 1 results (2026-12-18)
+
+A real session was recorded in this container (Claude Code 2.1.352, main agent
+on Sonnet). The task made the main agent start two subagents in one message.
+The cleaned recording is `labkit/sample/claude-session/hooks.jsonl`.
+
+- **The brief-to-subagent link is exact.** The subagents were started in the
+  background. The `Agent` call's PostToolUse arrived at once, and its
+  `tool_response.agentId` named the new subagent. No first-in, first-out
+  guessing is needed. `SubagentStart` can arrive a millisecond *before* that
+  PostToolUse, so names are resolved over the whole recording.
+- **A background subagent's result reaches the main agent after
+  `SubagentStop`,** as a new `UserPromptSubmit` whose prompt is a
+  `<task-notification>` naming the subagent and its `tool_use_id`. The main
+  agent's `Stop` fires between, with `background_tasks` listing what is still
+  running. That is a clean signal for "waiting".
+- **`SubagentStop` carries `agent_transcript_path`** in the CLI too, not only
+  in the SDK.
+- **No live context size in hooks.** `context_window` holds only the window
+  size (1,000,000). Word counts of briefs and results stand in for tokens, as
+  in the labs. Real token counts are in stream-json (all 17 assistant
+  messages carried `usage`; subagent ones carried `parent_tool_use_id`).
+- **A denied tool** (the subagent tried `Bash`, which was not allowed) got a
+  PreToolUse and no PostToolUse or failure hook.
+- **Hook inputs hold full prompts, tool inputs and file contents.** The
+  recorder keeps none of them.
+
+Built on this branch from those findings:
+
+- `swarm bridge settings | record | show | convert` (`labkit/lib/swarmkit/bridge.py`),
+  with 18 tests on the real recording.
+- `?run=NAME&pace=real` in the viewer: a run plays at the times it was recorded,
+  and each step's notice gives its recorded time ("Recorded at +2.181 s.").
+- The recording and its converted run ship in the kit as
+  `sample/claude-session/`, so the replay works on machines without Claude Code.
+
+What this is not yet: a *live* view. Recording happens live, but convert runs
+afterwards. Making `record` also append run events as they happen needs a
+small state file (each hook is a separate process), which is the next step.
+
 ## Plan
 
 Each step is a separate small change, as the rest of the project was built.
 
-1. **Record.** A throwaway hook that saves raw hook inputs from one real
-   session with two subagents. Turn them into test fixtures (with prompt text
-   removed). This settles the open questions.
+1. **Record.** Done (see "Step 1 results").
 2. **`swarm hook`.** Map hook inputs to run events as in the table above,
    with unit tests on the fixtures and a contract test that the viewer can
    parse every line it writes. Add `swarm hook --print-settings` to print the

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 // The same file the lab kit's own tests check its output against.
 import contractText from '../../../labkit/tests/contract.jsonl?raw';
+import claudeSessionText from '../../../labkit/sample/claude-session/run.jsonl?raw';
 import type { TimelineEvent } from '../lessons/types';
 import { view } from '../lessons/views';
 import { sizes, timings } from '../theme';
@@ -298,3 +299,36 @@ describe('runsFromResponse', () => {
     expect(runsFromResponse('<html>')).toEqual([]);
   });
 });
+
+describe('a recorded real Claude Code session', () => {
+  const parsed = claudeSessionText.trim().split('\n').map(parseRunLine);
+  const run = parsed.flatMap((p) => (p.ok ? [p.event] : []));
+
+  it('is written in the run format, every line of it', () => {
+    expect(parsed.filter((p) => !p.ok)).toEqual([]);
+  });
+
+  it('plays at the times it was recorded with pace=real, and is re-spaced without it', () => {
+    const real = scriptFromRun(run, 'real');
+    const first = run[0].ts;
+    real.events.forEach((event, i) => expect(event.t).toBeCloseTo(timings.live.leadIn + run[i].ts - first, 6));
+    const watched = scriptFromRun(run);
+    expect(watched.events[watched.events.length - 1].t).toBeGreaterThan(real.events[real.events.length - 1].t);
+  });
+
+  it('says on every step when it really happened', () => {
+    const steps = scriptFromRun(run, 'real').steps;
+    expect(steps[0].notice).toBe('Recorded at +0.000 s.');
+    expect(steps.every((step) => /^Recorded at \+\d+\.\d{3} s\./.test(step.notice ?? ''))).toBe(true);
+    expect(scriptFromRun(run).steps.some((step) => step.notice?.startsWith('Recorded at'))).toBe(false);
+  });
+
+  it('shows both subagents at work under the main agent at the same time', () => {
+    const script = scriptFromRun(run, 'real');
+    const scene = sceneAt(script, timings.live.leadIn + 5);
+    const working = scene.agents.filter((a) => a.status === 'working').map((a) => a.id);
+    expect(working.sort()).toEqual(['code-counter', 'doc-reader']);
+    expect(scene.tethers).toEqual(expect.arrayContaining([{ parent: 'main', child: 'code-counter' }, { parent: 'main', child: 'doc-reader' }]));
+  });
+});
+
