@@ -1,5 +1,11 @@
 /** Every duration, in seconds. Motion only ever shows state or an event. */
 export const timings = {
+  /**
+   * Laps of the agent loop added before each action, in lessons that ask for them: how long
+   * before the action a lap starts, the shortest lap worth drawing, and how soon after an
+   * agent appears its first lap may start.
+   */
+  lap: { lead: 2.4, shortest: 0.8, afterSpawn: 0.4 },
   /** Working: one slow turn of the inner swirl. */
   swirlPeriod: 4.5,
   /** Waiting: one outline pulse. */

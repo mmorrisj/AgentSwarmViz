@@ -52,6 +52,8 @@ export interface Layout {
   harnesses?: readonly HarnessLayout[];
   /** How far below the centre shared memory sits, if not the usual distance. Lab runs use this to keep the disc clear of the ring of subagents. */
   memoryDrop?: number;
+  /** Draw one lap of the agent loop before each thing an agent does, without the script writing turns. */
+  actionLaps?: boolean;
   /** Show the shared memory disc from the start. Otherwise it appears on first use. */
   memory?: boolean;
 }

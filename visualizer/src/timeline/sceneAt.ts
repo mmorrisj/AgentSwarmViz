@@ -1,4 +1,5 @@
 import type { AgentStatus, Layout, TimelineEvent } from '../lessons/types';
+import { playedEvents } from './laps';
 import { timings } from '../theme';
 import { easeInOut, progressAt } from './easing';
 import type { AgentView, BatonView, EffectView, GrantView, HarnessView, PacketKind, PacketView, SceneState, ScreenLine, ToolCallView, TurnView } from './sceneState';
@@ -267,7 +268,7 @@ function screenAt(events: readonly { event: TimelineEvent }[], harness: string, 
  * asked before. That is what makes play, seek and scrub agree exactly.
  */
 export function sceneAt(script: { layout: Layout; events: readonly TimelineEvent[] }, t: number): SceneState {
-  const { events, moments } = compile(script.layout, script.events);
+  const { events, moments } = compile(script.layout, playedEvents(script));
   const layout = script.layout;
 
   const draft: Draft = {
