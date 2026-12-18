@@ -9,7 +9,24 @@ terminal. The notebooks also need Jupyter.
 
 | Notebook | Goes with |
 |---|---|
-| `01-overflow.ipynb` | Lab 1: Overflow, and Lesson 1: Why subagents |
+| `01-overflow.ipynb` | Lab 1: Overflow |
+| `02-brief.ipynb` | Lab 2: Write the brief |
+| `03-summary.ipynb` | Lab 3: Return the summary |
+| `04-parallel.ipynb` | Lab 4: Serial versus parallel |
+| `05-shape.ipynb` | Lab 5: Rewire the shape |
+| `06-baton.ipynb` | Lab 6: Pass the baton |
+| `07-race.ipynb` | Lab 7: The race |
+| `08-failure.ipynb` | Lab 8: Break it, then fix it |
+| `09-cost.ipynb` | Lab 9: Count the cost |
+| `10-capstone.ipynb` | Capstone: Design a swarm |
+
+Do a lab in the terminal first if you can, then its notebook. Each notebook
+makes its own runs, named `nb1-solo`, `nb5-pipeline` and so on, so it never
+overwrites your lab runs.
+
+`swarmlab.py` holds the code the notebooks share: the `Agent` class from
+notebook 1, and from notebook 5 on, the two team shapes. Read it whenever a
+notebook uses something it does not define.
 
 ## Install Jupyter
 
