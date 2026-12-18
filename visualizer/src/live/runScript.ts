@@ -7,6 +7,9 @@ import { frameAgents, layoutRun } from './layout';
 import { paceRun, type Pace } from './pace';
 import type { RunEvent } from './runEvents';
 
+/** The events drawn as a pulse along their line in a run at real speed. */
+const PULSED = new Set(['brief_sent', 'result_returned', 'message_sent']);
+
 /** A run in the same form as a lesson, so the same timeline and renderer can draw it. */
 export interface RunScript {
   layout: Layout;
@@ -55,9 +58,13 @@ export function scriptFromRun(run: readonly RunEvent[], pace: Pace = 'watch'): R
     return names.every((name) => started.has(name));
   });
 
-  const layout = layoutRun(usable);
+  // At real speed, briefs, results and messages fire along their line, quickly enough to keep up.
+  const layout = pace === 'real' ? { ...layoutRun(usable), pulses: true } : layoutRun(usable);
   const times = paceRun(usable, pace);
-  const events = usable.map((event, i) => ({ ...event.body, t: times[i] }) as TimelineEvent);
+  const events = usable.map((event, i) => {
+    const pulsed = pace === 'real' && PULSED.has(event.body.type);
+    return ({ ...event.body, t: times[i], ...(pulsed ? { duration: timings.pulse.travel } : {}) }) as TimelineEvent;
+  });
 
   const budgets = new Map(layout.agents.map((a) => [a.id, a.contextBudget]));
   const held = new Map<string, number>();

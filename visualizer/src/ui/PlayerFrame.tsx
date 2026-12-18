@@ -89,7 +89,7 @@ export function PlayerFrame({
           {heading}
           <ViewControls calm={calm} />
         </header>
-        <Legend forms={forms} />
+        <Legend forms={forms} pulses={layout.pulses} />
       </div>
       {/* The meter appears with the first tokens, like any other form. */}
       {forms.includes('cost') && <TokenMeter agents={meter} />}

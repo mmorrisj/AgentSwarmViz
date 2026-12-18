@@ -316,6 +316,17 @@ describe('a recorded real Claude Code session', () => {
     expect(watched.events[watched.events.length - 1].t).toBeGreaterThan(real.events[real.events.length - 1].t);
   });
 
+  it('fires briefs, results and messages along their line at real speed, and only then', () => {
+    const real = scriptFromRun(run, 'real');
+    expect(real.layout.pulses).toBe(true);
+    const sent = real.events.filter((e) => e.type === 'brief_sent' || e.type === 'result_returned');
+    expect(sent.length).toBeGreaterThan(0);
+    expect(sent.every((e) => 'duration' in e && e.duration === timings.pulse.travel)).toBe(true);
+    const watched = scriptFromRun(run);
+    expect(watched.layout.pulses).toBeUndefined();
+    expect(watched.events.some((e) => 'duration' in e && e.duration !== undefined)).toBe(false);
+  });
+
   it('says on every step when it really happened', () => {
     const steps = scriptFromRun(run, 'real').steps;
     expect(steps[0].notice).toBe('Recorded at +0.000 s.');

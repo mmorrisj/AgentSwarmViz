@@ -54,6 +54,11 @@ export interface Layout {
   memoryDrop?: number;
   /** Draw one lap of the agent loop before each thing an agent does, without the script writing turns. */
   actionLaps?: boolean;
+  /**
+   * Draw briefs, results and messages as a quick pulse along their line, ending in the packet's shape,
+   * instead of a packet travelling. Set for runs replayed at real speed, so the picture keeps up.
+   */
+  pulses?: boolean;
   /** Show the shared memory disc from the start. Otherwise it appears on first use. */
   memory?: boolean;
 }

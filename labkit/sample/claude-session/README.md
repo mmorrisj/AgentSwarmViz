@@ -24,8 +24,11 @@ swarm bridge convert claude-demo ~/swarm-labkit/sample/claude-session/hooks.json
 
 makes it a run. With `swarm serve` running, open
 `http://localhost:8000/?run=claude-demo&pace=real` to watch it at the speed it
-happened (about 13 seconds). Without `&pace=real` the viewer spaces the events
-out so each can be followed. The speed menu slows either down.
+happened (about 13 seconds). At real speed, briefs, results and messages fire along
+their line, like a nerve, and their shape (document, block or round packet)
+shows as they land, so the picture keeps up. Without `&pace=real` the viewer
+spaces the events out so each can be followed, with packets travelling as in
+the lessons. The speed menu slows either down.
 
 ## Record your own
 

@@ -6,6 +6,11 @@ export const timings = {
    * agent appears its first lap may start.
    */
   lap: { lead: 2.4, shortest: 0.8, afterSpawn: 0.4 },
+  /**
+   * A run replayed at real speed draws briefs, results and messages as a pulse along their line,
+   * not a packet travelling: this is how long one takes, so it keeps up with a real session.
+   */
+  pulse: { travel: 0.7 },
   /** Working: one slow turn of the inner swirl. */
   swirlPeriod: 4.5,
   /** Waiting: one outline pulse. */

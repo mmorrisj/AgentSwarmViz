@@ -162,6 +162,11 @@ Built on this branch from those findings:
   with 18 tests on the real recording.
 - `?run=NAME&pace=real` in the viewer: a run plays at the times it was recorded,
   and each step's notice gives its recorded time ("Recorded at +2.181 s.").
+- Firing lines at real speed: a brief, result or message takes 0.7 s, not 1.6 s.
+  It lights its line from sender to receiver, and its shape shows at the
+  receiver as it lands (`scene/Pulse.tsx`, `pulseAt` in `scene/pulse.ts`). This
+  happens only with `pace=real`; lessons and normal lab runs keep travelling
+  packets, and the legend says which it is.
 - The recording and its converted run ship in the kit as
   `sample/claude-session/`, so the replay works on machines without Claude Code.
 

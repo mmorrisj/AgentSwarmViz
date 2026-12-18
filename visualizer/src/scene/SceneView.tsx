@@ -8,7 +8,7 @@ import { Conflict } from './Conflict';
 import { ContextRing } from './ContextRing';
 import { FailureShatter } from './FailureShatter';
 import { describeAgent, describeBaton, describeEffect, describeHarness, describeMemory, describePacket, describeTether, describeToolCall } from '../ui/describe';
-import { along, arcPoint, raise, trimSegment, type Vec3 } from './geometry';
+import { along, arcPoint, arcPoints, raise, trimSegment, type Vec3 } from './geometry';
 import { Harness } from './Harness';
 import { callerAt, frameOf, machineUnder, screenCentre, shelfItemAt, shelfToolFor } from './harnessFrame';
 import { allowedFor } from '../timeline/stations';
@@ -16,6 +16,7 @@ import { Loop } from './Loop';
 import { Hover } from './Hover';
 import { MemoryDisc, MemoryEntry, MemoryItem } from './MemoryDisc';
 import { BriefPacket, PeerPacket, ResultPacket, SkillCard } from './Packet';
+import { isPulsed, Pulse } from './Pulse';
 import { memoryCentre, resultRadius, toolPosition } from './sceneLayout';
 import { alongRoute, harnessFocus, packetEnds, packetPosition, packetRoute } from './sceneLabels';
 import { AccessLink, PeerArc, Tether } from './Tether';
@@ -40,6 +41,11 @@ function Packet({ packet, scene, layout }: Props & { packet: PacketView }) {
   const opacity = packet.fade ?? 1;
   // The streak points back along the route, so a packet turning a corner still trails the way it came.
   const route = packetRoute(packet, scene, layout) ?? ends;
+  // A run at real speed: the line fires instead. A message's line is its arc, so the pulse follows that.
+  if (layout.pulses && isPulsed(packet.kind)) {
+    const line = packet.kind === 'message' ? arcPoints(ends[0], ends[1], sizes.tether.peerArcLift, shapes.detail.peerArc) : route;
+    return <Pulse kind={packet.kind} route={line} fade={packet.fade} progress={packet.progress} resultRadius={resultRadius(packet.tokens)} />;
+  }
   const from = still ? undefined : route.length > 2 ? alongRoute(route, Math.max(0, packet.progress - shapes.trail.routeBack)) : ends[0];
   switch (packet.kind) {
     case 'brief':
