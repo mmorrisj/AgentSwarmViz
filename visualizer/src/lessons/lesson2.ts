@@ -16,6 +16,7 @@ export const lesson2: LessonScript = {
   lab: 'Lab 2, Write the brief. Go to the folder ~/swarm-labkit/labs/02-brief and follow its README.',
   duration: 78,
   layout: {
+    actionLaps: true,
     agents: [
       { id: 'lead', name: 'orchestrator', position: [0, 0, -1], orchestrator: true, contextBudget: 1000 },
       { id: 'guesser', name: 'subagent-1', position: [-4.2, 0, 2], contextBudget: 500 },

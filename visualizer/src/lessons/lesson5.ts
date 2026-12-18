@@ -19,6 +19,7 @@ export const lesson5: LessonScript = {
   lab: 'Lab 5, Rewire the shape. Go to the folder ~/swarm-labkit/labs/05-shape and follow its README.',
   duration: 80,
   layout: {
+    actionLaps: true,
     agents: [
       { id: 's1', name: 'stage 1: draft', position: [-4, 0, -4.5], contextBudget: 800 },
       { id: 's2', name: 'stage 2: check', position: [0, 0, -4.5], contextBudget: 800 },
