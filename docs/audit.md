@@ -141,7 +141,10 @@ their loops side by side, and every call to a tool on the ring is drawn as a
 round trip (up, run, result back down), so learners see the loop as a back
 and forth rather than as a lap alone. Each step has a view of its own
 subject (the loop, the floor, the screen), and a soft scrim behind the
-caption keeps the tall stack from crossing its words. The stack's parts
+caption keeps the tall stack from crossing its words. A dashed ring under
+the agents is the machine the harness runs on; a running tool reaches down
+to it. It is explained in the legend's harness entry rather than as a form
+of its own, so the legend does not grow. The stack's parts
 (harness, tool layer, skill card, loop track, lit "allowed tools") are drawn
 only here; tool calls, briefs and results keep the pictures they have
 everywhere else. Principle 4 is stretched: the legend gains five forms in

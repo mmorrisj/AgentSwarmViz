@@ -37,6 +37,11 @@ export interface HarnessLayout {
   ports?: boolean;
   /** Who sends this harness its requests and gets its answers: a person, or a schedule that starts it. Stands beside the ports. */
   caller?: { kind: 'person' | 'schedule'; name: string };
+  /**
+   * The machine the harness runs on, in a few words, such as "this computer: files and shell".
+   * Drawn as a dashed ring under the agents, which the tools reach down to when the harness runs them.
+   */
+  machine?: string;
   /** The frame's corners on the floor, [x, z], when it should be larger than its agents need (to make room for a shelf). */
   extent?: { min: readonly [number, number]; max: readonly [number, number] };
 }

@@ -3,14 +3,14 @@ import { STACK_LIFT, view } from './views';
 
 // Each step's view follows what the caption talks about. The wide views look higher than other
 // lessons, at the same angle, so a whole stack and its caller are in view.
-const wide = view(-5.8, 1.6, 18, STACK_LIFT);
+const wide = view(-5.8, 1.2, 20, STACK_LIFT - 0.5);
 /** The loop: an agent and the tool ring it reaches up to. */
-const loopCam = view(-5.8, 1.8, 12.5, 0.9);
+const loopCam = view(-5.8, 1.6, 14, 0.2);
 /** The top of the stack: the caller and the screen in the harness ring. */
 const topCam = view(-5.8, 0.5, 12, 4.4);
 /** The floor: the orchestrator and its subagents, for briefs and results. */
 const pairCam = view(-5.6, 3.2, 11.5, 0.2);
-const right = view(8.8, 1.6, 18, STACK_LIFT);
+const right = view(8.8, 1.2, 20, STACK_LIFT - 0.5);
 const close = view(-5.8, 2.4, 13);
 
 /**
@@ -42,6 +42,7 @@ export const intro: LessonScript = {
         around: ['main', 'searcher', 'tester'],
         ports: true,
         caller: { kind: 'person', name: 'person' },
+        machine: 'this computer: files and shell',
         shelf: [
           { name: 'read file', kind: 'tool' },
           { name: 'run tests', kind: 'tool' },
@@ -56,6 +57,7 @@ export const intro: LessonScript = {
         around: ['lead', 'w1', 'w2'],
         ports: true,
         caller: { kind: 'schedule', name: 'nightly schedule' },
+        machine: 'the server it runs on',
         shelf: [
           { name: 'read file', kind: 'tool' },
           { name: 'start subagent', kind: 'tool' },
@@ -139,7 +141,7 @@ export const intro: LessonScript = {
     {
       id: 'recap',
       at: 0,
-      caption: 'You know this stack: a person calls the harness from above, the harness runs the agent loop, and its tools and skills sit in the ring below it.',
+      caption: 'You know this stack: a person calls the harness from above, the harness runs the agent loop, and its tools and skills sit in the ring below it, reaching down to the machine.',
       notice: 'The screen in the harness ring is what the person sees: their request, typed out.',
       highlight: ['main'],
       camera: wide,
@@ -147,8 +149,8 @@ export const intro: LessonScript = {
     {
       id: 'loop',
       at: 8,
-      caption: 'The loop, once more: the agent decides, calls a tool, the harness runs it, and the result comes back down into its context window. Then it decides again.',
-      notice: 'Watch the call go up to the tool and the result come back down.',
+      caption: 'The loop, once more: the agent decides and calls a tool, the harness runs it on the machine below, and the result comes back into its context window. Then it decides again.',
+      notice: 'Watch the call go up to the tool, the tool reach down to the machine, and the result come back.',
       highlight: ['main'],
       camera: loopCam,
     },

@@ -59,6 +59,8 @@ export interface HarnessView {
   shelf: readonly ShelfItem[];
   ports: boolean;
   caller?: { kind: 'person' | 'schedule'; name: string };
+  /** The machine it runs on, if the lesson draws one. */
+  machine?: string;
   /** The agents it runs, by id. */
   around: readonly string[];
   /** What the caller sees on the harness's screen: the requests and answers so far, each as much as has appeared. */

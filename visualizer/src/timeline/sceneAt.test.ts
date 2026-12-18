@@ -349,6 +349,10 @@ describe('inside a harness', () => {
     expect(screen(45).map((line) => line.who)).toEqual(['caller']);
   });
 
+  it('names the machine each harness runs on, which its tools reach down to', () => {
+    expect(at(4).harnesses.find((h) => h.id === 'assistant')?.machine).toBe('this computer: files and shell');
+  });
+
   it('shows screen text whole in reduced motion', () => {
     const line = calmScene(at(4)).harnesses[0].screen[0];
     expect(line.shown).toBe(line.text.length);
