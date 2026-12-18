@@ -93,7 +93,12 @@ screen, and from there down to the agent it talks to (drawn like the line
 from an orchestrator to its subagent). The request travels that route down
 and the answer comes back up it. Faint dashed links reach up from each agent
 to the tools it may use; a subagent's links brighten as it appears. A dashed
-track with a marker going round an agent is one turn of its loop. The
+track with a marker going round an agent is one turn of its loop. A call to
+a tool is a round trip: a small shape travels up the beam to the tool, the
+tool swells while the harness runs it, and the result comes back down into
+the agent's context window. The view moves with the story: close on the
+agent and the tool ring for the loop, down on the floor for briefs and
+results, up on the caller and its screen for the answer. The
 screen shows what the caller sees, as rows of short bars that stand for
 words: the request typed out in the caller's colour, then the answer
 streaming in in the agents' blue, older rows scrolling back. Point out that nothing
@@ -101,10 +106,14 @@ the subagent does ever appears on that screen.
 
 The one idea: **a subagent runs the same agent loop, in the same harness,
 and its caller is the orchestrator.** The lesson pins short tags to the
-agents to make this visible: the orchestrator is "searcher's caller" while
-its brief arrives where a person's request would, and the searcher's result
-is "its answer". When the subagent appears, the tools it may use light up;
-"start subagent" stays dark, because subagents cannot start their own.
+agents to make this visible: the orchestrator is "their caller" while each
+brief arrives where a person's request would, and each subagent's result is
+"its answer". The orchestrator starts two subagents, a searcher and a tester,
+and both run their own loop at the same time, each with its own tool calls
+going up and results coming back. When they appear, the tools each may use
+light up: the searcher may only read files, the tester may also run tests,
+and "start subagent" stays dark for both, because subagents cannot start
+their own.
 
 Hand out this table, or put it on the board, and walk through it after the
 lesson:

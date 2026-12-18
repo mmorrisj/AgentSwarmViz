@@ -21,6 +21,9 @@
   /* The caption, styled like a title. Its size follows the window, between these bounds. */
   --text-headline: clamp(20px, 1.95vw, 30px);
   --headline-width: 900px;
+  /* The scrim behind the caption: how opaque it is at its middle, and how far out it stays that way. */
+  --scrim-strength: 88%;
+  --scrim-solid: 78%;
   /* How long a new caption takes to arrive, and how far it rises as it does. */
   --caption-in: 520ms;
   --caption-rise: 10px;

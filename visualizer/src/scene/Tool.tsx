@@ -1,7 +1,9 @@
 import { Line } from '@react-three/drei';
-import { look, palette, sizes } from '../theme';
+import { look, palette, shapes, sizes } from '../theme';
 import { onRing, trimSegment, type Vec3 } from './geometry';
 import { Glow } from './Glow';
+import { along } from './geometry';
+import { ResultPacket } from './Packet';
 
 /** Tool call: a short, quiet beam from an agent to a small angular solid. */
 export function Tool({ position, from, fromRadius }: { position: Vec3; from: Vec3; fromRadius: number }) {
@@ -22,4 +24,37 @@ export function ToolOrbit({ centre, radius }: { centre: Vec3; radius: number }) 
   const n = sizes.tool.orbitSegments;
   const points = Array.from({ length: n + 1 }, (_, i) => [...onRing(centre, radius, (i / n) * 360)] as [number, number, number]);
   return <Line points={points} color={palette.tool} lineWidth={sizes.tool.orbitWidth} transparent opacity={look.opacity.orbit} />;
+}
+
+/**
+ * A call to a tool on a harness's tool ring, as a round trip: a call goes up
+ * from the agent to the tool, the tool runs (it swells and glows), and the
+ * result comes back down into the agent. The beam between them stays for the
+ * whole call. In reduced motion only the beam and the running tool are shown.
+ */
+export function ToolRound({ position, from, fromRadius, progress, calm = false }: { position: Vec3; from: Vec3; fromRadius: number; progress: number; calm?: boolean }) {
+  const k = shapes.toolRound;
+  const [a, b] = trimSegment(from, position, fromRadius, sizes.tool.size);
+  const running = progress >= k.up && progress < k.up + k.run;
+  const coming = progress >= k.up + k.run;
+  return (
+    <>
+      <Line points={[[...a], [...b]]} color={palette.toolBeam} lineWidth={sizes.tool.beamWidth} transparent opacity={look.opacity.toolBeam} />
+      {(running || calm) && (
+        <mesh position={[...position]} scale={k.runGlow}>
+          <octahedronGeometry args={[sizes.tool.size, 0]} />
+          <Glow colour={palette.tool} strength={look.glow.active} />
+        </mesh>
+      )}
+      {!calm && progress < k.up && (
+        <mesh position={[...along(a, b, progress / k.up)]} scale={k.callScale}>
+          <octahedronGeometry args={[sizes.tool.size, 0]} />
+          <Glow colour={palette.toolBeam} strength={look.glow.packet} />
+        </mesh>
+      )}
+      {!calm && coming && (
+        <ResultPacket position={along(b, a, (progress - k.up - k.run) / (1 - k.up - k.run))} from={b} radius={sizes.packet.resultRadius * k.resultScale} />
+      )}
+    </>
+  );
 }

@@ -164,7 +164,13 @@ body {
 
 /* The caption reads like a title: large, centred, on the background itself. It keeps the
    panel class, so labels still keep clear of it, but drops the box. */
-.headline .panel { border-color: transparent; background: transparent; text-align: center; }
+/* A soft scrim of the background colour sits behind it, fading to nothing at its edges, so the
+   tall harness stack can pass behind the words without crossing them. */
+.headline .panel {
+  border-color: transparent;
+  background: radial-gradient(ellipse closest-side, color-mix(in srgb, var(--c-background) var(--scrim-strength), transparent) var(--scrim-solid), transparent);
+  text-align: center;
+}
 .headline .caption-text, .headline .takeaway-text {
   margin-top: var(--space-s);
   font-size: var(--text-headline);
