@@ -19,7 +19,7 @@ import { BriefPacket, PeerPacket, ResultPacket, SkillCard } from './Packet';
 import { memoryCentre, resultRadius, toolPosition } from './sceneLayout';
 import { alongRoute, harnessFocus, packetEnds, packetPosition, packetRoute } from './sceneLabels';
 import { AccessLink, PeerArc, Tether } from './Tether';
-import { Tool } from './Tool';
+import { Tool, ToolRound } from './Tool';
 
 interface Props {
   scene: SceneState;
@@ -203,11 +203,16 @@ export function SceneView({ scene, layout, emphasis = () => 1 }: SceneViewProps)
         const agent = agents.get(call.agent);
         if (!agent) return null;
         const slot = scene.tools.indexOf(call.tool);
-        // A tool on the shelf of the agent's harness is reached where it stands, whichever agent calls it.
-        const position = shelfToolFor(layout, agent.id, call.tool) ?? toolPosition(layout, agent.position, slot);
+        // A tool on the shelf of the agent's harness is reached where it stands, whichever agent calls it,
+        // and the call is shown as a round trip: up to the tool, the tool runs, the result comes back down.
+        const onShelf = shelfToolFor(layout, agent.id, call.tool);
         return (
           <Hover key={call.id} info={describeToolCall(agent.name, call.tool)}>
-            <Tool position={position} from={agent.position} fromRadius={agentRadius(agent.orchestrator)} />
+            {onShelf ? (
+              <ToolRound position={onShelf} from={agent.position} fromRadius={agentRadius(agent.orchestrator)} progress={call.progress} calm={call.calm} />
+            ) : (
+              <Tool position={toolPosition(layout, agent.position, slot)} from={agent.position} fromRadius={agentRadius(agent.orchestrator)} />
+            )}
           </Hover>
         );
       })}

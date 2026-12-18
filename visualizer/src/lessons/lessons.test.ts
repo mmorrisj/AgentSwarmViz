@@ -84,12 +84,24 @@ describe('one new idea per lesson', () => {
     expect(newIn('orchestrators-and-subagents', core)).toEqual(['harness', 'tool', 'skill', 'loop', 'access']);
   });
 
-  it('the introduction tags the orchestrator as the subagent\'s caller while its brief arrives', () => {
+  it('the introduction tags the orchestrator as the subagents\' caller while their briefs arrive', () => {
     const intro = byId('orchestrators-and-subagents');
     const caller = intro.steps.find((s) => s.id === 'caller')!;
-    expect(caller.tags).toContainEqual({ agent: 'main', text: "searcher's caller" });
-    const brief = intro.events.find((e) => e.type === 'brief_sent' && e.to === 'searcher')!;
-    expect(brief.t).toBeGreaterThanOrEqual(caller.at);
+    expect(caller.tags).toContainEqual({ agent: 'main', text: 'their caller' });
+    for (const to of ['searcher', 'tester']) {
+      const brief = intro.events.find((e) => e.type === 'brief_sent' && e.to === to)!;
+      expect(brief.t).toBeGreaterThanOrEqual(caller.at);
+    }
+  });
+
+  it('the introduction gives every step a view of its own subject', () => {
+    const intro = byId('orchestrators-and-subagents');
+    const views = intro.steps.map((s) => JSON.stringify(s.camera));
+    // Neighbouring steps about different things do not share a view.
+    const loop = intro.steps.find((s) => s.id === 'loop')!;
+    const recap = intro.steps.find((s) => s.id === 'recap')!;
+    expect(loop.camera).not.toEqual(recap.camera);
+    expect(new Set(views).size).toBeGreaterThanOrEqual(5);
   });
 
   it('lesson 1 adds only the error state, for the agent whose context overflowed', () => {

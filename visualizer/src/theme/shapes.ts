@@ -37,6 +37,11 @@ export const shapes = {
   coin: { thickness: 0.4 },
   shard: { innerSpread: 0.45, heightSpread: 0.45, heightSteps: 3, sizeStep: 0.5, spin: 2 },
   peerArc: { dash: 0.18, gap: 0.12, trailShare: 0.5, /** How far back along the arc (0 to 1) a message's streak begins. */ trailBack: 0.12 },
+  /**
+   * A call to a tool on a harness's tool ring, as a round trip: the call travels up for the first
+   * share of the time, the tool runs for the next, and the result comes back down for the rest.
+   */
+  toolRound: { up: 0.38, run: 0.24, resultScale: 0.7, callScale: 0.75, runGlow: 1.6 },
   trail: { /** On a route with a corner, how far back along it (0 to 1) a packet's streak starts. */ routeBack: 0.06, widthFactor: 2 },
   /** The retry badge's circular arrow, as SVG paths on a 24-unit grid. */
   retryIcon: { size: 13, box: '0 0 24 24', arc: 'M12 5a7 7 0 1 1-6.6 4.7', head: 'M12 1.2 7.4 5l4.6 3.8z', stroke: 2.6 },

@@ -126,6 +126,8 @@ export interface ToolCallView {
   agent: string;
   tool: string;
   progress: number;
+  /** Only in reduced motion: the call is shown as the beam alone, with nothing travelling along it. */
+  calm?: boolean;
 }
 
 export interface MemoryView {

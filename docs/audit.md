@@ -136,7 +136,12 @@ earlier in the class, so the lesson recalls them as a stack (a harness ring
 with its screen and its caller above, linked down to the agent it calls, a
 tool ring with tools and skills branching from it, the agents on the floor) and spends its time on the mapping: a subagent's caller is its
 orchestrator, its request is the brief and its answer is the result. Short
-tags pinned to agents name those roles while they happen. The stack's parts
+tags pinned to agents name those roles while they happen. Two subagents run
+their loops side by side, and every call to a tool on the ring is drawn as a
+round trip (up, run, result back down), so learners see the loop as a back
+and forth rather than as a lap alone. Each step has a view of its own
+subject (the loop, the floor, the screen), and a soft scrim behind the
+caption keeps the tall stack from crossing its words. The stack's parts
 (harness, tool layer, skill card, loop track, lit "allowed tools") are drawn
 only here; tool calls, briefs and results keep the pictures they have
 everywhere else. Principle 4 is stretched: the legend gains five forms in
