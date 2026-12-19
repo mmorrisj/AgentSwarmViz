@@ -65,7 +65,20 @@ export const timings = {
    * viewer re-spaces them: never closer than `stagger`, never further than
    * `maxGap`, starting `leadIn` after the run opens.
    */
-  live: { stagger: 1.2, maxGap: 3, leadIn: 0.5, /** How long new lines are gathered before the scene is redrawn. */ batch: 0.05 },
+  live: {
+    stagger: 1.2,
+    maxGap: 3,
+    leadIn: 0.5,
+    /** How long new lines are gathered before the scene is redrawn. */
+    batch: 0.05,
+    /** Watching a live run, a quiet stretch longer than this before new events is skipped, landing `leadIn` before them. */
+    idleSkip: 2,
+    /**
+     * Watching a live run, once the newest event is more than `start` seconds ahead, play `rate`
+     * times faster until it is less than `stop` seconds ahead.
+     */
+    catchUp: { start: 4, stop: 0.5, rate: 3 },
+  },
   /** The scrubber moves in steps of this many seconds. */
   scrubStep: 0.02,
   /** Playback speeds offered to the learner. The second is the default. */

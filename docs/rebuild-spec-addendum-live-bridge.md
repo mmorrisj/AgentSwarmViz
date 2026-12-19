@@ -26,6 +26,7 @@ too: use every given value exactly, record anything you had to guess in
 13. Real tokens, resumed sessions and tools off the ring
 14. Compaction
 15. Tool tally
+16. Keeping up with a live run
 
 ## 1. What the feature does
 
@@ -1033,3 +1034,41 @@ show it.
 
 **Tests.** `live/toolTally.test.ts`: counts only past calls, sort order and
 ties, the per-agent split, lit timing, and lower counts after going back.
+
+## 16. Keeping up with a live run
+
+A live run is drawn as it is recorded, so the playhead can fall behind what
+Claude Code is doing. Two things keep it close. Both apply only to a run
+followed live (not a recorded one), and only while the learner is following
+the newest event: pausing, going back or restarting stops them.
+
+**Skipping quiet time.** In Real time, events sit at the times they happened,
+so a pause between tasks is empty time on the timeline. Without this, the
+playhead played through it before reaching the new task: after five idle
+minutes, the next task appeared five minutes late. Now, when new events
+arrive while the learner is following and the first one is more than
+`timings.live.idleSkip` (2 s) ahead of the playhead, the playhead jumps to
+`timings.live.leadIn` (0.5 s) before it. No event lies in the skipped stretch.
+In Slowed down, gaps are already capped at `maxGap` (3 s), so this rarely
+fires. Pure function: `idleSkip(eventTimes, time)` in `live/catchUp.ts`.
+
+**Catching up after a burst.** In Slowed down, each event gets at least
+`stagger` (1.2 s), so a burst of tool calls builds a backlog. When new events
+leave the start of the newest event more than `timings.live.catchUp.start`
+(4 s) ahead of the playhead, playback runs `catchUp.rate` (3) times faster
+until it is less than `catchUp.stop` (0.5 s) ahead. Every event is still drawn.
+The playback store has a `boost` multiplier for this, on top of the chosen
+speed, so the speed menu is untouched. While it runs, the title column says
+"Catching up: playing 3× faster to reach the newest event." Pure functions:
+`backlog(eventTimes, time)` and `chasing({ was, following, grew, behind })`.
+Catching up starts only when new events arrive, never because the learner
+seeks, and moving the playhead back ends it.
+
+**Tests.** `live/catchUp.test.ts` covers the skip, the backlog and the start
+and stop rules. `timeline/playback.test.ts` covers the boost.
+
+**Measured.** In a replayed live session with a 30 s pause between two tasks:
+in Real time the second task used to appear about 30 s late; now it appears
+about 0.3 s after it is recorded. In Slowed down, the last event of a burst of
+13 used to appear about 15 s after it was recorded; now it appears about 6 s
+after.
