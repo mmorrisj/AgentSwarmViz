@@ -2,7 +2,7 @@ import type { TimelineEvent } from '../lessons/types';
 
 /** Every visual form the legend can explain, in the order the legend lists them. */
 export const FORMS = [
-  'harness', 'agent', 'working', 'waiting', 'done', 'error', 'context', 'delegation', 'brief', 'result', 'summarising',
+  'harness', 'agent', 'working', 'waiting', 'done', 'error', 'context', 'delegation', 'brief', 'result', 'summarising', 'compaction',
   'message', 'handoff', 'tool', 'skill', 'loop', 'access', 'memory', 'conflict', 'failure', 'retry', 'cost',
 ] as const;
 export type FormId = (typeof FORMS)[number];
@@ -17,7 +17,7 @@ function formsOf(e: TimelineEvent): FormId[] {
     case 'agent_finished':
       return [e.ok === false ? 'error' : 'done'];
     case 'context_changed':
-      return ['context', 'cost'];
+      return e.compacted ? ['context', 'compaction', 'cost'] : ['context', 'cost'];
     case 'brief_sent':
       return ['brief', 'cost'];
     case 'result_returned':

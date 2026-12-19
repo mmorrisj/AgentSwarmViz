@@ -95,5 +95,13 @@ fresh ring of its own. Requests, briefs, results and answers are still
 counted in words, as in the labs. A recording made before this (such as the
 samples here) has no usage, and is drawn in words as before.
 
+When Claude Code **compacts** the conversation (by itself as the window fills,
+or when you type `/compact`), the viewer names it. `main` swirls while the
+history is summed up, then its ring squeezes in and drains to the new size,
+with both sizes in the caption: "main now holds 38,000 tokens instead of
+412,000 tokens". In a short session the next reply climbs straight back, as
+Claude Code adds its instructions and tools again; in a long one the drop
+lasts.
+
 The screen shows prompts and replies as bars of the right length, never the
 words: the recording keeps no text.

@@ -42,10 +42,10 @@ interface Moment {
 }
 
 /** Tokens reaching an agent: the meter ticks at once and the ring eases up. */
-function receive(draft: Draft, agent: string, tokens: number, arrivedAt: number, t: number): void {
+function receive(draft: Draft, agent: string, tokens: number, arrivedAt: number, t: number, fillTime: number = timings.contextFill): void {
   const a = draft.agents.get(agent);
   if (!a || tokens === 0) return;
-  a.contextUsed += tokens * easeInOut(progressAt(t, arrivedAt, timings.contextFill));
+  a.contextUsed += tokens * easeInOut(progressAt(t, arrivedAt, fillTime));
   if (tokens > 0) {
     draft.total += tokens;
     draft.byAgent[agent] = (draft.byAgent[agent] ?? 0) + tokens;
@@ -74,7 +74,8 @@ function momentsFor(e: TimelineEvent): Moment[] {
     case 'agent_finished':
       return [{ time: start, apply: (d) => setStatus(d, e.agent, e.ok === false ? 'error' : 'done') }];
     case 'context_changed':
-      return [{ time: start, apply: (d, t) => receive(d, e.agent, e.delta, start, t) }];
+      // A compaction drains slowly, while the ring squeezes; anything else fills at the usual pace.
+      return [{ time: start, apply: (d, t) => receive(d, e.agent, e.delta, start, t, e.compacted ? timings.compact : timings.contextFill) }];
     case 'brief_sent':
     case 'result_returned':
     case 'message_sent':
@@ -261,6 +262,16 @@ function screenAt(events: readonly { event: TimelineEvent }[], harness: string, 
   return lines;
 }
 
+/** How far an agent's ring is squeezed at `t`: up and back down over a compaction of its conversation. */
+function squeezeAt(events: readonly { event: TimelineEvent }[], agent: string, t: number): number {
+  let most = 0;
+  for (const { event: e } of events) {
+    if (e.type !== 'context_changed' || !e.compacted || e.agent !== agent || t < e.t || t >= e.t + timings.compact) continue;
+    most = Math.max(most, Math.sin(Math.PI * progressAt(t, e.t, timings.compact)));
+  }
+  return most;
+}
+
 /**
  * The whole scene at time `t`.
  *
@@ -334,6 +345,7 @@ export function sceneAt(script: { layout: Layout; events: readonly TimelineEvent
       fill: a.contextBudget > 0 ? a.contextUsed / a.contextBudget : 0,
       appear: easeInOut(progressAt(t, spawnedAt!, timings.spawn)),
       present: leaving(a.id),
+      squeeze: squeezeAt(events, a.id, t),
     }))
     .filter((a) => a.present > 0);
   const baton: BatonView | null = draft.baton && {
