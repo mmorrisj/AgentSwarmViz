@@ -10,6 +10,8 @@ export interface Ripple {
   harness: string;
   y: number;
   u: number;
+  /** For a call to a tool: where the tool stands, so it can burst. */
+  at?: Vec3;
 }
 
 const length = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
@@ -31,9 +33,10 @@ export function ripplesAt(scene: SceneState, layout: Layout): Ripple[] {
   for (const call of scene.toolCalls) {
     if (call.calm) continue;
     const harness = scene.harnesses.find((x) => x.around.includes(call.agent));
-    if (!harness || !shelfToolFor(layout, call.agent, call.tool)) continue;
+    const at = harness && shelfToolFor(layout, call.agent, call.tool);
+    if (!harness || !at) continue;
     const u = phase(call.progress, shapes.toolRound.up);
-    if (u !== null) out.push({ harness: harness.id, y: h.tools, u });
+    if (u !== null) out.push({ harness: harness.id, y: h.tools, u, at });
   }
   for (const packet of scene.packets) {
     if (packet.fade !== undefined) continue;

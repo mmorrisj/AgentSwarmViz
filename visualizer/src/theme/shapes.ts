@@ -50,12 +50,13 @@ export const shapes = {
    */
   pulse: { sweep: 0.55, length: 0.45, land: 0.45, samples: 24 },
   /**
-   * A ring of a harness is hit (a call reaches a tool, or a request or answer passes the screen): the
-   * ring brightens and a copy of it spreads out by `spread` of its radius and fades, over `share` of
-   * the hitting event's time. `bright` is how much wider the flashing ring is drawn; `echoes` rings
-   * spread out one after another, each `echoGap` of the ripple behind the one before.
+   * A ring of a harness is hit (a call reaches a tool, or a request or answer passes the screen): over
+   * `share` of the hitting event's time the ring pulses once, swelling to `bright` times its width and
+   * back. The tool that was hit also bursts: `burst.echoes` flat rings spread out round it one after
+   * another, each `burst.echoGap` of the ripple behind the one before, from radius `burst.from` to
+   * `burst.to` (scene units), drawn `burst.width` times the ring's width with `burst.segments` sides.
    */
-  ripple: { share: 0.7, spread: 0.35, bright: 3.5, echoes: 2, echoGap: 0.3, echoWidth: 1.6 },
+  ripple: { share: 0.7, bright: 3.5, burst: { echoes: 3, echoGap: 0.22, from: 0.2, to: 1.0, width: 1.6, segments: 48 } },
   trail: { /** On a route with a corner, how far back along it (0 to 1) a packet's streak starts. */ routeBack: 0.06, widthFactor: 2 },
   /** The retry badge's circular arrow, as SVG paths on a 24-unit grid. */
   retryIcon: { size: 13, box: '0 0 24 24', arc: 'M12 5a7 7 0 1 1-6.6 4.7', head: 'M12 1.2 7.4 5l4.6 3.8z', stroke: 2.6 },
