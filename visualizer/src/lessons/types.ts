@@ -78,13 +78,13 @@ interface Travels {
 export type TimelineEvent = At &
   (
     | { type: 'agent_spawned'; agent: string; parent?: string }
-    | { type: 'agent_status_changed'; agent: string; status: 'idle' | 'working' | 'waiting' }
+    | { type: 'agent_status_changed'; agent: string; status: 'idle' | 'working' | 'waiting'; /** A resumed session: the agent picks up where it left off. */ resumed?: boolean }
     | ({ type: 'brief_sent'; from: string; to: string; tokens: number } & Travels)
     | ({ type: 'result_returned'; from: string; to: string; tokens: number; /** Size before summarising. */ rawTokens?: number } & Travels)
     | ({ type: 'message_sent'; from: string; to: string; tokens: number } & Travels)
     | ({ type: 'handoff'; /** Omit for the first baton, which simply appears. */ from?: string; to: string } & Travels)
     | ({ type: 'tool_call'; agent: string; tool: string; /** Tokens the tool's answer adds to the agent's context. */ tokens?: number } & Travels)
-    | { type: 'context_changed'; agent: string; /** Tokens added (or removed, if negative) by the agent's own work. */ delta: number }
+    | { type: 'context_changed'; agent: string; /** Tokens added (or removed, if negative) by the agent's own work. */ delta: number; /** What a real harness reports the agent's context holds now, in real tokens. */ measured?: number }
     | ({ type: 'memory_write'; agent: string; key: string } & Travels)
     | ({ type: 'memory_read'; agent: string; key: string; tokens?: number } & Travels)
     | ({ type: 'conflict'; agents: readonly [string, string]; key: string } & Travels)

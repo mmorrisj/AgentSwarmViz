@@ -29,7 +29,10 @@ export interface RunEvent {
   /** Seconds, by the lab machine's clock. Only the gaps between events are used. */
   ts: number;
   body: EventBody;
-  /** For agent_spawned: how many tokens fit in the agent's context window. */
+  /**
+   * How many tokens fit in the agent's context window: for agent_spawned, and for context_changed when a
+   * real harness reports the window's real size.
+   */
   budget?: number;
   orchestrator?: boolean;
   /** For harness_started: the stack to draw. */
@@ -43,13 +46,13 @@ type Kind = 'agent' | 'agent?' | 'count' | 'count?' | 'number' | 'text' | 'statu
 /** The fields each event type carries. The lab kit writes exactly these names. */
 const FIELDS: Record<LabEventType, Record<string, Kind>> = {
   agent_spawned: { agent: 'agent', parent: 'agent?' },
-  agent_status_changed: { agent: 'agent', status: 'status' },
+  agent_status_changed: { agent: 'agent', status: 'status', resumed: 'flag?' },
   brief_sent: { from: 'agent', to: 'agent', tokens: 'count' },
   result_returned: { from: 'agent', to: 'agent', tokens: 'count', rawTokens: 'count?' },
   message_sent: { from: 'agent', to: 'agent', tokens: 'count' },
   handoff: { from: 'agent?', to: 'agent' },
   tool_call: { agent: 'agent', tool: 'text', tokens: 'count?' },
-  context_changed: { agent: 'agent', delta: 'number' },
+  context_changed: { agent: 'agent', delta: 'number', measured: 'count?' },
   memory_write: { agent: 'agent', key: 'text' },
   memory_read: { agent: 'agent', key: 'text', tokens: 'count?' },
   conflict: { agents: 'pair', key: 'text' },
@@ -98,8 +101,8 @@ export function parseRunLine(line: string): Parsed {
   }
 
   const event: RunEvent = { ts: record.ts, body: body as EventBody };
+  if ((type === 'agent_spawned' || type === 'context_changed') && isNumber(record.budget) && record.budget > 0) event.budget = record.budget;
   if (type === 'agent_spawned') {
-    if (isNumber(record.budget) && record.budget > 0) event.budget = record.budget;
     if (record.orchestrator === true) event.orchestrator = true;
   }
   if (type === 'harness_started') {

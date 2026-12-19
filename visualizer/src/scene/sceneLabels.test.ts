@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { everyEvent } from '../lessons/everyEvent';
 import { sceneAt } from '../timeline/sceneAt';
-import { packetPosition, sceneLabels } from './sceneLabels';
+import { scriptFromRun } from '../live/runScript';
+import { packetPosition, sceneLabels, toolTag } from './sceneLabels';
 
 const labelsAt = (t: number) => sceneLabels(sceneAt(everyEvent, t), everyEvent.layout);
 
@@ -53,5 +54,29 @@ describe('packetPosition', () => {
   it('sends a memory write down to the disc', () => {
     const s = sceneAt(everyEvent, 15.5);
     expect(packetPosition(s.packets[0], s, everyEvent.layout)[1]).toBeLessThan(-1);
+  });
+});
+
+describe('a tool that is not on the ring', () => {
+  it('is shown by a short name: a connector tool as its tool and server', () => {
+    expect(toolTag('WebSearch')).toBe('WebSearch');
+    expect(toolTag('mcp__gmail__search')).toBe('search (gmail)');
+    expect(toolTag('mcp__claude_ai_Google_Drive__read_file_content')).toBe('read_file_content…');
+  });
+
+  it('is named beside the agent while it is used, and a tool on the ring is not named again', () => {
+    const run = scriptFromRun(
+      [
+        { ts: 0, body: { type: 'harness_started', harness: 'claude' }, harness: { label: 'Claude Code', caller: 'you', tools: ['Read'] } },
+        { ts: 0, body: { type: 'agent_spawned', agent: 'main' }, orchestrator: true },
+        { ts: 1, body: { type: 'tool_call', agent: 'main', tool: 'Read' } },
+        { ts: 2, body: { type: 'tool_call', agent: 'main', tool: 'WebSearch' } },
+      ],
+      'real',
+    );
+    const tags = (t: number) => sceneLabels(sceneAt(run, t), run.layout).filter((l) => l.id.startsWith('tool-')).map((l) => l.text);
+    const at = (n: number) => run.events[n].t + 0.1;
+    expect(tags(at(2))).toEqual([]);
+    expect(tags(at(3))).toEqual(['WebSearch']);
   });
 });

@@ -58,14 +58,42 @@ Start `swarm serve`, open `http://localhost:8000/?run=claude-live&pace=real`
 claude --settings swarm-hooks.json
 ```
 
+Three things that trip people up:
+
+- **Give `--settings` every time**, also with `--continue` or `--resume`
+  (`claude --settings swarm-hooks.json --continue`). A session started
+  without it has no hooks, and draws nothing.
+- **On Windows, run Claude Code inside WSL**, in the same Linux as the lab kit
+  (`curl -fsSL https://claude.ai/install.sh | bash` in the WSL terminal, then
+  check that `type -a claude` lists the Linux one first). The Windows build of
+  Claude Code runs its hooks in Windows, where `swarm` does not exist; each
+  hook then fails with "command not found" or "No such file or directory".
+- **"swarm: command not found" in a hook**, on Linux: the hooks' shell does
+  not read `~/.bashrc`, so it may not find `swarm`. Write its full path into
+  the settings:
+  `swarm bridge settings --live claude-live | sed "s|\"swarm |\"$(which swarm) |" > swarm-hooks.json`
+
 The viewer draws the whole stack, as in the introduction lesson: you and the
 screen at the top, the Claude Code harness ring, its tool ring (Read, Glob,
-Grep, Edit, Write, Bash, WebFetch, Agent), the agents, and the machine below.
+Grep, Edit, Write, Bash, WebFetch, WebSearch, Agent), the agents, and the
+machine below. Any other tool (a connector, a skill, ToolSearch, the task
+tools) is drawn beside the agent that uses it, with its name.
 Your prompt fires down through the screen to `main`; each reply goes back up
 to the screen. Each tool call goes up to its tool, which reaches down to the
 machine, and the ring it hits ripples. A subagent appears when `main` calls
 the Agent tool, and uses the same tool ring. A new session starts the run
-again; a resumed one carries on.
+again; a resumed one carries on, and says so.
+
+The context rings show **real tokens**. Each hook tells the bridge the size of
+the model's context window, and the session's transcript records the token
+usage of every reply; the recorder reads just those numbers. So each ring is
+drawn to the real window (200,000 or 1,000,000 tokens, depending on the
+model), and fills with what that agent really holds: its instructions, its
+tools, the files it has read and the conversation so far. Expect a thin
+sliver: a short session uses a few percent, and each subagent starts with a
+fresh ring of its own. Requests, briefs, results and answers are still
+counted in words, as in the labs. A recording made before this (such as the
+samples here) has no usage, and is drawn in words as before.
 
 The screen shows prompts and replies as bars of the right length, never the
 words: the recording keeps no text.

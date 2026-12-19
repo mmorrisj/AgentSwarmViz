@@ -23,6 +23,7 @@ too: use every given value exactly, record anything you had to guess in
 10. Verifying end to end
 11. Files to port
 12. Known limits
+13. Real tokens, resumed sessions and tools off the ring
 
 ## 1. What the feature does
 
@@ -903,3 +904,58 @@ the scratch recordings. They are outputs, not sources.
 - **Version.** Tested with Claude Code 2.1.352. Hook fields are documented
   as able to change. If they do, record a new session (section 10) and update
   the tests in section 9.1.
+
+## 13. Real tokens, resumed sessions and tools off the ring
+
+Added after the first classroom trial.
+
+**Real tokens (lab kit).** Claude Code 2.1.353 gives `PreToolUse`,
+`PostToolUse`, `Stop` and `SubagentStop` hooks a `context_window` object;
+`context_window.context_window_size` is the model's window (for example
+1000000). `clean()` keeps it as `window`. For those four events `record()` also
+reads the real context, kept as `context`: the last `"type": "assistant"`
+entry with `message.usage` in the agent's transcript, summing
+`input_tokens + cache_creation_input_tokens + cache_read_input_tokens +
+output_tokens`. The transcript is `agent_transcript_path` if given, else for a
+subagent `<transcript_path without .jsonl>/subagents/agent-<agent_id>.jsonl`,
+else `transcript_path`. Only the last 256 KB are read. Only the two numbers are
+kept, never text.
+
+`Bridge` keeps, per agent, the tokens its ring shows (`held`: words from
+request, brief and result, as the viewer adds them), which agents have been
+measured, the window, and `main_done`. A measurement becomes
+`{"type":"context_changed","agent":A,"delta":real-held,"measured":real}`, with
+`"budget":window` the first time. It is written at the end of every reply
+(`Stop` for main, before `answer_sent`'s status; `SubagentStop`, before the
+result) and round tool calls when the first for that agent, or when it moved
+by at least 1% of the window. `main` is spawned with the known window, or 500
+if none is known yet.
+
+**Viewer.** `context_changed` takes optional `measured` (count) in its body
+and `budget` beside it, as `agent_spawned` does. `layoutRun` sets an agent's
+`contextBudget` to the last reported `budget`, so the ring is to scale from
+the start. Caption: "Claude Code reports that main's context now holds
+32,000 tokens: its instructions, its tools, what it has read and the
+conversation so far." Token counts in captions and steps use thousands
+separators. The run panel says the rings show real tokens when any
+`measured` is present; "Sizes are counted in words" for a harness run
+without; the lab text otherwise.
+
+**Resume.** `SessionEnd` writes `agent_finished main` once. A later
+`SessionStart` with a source other than startup or clear writes
+`agent_status_changed main idle` with `"resumed": true`, captioned "The
+session is resumed: main picks up where it left off, with its context as it
+was.", and kept in the step list. `runPhases`: Resume for it; Waiting for
+main going idle or waiting with no subagent working ("main has answered and
+waits for the next request."); subagent counts restart at each
+`request_received`.
+
+**Tools.** `WebSearch` joins the ring, before `Agent`. A tool call by an agent
+inside a harness, to a tool not on its ring, gets a `shelf` label at the tool,
+`toolTag(name)`: `mcp__server__tool` as `tool (server)`, cut to
+`sizes.tool.tagChars` (18) with an ellipsis.
+
+**Setup notes for learners.** `--settings` must be given on every start,
+`--continue` and `--resume` included. On Windows, Claude Code must run inside
+WSL. If a hook says `swarm: command not found`, write the full path of `swarm`
+into the settings.

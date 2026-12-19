@@ -58,7 +58,7 @@ export const sizes = {
   },
   summarising: { steps: 4, spacing: 0.72 },
   baton: { radiusFactor: 2.5, tube: 0.05, rayCount: 8, rayLength: 0.22, rayWidth: 0.06, lift: 0.0 },
-  tool: { /** How far outside its agent a tool sits. */ reach: 1.9, /** Degrees between tools called by the same agent. */ fanStep: 22, /** Direction (degrees) used when the centre agent calls a tool. */ centreAngle: 250, size: 0.2, beamWidth: 0.9, orbitWidth: 0.5, orbitSegments: 128 },
+  tool: { /** How far outside its agent a tool sits. */ reach: 1.9, /** Degrees between tools called by the same agent. */ fanStep: 22, /** Direction (degrees) used when the centre agent calls a tool. */ centreAngle: 250, size: 0.2, beamWidth: 0.9, orbitWidth: 0.5, orbitSegments: 128, /** The longest name shown beside a tool that is not on its harness's ring. */ tagChars: 18 },
   memory: { /** How far below the centre the disc sits. */ drop: 2.7, /** How far out from the middle a write lands, as a share of the radius. */ landing: 0.6, radius: 2.3, height: 0.12, rimTube: 0.03, grooves: 3, segments: 96 },
   conflict: { burstRadius: 0.34, burstPoints: 8, burstInner: 0.45, gap: 0.2 },
   retry: { badgeRadius: 0.2 },

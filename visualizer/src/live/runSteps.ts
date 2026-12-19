@@ -11,7 +11,7 @@ export interface RunStep {
   recorded: number;
 }
 
-const tokens = (n: number) => `${n} ${n === 1 ? 'token' : 'tokens'}`;
+const tokens = (n: number) => `${n.toLocaleString('en-US')} ${n === 1 ? 'token' : 'tokens'}`;
 
 /** One sentence for events recorded at the same moment, which together are one step. */
 function summarise(group: readonly RunEvent[]): string {
@@ -26,7 +26,7 @@ function summarise(group: readonly RunEvent[]): string {
   if (spawn?.parent !== undefined && brief?.to === spawn.agent) return `${brief.from} starts ${spawn.agent} and sends it a brief of ${tokens(brief.tokens)}.`;
   if (result && finished?.agent === result.from) return `${result.from} sends ${result.to} its result, ${tokens(result.tokens)}, and finishes.`;
   // A change of status says little beside something that happened at the same moment.
-  const said = group.filter((e) => e.body.type !== 'agent_status_changed');
+  const said = group.filter((e) => e.body.type !== 'agent_status_changed' || e.body.resumed);
   return (said.length > 0 ? said : group.slice(0, 1)).map((e) => captionFor(e.body, e.orchestrator)).join(' ');
 }
 

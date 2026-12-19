@@ -348,7 +348,7 @@ describe('a recorded real Claude Code session', () => {
     const { layout } = scriptFromRun(run, 'real');
     const harness = layout.harnesses?.[0];
     expect(harness).toMatchObject({ id: 'claude', label: 'Claude Code', caller: { kind: 'person', name: 'you' }, machine: 'this computer', access: false, ports: true });
-    expect(harness?.shelf?.map((item) => item.name)).toEqual(['Read', 'Glob', 'Grep', 'Edit', 'Write', 'Bash', 'WebFetch', 'Agent']);
+    expect(harness?.shelf?.map((item) => item.name)).toEqual(['Read', 'Glob', 'Grep', 'Edit', 'Write', 'Bash', 'WebFetch', 'WebSearch', 'Agent']);
     expect(harness?.around).toEqual(['main', 'code-counter', 'doc-reader']);
     // The frame is the same however many agents have joined.
     const early = scriptFromRun(run.slice(0, 3), 'real').layout.harnesses?.[0];
@@ -484,3 +484,60 @@ describe('the approach a run is taking', () => {
   });
 });
 
+
+describe('a live Claude Code session in real tokens', () => {
+  const C = 'claude';
+  const session = [
+    at(0, { type: 'harness_started', harness: C }, { harness: { label: 'Claude Code', caller: 'you', tools: ['Read', 'Agent'] } }),
+    spawn(0, 'main', undefined, { budget: DEFAULT_BUDGET, orchestrator: true }),
+    at(1, { type: 'request_received', harness: C, agent: 'main', tokens: 30 }),
+    at(1, { type: 'agent_status_changed', agent: 'main', status: 'working' }),
+    at(2, { type: 'context_changed', agent: 'main', delta: 31970, measured: 32000 }, { budget: 1000000 }),
+    at(2, { type: 'tool_call', agent: 'main', tool: 'Read' }),
+    at(3, { type: 'answer_sent', harness: C, agent: 'main', tokens: 8 }),
+    at(3, { type: 'agent_status_changed', agent: 'main', status: 'idle' }),
+    at(4, { type: 'agent_finished', agent: 'main' }),
+    at(5, { type: 'agent_status_changed', agent: 'main', status: 'idle', resumed: true }),
+    at(6, { type: 'request_received', harness: C, agent: 'main', tokens: 4 }),
+    at(6, { type: 'agent_status_changed', agent: 'main', status: 'working' }),
+    at(7, { type: 'tool_call', agent: 'main', tool: 'Read' }),
+  ];
+
+  it('reads the real total, the real window and a resume from the run file', () => {
+    const line = parseRunLine('{"ts":2,"type":"context_changed","agent":"main","delta":31970,"measured":32000,"budget":1000000}');
+    expect(line).toEqual({ ok: true, event: session[4] });
+    const resumed = parseRunLine('{"ts":5,"type":"agent_status_changed","agent":"main","status":"idle","resumed":true}');
+    expect(resumed.ok && resumed.event.body).toEqual(session[9].body);
+    expect(parseRunLine('{"ts":2,"type":"context_changed","agent":"main","delta":1,"measured":-4}').ok).toBe(false);
+  });
+
+  it('draws the ring to the window Claude Code reports, from the start', () => {
+    expect(layoutRun(session).agents[0].contextBudget).toBe(1000000);
+    expect(layoutRun(session.slice(0, 4)).agents[0].contextBudget).toBe(DEFAULT_BUDGET);
+  });
+
+  it('says where the real numbers come from, and that a session was resumed', () => {
+    expect(captionFor(session[4].body)).toBe(
+      "Claude Code reports that main's context now holds 32,000 tokens: its instructions, its tools, what it has read and the conversation so far.",
+    );
+    expect(captionFor(session[9].body)).toBe('The session is resumed: main picks up where it left off, with its context as it was.');
+    const steps = scriptFromRun(session, 'real').list.map((s) => s.text);
+    expect(steps).toContain('The session is resumed: main picks up where it left off, with its context as it was.');
+  });
+
+  it('waits after an answer, resumes, and starts each request afresh', () => {
+    const seen = runPhases(session.map((e) => e.body)).map((p) => p.label);
+    expect(seen.slice(6)).toEqual(['Answer', 'Waiting', 'Done', 'Resume', 'Request', 'Planning', 'Working alone']);
+    // A follow-up after a fan-out works alone again, rather than "combining" the earlier subagents.
+    const follow = runPhases([
+      { type: 'agent_spawned', agent: 'main' },
+      { type: 'request_received', harness: C, agent: 'main', tokens: 3 },
+      { type: 'agent_spawned', agent: 'b', parent: 'main' },
+      { type: 'result_returned', from: 'b', to: 'main', tokens: 5 },
+      { type: 'agent_finished', agent: 'b' },
+      { type: 'request_received', harness: C, agent: 'main', tokens: 3 },
+      { type: 'tool_call', agent: 'main', tool: 'Read' },
+    ]).map((p) => p.label);
+    expect(follow.slice(-1)).toEqual(['Working alone']);
+  });
+});

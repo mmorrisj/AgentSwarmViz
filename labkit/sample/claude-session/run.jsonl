@@ -1,4 +1,4 @@
-{"ts":1797610565.145,"type":"harness_started","harness":"claude","label":"Claude Code","caller":"you","machine":"this computer","tools":["Read","Glob","Grep","Edit","Write","Bash","WebFetch","Agent"]}
+{"ts":1797610565.145,"type":"harness_started","harness":"claude","label":"Claude Code","caller":"you","machine":"this computer","tools":["Read","Glob","Grep","Edit","Write","Bash","WebFetch","WebSearch","Agent"]}
 {"ts":1797610565.145,"type":"agent_spawned","agent":"main","orchestrator":true,"budget":500}
 {"ts":1797610565.315,"type":"request_received","harness":"claude","agent":"main","tokens":66}
 {"ts":1797610565.315,"type":"agent_status_changed","agent":"main","status":"working"}

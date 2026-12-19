@@ -1,6 +1,6 @@
 import type { EventBody } from './runEvents';
 
-const tokens = (n: number) => `${n} ${n === 1 ? 'token' : 'tokens'}`;
+const tokens = (n: number) => `${n.toLocaleString('en-US')} ${n === 1 ? 'token' : 'tokens'}`;
 
 /** One plain sentence saying what an event of a run was. Shown as the caption while it plays. */
 export function captionFor(body: EventBody, orchestrator = false): string {
@@ -9,6 +9,7 @@ export function captionFor(body: EventBody, orchestrator = false): string {
       if (orchestrator) return `${body.agent} starts. It is an orchestrator, an agent that hands out work to others.`;
       return body.parent === undefined ? `${body.agent} starts.` : `${body.agent} starts as a subagent of ${body.parent}.`;
     case 'agent_status_changed':
+      if (body.resumed) return `The session is resumed: ${body.agent} picks up where it left off, with its context as it was.`;
       return `${body.agent} is ${body.status === 'idle' ? 'resting' : body.status}.`;
     case 'brief_sent':
       return `${body.from} sends a brief of ${tokens(body.tokens)} to ${body.to}.`;
@@ -25,6 +26,7 @@ export function captionFor(body: EventBody, orchestrator = false): string {
     case 'tool_call':
       return `${body.agent} uses the tool ${body.tool}.`;
     case 'context_changed':
+      if (body.measured !== undefined) return `Claude Code reports that ${body.agent}'s context now holds ${tokens(body.measured)}: its instructions, its tools, what it has read and the conversation so far.`;
       return body.delta >= 0
         ? `${body.agent} reads ${tokens(body.delta)} into its own context window.`
         : `${body.agent} clears ${tokens(-body.delta)} from its context window.`;
