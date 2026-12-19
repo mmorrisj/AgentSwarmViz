@@ -122,6 +122,22 @@ body {
 .meter-bar { grid-column: 1 / -1; height: var(--meter-bar); border-radius: var(--radius-pill); background: var(--c-ringTrack); overflow: hidden; }
 .meter-bar span { display: block; height: 100%; background: var(--c-agent); }
 
+/* The tool tally: one bar per tool used so far. Who called each, and tools past the first few, show on hover or focus. */
+.tally { flex: none; }
+.tally-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-s); }
+.tally-total { color: var(--c-text); font-size: var(--text-s); font-variant-numeric: tabular-nums; }
+.tally-rows { margin: var(--space-s) 0 0; padding: 0; list-style: none; }
+.tally-row { display: grid; grid-template-columns: 1fr auto; gap: var(--space-xs) var(--space-m); margin-top: var(--space-xs); padding: 0 var(--space-xs); border-radius: var(--radius); color: var(--c-textMuted); font-size: var(--text-s); font-variant-numeric: tabular-nums; }
+.tally-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tally-bar span { background: var(--c-tool); transition: width var(--tally-grow) ease-out; }
+.calm .tally-bar span { transition: none; }
+.tally-lit { color: var(--c-text); background: var(--c-ringTrack); }
+.tally-lit .tally-bar span { background: var(--c-text); }
+.tally-split, .tally-extra { display: none; }
+.tally-split { grid-column: 1 / -1; }
+.tally:hover .tally-split, .tally:focus-within .tally-split { display: block; }
+.tally:hover .tally-extra, .tally:focus-within .tally-extra { display: grid; }
+.tally:hover .tally-more, .tally:focus-within .tally-more { display: none; }
 .message { display: grid; place-items: center; height: 100%; padding: var(--space-l); }
 .message div { max-width: 34em; line-height: 1.5; font-size: var(--text-l); }
 
