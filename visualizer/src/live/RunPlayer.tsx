@@ -6,7 +6,9 @@ import { CaptionPanel } from '../ui/CaptionPanel';
 import { HOME_ADDRESS } from '../ui/LessonPicker';
 import { PlayerFrame } from '../ui/PlayerFrame';
 import { useLessonKeys } from '../ui/useLessonKeys';
+import { timings } from '../theme';
 import { useReducedMotion } from '../ui/useReducedMotion';
+import { backlog, chasing, idleSkip } from './catchUp';
 import { StepList } from './StepList';
 import { ToolTally } from './ToolTally';
 import type { Pace } from './pace';
@@ -51,11 +53,15 @@ export function RunPlayer({ name, pace: initialPace = 'watch', recorded }: { nam
   const [pace, setPace] = useState<Pace>(initialPace);
   // When the timing changes, the step to land on in the new timing, so the learner keeps their place.
   const resume = useRef<number | null>(null);
-  const followed = useRun(name, recorded === undefined);
+  const live = recorded === undefined;
+  const followed = useRun(name, live);
   const stream = useMemo<RunStream>(() => (recorded ? { state: 'live', events: recorded.events, skipped: 0, generation: 0 } : followed), [recorded, followed]);
   const script = useMemo(() => scriptFromRun(stream.events, pace), [stream.events, pace]);
   const playback = useMemo(() => createPlayback({ duration: 0, steps: [] }), []);
+  const eventTimes = useMemo(() => script.events.map((e) => e.t), [script]);
   usePlaybackClock(playback);
+  // Set when new events arrive; read once by the catch-up check below.
+  const grew = useRef(false);
   useLessonKeys(playback);
 
   // When the run grows, carry on playing if the learner was watching the end of it.
@@ -68,13 +74,20 @@ export function RunPlayer({ name, pace: initialPace = 'watch', recorded }: { nam
     const following = state.playing || state.time >= state.duration;
     if (startedAgain) state.seek(0);
     state.extend(script);
+    const repaced = resume.current !== null;
     if (resume.current !== null) {
       const step = script.steps[Math.min(resume.current, script.steps.length - 1)];
       if (step) state.seek(step.at);
       resume.current = null;
     }
+    // Following a live run, skip a quiet stretch before the new events rather than play through it.
+    if (live && following && !startedAgain && !repaced) {
+      const skipTo = idleSkip(eventTimes, playback.getState().time);
+      if (skipTo !== null) playback.getState().seek(skipTo);
+    }
+    grew.current = true;
     if ((following || startedAgain) && script.duration > playback.getState().time) playback.getState().play();
-  }, [playback, script, stream.generation]);
+  }, [playback, script, stream.generation, live, eventTimes]);
 
   const stepIndex = useStore(playback, (s) => s.stepIndex);
   const choosePace = (next: Pace) => {
@@ -88,7 +101,21 @@ export function RunPlayer({ name, pace: initialPace = 'watch', recorded }: { nam
     window.history.replaceState(null, '', address);
   };
   const time = useStore(playback, (s) => s.time);
+  const playing = useStore(playback, (s) => s.playing);
   const calm = useReducedMotion();
+
+  // Following a live run that has fallen behind, play faster until it catches up. Going back or
+  // pausing ends it at once, and it only starts when new events arrive, not when the learner seeks.
+  const lastTime = useRef(time);
+  const [catchingUp, setCatchingUp] = useState(false);
+  useEffect(() => {
+    const rewound = time < lastTime.current - 1e-6;
+    lastTime.current = time;
+    const next = live && chasing({ was: catchingUp, following: playing && !rewound, grew: grew.current, behind: backlog(eventTimes, time) });
+    grew.current = false;
+    if (next !== catchingUp) setCatchingUp(next);
+    playback.getState().setBoost(next ? timings.live.catchUp.rate : 1);
+  }, [time, playing, live, eventTimes, catchingUp, playback]);
   const unread = stream.skipped + script.dropped;
   const title = recorded ? recorded.title : name === CURRENT_RUN ? 'Your current run' : `Run: ${name}`;
   const blurb = recorded ? recorded.blurb : aboutRun(stream.events);
@@ -112,6 +139,7 @@ export function RunPlayer({ name, pace: initialPace = 'watch', recorded }: { nam
           <p className="run-status" role="status">
             {recorded ? `A recorded session: ${plural(script.events.length, 'event')}.` : statusLine(stream, script.events.length)}
           </p>
+          {catchingUp && <p className="run-status run-catching">Catching up: playing {timings.live.catchUp.rate}× faster to reach the newest event.</p>}
           {unread > 0 && <p className="run-status">{plural(unread, 'line')} in the run file could not be drawn and were left out.</p>}
           <p className="run-status">
             <a href={HOME_ADDRESS}>All lessons and runs</a>

@@ -89,6 +89,12 @@ every tool call so far, one bar per tool, most-used first. The tool just
 called lights up. Hover over the panel to see which agent made the calls,
 and any tools past the first six. Going back in the run lowers the counts.
 
+While you follow a live session, the picture keeps up with Claude Code. A
+quiet spell between tasks is skipped, so a new task shows up straight away
+instead of after the pause. If a burst of tool calls leaves the picture
+behind, it plays faster until it catches up, and says "Catching up". Pause or
+go back and it leaves you where you are.
+
 The context rings show **real tokens**. Each hook tells the bridge the size of
 the model's context window, and the session's transcript records the token
 usage of every reply; the recorder reads just those numbers. So each ring is

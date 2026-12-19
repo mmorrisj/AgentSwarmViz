@@ -8,6 +8,8 @@ export interface Playback {
   time: number;
   playing: boolean;
   speed: number;
+  /** Extra speed on top of `speed`, set while a live run catches up with the newest event. */
+  boost: number;
   stepIndex: number;
   duration: number;
 
@@ -19,6 +21,7 @@ export interface Playback {
   /** Move forward by one frame of `seconds` real time, if playing. */
   tick: (seconds: number) => void;
   setSpeed: (speed: number) => void;
+  setBoost: (boost: number) => void;
   restart: () => void;
   nextStep: () => void;
   previousStep: () => void;
@@ -45,6 +48,7 @@ export function createPlayback(script: Pick<LessonScript, 'duration' | 'steps'>)
       time: 0,
       playing: false,
       speed: timings.defaultSpeed,
+      boost: 1,
       stepIndex: 0,
       duration,
 
@@ -57,13 +61,16 @@ export function createPlayback(script: Pick<LessonScript, 'duration' | 'steps'>)
       toggle: () => (get().playing ? get().pause() : get().play()),
       seek: goTo,
       tick: (seconds) => {
-        const { playing, time, speed } = get();
+        const { playing, time, speed, boost } = get();
         if (!playing || !(seconds > 0)) return;
-        goTo(time + seconds * speed);
+        goTo(time + seconds * speed * boost);
         if (get().time >= duration) set({ playing: false });
       },
       setSpeed: (speed) => {
         if (speeds.includes(speed)) set({ speed });
+      },
+      setBoost: (boost) => {
+        if (boost >= 1 && boost !== get().boost) set({ boost });
       },
       restart: () => goTo(0),
       nextStep: () => {

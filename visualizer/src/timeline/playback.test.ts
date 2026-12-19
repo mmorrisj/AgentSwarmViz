@@ -152,6 +152,17 @@ describe('playback controls', () => {
     expect(p.getState().speed).toBe(0.5);
   });
 
+  it('plays faster by the boost on top of the chosen speed, and refuses a boost below 1', () => {
+    const p = fresh();
+    p.getState().setSpeed(0.5);
+    p.getState().setBoost(3);
+    p.getState().setBoost(0.2);
+    expect(p.getState().boost).toBe(3);
+    p.getState().play();
+    p.getState().tick(0.1);
+    expect(p.getState().time).toBeCloseTo(0.15);
+  });
+
   it('ignores a frame that reports a negative or broken length', () => {
     const p = fresh();
     p.getState().seek(5);
