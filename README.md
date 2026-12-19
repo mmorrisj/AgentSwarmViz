@@ -17,6 +17,7 @@ watched live in the viewer.
 | A learner | [docs/learner-setup.md](docs/learner-setup.md): install the kit and open the viewer. |
 | Reviewing the design | [docs/audit.md](docs/audit.md): every design principle checked against every lesson and lab, with what is still imperfect. |
 | Rebuilding the app elsewhere | [docs/rebuild-spec.md](docs/rebuild-spec.md): a full development and design specification, detailed enough to rebuild the viewer and lab kit without the source. |
+| Rebuilding the live Claude Code bridge | [docs/rebuild-spec-addendum-live-bridge.md](docs/rebuild-spec-addendum-live-bridge.md): the addendum for everything added since (watching a real session live or recorded, every harness layer, real time or slowed down, ripples, the step list), with the files to port. |
 
 ## What is here
 

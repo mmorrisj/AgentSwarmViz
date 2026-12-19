@@ -1,0 +1,800 @@
+# Addendum to the rebuild specification: watching a real Claude Code session
+
+This addendum extends `docs/rebuild-spec.md`. That specification describes
+the application as it stood after PR 26. This one describes everything added
+since (PRs 27 to 31), which lets a student watch a real Claude Code session in
+the viewer, live or recorded, with every layer of the harness stack drawn.
+
+The rules in "How to use this document" in the main specification apply here
+too: use every given value exactly, record anything you had to guess in
+`REBUILD-NOTES.md`, and keep the tests green at each step.
+
+## Contents
+
+1. What the feature does
+2. How it fits together
+3. Integration order (do the steps in this order)
+4. Lab kit: the bridge (`swarm bridge`)
+5. Lab kit: other changes
+6. Viewer: data model and runs
+7. Viewer: pictures (pulses, ripples, the harness in runs)
+8. Viewer: pages and controls (recorded session, step list, timing choice)
+9. Acceptance tests
+10. Verifying end to end
+11. Files to port
+12. Known limits
+
+## 1. What the feature does
+
+- **The bridge.** Claude Code runs a command on each hook event. `swarm
+  bridge record` is that command. It keeps only what the viewer needs (event
+  names, agent ids and types, tool names, timings and word *counts*), never
+  prompt text, file contents, commands or paths. With `--run NAME`, it also
+  writes viewer events into that run as each hook arrives, so the session is
+  drawn **live**. `swarm bridge convert` turns a recording into a run
+  afterwards, and `swarm bridge show` prints a recording as a timeline.
+- **Every layer.** A run recorded from Claude Code is drawn with the full
+  harness stack from the introduction lesson:
+  - "you" and the screen at the top;
+  - the "Claude Code" harness ring;
+  - a fixed tool ring (Read, Glob, Grep, Edit, Write, Bash, WebFetch, Agent);
+  - the agents;
+  - the machine below.
+
+  Prompts come in through the screen and replies go back to it. Starting a
+  subagent is a call to the Agent tool, and subagents use the same tool ring.
+- **Real time and slowed down.** A run can play at its recorded times ("Real
+  time", with briefs and results *firing* along their lines) or re-spaced
+  ("Slowed down", with packets travelling as in the lessons). Learners switch
+  between the two on the page.
+- **Ripples.** A harness ring flashes and sends out echo rings when it is
+  hit: the tool ring when a call reaches a tool, and the harness ring when a
+  request or answer passes the screen. This happens in lessons too.
+- **The step list.** Run pages show a numbered list of what has happened at
+  the right edge, one plain sentence per step, with its recorded time.
+- **A recorded session in the site.** `?view=claude-session` replays a real
+  recorded session built into the bundle, so it works on a static host with
+  no lab kit (such as a review preview).
+
+## 2. How it fits together
+
+```
+Claude Code (CLI)
+   | hook events as JSON on stdin (async command hooks)
+   v
+swarm bridge record [--run NAME]          (labkit/lib/swarmkit/bridge.py)
+   |-- clean(): keep names, ids, tools, timings, word counts only
+   |-- append the cleaned record to ~/swarm-runs/claude-hooks.jsonl
+   '-- with --run: Bridge.feed(record) -> run events -> append to ~/swarm-runs/NAME.jsonl
+                    (state kept in ~/swarm-runs/.NAME.bridge.json between hook calls)
+   v
+swarm serve  (unchanged, except that it now waits for a run that does not exist yet)
+   | server-sent events: every line of the run file, then each new line
+   v
+viewer ?run=NAME&pace=real
+   parseRunLine -> scriptFromRun(run, pace) -> layoutRun (+ harness stack)
+                -> paceRun (real or watch) -> runSteps (step list)
+   -> sceneAt -> SceneView (+ Pulse, ripples) and PlayerFrame (+ StepList, timing choice)
+```
+
+The recording keeps the order in which hooks *arrived*. Every hook is a
+separate process, so the live path keeps its state in a file and takes a lock.
+
+## 3. Integration order
+
+Each step ends with its tests passing.
+
+1. **Kit, bridge recorder and converter** (section 4, without `--run`):
+   `clean`, `record`, `read_log`, `Bridge.feed`, `to_events`, `convert`,
+   `timeline`, `settings`, and the `swarm bridge` subcommands. Add the cleaned
+   sample recording and its converted run (section 11), and the tests in
+   section 9.1.
+2. **Viewer, real-time pacing** (section 6.3): `paceRun(events, 'real')`,
+   `scriptFromRun(run, pace)`, the "Recorded at +N s." notice, and
+   `?run=NAME&pace=real`.
+3. **Viewer, firing lines** (section 7.1): `layout.pulses`, `pulseAt`,
+   `Pulse`, short travel for pulsed events, and legend wording.
+4. **Kit, live drawing** (section 4.6): `record --run`, `draw_live`, state
+   file and lock, `settings --live`. Then **`swarm serve` waits for runs that
+   don't exist yet** (section 5.2).
+5. **The harness stack in runs** (sections 4.4, 6.1, 6.2 and 7.3): the
+   `harness_started`, `request_received` and `answer_sent` run lines, the
+   fixed tool ring, blurred screen text and the stack camera.
+6. **Ripples** (section 7.2), in lessons and runs.
+7. **Instant captions at real speed** (section 8.4).
+8. **The recorded session in the site** (section 8.1) and its landing card.
+9. **Stronger pulses and ripples.** Use the values in sections 7.1 and 7.2,
+   which are already the final, stronger ones.
+10. **The step list** (section 8.2).
+11. **The "Real time | Slowed down" choice** (section 8.3).
+12. **Docs** (section 11, "Documentation"), then the end-to-end check in
+    section 10.
+
+## 4. Lab kit: the bridge (`swarm bridge`)
+
+Module `labkit/lib/swarmkit/bridge.py`. Python 3.9 standard library only.
+
+### 4.1 Constants
+
+```python
+MAIN = "main"
+EVENTS = ("SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse",
+          "SubagentStart", "SubagentStop", "Stop", "SessionEnd")
+AGENT_TOOLS = ("Agent", "Task")   # "Task" is the tool's name before Claude Code 2.1.63
+NOTIFICATION = re.compile(r"^\s*<task-notification>")
+DEFAULT_LOG = "claude-hooks.jsonl"
+HARNESS = "claude"
+TOOLS = ["Read", "Glob", "Grep", "Edit", "Write", "Bash", "WebFetch", "Agent"]
+STACK = {"label": "Claude Code", "caller": "you", "machine": "this computer", "tools": TOOLS}
+```
+
+`TOOLS` is fixed, so no tool on the ring ever moves when a new one is first
+used. Other tools (connectors, skills, plugins) are still drawn, as a beam
+beside the agent that used them.
+
+### 4.2 What the hooks give (observed with Claude Code 2.1.352)
+
+- Every hook input has `hook_event_name`, `session_id`, `cwd` and
+  `transcript_path`. Tool events add `tool_name`, `tool_input`,
+  `tool_use_id`, and on PostToolUse `tool_response` and `duration_ms`.
+- Tool events inside a subagent carry `agent_id` and `agent_type`. The main
+  agent's carry neither.
+- The `Agent` tool starts a subagent. Its `tool_input` has `description`,
+  `prompt` and `subagent_type`. Its PostToolUse `tool_response` has `agentId`
+  (the new subagent's id) and `isAsync`. Background subagents get this
+  response at once.
+- `SubagentStart` can arrive a millisecond *before* that PostToolUse.
+- A background subagent's result reaches the main agent after
+  `SubagentStop`, as a new `UserPromptSubmit` whose prompt starts with
+  `<task-notification>`.
+- `Stop` (main agent) and `SubagentStop` carry `last_assistant_message` and
+  `background_tasks` (a list of `{id, status, ...}`).
+- `SubagentStop` also carries `agent_transcript_path`. The bridge does not
+  use it.
+- `context_window` holds only the window size, so there is **no live context
+  usage** in hooks. Word counts stand in for tokens, as in the labs.
+- A tool the session may not use gets a PreToolUse and no PostToolUse.
+- `SessionStart` has `source`: `startup`, `resume`, `clear` or `compact`.
+
+### 4.3 `clean(hook, received) -> dict`
+
+This decides what a recording keeps. Start from
+`{"recv": round(received, 3), "event": hook_event_name}`, then:
+
+- Copy these keys if present and not None: `agent_id`, `agent_type`,
+  `tool_name`, `tool_use_id`, `duration_ms`, `source`.
+- `UserPromptSubmit`: if the prompt matches `NOTIFICATION`, set
+  `notification: true`; otherwise set `words` to the word count of the prompt.
+- If `tool_name` is in `AGENT_TOOLS`:
+  - set `description` to `tool_input.description` (first 40 characters);
+  - set `subagent_type`;
+  - set `words` to the word count of `tool_input.prompt`;
+  - on PostToolUse, set `started` to `tool_response.agentId` and
+    `background` to `bool(tool_response.isAsync)`.
+- `Stop` and `SubagentStop`: set `words` to the word count of
+  `last_assistant_message`, and `running` to the ids in `background_tasks`
+  whose `status` is `running`.
+
+Words are counted as in the labs (`runs.count_words`, split on whitespace).
+Nothing else is kept. A cleaned record never contains prompt text, tool
+input, file contents, `cwd` or paths.
+
+### 4.4 `Bridge`: one hook record at a time
+
+A small state machine. The same code runs live (state saved in a file between
+hook calls) and afterwards in `to_events(records)` (fed in order). That makes
+live and converted runs identical. **Nothing already written is ever
+changed:** a subagent is named when it starts.
+
+State (all JSON-serialisable, for the state file):
+
+- `started_main` (bool);
+- `names`: subagent id to run name;
+- `callers`: subagent id to the name of who started it;
+- `calls`: list of `{tool_use_id, caller, words, label, type, agent}`, one per
+  Agent call, where `agent` is filled once matched;
+- `finished`: list of subagent ids;
+- `count`: subagents named so far.
+
+`feed(record)` returns run events. Each is stamped `ts = record.recv`.
+
+1. **First record of all**, whatever it is: emit
+   `{"type":"harness_started","harness":"claude", **STACK}`, then
+   `{"type":"agent_spawned","agent":"main","orchestrator":true,"budget":500}`.
+2. **`UserPromptSubmit`:**
+   - if it isn't a notification, emit
+     `request_received {harness:"claude", agent:"main", tokens: words}`;
+   - always emit `agent_status_changed main working`.
+3. **`PreToolUse` with an Agent tool:**
+   - emit `tool_call {agent: caller, tool: tool_name}`. The caller is the
+     subagent's name if the record has `agent_id`, else `main`;
+   - append a call entry with the caller, `words`, `label = description` and
+     `type = subagent_type`.
+4. **`PostToolUse` with an Agent tool and `started`:** set `agent = started`
+   on the call with that `tool_use_id`, if it isn't matched yet.
+5. **`SubagentStart`** for an id not yet named:
+   - find its call: the one whose `agent` is this id, or else the *oldest
+     unmatched* call whose `type` equals the record's `agent_type` (or has no
+     type), which then becomes matched;
+   - name it from the call's label, else the agent type, else
+     `subagent-N`. Slugify: replace runs of characters outside `[A-Za-z0-9_-]`
+     with `-`, strip `-` and `_` from the ends, cut to 40 characters. Keep it
+     unique against `main` and earlier names by adding `-2`, `-3` and so on;
+   - emit `agent_spawned {agent: name, parent: caller, budget: 500}`, then
+     `brief_sent {from: caller, to: name, tokens: call.words}`, then
+     `agent_status_changed {agent: name, status: "working"}`.
+6. **`PreToolUse`, any other tool:**
+   - ignore it if it comes from a subagent never seen to start;
+   - otherwise emit `tool_call {agent: caller name or main, tool}`.
+7. **`SubagentStop`** for a named subagent not yet finished: emit
+   `result_returned {from: name, to: its caller, tokens: words}` and
+   `agent_finished {agent: name}`.
+8. **`Stop`** with no `agent_id` (the main agent):
+   - if `words` > 0, emit `answer_sent {harness:"claude", agent:"main", tokens: words}`;
+   - then emit `agent_status_changed main` with status `waiting` if `running`
+     is non-empty, else `idle`.
+9. **`SessionEnd`:** emit `agent_finished main`.
+
+`to_events(records)` creates a fresh `Bridge`, feeds every record and
+concatenates the events. `read_log(path)` reads a recording, skips lines that
+aren't records (they need a numeric `recv` and an `event` in `EVENTS`), and
+sorts by `recv`.
+
+### 4.5 Recording, converting, showing
+
+- **`log_path()`** is `$SWARM_BRIDGE_LOG`, or `claude-hooks.jsonl` in the runs
+  folder (`$SWARM_RUNS` or `~/swarm-runs`).
+- **`record(stdin_text, received=None, path=None, run=None)`:**
+  - parse the JSON, and ignore anything that isn't an object with an event
+    in `EVENTS`;
+  - `clean()` it, with the received time = now;
+  - append one compact JSON line to the log under an exclusive `fcntl.flock`;
+  - if `run` is given, also call `draw_live` (section 4.6);
+  - **never raise.** Catch everything and return None, because a hook must
+    not disturb the session it watches. The CLI always exits 0.
+- **`convert(log, name, replace=False)`:**
+  - `runs.new_run(name, replace)`;
+  - write every event of `to_events(read_log(log))` as compact JSON lines
+    (keep their `ts`);
+  - return the count.
+- **`timeline(records)`:** one line per record:
+  `f"{recv - first:8.3f}s  {event:<17} {compact JSON of the other keys}"`, or
+  "The recording is empty."
+- **`settings(live=None)`:**
+  - returns `{"hooks": {E: [{"hooks": [{"type": "command", "command": C, "async": true}]}] for E in EVENTS}}`;
+  - `C` is `swarm bridge record`, or `swarm bridge record --run LIVE`.
+
+### 4.6 Live drawing: `draw_live(record, run)`
+
+1. Check the run name (`runs.check_name`). Create the runs folder.
+2. Take an exclusive `flock` on `runs_dir/.RUN.bridge.lock`. Hooks run in
+   the background and can arrive together.
+3. **Fresh start** if the record is `SessionStart` with `source` absent,
+   `startup` or `clear`, or if the run file doesn't exist. In that case run
+   `runs.new_run(run, replace=True)` and begin with empty state. Otherwise
+   load the state from `runs_dir/.RUN.bridge.json`; if it's unreadable, start
+   empty. A resumed session (`source: resume`) carries on.
+4. `events = Bridge(state).feed(record)`.
+5. Append the events to the run file under a `flock`.
+6. Write the new state.
+
+### 4.7 CLI (`labkit/lib/swarmkit/cli.py`)
+
+Subcommand `bridge`, with a required action:
+
+| Action | Arguments | Does |
+|---|---|---|
+| `settings` | `--live RUN` (optional; name checked) | prints `settings(live)` as indented JSON |
+| `record` | `--run RUN` (optional) | `record(stdin, run=RUN)`; always exit 0 |
+| `show` | `[log]` | prints `timeline(read_log(log))` |
+| `convert` | `name [log] [--replace]` | `convert`, then prints `Wrote N events to run 'NAME'. Watch it at real speed: http://localhost:8000/?run=NAME&pace=real` |
+
+`log` defaults to `log_path()`. If the file is missing, report the error
+(`swarm: There is no recording at PATH. Record a session first: see swarm
+bridge settings`) and exit 1.
+
+## 5. Lab kit: other changes
+
+### 5.1 `runs.py`: `swarm show` totals
+
+`request_received` adds its `tokens` to its agent, as `tool_call`,
+`memory_read` and `retry` do, because the viewer counts a request when it
+arrives.
+
+### 5.2 `server.py`: wait for a run that doesn't exist yet
+
+`GET /api/runs/NAME/events` used to answer 404 for an unknown run, and
+browsers never retry a refused event stream. Now:
+- a name that `runs.NAME` doesn't match still gets 404, with "There is no run
+  called 'NAME'.";
+- any valid name opens the stream and waits. The existing polling loop
+  already handles a missing file and sends the lines once the run appears.
+
+This lets the student open the live page *before* starting Claude Code.
+
+## 6. Viewer: data model and runs
+
+### 6.1 Types (`lessons/types.ts`)
+
+Add to `HarnessLayout`:
+```ts
+/** Draw the faint links from each agent up to the tools it may use (default true). Runs turn them off: what a real agent may use is not recorded. */
+access?: boolean;
+```
+Add to `Layout`:
+```ts
+/** Draw briefs, results and messages as a quick pulse along their line, ending in the packet's shape, instead of a packet travelling. Set for runs replayed at real speed, so the picture keeps up. */
+pulses?: boolean;
+```
+
+### 6.2 Run files (`live/runEvents.ts`)
+
+- `LESSON_ONLY` becomes `['harness_stopped', 'harness_folded',
+  'skill_loaded', 'agent_turn', 'tools_granted']`. Three events become legal
+  in runs:
+  ```ts
+  harness_started: { harness: 'text' },
+  request_received: { harness: 'text', agent: 'agent', tokens: 'count' },
+  answer_sent: { harness: 'text', agent: 'agent', tokens: 'count' },
+  ```
+- New type `RunHarness { label: string; caller: string; machine?: string; tools: string[] }`.
+- `RunEvent` gets `harness?: RunHarness`. In `parseRunLine`, for
+  `harness_started`: if `label` and `caller` are non-empty strings and `tools`
+  is an array with at least one non-empty string, set `event.harness`, adding
+  `machine` if it's a non-empty string.
+- Example line:
+  `{"ts":1,"type":"harness_started","harness":"claude","label":"Claude Code","caller":"you","machine":"this computer","tools":["Read","Bash"]}`
+- `pace.ts` `partsOf`: `harness_started` has no actors and keeps no one busy.
+- New captions (`live/captions.ts`):
+  - `harness_started`: "The harness starts: the person calls it from the
+    screen at the top, and its tools sit on the ring below."
+  - `request_received`: "A request of N tokens comes in from the screen to AGENT."
+  - `answer_sent`: "AGENT answers on the screen with N tokens."
+
+  Write "token" when N is 1.
+
+### 6.3 Run script (`live/runScript.ts`, `live/pace.ts`, `live/layout.ts`)
+
+- **`type Pace = 'watch' | 'real'`.** `paceRun(events, pace = 'watch')`. In
+  real mode, `t_i = leadIn + max(0, ts_i - ts_0)`, with nothing re-spaced.
+  (`timings.live.leadIn` is 0.5.) Watch mode is unchanged.
+- **`scriptFromRun(run, pace = 'watch')`:**
+  - **Layout.** Use `layoutRun(usable)`; in real mode, add `pulses: true`.
+  - **Pulsed events.** In real mode, events of type `brief_sent`,
+    `result_returned`, `message_sent`, `request_received` and `answer_sent`
+    get `duration = timings.pulse.travel` (0.9 s).
+  - **Screen text.** `request_received` and `answer_sent` get
+    `text = blurred(tokens, max)`, where max is
+    `sizes.live.requestChars` (44) or `answerChars` (88). The screen shows
+    bars of the right length, never words.
+  - **`blurred(words, max)`:** words made of `x`, with lengths cycling
+    `[4, 2, 6, 3, 5, 7, 3, 4]`, joined by single spaces. Emit
+    `max(1, words)` of them, stopping before the total would exceed `max`.
+  - **Camera.** If the layout has a harness, every step's camera is
+    `view(x, z, max(distance, sizes.live.stackDistance /*20*/), STACK_LIFT /*2.6*/)`,
+    using the `frameAgents` centre and distance.
+  - **Notice.** In real mode, every step's notice starts with
+    `Recorded at +S.SSS s.` (seconds since the first usable event, 3
+    decimals). Any overflow notice follows after a space.
+  - **Step list.** The result gains `list: runSteps(usable, times)`
+    (section 8.2).
+- **`layoutRun`:** after placing agents, if any event is `harness_started`
+  with `harness` set, add one `HarnessLayout`:
+  ```ts
+  { id: body.harness, label, around: all agent ids,
+    shelf: tools.map(name => ({ name, kind: 'tool' })), ports: true,
+    caller: { kind: 'person', name: caller }, machine (if any),
+    extent: { min: [cx - R, cz - R], max: [cx + R, cz + R] }, access: false }
+  ```
+  `[cx, , cz]` is the *first* agent's position and
+  `R = sizes.live.harnessReach` (6.6). The frame is fixed, so nothing moves
+  as subagents join.
+
+## 7. Viewer: pictures
+
+### 7.1 Firing lines (`scene/pulse.ts`, `scene/Pulse.tsx`)
+
+Only when `layout.pulses` is set, for packets of kind `brief`, `result` and
+`message`.
+
+Theme values:
+- `timings.pulse = { travel: 0.9 }`
+- `shapes.pulse = { sweep: 0.55, length: 0.45, land: 0.45, samples: 24 }`
+- `sizes.pulse = { width: 6, halo: 16, head: 0.13 }` (widths in pixels, head
+  as a radius in scene units)
+- `look.opacity.pulse = 1`, `look.opacity.pulseHalo = 0.35`
+
+The pure function `pulseAt(progress)` returns `{ tail, head, mark }`, with
+`p` clamped to [0, 1]:
+```
+front = p / sweep
+head  = min(1, front)
+tail  = min(1, max(0, front - length))
+mark  = p < land ? 0 : sin(PI * (p - land) / (1 - land))
+```
+
+`<Pulse kind route fade progress resultRadius>`:
+
+- **Colour:** `brief` uses `palette.brief`, `result` uses `palette.result`,
+  `message` uses `palette.peer`.
+- **The line:** sample `samples + 1` points along the route from `tail` to
+  `head`, using `alongRoute`. Draw a halo `Line` (width `halo`, opacity
+  `pulseHalo`), then a core `Line` (width `width`, opacity `pulse`).
+- **The head:** while the pulse is moving (`head > tail` and `head < 1`),
+  draw a sphere of radius `head` at `alongRoute(route, head)` with
+  `Glow colour strength = look.glow.packet`.
+- **The landing:** at the route's end, show the packet's own shape with
+  opacity `mark`: `BriefPacket`, `ResultPacket` (with `resultRadius`) or
+  `PeerPacket`. The kind is never told by colour alone.
+- **Reduced motion** (`fade` defined): `tail = 0`, `head = 1`,
+  `mark = fade`, and the lines' opacities are multiplied by `fade`.
+- **The route:** `packetRoute(...) ?? ends`. For a message it's the peer arc,
+  `arcPoints(ends[0], ends[1], sizes.tether.peerArcLift, shapes.detail.peerArc)`.
+
+Legend wording when `pulses` is set (`ui/formText.ts`, `PULSE_TEXT`); for
+every other form the normal text is used:
+- Brief: "a white pulse along the line, ending in a document"
+- Result: "a green pulse along the line, ending in a block"
+- Message: "a pink pulse along an arc, ending in a round packet"
+
+`Legend` takes `pulses?: boolean`, and `PlayerFrame` passes `layout.pulses`.
+
+### 7.2 Ripples (`scene/ripples.ts`, `RippleRing` in `scene/Harness.tsx`)
+
+Theme values:
+- `shapes.ripple = { share: 0.7, spread: 0.35, bright: 3.5, echoes: 2, echoGap: 0.3, echoWidth: 1.6 }`
+- `look.opacity.ripple = 1`, `look.opacity.rippleEcho = 0.7`
+
+`ripplesAt(scene, layout) -> { harness, y, u }[]` (pure), where
+`phase(progress, hit) = (progress - hit) / share`, kept only if it's in
+[0, 1):
+
+- **Tool calls:** skip calm ones. If the calling agent's harness has the tool
+  on its shelf (`shelfToolFor`), add a ripple at `y = sizes.harness.tools`
+  with `u = phase(call.progress, shapes.toolRound.up)`.
+- **Packets:** skip calm ones (`fade` defined). For a packet from or to an
+  `@in` or `@out` station whose route has at least 3 points (caller, screen,
+  agent):
+  - `s = |r0 - r1| / (|r0 - r1| + |r1 - r2|)`;
+  - the hit is `s * shapes.pulse.sweep` when `layout.pulses` is set, else `s`;
+  - add a ripple at `y = sizes.harness.slab` with
+    `u = phase(packet.progress, hit)`.
+
+`SceneView` computes the ripples once and passes each harness its own, via
+`<Harness ripples>`. Each `RippleRing({ frame, y, u, show })` draws:
+- **The flash:** a full ring at the ring radius, colour `palette.white`,
+  width `ringWidth * bright`, opacity `ripple * (1 - u) * show`.
+- **The echoes:** for `i` from 0 to `echoes - 1`, `e = u - i * echoGap`. If
+  `e` is in (0, 1), draw a ring of radius `radius * (1 + spread * e)`, colour
+  white, width `ringWidth * echoWidth`, opacity `rippleEcho * (1 - e) * show`.
+
+The legend's harness entry becomes: "rings over its agents, tools branching
+off the lower one; a ring ripples when it is used; the dashed ring under them
+is the machine the tools act on".
+
+### 7.3 The harness in runs (`scene/SceneView.tsx`)
+
+- Skip access links for harnesses whose layout has `access: false`.
+- The tool round trip, machine, screen and caller then work exactly as in the
+  introduction lesson. Tools not on the ring keep the old beam beside the
+  agent.
+
+## 8. Viewer: pages and controls
+
+### 8.1 The recorded session in the site
+
+- **`live/recordedSession.ts`:**
+  - imports `labkit/sample/claude-session/run.jsonl` as raw text
+    (`?raw`), parses it with `parseRunLine` and keeps the good lines;
+  - exports `RECORDED_SESSION = { name: 'claude-session', address: '?view=claude-session', title: 'A real Claude Code session', blurb, events }`
+    and `recordedSeconds(events)` (last `ts` minus first);
+  - the blurb, verbatim: "Recorded from Claude Code with swarm bridge and
+    replayed at the speed it happened. Its main agent starts two subagents,
+    which work at the same time on the same tools. The screen shows words as
+    bars: the recording keeps no text."
+- **`vite.config.ts`:** add `server: { fs: { allow: ['..'] } }`, so the dev
+  server may read the sample from outside `visualizer/`.
+- **`useRun(name, follow = true)`:** when `follow` is false, it opens no
+  event stream.
+- **`RunPlayer`** gains `recorded?: { events, title, blurb }`:
+  - it streams nothing, and uses `{ state: 'live', events, skipped: 0, generation: 0 }`
+    as its stream;
+  - the title is `recorded.title`, and the paragraph is `recorded.blurb`;
+  - the status line is "A recorded session: N events."
+- **`App`:** `?view=claude-session` renders
+  `<RunPlayer name="claude-session" pace={pace} recorded={RECORDED_SESSION} />`.
+- **The `pace` parameter:** `pace = params.get('pace') === 'real' ? 'real' : 'watch'`.
+  `?run=` passes it too. So the recorded session opens **slowed down** unless
+  the address says `&pace=real`.
+- **Landing page:** a section "A real session" between "Lessons" and "My
+  runs", with one card linking to the address:
+  - label: "Recorded · {round(recordedSeconds)} seconds at real speed";
+  - name: the title;
+  - text: "The same pictures, drawn from a real Claude Code session: every
+    layer of the harness, and two subagents working at once."
+
+### 8.2 The step list (`live/runSteps.ts`, `live/StepList.tsx`)
+
+- **`RunStep { n, text, at /*play time*/, recorded /*seconds after first event*/ }`.**
+- **`runSteps(events, times)`** groups *consecutive* events whose `ts`
+  differ by less than 1e-6 into one step, numbered from 1, with `at` = the
+  group's first play time. The text comes from `summarise(group)`:
+  - with a `harness_started`: "LABEL starts, with AGENT as its main agent."
+    (using the `agent_spawned` in the group; without one, "LABEL starts.");
+  - a spawn with a parent plus a brief to it: "FROM starts AGENT and sends it
+    a brief of N tokens.";
+  - a result plus its sender finishing: "FROM sends TO its result, N tokens,
+    and finishes.";
+  - otherwise: the captions (`captionFor`) of the group's events other than
+    status changes, joined by spaces. If there are only status changes, use
+    the first one's caption.
+- **`<StepList steps time calm onSeek>`:**
+  - shows only steps with `at <= time + 1e-6`, so it gives nothing away;
+  - is a `nav.panel.step-list` with `aria-label="Steps of this run"`, an
+    `h2` "Steps", and an `ol` of `button`s;
+  - each button holds `N.`, the text, and `+S.SS s` (recorded time, 2
+    decimals);
+  - the current (last shown) step gets class `step-now` and
+    `aria-current="step"`, and is kept in view by scrolling *the list*, never
+    the page (smooth, or instant when `calm`);
+  - clicking a step calls `onSeek(step.at)`.
+- **`PlayerFrame`** gets `aside?: ReactNode`. The token meter and `aside`
+  sit in a `.right` column: absolute, top, right and bottom at
+  `--space-l`, width `--meter-width`, flex column with gap `--space-m`.
+  `.right .meter` is static there; the style tile keeps the old absolute
+  meter. On a narrow window (≤ 1100 px), `.right` has `bottom: auto` and the
+  list is capped at `--steps-narrow: 160px`. The CSS for `.step-list` is
+  given in full in `visualizer/src/styles.css`.
+- **`RunPlayer`** passes
+  `<StepList steps={script.list} time calm={useReducedMotion()} onSeek={(at) => playback.getState().seek(at)} />`.
+  Lessons don't get a list.
+
+### 8.3 The "Real time | Slowed down" choice (`RunPlayer`)
+
+- **State:** `pace` (starting from the prop) and a `resume` ref.
+- **Choosing a different pace:**
+  1. set `resume = playback.getState().stepIndex`;
+  2. set the new pace;
+  3. update the address with `history.replaceState`, setting `pace=real` or
+     deleting `pace`.
+- **When the script rebuilds:** in the effect that calls
+  `state.extend(script)`, if `resume` is set, seek to
+  `script.steps[min(resume, steps.length - 1)].at` and clear it. The
+  existing "keep playing if you were following" logic stays.
+- **The control:** a `div.pace-toggle` with `role="radiogroup"` and
+  `aria-label="Timing"`, placed under the blurb. It holds two
+  `button.toggle` with `role="radio"` and `aria-checked`, each starting with
+  a `span.toggle-box` showing ✓ when chosen:
+  - "Real time", titled "At the speed it was recorded";
+  - "Slowed down", titled "Each step gets its own moment, drawn as in the lessons".
+- **CSS:** `.pace-toggle { display: flex; flex-wrap: wrap; gap: var(--space-s); margin: var(--space-s) 0 }`,
+  and the checked one gets `border-color: var(--c-text)`.
+
+### 8.4 Captions at real speed
+
+`CaptionPanel` gets `instant?: boolean`. When set, the caption body also has
+class `caption-instant`, with `animation: none`. Otherwise events come faster
+than a caption can rise in, and captions stay blank. `RunPlayer` passes
+`instant={pace === 'real'}`.
+
+## 9. Acceptance tests
+
+### 9.1 Kit (`labkit/tests/test_bridge.py`, 24 tests; `test_server.py`)
+
+**Cleaning**
+- A cleaned Agent PreToolUse keeps `description` and `words` (9 for the
+  9-word prompt) but no prompt text and no paths.
+- A Bash PreToolUse keeps exactly `recv`, `event`, `agent_id`, `agent_type`,
+  `tool_name` and `tool_use_id`.
+- A task-notification prompt becomes `notification: true`, with no words.
+- An Agent PostToolUse gets `started` and `background`, and no output path.
+
+**Recording**
+- Each event appends one line.
+- `record` returns None for garbage, ignores unknown events, and survives a
+  bad path.
+- The default log is in the runs folder.
+
+**The sample** (the cleaned real session in section 11)
+- It holds no `prompt"`, `tool_input`, `last_assistant_message`,
+  `transcript_path`, `cwd`, `/home` or `/tmp`.
+- Its first event is `harness_started`, with the tools in order.
+- The spawns are `main`, then `code-counter` with parent `main`, then
+  `doc-reader` with parent `main`. code-counter's `SubagentStart` arrived
+  before its PostToolUse.
+- Briefs are `{code-counter: 35, doc-reader: 22}`, and results are
+  `{doc-reader: 60, code-counter: 99}`.
+- The tool calls start `(main, Agent), (main, Agent), (doc-reader, Grep)`.
+  code-counter's tools are `Bash, Glob, Grep, Read, Read, Read`.
+- Requests are `[66]` and answers are `[15, 16, 49]`.
+- `main`'s statuses go `working, waiting, working, waiting, working, idle`,
+  and the last event is `agent_finished main`.
+- Times never decrease, and the span is 12.956 s.
+- The shipped `run.jsonl` equals the conversion.
+
+**Live**
+- Feeding the sample through `draw_live` gives exactly `to_events`.
+- The run grows per hook: after the first record it holds
+  `[harness_started, agent_spawned]`; after the second, 4 events.
+- A `resume` carries on. A `startup` restarts the run.
+- `record --run` draws live and still keeps the log.
+- A subagent is named from its call's description even when its start
+  arrives first.
+
+**CLI**
+- `convert` writes a run the kit reads, and prints `pace=real`.
+- `show` prints one timed line per record, starting `0.000s  SessionStart`.
+- `settings` covers every event, async, with `swarm bridge record`;
+  `settings --live claude-live` uses `--run claude-live`.
+- A missing recording is explained and exits 1.
+
+**Server**
+- An invalid name gets 404, with "no run called".
+- A valid run that doesn't exist yet opens a stream, and its first event
+  arrives once the run is created.
+
+The full kit suite (112 tests) passes under Python 3.9 on Rocky Linux 9.
+
+### 9.2 Viewer (vitest, 395 tests in total)
+
+**`live.test.ts`, the recorded session**
+- Every line parses.
+- With `pace='real'`, `t_i = leadIn + ts_i - ts_0`, and the watch pacing
+  ends later.
+- Every step's notice matches `/^Recorded at \+\d+\.\d{3} s\./`, and watch
+  mode has none.
+- Real time sets `pulses: true`, and briefs and results carry
+  `duration = timings.pulse.travel`. Watch mode has neither.
+- At scene time `leadIn + 5`, `code-counter` and `doc-reader` both have
+  status `working` and both are tethered to `main`.
+- The harness: id `claude`, label "Claude Code", caller person "you",
+  machine "this computer", `access: false`, `ports: true`. The shelf holds
+  the 8 tools in order, `around` is `[main, code-counter, doc-reader]`, and
+  the extent is unchanged with fewer agents.
+- The request text equals `blurred(66, 44)`. At the end the screen has
+  `caller, agent, agent, agent`, all matching `/^x+( x+)*$/`.
+- The camera target is higher with a harness than without.
+
+**`live.test.ts`, the rest**
+- `blurred`: right word count, never over the limit, never empty.
+- A `harness_started` line parses into `harness`. `agent_turn` is still
+  refused in runs.
+- The built-in session has every line of the sample and lasts 12.956 s. It
+  plays with one harness and pulses, with nothing dropped.
+- The step list:
+  - steps are numbered 1, 2 and so on, with fewer steps than events;
+  - the first is "Claude Code starts, with main as its main agent.";
+  - the list contains "main starts code-counter and sends it a brief of 35
+    tokens." and "doc-reader sends main its result, 60 tokens, and
+    finishes.";
+  - that start was recorded at 2.181 and plays at leadIn + 2.181;
+  - play times are sorted;
+  - earlier steps don't change as the run grows.
+
+**`pulse.test.ts`**
+- `pulseAt(0)` is all zeros.
+- The front and back of the segment, the run-off at `sweep * (1 + length)`,
+  and `mark` peaking at about 1 midway between `land` and 1.
+- Each `PULSE_TEXT` cue names its shape (document, block, round packet).
+
+**`ripples.test.ts`** (introduction lesson)
+- No ripple just before main's read-file call reaches the tool.
+- One tool-ring ripple just after, with `u > 0`.
+- None after `share` has passed.
+- The harness ring ripples while the request passes the screen.
+- None in reduced motion.
+
+## 10. Verifying end to end
+
+On a machine where Claude Code is allowed:
+
+1. Write the hook settings:
+   `swarm bridge settings --live claude-live > ~/swarm-hooks.json`
+2. Start the server: `swarm serve`
+3. Open `http://localhost:8000/?run=claude-live&pace=real`. It waits for
+   the run.
+4. In a small project folder, run `claude --settings ~/swarm-hooks.json`,
+   and ask for two subagents in parallel. For example: "use two subagents in
+   parallel: one lists the functions in every .py file under src/, the other
+   lists the headings in every .md file under docs/; then give a two-line
+   summary".
+5. Check that the page draws the stack and both subagents while the session
+   runs, and that the step list grows. Then switch to "Slowed down" and step
+   through.
+6. Run `swarm bridge show` on `~/swarm-runs/claude-hooks.jsonl`. It should
+   list the events with no text.
+
+Where Claude Code isn't available, the recorded sample covers the same ground:
+`swarm bridge convert claude-demo ~/swarm-labkit/sample/claude-session/hooks.jsonl`,
+then open `?run=claude-demo`. Or open `?view=claude-session` without the kit.
+
+## 11. Files to port
+
+Plain-text data and documents are the most likely to pass a strict transfer
+route. Port them first. Source files (`.py`, `.ts`, `.tsx`) may be blocked;
+if so, rebuild them from sections 4 to 8. The data files let you check the
+rebuild against the real recording.
+
+**Data: port these (the tests depend on them)**
+
+| File | What it is |
+|---|---|
+| `labkit/sample/claude-session/hooks.jsonl` | The cleaned real recording: 29 hook records, no text. The kit tests and the converter use it. |
+| `labkit/sample/claude-session/run.jsonl` | Its conversion: 32 run events. The viewer bundles it for `?view=claude-session`, and tests compare against it. |
+
+**Documentation: port these**
+
+| File | What it is |
+|---|---|
+| `docs/rebuild-spec-addendum-live-bridge.md` | This addendum. |
+| `docs/superpowers/specs/2026-12-18-claude-code-bridge-feasibility.md` | The study and step-by-step findings: what the hooks provide, and the live checks. |
+| `labkit/sample/claude-session/README.md` | Learner-facing: replay, record, and watch live. |
+| `docs/instructor-guide.md` | Has the section "Watching a real Claude Code session (optional demo)". |
+| `README.md` | Lists `?view=claude-session`. |
+
+**Source: port these if the route allows, else rebuild from this addendum**
+
+Lab kit:
+- `labkit/lib/swarmkit/bridge.py` (new; the core of the feature)
+- `labkit/lib/swarmkit/cli.py` (the `bridge` subcommand)
+- `labkit/lib/swarmkit/server.py` (wait for runs that don't exist yet)
+- `labkit/lib/swarmkit/runs.py` (request tokens in `swarm show`)
+- `labkit/tests/test_bridge.py` (new)
+- `labkit/tests/test_server.py` (changed tests)
+
+Viewer, run side:
+- `visualizer/src/live/runEvents.ts`
+- `visualizer/src/live/pace.ts`
+- `visualizer/src/live/layout.ts`
+- `visualizer/src/live/runScript.ts`
+- `visualizer/src/live/captions.ts`
+- `visualizer/src/live/runSteps.ts` (new)
+- `visualizer/src/live/StepList.tsx` (new)
+- `visualizer/src/live/recordedSession.ts` (new)
+- `visualizer/src/live/RunPlayer.tsx`
+- `visualizer/src/live/useRun.ts`
+- `visualizer/src/live/live.test.ts`
+
+Viewer, pictures:
+- `visualizer/src/scene/pulse.ts` and `pulse.test.ts` (new)
+- `visualizer/src/scene/Pulse.tsx` (new)
+- `visualizer/src/scene/ripples.ts` and `ripples.test.ts` (new)
+- `visualizer/src/scene/Harness.tsx` (`RippleRing`, `ripples` prop)
+- `visualizer/src/scene/SceneView.tsx` (pulse branch, ripples, `access`
+  filter)
+
+Viewer, theme and UI:
+- `visualizer/src/theme/timings.ts`, `shapes.ts`, `sizes.ts`, `effects.ts`
+  and `tokens.css` (the values in sections 7 and 8)
+- `visualizer/src/lessons/types.ts` (`access`, `pulses`)
+- `visualizer/src/ui/PlayerFrame.tsx` (`aside`, `.right` column)
+- `visualizer/src/ui/CaptionPanel.tsx` (`instant`)
+- `visualizer/src/ui/Legend.tsx` and `formText.ts` (`PULSE_TEXT`, harness cue)
+- `visualizer/src/ui/LandingPage.tsx` (the "A real session" card)
+- `visualizer/src/App.tsx` (`pace`, `?view=claude-session`)
+- `visualizer/src/styles.css` (`.right`, `.step-list`, `.pace-toggle`,
+  `.caption-instant`)
+- `visualizer/vite.config.ts` (`server.fs.allow`)
+
+**Not needed:** `docs/screenshots/*`, `labkit/dist/`, `visualizer/dist/` and
+the scratch recordings. They are outputs, not sources.
+
+## 12. Known limits
+
+- **Model access.** Claude Code must reach a model. On machines with no
+  internet, this is an instructor demo on a connected machine, and students
+  use the recorded session.
+- **No live context sizes in hooks.** Word counts stand in for tokens, and
+  the model's thinking and real token usage aren't shown.
+- **Naming guesses.** Live naming matches a subagent that starts before its
+  Agent response by taking the oldest unmatched call of its type. That's
+  exact for one-at-a-time starts and for the recorded session. Several
+  subagents of the same type starting in the same instant could swap names.
+- **Concurrency.** Background hooks can run at the same moment. The lock
+  serialises them, but hooks that start within milliseconds of each other may
+  be applied in a slightly different order from the one they fired in.
+- **Fixed labels can touch.** An agent's name and the machine's name are
+  never pushed apart, because only movable labels are.
+- **Version.** Tested with Claude Code 2.1.352. Hook fields are documented
+  as able to change. If they do, record a new session (section 10) and update
+  the tests in section 9.1.
