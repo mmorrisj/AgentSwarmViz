@@ -349,6 +349,15 @@ its task at the top, and names the approach at every step: Fan-out, In
 parallel, Fan-in, Answer. Pause on each change of approach and ask what
 happens next.
 
+Live, the context rings show the real tokens Claude Code reports, drawn
+against the model's real window. They are thin: a short session fills a few
+percent. That is the lesson: most of what an agent holds is its instructions,
+its tools and what it has read, not the conversation, and each subagent
+starts with a fresh window of its own. Hover a ring for its numbers. If the
+page draws nothing, check that Claude Code was started with `--settings` (also
+when resuming), and on Windows that Claude Code runs inside WSL, not as the
+Windows build.
+
 A good prompt asks for two subagents in parallel on a small folder. Ask the
 class to predict the picture first: which agent calls the Agent tool, where
 the subagents appear, which tools they use, and whether the person ever

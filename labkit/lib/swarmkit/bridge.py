@@ -20,6 +20,11 @@ What the hooks tell us, from a recorded session (Claude Code 2.1):
   - A background subagent's result reaches the main agent after
     `SubagentStop`, as a new turn whose prompt is a task notification.
   - A tool the session may not use gets a PreToolUse and no PostToolUse.
+  - Tool, Stop and SubagentStop events carry the model's context window size
+    (`context_window.context_window_size`). The session's transcript, and each
+    subagent's own (`agent_transcript_path`, or `<session>/subagents/agent-<id>.jsonl`
+    beside the session's), record the real token usage of every reply. The
+    recorder keeps only those two numbers, so the context rings show real tokens.
 """
 
 from __future__ import annotations
@@ -43,8 +48,20 @@ DEFAULT_LOG = "claude-hooks.jsonl"
 HARNESS = "claude"
 # The tool ring the viewer draws, in order. Fixed, so no tool ever moves when a new one is first used.
 # Other tools (connectors, skills, plugins) are still drawn, as a beam beside the agent that used them.
-TOOLS = ["Read", "Glob", "Grep", "Edit", "Write", "Bash", "WebFetch", "Agent"]
+TOOLS = ["Read", "Glob", "Grep", "Edit", "Write", "Bash", "WebFetch", "WebSearch", "Agent"]
 STACK = {"label": "Claude Code", "caller": "you", "machine": "this computer", "tools": TOOLS}
+# The events whose hook input says how big the context window is, and when the bridge reads the real
+# context from the transcript.
+MEASURED = ("PreToolUse", "PostToolUse", "Stop", "SubagentStop")
+# The events whose real context the bridge draws: round each tool call, and at the end of each reply.
+# (Claude Code can write a reply to the transcript just after the hook before its tool fires, so the
+# end of the call catches what the start missed.)
+READ_CONTEXT = MEASURED
+# How much of the window an agent's context must change by between replies to be drawn again
+# mid-turn. Every reply's end (Stop, SubagentStop) is always drawn.
+REDRAW_SHARE = 0.01
+# How far back from the end of a transcript to look for the last reply's usage.
+TAIL_BYTES = 256 * 1024
 
 
 def log_path() -> Path:
@@ -84,12 +101,55 @@ def clean(hook: dict, received: float) -> dict:
                 record["started"] = response["agentId"]
             if response.get("isAsync") is not None:
                 record["background"] = bool(response["isAsync"])
+    window = hook.get("context_window")
+    if event in MEASURED and isinstance(window, dict) and isinstance(window.get("context_window_size"), int):
+        record["window"] = window["context_window_size"]
     if event in ("Stop", "SubagentStop"):
         record["words"] = _words(hook.get("last_assistant_message"))
         tasks = hook.get("background_tasks")
         if isinstance(tasks, list):
             record["running"] = [t.get("id") for t in tasks if isinstance(t, dict) and t.get("status") == "running"]
     return record
+
+
+def _transcript(hook: dict) -> Optional[Path]:
+    """The transcript of whoever this hook is about: a subagent's own, or the session's."""
+    named = hook.get("agent_transcript_path")
+    if isinstance(named, str) and named:
+        return Path(named)
+    session = hook.get("transcript_path")
+    if not isinstance(session, str) or not session:
+        return None
+    agent = hook.get("agent_id")
+    if isinstance(agent, str) and agent:
+        return Path(session).with_suffix("") / "subagents" / f"agent-{agent}.jsonl"
+    return Path(session)
+
+
+def context_tokens(transcript: Path) -> Optional[int]:
+    """How many tokens the agent's context held at its last reply, from the usage the transcript
+    recorded: everything it was sent (fresh, cached or newly cached) plus what it wrote. Only the
+    numbers are read; None if there are none yet."""
+    try:
+        with open(transcript, "rb") as handle:
+            handle.seek(0, os.SEEK_END)
+            size = handle.tell()
+            handle.seek(max(0, size - TAIL_BYTES))
+            tail = handle.read().decode("utf-8", errors="replace")
+    except OSError:
+        return None
+    for line in reversed(tail.splitlines()):
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            continue  # Also the first, cut line of the tail.
+        message = entry.get("message") if isinstance(entry, dict) else None
+        usage = message.get("usage") if isinstance(message, dict) else None
+        if entry.get("type") == "assistant" and isinstance(usage, dict):
+            keys = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")
+            total = sum(usage[k] for k in keys if isinstance(usage.get(k), int))
+            return total or None
+    return None
 
 
 def record(stdin_text: str, received: Optional[float] = None, path: Optional[Path] = None, run: Optional[str] = None) -> Optional[dict]:
@@ -100,6 +160,11 @@ def record(stdin_text: str, received: Optional[float] = None, path: Optional[Pat
         if not isinstance(hook, dict) or hook.get("hook_event_name") not in EVENTS:
             return None
         line = clean(hook, time.time() if received is None else received)
+        if line["event"] in READ_CONTEXT:
+            transcript = _transcript(hook)
+            held = context_tokens(transcript) if transcript else None
+            if held is not None:
+                line["context"] = held
         target = path or log_path()
         target.parent.mkdir(parents=True, exist_ok=True)
         with open(target, "a") as handle:
@@ -180,9 +245,46 @@ class Bridge:
         self.calls: List[dict] = s.get("calls", [])  # Agent calls: tool_use_id, caller, words, label, type, agent
         self.finished: List[str] = s.get("finished", [])
         self.count: int = s.get("count", 0)  # subagents named so far, for "subagent-N"
+        self.held: Dict[str, int] = s.get("held", {})  # agent name -> tokens its ring shows now
+        self.measured: List[str] = s.get("measured", [])  # agents whose real context has been drawn
+        self.window: Optional[int] = s.get("window")  # the model's context window, once a hook said
+        self.main_done: bool = s.get("main_done", False)  # the session ended; a resume wakes main
 
     def state(self) -> dict:
-        return {"started_main": self.started_main, "names": self.names, "callers": self.callers, "calls": self.calls, "finished": self.finished, "count": self.count}
+        return {
+            "started_main": self.started_main, "names": self.names, "callers": self.callers, "calls": self.calls,
+            "finished": self.finished, "count": self.count, "held": self.held, "measured": self.measured,
+            "window": self.window, "main_done": self.main_done,
+        }
+
+    def _gain(self, agent: str, tokens: int) -> None:
+        """Keeps count of what each ring shows, as the viewer adds it up, so a real measurement can be
+        drawn as the change from that."""
+        self.held[agent] = max(0, self.held.get(agent, 0) + tokens)
+
+    def _measure(self, r: dict, agent: str, always: bool) -> List[dict]:
+        """The real size of an agent's context, from Claude Code's own token counts: drawn as the
+        change from what its ring shows. With the window's size, the first time, so the ring is to
+        scale. Mid-turn, only a change worth seeing is drawn."""
+        if isinstance(r.get("window"), int) and r["window"] > 0:
+            self.window = r["window"]
+        held = r.get("context")
+        if not isinstance(held, int):
+            return []
+        first = agent not in self.measured
+        delta = held - self.held.get(agent, 0)
+        if not first and delta == 0:
+            return []
+        if not (first or always) and abs(delta) < REDRAW_SHARE * (self.window or 0):
+            return []
+        event = {"ts": r["recv"], "type": "context_changed", "agent": agent, "delta": delta, "measured": held}
+        if first and self.window:
+            event["budget"] = self.window
+            self.measured.append(agent)
+        elif first:
+            self.measured.append(agent)
+        self.held[agent] = held
+        return [event]
 
     def _who(self, record: dict) -> str:
         return self.names.get(record.get("agent_id", ""), MAIN)
@@ -222,15 +324,21 @@ class Bridge:
             self.started_main = True
             # Draw the whole stack, as the introduction does: the caller and screen, the harness, its tools.
             add(type="harness_started", harness=HARNESS, **STACK)
-            add(type="agent_spawned", agent=MAIN, orchestrator=True, budget=runs.DEFAULT_BUDGET)
+            add(type="agent_spawned", agent=MAIN, orchestrator=True, budget=self.window or runs.DEFAULT_BUDGET)
         tool = r.get("tool_name")
-        if event == "UserPromptSubmit":
+        if event == "SessionStart" and r.get("source") not in (None, "startup", "clear") and self.main_done:
+            # A resumed session: the same main agent picks up where it left off.
+            self.main_done = False
+            add(type="agent_status_changed", agent=MAIN, status="idle", resumed=True)
+        elif event == "UserPromptSubmit":
             if not r.get("notification"):
                 # The person's prompt comes in through the screen. (A task notification is a subagent's
                 # result reaching the main agent, already drawn when the subagent stopped.)
                 add(type="request_received", harness=HARNESS, agent=MAIN, tokens=r.get("words", 0))
+                self._gain(MAIN, r.get("words", 0))
             add(type="agent_status_changed", agent=MAIN, status="working")
         elif event == "PreToolUse" and tool in AGENT_TOOLS:
+            out.extend(self._measure(r, self._who(r), always=False))
             add(type="tool_call", agent=self._who(r), tool=tool)  # Starting a subagent is a tool call.
             self.calls.append({"tool_use_id": r.get("tool_use_id"), "caller": self._who(r), "words": r.get("words", 0), "label": r.get("description"), "type": r.get("subagent_type"), "agent": None})
         elif event == "PostToolUse" and tool in AGENT_TOOLS and r.get("started"):
@@ -246,22 +354,30 @@ class Bridge:
             self.names[agent_id], self.callers[agent_id] = name, caller
             add(type="agent_spawned", agent=name, parent=caller, budget=runs.DEFAULT_BUDGET)
             add(type="brief_sent", **{"from": caller}, to=name, tokens=(call or {}).get("words", 0))
+            self._gain(name, (call or {}).get("words", 0))
             add(type="agent_status_changed", agent=name, status="working")
         elif event == "PreToolUse" and tool:
             if r.get("agent_id") and r["agent_id"] not in self.names:
                 return out  # A subagent we never saw start.
+            out.extend(self._measure(r, self._who(r), always=False))
             add(type="tool_call", agent=self._who(r), tool=tool)
         elif event == "SubagentStop" and r.get("agent_id") in self.names and r["agent_id"] not in self.finished:
             self.finished.append(r["agent_id"])
             name = self.names[r["agent_id"]]
+            out.extend(self._measure(r, name, always=True))
             add(type="result_returned", **{"from": name}, to=self.callers[r["agent_id"]], tokens=r.get("words", 0))
+            self._gain(self.callers[r["agent_id"]], r.get("words", 0))
             add(type="agent_finished", agent=name)
         elif event == "Stop" and not r.get("agent_id"):
             if r.get("words"):
                 add(type="answer_sent", harness=HARNESS, agent=MAIN, tokens=r["words"])  # Its reply, on the screen.
+            out.extend(self._measure(r, MAIN, always=True))
             add(type="agent_status_changed", agent=MAIN, status="waiting" if r.get("running") else "idle")
-        elif event == "SessionEnd":
+        elif event == "SessionEnd" and not self.main_done:
+            self.main_done = True
             add(type="agent_finished", agent=MAIN)
+        if event == "PostToolUse" and (not r.get("agent_id") or (r["agent_id"] in self.names and r["agent_id"] not in self.finished)):
+            out.extend(self._measure(r, self._who(r), always=False))
         return out
 
 

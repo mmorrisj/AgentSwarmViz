@@ -37,6 +37,15 @@ function statusLine(stream: RunStream, shown: number): string {
  * Lab view: the learner's own run, drawn with the same pictures as the
  * lessons. It plays events as they arrive and can be replayed afterwards.
  */
+/** What the run is and what its numbers count: words in a lab run, real tokens where a harness reported them. */
+function aboutRun(events: readonly RunEvent[]): string {
+  if (events.some((e) => e.body.type === 'context_changed' && e.body.measured !== undefined)) {
+    return 'Drawn from Claude Code as it works. The context rings show the real tokens Claude Code reports; requests, briefs, results and answers are counted in words.';
+  }
+  if (events.some((e) => e.body.type === 'harness_started')) return 'Drawn from a Claude Code session. Sizes are counted in words, one token per word.';
+  return 'This is your own run, drawn from what your scripts recorded. In the labs, one token is one word.';
+}
+
 export function RunPlayer({ name, pace: initialPace = 'watch', recorded }: { name: string; /** The timing it opens with. The learner can switch. */ pace?: Pace; /** A run built into the page, played without the lab kit. */ recorded?: Recorded }) {
   const [pace, setPace] = useState<Pace>(initialPace);
   // When the timing changes, the step to land on in the new timing, so the learner keeps their place.
@@ -81,6 +90,7 @@ export function RunPlayer({ name, pace: initialPace = 'watch', recorded }: { nam
   const calm = useReducedMotion();
   const unread = stream.skipped + script.dropped;
   const title = recorded ? recorded.title : name === CURRENT_RUN ? 'Your current run' : `Run: ${name}`;
+  const blurb = recorded ? recorded.blurb : aboutRun(stream.events);
 
   return (
     <PlayerFrame
@@ -91,7 +101,7 @@ export function RunPlayer({ name, pace: initialPace = 'watch', recorded }: { nam
       heading={
         <>
           <h1>{title}</h1>
-          <p>{recorded ? recorded.blurb : 'This is your own run, drawn from what your scripts recorded. In the labs, one token is one word.'}</p>
+          <p>{blurb}</p>
           <PaceToggle pace={pace} onChoose={choosePace} />
           <p className="run-status" role="status">
             {recorded ? `A recorded session: ${plural(script.events.length, 'event')}.` : statusLine(stream, script.events.length)}

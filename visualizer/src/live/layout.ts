@@ -59,6 +59,12 @@ export function layoutRun(events: readonly RunEvent[]): Layout {
       ...(event.orchestrator ? { orchestrator: true } : {}),
     });
   }
+  // A real harness may report an agent's real window later in the run: the ring is drawn to that scale throughout.
+  for (const { body, budget } of events) {
+    if (body.type !== 'context_changed' || budget === undefined) continue;
+    const agent = agents.find((a) => a.id === body.agent);
+    if (agent) agent.contextBudget = budget;
+  }
   // Laps of the loop before each action, worked out from the run's events, as in the lessons.
   const harness = runHarness(events, agents);
   return { agents, memoryDrop: sizes.live.memoryDrop, actionLaps: true, ...(harness ? { harnesses: [harness] } : {}) };

@@ -294,6 +294,9 @@ def summarise(name: str) -> dict:
             gain(e.get("to"), e.get("tokens"))
         elif kind == "context_changed":
             gain(e.get("agent"), e.get("delta"))
+            # A real harness can say how big the window really is (Claude Code does, through the bridge).
+            if e.get("agent") in agents and isinstance(e.get("budget"), int) and e["budget"] > 0:
+                agents[e["agent"]]["budget"] = e["budget"]
         elif kind in ("tool_call", "memory_read", "retry", "request_received"):
             # A request (recorded from a real harness) reaches its agent as the viewer draws it.
             gain(e.get("agent"), e.get("tokens", 0))

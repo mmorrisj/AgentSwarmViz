@@ -184,6 +184,114 @@ class FanOutSessionTest(unittest.TestCase):
         self.assertEqual((self.folder / "run.jsonl").read_text(), bridge.run_events_text(self.events))
 
 
+def usage_line(kind, **usage):
+    return json.dumps({"type": kind, "message": {"role": kind, "content": "never kept", "usage": usage}})
+
+
+class RealContextTest(RunsFolderTest):
+    """The context rings show the real tokens Claude Code reports, not word counts."""
+
+    def transcript(self, *lines, name="session.jsonl"):
+        path = self.folder / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("\n".join(lines) + "\n")
+        return path
+
+    def test_reads_the_last_replys_usage_and_nothing_else(self):
+        path = self.transcript(
+            usage_line("assistant", input_tokens=5, cache_read_input_tokens=100, output_tokens=7),
+            json.dumps({"type": "user", "message": {"content": "hello"}}),
+            usage_line("assistant", input_tokens=2, cache_creation_input_tokens=518, cache_read_input_tokens=31482, output_tokens=60),
+            json.dumps({"type": "user", "message": {"content": "tool output"}}),
+        )
+        self.assertEqual(bridge.context_tokens(path), 32062)
+        self.assertIsNone(bridge.context_tokens(self.folder / "missing.jsonl"))
+        self.assertIsNone(bridge.context_tokens(self.transcript(json.dumps({"type": "user"}), name="empty.jsonl")))
+
+    def test_only_the_tail_of_a_long_transcript_is_read(self):
+        filler = json.dumps({"type": "user", "message": {"content": "x" * 1000}})
+        path = self.transcript(usage_line("assistant", input_tokens=1), *[filler] * 400, usage_line("assistant", input_tokens=9))
+        self.assertGreater(path.stat().st_size, bridge.TAIL_BYTES)
+        self.assertEqual(bridge.context_tokens(path), 9)
+
+    def test_record_keeps_the_window_and_the_context_as_numbers_only(self):
+        session = self.transcript(usage_line("assistant", input_tokens=40000, output_tokens=12))
+        self.transcript(usage_line("assistant", input_tokens=9000, output_tokens=30), name="session/subagents/agent-a1.jsonl")
+        log = self.folder / "hooks.jsonl"
+        window = {"context_window_size": 1000000}
+        main = bridge.record(json.dumps(hook("Stop", transcript_path=str(session), context_window=window, last_assistant_message="done")), received=1.0, path=log)
+        self.assertEqual((main["window"], main["context"]), (1000000, 40012))
+        sub = bridge.record(json.dumps(hook("PreToolUse", transcript_path=str(session), agent_id="a1", tool_name="Read", context_window=window)), received=2.0, path=log)
+        self.assertEqual(sub["context"], 9030)
+        self.assertNotIn(str(self.folder), log.read_text())
+        self.assertNotIn("never kept", log.read_text())
+
+    def test_the_ring_is_drawn_to_the_real_window_with_the_real_tokens(self):
+        records = [
+            {"recv": 1.0, "event": "SessionStart", "source": "startup"},
+            {"recv": 2.0, "event": "UserPromptSubmit", "words": 30},
+            {"recv": 3.0, "event": "PreToolUse", "tool_name": "Read", "window": 200000, "context": 20000},
+            {"recv": 4.0, "event": "PreToolUse", "tool_name": "Read", "window": 200000, "context": 20500},
+            {"recv": 5.0, "event": "PreToolUse", "tool_name": "Read", "window": 200000, "context": 24000},
+            {"recv": 6.0, "event": "Stop", "words": 10, "window": 200000, "context": 24100},
+        ]
+        changes = [e for e in bridge.to_events(records) if e["type"] == "context_changed"]
+        # The first measurement sets the window and corrects the 30 words already drawn.
+        self.assertEqual(changes[0], {"ts": 3.0, "type": "context_changed", "agent": "main", "delta": 19970, "measured": 20000, "budget": 200000})
+        # 500 more mid-turn is too little to see in a 200,000 window; 4,000 more is drawn; a reply's end always is.
+        self.assertEqual([(c["ts"], c["delta"], c["measured"]) for c in changes[1:]], [(5.0, 4000, 24000), (6.0, 100, 24100)])
+
+    def test_the_end_of_a_tool_call_catches_a_reply_written_late(self):
+        records = [
+            {"recv": 1.0, "event": "SessionStart"},
+            {"recv": 2.0, "event": "PreToolUse", "tool_name": "Read", "window": 200000},
+            {"recv": 2.5, "event": "PostToolUse", "tool_name": "Read", "window": 200000, "context": 30000},
+        ]
+        changes = [e for e in bridge.to_events(records) if e["type"] == "context_changed"]
+        self.assertEqual([(c["ts"], c["measured"], c.get("budget")) for c in changes], [(2.5, 30000, 200000)])
+
+    def test_a_subagent_gets_its_own_real_ring(self):
+        records = [
+            {"recv": 1.0, "event": "SessionStart"},
+            {"recv": 2.0, "event": "PreToolUse", "tool_name": "Agent", "tool_use_id": "t1", "description": "finder", "words": 12, "window": 200000, "context": 21000},
+            {"recv": 2.1, "event": "SubagentStart", "agent_id": "a1", "agent_type": "Explore"},
+            {"recv": 3.0, "event": "SubagentStop", "agent_id": "a1", "words": 40, "window": 200000, "context": 15000},
+        ]
+        events = bridge.to_events(records)
+        sub = [e for e in events if e["type"] == "context_changed" and e["agent"] == "finder"]
+        self.assertEqual((sub[0]["delta"], sub[0]["measured"], sub[0]["budget"]), (15000 - 12, 15000, 200000))
+        # The real size is drawn before the subagent's result goes back.
+        kinds = [e["type"] for e in events]
+        self.assertLess(kinds.index("context_changed", kinds.index("brief_sent")), kinds.index("result_returned"))
+        summary = runs.summarise
+        runs.new_run("real")
+        with open(runs.run_path("real"), "a") as handle:
+            handle.write(bridge.run_events_text(events))
+        agents = {a["name"]: a for a in summary("real")["agents"]}
+        self.assertEqual((agents["finder"]["held"], agents["finder"]["budget"]), (15000, 200000))
+        self.assertEqual(agents["main"]["budget"], 200000)
+
+    def test_a_recording_without_usage_stays_in_words(self):
+        events = bridge.to_events(bridge.read_log(SAMPLE / "hooks.jsonl"))
+        self.assertFalse(any(e["type"] == "context_changed" for e in events))
+        self.assertEqual(events[1]["budget"], runs.DEFAULT_BUDGET)
+
+
+class ResumeTest(RunsFolderTest):
+    def test_a_resumed_session_wakes_main_instead_of_leaving_it_finished(self):
+        records = [
+            {"recv": 1.0, "event": "SessionStart", "source": "startup"},
+            {"recv": 2.0, "event": "SessionEnd"},
+            {"recv": 3.0, "event": "SessionEnd"},
+            {"recv": 4.0, "event": "SessionStart", "source": "resume"},
+            {"recv": 5.0, "event": "UserPromptSubmit", "words": 3},
+        ]
+        for r in records:
+            bridge.draw_live(r, "live")
+        tail = [(e["type"], e.get("resumed")) for e in runs.read_events("live")][2:]
+        self.assertEqual(tail, [("agent_finished", None), ("agent_status_changed", True), ("request_received", None), ("agent_status_changed", None)])
+
+
 class CommandTest(RunsFolderTest):
     def run_cli(self, *argv):
         out = io.StringIO()

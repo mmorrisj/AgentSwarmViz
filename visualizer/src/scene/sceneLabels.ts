@@ -6,9 +6,9 @@ import type { PacketView, SceneState } from '../timeline/sceneState';
 import { agentRadius } from './agentSize';
 import { along, arcPoint, raise, trimSegment, type Vec3 } from './geometry';
 import type { LabelObstacle, SceneLabel } from './labels/types';
-import { callerAt, frameLabelAnchor, frameOf, machineLabelAnchor, screenCentre, shelfSpots, stationAt, toolLayerLabelAnchor } from './harnessFrame';
+import { callerAt, frameLabelAnchor, frameOf, machineLabelAnchor, screenCentre, shelfSpots, shelfToolFor, stationAt, toolLayerLabelAnchor } from './harnessFrame';
 import { parseStation } from '../timeline/stations';
-import { memoryPoint } from './sceneLayout';
+import { memoryPoint, toolPosition } from './sceneLayout';
 
 const ringReach = (orchestrator: boolean) => agentRadius(orchestrator) * sizes.ring.radiusFactor;
 
@@ -81,6 +81,17 @@ export function harnessFocus(scene: SceneState, around: readonly string[], empha
   return present.length === 0 ? 1 : Math.max(...present.map((a) => emphasis(a.id)));
 }
 
+/**
+ * A short name for a tool, to show beside it: a connector's tool (`mcp__server__tool`) as "tool (server)",
+ * and anything long cut to fit.
+ */
+export function toolTag(tool: string): string {
+  const parts = tool.startsWith('mcp__') ? tool.slice(5).split('__') : [];
+  const name = parts.length >= 2 ? `${parts.slice(1).join('__')} (${parts[0]})` : tool;
+  const most = sizes.tool.tagChars;
+  return name.length > most ? `${name.slice(0, most - 1)}…` : name;
+}
+
 /** Name tags and retry counters for the scene as it is now. */
 export function sceneLabels(scene: SceneState, layout: Layout, emphasis: (agent: string) => number = () => 1): SceneLabel[] {
   const labels: SceneLabel[] = [];
@@ -107,6 +118,14 @@ export function sceneLabels(scene: SceneState, layout: Layout, emphasis: (agent:
   for (const a of scene.agents) {
     if (a.appear < shapes.nameAppearsAt) continue;
     labels.push({ id: `name-${a.id}`, kind: 'name', anchor: raise(a.position, -(ringReach(a.orchestrator) + sizes.agent.nameDrop)), text: a.name, dim: emphasis(a.id) * a.present });
+  }
+  // A tool that is not on its harness's ring (a connector, a skill, a tool the stack does not list)
+  // is named while it is used, so its beam never points at something nameless.
+  for (const call of scene.toolCalls) {
+    const agent = scene.agents.find((a) => a.id === call.agent);
+    if (!agent || !scene.harnesses.some((h) => h.around.includes(agent.id)) || shelfToolFor(layout, agent.id, call.tool)) continue;
+    const at = toolPosition(layout, agent.position, scene.tools.indexOf(call.tool));
+    labels.push({ id: `tool-${call.id}`, kind: 'shelf', anchor: at, text: toolTag(call.tool), dim: emphasis(agent.id), offset: sizes.shelf.labelOffset });
   }
   for (const a of scene.agents) {
     if (a.retries === 0) continue;

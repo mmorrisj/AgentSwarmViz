@@ -17,17 +17,27 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
  */
 export function runPhases(bodies: readonly EventBody[]): Phase[] {
   const parentOf = new Map<string, string>();
-  const finished = new Set<string>();
+  // Counted for the current request only: a follow-up starts its own approach.
+  let spawned = new Set<string>();
+  let finished = new Set<string>();
   let roots = 0;
   let results = 0;
   return bodies.map((body) => {
+    if (body.type === 'request_received') {
+      spawned = new Set([...spawned].filter((a) => !finished.has(a)));
+      finished = new Set();
+      results = 0;
+    }
     if (body.type === 'agent_spawned') {
       if (body.parent === undefined) roots += 1;
-      else parentOf.set(body.agent, body.parent);
+      else {
+        parentOf.set(body.agent, body.parent);
+        spawned.add(body.agent);
+      }
     }
-    if (body.type === 'agent_finished' && parentOf.has(body.agent)) finished.add(body.agent);
-    if (body.type === 'result_returned' && parentOf.has(body.from)) results += 1;
-    const started = parentOf.size;
+    if (body.type === 'agent_finished' && spawned.has(body.agent)) finished.add(body.agent);
+    if (body.type === 'result_returned' && spawned.has(body.from)) results += 1;
+    const started = spawned.size;
     const active = started - finished.size;
     switch (body.type) {
       case 'harness_started':
@@ -40,6 +50,12 @@ export function runPhases(bodies: readonly EventBody[]): Phase[] {
           : { label: 'Answer', explain: `${body.agent} answers on the screen.` };
       case 'result_returned':
         return { label: 'Fan-in', explain: `Results come back to ${body.to} as each subagent finishes (${results} of ${plural(started, 'subagent')}).` };
+      case 'agent_status_changed':
+        if (body.resumed) return { label: 'Resume', explain: `The session is resumed, so ${body.agent} carries on from where it was.` };
+        if (body.status !== 'working' && parentOf.get(body.agent) === undefined && active === 0) {
+          return { label: 'Waiting', explain: `${body.agent} has answered and waits for the next request.` };
+        }
+        break;
       case 'agent_finished':
         if (parentOf.has(body.agent)) return { label: 'Fan-in', explain: `${body.agent} is done. ${active === 0 ? 'Every subagent has now reported back.' : `${plural(active, 'subagent')} still working.`}` };
         return { label: 'Done', explain: `${body.agent} has finished the job.` };
