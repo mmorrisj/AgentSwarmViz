@@ -162,6 +162,28 @@ class LiveTest(RunsFolderTest):
         self.assertEqual(spawned[-1]["agent"], "finder")
 
 
+class FanOutSessionTest(unittest.TestCase):
+    """The second sample: a real session that fanned a job out to four subagents and back in."""
+
+    def setUp(self):
+        self.folder = KIT / "sample" / "claude-fanout"
+        self.events = bridge.to_events(bridge.read_log(self.folder / "hooks.jsonl"))
+
+    def test_it_keeps_no_text(self):
+        text = (self.folder / "hooks.jsonl").read_text()
+        for word in ("prompt\"", "tool_input", "last_assistant_message", "transcript_path", "cwd", "/home", "/tmp", "def "):
+            self.assertNotIn(word, text)
+
+    def test_four_subagents_fan_out_from_main_and_all_report_back(self):
+        spawned = [(e["agent"], e.get("parent")) for e in self.events if e["type"] == "agent_spawned"]
+        self.assertEqual(spawned, [("main", None), ("check-alpha", "main"), ("check-beta", "main"), ("check-gamma", "main"), ("check-delta", "main")])
+        self.assertEqual(sorted(e["from"] for e in self.events if e["type"] == "result_returned"), ["check-alpha", "check-beta", "check-delta", "check-gamma"])
+        self.assertTrue(all(e["to"] == "main" for e in self.events if e["type"] == "result_returned"))
+
+    def test_the_shipped_run_is_this_conversion(self):
+        self.assertEqual((self.folder / "run.jsonl").read_text(), bridge.run_events_text(self.events))
+
+
 class CommandTest(RunsFolderTest):
     def run_cli(self, *argv):
         out = io.StringIO()

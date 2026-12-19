@@ -3,6 +3,9 @@ import type { TimelineEvent } from '../lessons/types';
 /** Events that only lessons use. A run never records them. (A run recorded from a real harness may record the harness, its requests and its answers.) */
 export const LESSON_ONLY = ['harness_stopped', 'harness_folded', 'skill_loaded', 'agent_turn', 'tools_granted'] as const;
 
+/** The tools that start a subagent. "Task" is the name Claude Code used before version 2.1.63. */
+export const AGENT_TOOLS = ['Agent', 'Task'] as const;
+
 /** What a run says about the harness it was recorded in, on its harness_started line. */
 export interface RunHarness {
   label: string;
