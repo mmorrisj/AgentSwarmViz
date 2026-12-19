@@ -84,6 +84,11 @@ machine, and the ring it hits ripples. A subagent appears when `main` calls
 the Agent tool, and uses the same tool ring. A new session starts the run
 again; a resumed one carries on, and says so.
 
+On the right, under the token meter, **Tools used** keeps a running count of
+every tool call so far, one bar per tool, most-used first. The tool just
+called lights up. Hover over the panel to see which agent made the calls,
+and any tools past the first six. Going back in the run lowers the counts.
+
 The context rings show **real tokens**. Each hook tells the bridge the size of
 the model's context window, and the session's transcript records the token
 usage of every reply; the recorder reads just those numbers. So each ring is

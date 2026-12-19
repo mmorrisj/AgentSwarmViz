@@ -71,4 +71,6 @@ export const timings = {
   /** Playback speeds offered to the learner. The second is the default. */
   speeds: [0.5, 1, 1.5, 2],
   defaultSpeed: 1,
+  /** The tool tally: how long a tool's row stays lit after it is called. */
+  tally: { lit: 1.2 },
 } as const;

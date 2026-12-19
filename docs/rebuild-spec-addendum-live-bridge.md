@@ -25,6 +25,7 @@ too: use every given value exactly, record anything you had to guess in
 12. Known limits
 13. Real tokens, resumed sessions and tools off the ring
 14. Compaction
+15. Tool tally
 
 ## 1. What the feature does
 
@@ -1004,3 +1005,31 @@ window filled up"; without sizes the clause after "free space" is left out).
 Phase: Compact, "The conversation is summed up to free space in main's context
 window. Older detail is replaced by a summary." The token meter is not lowered:
 compacting refunds nothing already spent.
+
+## 15. Tool tally
+
+A panel in the right column of a run, between the token meter and the step
+list, counts the tool calls made so far. Viewer only: the bridge is unchanged.
+
+**Data.** `toolTally(events, t)` in `live/toolTally.ts` is pure. It counts the
+`tool_call` events with `t <= time` and returns `{ total, rows }`, one row per
+tool: `{ tool, count, byAgent, lit }`. Rows are sorted by count, most first; a
+tie goes to the tool used first. `byAgent` lists each caller in first-use
+order. `lit` is true when the tool's latest call is less than
+`timings.tally.lit` (1.2 s of scene time) ago. Because it is worked out from
+the events, scrubbing back lowers the counts.
+
+**Panel.** `live/ToolTally.tsx`, a `section.panel.tally` that is focusable and
+labelled "Tools used so far". The header reads "Tools used" and "N calls".
+Each row shows the tool's name through `toolTag` (so `mcp__server__tool` reads
+"tool (server)"), its count, and a bar sized to count / largest count in the
+tool colour. The lit row gets the ring-track background and a bar in the text
+colour. The first `sizes.tally.rows` (6) rows show; the rest are folded under
+"+N more tools". Hover or focus shows the folded rows and, under each row,
+"by main 2 · helper 1". Bars grow over `--tally-grow` (300 ms), with no
+transition under `.calm` (reduced motion). The panel is hidden for runs with
+no tool calls, and shows "No tools yet." before the first one. Lessons do not
+show it.
+
+**Tests.** `live/toolTally.test.ts`: counts only past calls, sort order and
+ties, the per-agent split, lit timing, and lower counts after going back.

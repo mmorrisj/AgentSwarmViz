@@ -8,6 +8,7 @@ import { PlayerFrame } from '../ui/PlayerFrame';
 import { useLessonKeys } from '../ui/useLessonKeys';
 import { useReducedMotion } from '../ui/useReducedMotion';
 import { StepList } from './StepList';
+import { ToolTally } from './ToolTally';
 import type { Pace } from './pace';
 import { scriptFromRun } from './runScript';
 import type { RunEvent } from './runEvents';
@@ -97,7 +98,12 @@ export function RunPlayer({ name, pace: initialPace = 'watch', recorded }: { nam
       script={script}
       playback={playback}
       noun="Event"
-      aside={<StepList steps={script.list} time={time} calm={calm} onSeek={(at) => playback.getState().seek(at)} />}
+      aside={
+        <>
+          <ToolTally events={script.events} time={time} />
+          <StepList steps={script.list} time={time} calm={calm} onSeek={(at) => playback.getState().seek(at)} />
+        </>
+      }
       heading={
         <>
           <h1>{title}</h1>
