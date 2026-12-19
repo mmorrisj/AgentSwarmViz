@@ -2,6 +2,7 @@ import contextlib
 import io
 import json
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 
 from .helpers import KIT, RunsFolderTest
@@ -290,6 +291,93 @@ class ResumeTest(RunsFolderTest):
             bridge.draw_live(r, "live")
         tail = [(e["type"], e.get("resumed")) for e in runs.read_events("live")][2:]
         self.assertEqual(tail, [("agent_finished", None), ("agent_status_changed", True), ("request_received", None), ("agent_status_changed", None)])
+
+
+class CompactionTest(RunsFolderTest):
+    """Compacting the conversation is drawn by name, with the real sizes before and after."""
+
+    def boundary(self, before=412000, after=38000):
+        written = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+        return json.dumps({"type": "system", "subtype": "compact_boundary", "content": "Conversation compacted", "timestamp": written, "compactMetadata": {"trigger": "auto", "preTokens": before, "postTokens": after, "durationMs": 5302}})
+
+    def test_reads_the_sizes_before_and_after_the_latest_compaction(self):
+        path = self.folder / "t.jsonl"
+        path.write_text("\n".join([self.boundary(100, 10), usage_line("assistant", input_tokens=5), self.boundary(), json.dumps({"type": "user", "isCompactSummary": True, "message": {"content": "summary text"}})]) + "\n")
+        self.assertEqual(bridge.compaction(path), {"before": 412000, "after": 38000})
+        path.write_text(usage_line("assistant", input_tokens=5) + "\n")
+        self.assertIsNone(bridge.compaction(path))
+
+    def test_a_reply_from_before_the_compaction_is_not_the_context_after_it(self):
+        path = self.folder / "t.jsonl"
+        path.write_text("\n".join([usage_line("assistant", input_tokens=34262), self.boundary(34262, 10076)]) + "\n")
+        self.assertIsNone(bridge.context_tokens(path))
+        with open(path, "a") as handle:
+            handle.write(usage_line("assistant", input_tokens=35187) + "\n")
+        self.assertEqual(bridge.context_tokens(path), 35187)
+
+    def test_only_a_compaction_written_just_now_counts(self):
+        path = self.folder / "t.jsonl"
+        old = json.loads(self.boundary())
+        old["timestamp"] = "2026-12-19T03:00:00.000Z"
+        path.write_text(json.dumps(old) + "\n")
+        now = bridge._seconds("2026-12-19T03:52:21.100Z")
+        self.assertIsNone(bridge.compaction(path, since=now - bridge.COMPACT_FRESH))
+        self.assertIsNone(bridge.await_compaction(path, now, wait=0))
+        old["timestamp"] = "2026-12-19T03:52:20.931Z"
+        path.write_text(json.dumps(old) + "\n")
+        self.assertEqual(bridge.await_compaction(path, now, wait=0), {"before": 412000, "after": 38000})
+
+    def test_record_keeps_the_trigger_and_the_two_sizes_but_not_the_summary(self):
+        session = self.folder / "session.jsonl"
+        session.write_text(self.boundary() + "\n")
+        log = self.folder / "hooks.jsonl"
+        line = bridge.record(json.dumps(hook("PostCompact", transcript_path=str(session), trigger="auto", compact_summary="the secret summary")), path=log)
+        self.assertEqual({k: line[k] for k in ("event", "trigger", "before", "after")}, {"event": "PostCompact", "trigger": "auto", "before": 412000, "after": 38000})
+        self.assertNotIn("secret", log.read_text())
+
+    def test_main_works_while_it_compacts_and_its_ring_drains_to_the_new_size(self):
+        records = [
+            {"recv": 1.0, "event": "SessionStart"},
+            {"recv": 2.0, "event": "Stop", "window": 1000000, "context": 400000},
+            {"recv": 3.0, "event": "PreCompact", "trigger": "manual"},
+            {"recv": 3.1, "event": "SessionStart", "source": "compact"},
+            {"recv": 8.0, "event": "PostCompact", "trigger": "manual", "before": 400000, "after": 38000},
+        ]
+        events = bridge.to_events(records)
+        tail = [(e["type"], e.get("status"), e.get("compacted"), e.get("delta"), e.get("measured")) for e in events[-3:]]
+        self.assertEqual(tail, [
+            ("agent_status_changed", "working", None, None, None),
+            ("agent_status_changed", "idle", None, None, None),
+            ("context_changed", None, "manual", 38000 - 400000, 38000),
+        ])
+
+    def test_the_session_starting_on_the_summary_ends_it_once(self):
+        records = [
+            {"recv": 1.0, "event": "SessionStart"},
+            {"recv": 2.0, "event": "PreCompact", "trigger": "auto"},
+            {"recv": 3.0, "event": "SessionStart", "source": "compact", "before": 500000, "after": 40000},
+            {"recv": 3.1, "event": "PostCompact", "trigger": "auto", "before": 500000, "after": 40000},
+        ]
+        compactions = [e for e in bridge.to_events(records) if e.get("compacted")]
+        self.assertEqual([(e["ts"], e["measured"]) for e in compactions], [(3.0, 40000)])
+
+    def test_a_compaction_that_never_reports_back_is_closed_by_the_next_event(self):
+        records = [
+            {"recv": 1.0, "event": "SessionStart"},
+            {"recv": 2.0, "event": "PreCompact", "trigger": "manual"},
+            {"recv": 3.0, "event": "SessionEnd"},
+        ]
+        kinds = [(e["type"], e.get("compacted"), e.get("status")) for e in bridge.to_events(records)][-3:]
+        self.assertEqual(kinds, [("agent_status_changed", None, "idle"), ("context_changed", "manual", None), ("agent_finished", None, None)])
+
+    def test_a_compaction_in_the_middle_of_a_turn_leaves_main_working(self):
+        records = [
+            {"recv": 1.0, "event": "SessionStart"},
+            {"recv": 2.0, "event": "PreCompact", "trigger": "auto"},
+            {"recv": 3.0, "event": "PostCompact", "trigger": "auto"},
+        ]
+        last = bridge.to_events(records)[-1]
+        self.assertEqual((last["type"], last["compacted"], last["delta"], "measured" in last), ("context_changed", "auto", 0, False))
 
 
 class CommandTest(RunsFolderTest):

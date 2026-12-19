@@ -60,6 +60,13 @@ const ICONS: Record<FormId, ReactNode> = {
       <path d="M12 3.5a8.5 8.5 0 0 1 0 17" {...line} strokeWidth={3} stroke={AGENT} />
     </>
   ),
+  compaction: (
+    <>
+      <circle cx="12" cy="12" r="6" {...line} strokeWidth={1.5} stroke="var(--c-ringTrack)" />
+      <path d="M12 6a6 6 0 0 1 4.24 1.76" {...line} strokeWidth={3} stroke={AGENT} />
+      <path d="M1.5 12h3.5M22.5 12h-3.5M12 1.5v3.5M12 22.5v-3.5" {...line} strokeWidth={1.5} stroke={AGENT} />
+    </>
+  ),
   delegation: (
     <>
       <path d="M6 7l12 10" {...line} strokeWidth={1.5} stroke={AGENT} />

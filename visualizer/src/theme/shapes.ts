@@ -31,6 +31,8 @@ export const shapes = {
     dotY: -0.3,
   },
   ring: { dashFill: 0.55, dashesPerStep: 2 },
+  /** A compaction: how far in the ring squeezes at most (a share of its radius), and how bright its outline gets. */
+  compact: { squeeze: 0.22, outline: 0.9 },
   baton: { rayOffset: 0.9 },
   brief: { rows: [-1, 0, 1] as const, rowSpacing: 0.2, rowDrop: 0.05, rowHeight: 0.07 },
   result: { tilt: [0.5, 0.7, 0] as const, sideFactor: 1.5 },

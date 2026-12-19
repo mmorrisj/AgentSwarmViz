@@ -41,7 +41,7 @@ export interface RunEvent {
 
 export type Parsed = { ok: true; event: RunEvent } | { ok: false; problem: string };
 
-type Kind = 'agent' | 'agent?' | 'count' | 'count?' | 'number' | 'text' | 'status' | 'flag?' | 'pair';
+type Kind = 'agent' | 'agent?' | 'count' | 'count?' | 'number' | 'text' | 'status' | 'flag?' | 'pair' | 'trigger?';
 
 /** The fields each event type carries. The lab kit writes exactly these names. */
 const FIELDS: Record<LabEventType, Record<string, Kind>> = {
@@ -52,7 +52,7 @@ const FIELDS: Record<LabEventType, Record<string, Kind>> = {
   message_sent: { from: 'agent', to: 'agent', tokens: 'count' },
   handoff: { from: 'agent?', to: 'agent' },
   tool_call: { agent: 'agent', tool: 'text', tokens: 'count?' },
-  context_changed: { agent: 'agent', delta: 'number', measured: 'count?' },
+  context_changed: { agent: 'agent', delta: 'number', measured: 'count?', compacted: 'trigger?' },
   memory_write: { agent: 'agent', key: 'text' },
   memory_read: { agent: 'agent', key: 'text', tokens: 'count?' },
   conflict: { agents: 'pair', key: 'text' },
@@ -78,6 +78,7 @@ const CHECKS: Record<Kind, (v: unknown) => boolean> = {
   status: (v) => v === 'idle' || v === 'working' || v === 'waiting',
   'flag?': (v) => v === undefined || typeof v === 'boolean',
   pair: (v) => Array.isArray(v) && v.length === 2 && v.every(isText),
+  'trigger?': (v) => v === undefined || v === 'auto' || v === 'manual',
 };
 
 /** Reads one line of a run file. A line that cannot be used is reported, never thrown. */

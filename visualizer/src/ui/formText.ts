@@ -20,6 +20,7 @@ export const FORM_TEXT: Record<FormId, { name: string; cue: string }> = {
   brief: { name: 'Brief', cue: 'a document of instructions' },
   result: { name: 'Result', cue: 'a block sent back; bigger means more' },
   summarising: { name: 'Summarising', cue: 'a big block shrinking' },
+  compaction: { name: 'Compaction', cue: 'the ring squeezes in and empties as the conversation is summed up' },
   message: { name: 'Message', cue: 'a round packet on an arc' },
   handoff: { name: 'Baton', cue: 'a halo on whoever is in charge' },
   tool: { name: 'Tool call', cue: 'a short beam to an angular shape' },
