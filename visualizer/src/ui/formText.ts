@@ -9,7 +9,7 @@ export const PULSE_TEXT: Partial<Record<FormId, { name: string; cue: string }>> 
 };
 
 export const FORM_TEXT: Record<FormId, { name: string; cue: string }> = {
-  harness: { name: 'Harness', cue: 'rings over its agents, tools branching off the lower one; a ring ripples when it is used; the dashed ring under them is the machine the tools act on' },
+  harness: { name: 'Harness', cue: 'rings over its agents, tools branching off the lower one; a ring pulses when it is used and a tool bursts when it is called; the dashed ring under them is the machine the tools act on' },
   agent: { name: 'Agent', cue: 'a glowing sphere' },
   working: { name: 'Working', cue: 'a slow swirl inside' },
   waiting: { name: 'Waiting', cue: 'a thin outline that pulses' },

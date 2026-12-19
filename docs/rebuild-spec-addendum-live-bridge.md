@@ -47,9 +47,10 @@ too: use every given value exactly, record anything you had to guess in
   time", with briefs and results *firing* along their lines) or re-spaced
   ("Slowed down", with packets travelling as in the lessons). Learners switch
   between the two on the page.
-- **Ripples.** A harness ring flashes and sends out echo rings when it is
-  hit: the tool ring when a call reaches a tool, and the harness ring when a
-  request or answer passes the screen. This happens in lessons too.
+- **Ring pulses and tool bursts.** A harness ring pulses once when it is
+  used: the tool ring when a call reaches a tool, and the harness ring when a
+  request or answer passes the screen. The tool that was called also bursts,
+  sending flat rings out from itself. This happens in lessons too.
 - **The step list.** Run pages show a numbered list of what has happened at
   the right edge, one plain sentence per step, with its recorded time.
 - **A recorded session in the site.** `?view=claude-session` replays a real
@@ -100,7 +101,7 @@ Each step ends with its tests passing.
 5. **The harness stack in runs** (sections 4.4, 6.1, 6.2 and 7.3): the
    `harness_started`, `request_received` and `answer_sent` run lines, the
    fixed tool ring, blurred screen text and the stack camera.
-6. **Ripples** (section 7.2), in lessons and runs.
+6. **Ring pulses and tool bursts** (section 7.2), in lessons and runs.
 7. **Instant captions at real speed** (section 8.4).
 8. **The recorded session in the site** (section 8.1) and its landing card.
 9. **Stronger pulses and ripples.** Use the values in sections 7.1 and 7.2,
@@ -439,38 +440,47 @@ every other form the normal text is used:
 
 `Legend` takes `pulses?: boolean`, and `PlayerFrame` passes `layout.pulses`.
 
-### 7.2 Ripples (`scene/ripples.ts`, `RippleRing` in `scene/Harness.tsx`)
+### 7.2 Ring pulses and tool bursts (`scene/ripples.ts`, `RingPulse` and `ToolBurst` in `scene/Harness.tsx`)
+
+When a layer is used, the whole ring **pulses once**. When a tool is called,
+**that tool bursts**: flat rings spread out from it.
 
 Theme values:
-- `shapes.ripple = { share: 0.7, spread: 0.35, bright: 3.5, echoes: 2, echoGap: 0.3, echoWidth: 1.6 }`
+- `shapes.ripple = { share: 0.7, bright: 3.5, burst: { echoes: 3, echoGap: 0.22, from: 0.2, to: 1.0, width: 1.6, segments: 48 } }`
 - `look.opacity.ripple = 1`, `look.opacity.rippleEcho = 0.7`
 
-`ripplesAt(scene, layout) -> { harness, y, u }[]` (pure), where
+`ripplesAt(scene, layout) -> { harness, y, u, at? }[]` (pure), where
 `phase(progress, hit) = (progress - hit) / share`, kept only if it's in
 [0, 1):
 
 - **Tool calls:** skip calm ones. If the calling agent's harness has the tool
-  on its shelf (`shelfToolFor`), add a ripple at `y = sizes.harness.tools`
-  with `u = phase(call.progress, shapes.toolRound.up)`.
+  on its shelf, let `at = shelfToolFor(...)` (the tool's position). Add
+  `{ y: sizes.harness.tools, u: phase(call.progress, shapes.toolRound.up), at }`.
 - **Packets:** skip calm ones (`fade` defined). For a packet from or to an
   `@in` or `@out` station whose route has at least 3 points (caller, screen,
   agent):
   - `s = |r0 - r1| / (|r0 - r1| + |r1 - r2|)`;
   - the hit is `s * shapes.pulse.sweep` when `layout.pulses` is set, else `s`;
-  - add a ripple at `y = sizes.harness.slab` with
-    `u = phase(packet.progress, hit)`.
+  - add `{ y: sizes.harness.slab, u: phase(packet.progress, hit) }`, with no
+    `at`.
 
 `SceneView` computes the ripples once and passes each harness its own, via
-`<Harness ripples>`. Each `RippleRing({ frame, y, u, show })` draws:
-- **The flash:** a full ring at the ring radius, colour `palette.white`,
-  width `ringWidth * bright`, opacity `ripple * (1 - u) * show`.
-- **The echoes:** for `i` from 0 to `echoes - 1`, `e = u - i * echoGap`. If
-  `e` is in (0, 1), draw a ring of radius `radius * (1 + spread * e)`, colour
-  white, width `ringWidth * echoWidth`, opacity `rippleEcho * (1 - e) * show`.
+`<Harness ripples>`. For each one, draw:
+- **`RingPulse({ frame, y, u, show })`:** with `swell = sin(PI * u)`, draw
+  the full ring at the ring radius in `palette.white`, width
+  `ringWidth * (1 + (bright - 1) * swell)`, opacity
+  `ripple * swell * show`. It swells and settles once, with no echo rings.
+- **`ToolBurst({ at, u, show })`**, only when `at` is set: for `i` from 0 to
+  `burst.echoes - 1`, `e = u - i * burst.echoGap`. If `e` is in (0, 1), draw
+  a flat circle (in the horizontal plane at `at.y`) centred on `at`:
+  - radius `burst.from + (burst.to - burst.from) * e`, with `burst.segments`
+    sides;
+  - colour white, width `ringWidth * burst.width`;
+  - opacity `rippleEcho * (1 - e) * show`.
 
 The legend's harness entry becomes: "rings over its agents, tools branching
-off the lower one; a ring ripples when it is used; the dashed ring under them
-is the machine the tools act on".
+off the lower one; a ring pulses when it is used and a tool bursts when it is
+called; the dashed ring under them is the machine the tools act on".
 
 ### 7.3 The harness in runs (`scene/SceneView.tsx`)
 
@@ -635,7 +645,7 @@ than a caption can rise in, and captions stay blank. `RunPlayer` passes
 
 The full kit suite (112 tests) passes under Python 3.9 on Rocky Linux 9.
 
-### 9.2 Viewer (vitest, 395 tests in total)
+### 9.2 Viewer (vitest, 396 tests in total)
 
 **`live.test.ts`, the recorded session**
 - Every line parses.
@@ -679,9 +689,10 @@ The full kit suite (112 tests) passes under Python 3.9 on Rocky Linux 9.
 
 **`ripples.test.ts`** (introduction lesson)
 - No ripple just before main's read-file call reaches the tool.
-- One tool-ring ripple just after, with `u > 0`.
+- One tool-ring ripple just after, with `u > 0`, whose `at` is the read-file
+  tool's shelf position. Ripples of the harness ring have no `at`.
 - None after `share` has passed.
-- The harness ring ripples while the request passes the screen.
+- The harness ring pulses while the request passes the screen.
 - None in reduced motion.
 
 ## 10. Verifying end to end
@@ -759,7 +770,7 @@ Viewer, pictures:
 - `visualizer/src/scene/pulse.ts` and `pulse.test.ts` (new)
 - `visualizer/src/scene/Pulse.tsx` (new)
 - `visualizer/src/scene/ripples.ts` and `ripples.test.ts` (new)
-- `visualizer/src/scene/Harness.tsx` (`RippleRing`, `ripples` prop)
+- `visualizer/src/scene/Harness.tsx` (`RingPulse`, `ToolBurst`, `ripples` prop)
 - `visualizer/src/scene/SceneView.tsx` (pulse branch, ripples, `access`
   filter)
 
