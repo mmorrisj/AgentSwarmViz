@@ -1,0 +1,63 @@
+import { AGENT_TOOLS } from './runEvents';
+import type { EventBody } from './runEvents';
+
+/** The approach a run is taking at one moment: a short name, and one plain sentence about it. */
+export interface Phase {
+  label: string;
+  explain: string;
+}
+
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+/**
+ * The approach at each event of a run, worked out from what has happened so far: planning, working
+ * alone, fan-out (starting subagents), work in parallel or delegated, fan-in (results coming back),
+ * combining, and the answer. Pure, and steady as a run grows: an event's phase depends only on the
+ * events up to it.
+ */
+export function runPhases(bodies: readonly EventBody[]): Phase[] {
+  const parentOf = new Map<string, string>();
+  const finished = new Set<string>();
+  let roots = 0;
+  let results = 0;
+  return bodies.map((body) => {
+    if (body.type === 'agent_spawned') {
+      if (body.parent === undefined) roots += 1;
+      else parentOf.set(body.agent, body.parent);
+    }
+    if (body.type === 'agent_finished' && parentOf.has(body.agent)) finished.add(body.agent);
+    if (body.type === 'result_returned' && parentOf.has(body.from)) results += 1;
+    const started = parentOf.size;
+    const active = started - finished.size;
+    switch (body.type) {
+      case 'harness_started':
+        return { label: 'Start', explain: 'The harness starts and waits for a request.' };
+      case 'request_received':
+        return { label: 'Request', explain: `The task arrives at ${body.agent} from the screen.` };
+      case 'answer_sent':
+        return started > 0 && active === 0
+          ? { label: 'Answer', explain: `${body.agent} combines what its subagents found and answers on the screen.` }
+          : { label: 'Answer', explain: `${body.agent} answers on the screen.` };
+      case 'result_returned':
+        return { label: 'Fan-in', explain: `Results come back to ${body.to} as each subagent finishes (${results} of ${plural(started, 'subagent')}).` };
+      case 'agent_finished':
+        if (parentOf.has(body.agent)) return { label: 'Fan-in', explain: `${body.agent} is done. ${active === 0 ? 'Every subagent has now reported back.' : `${plural(active, 'subagent')} still working.`}` };
+        return { label: 'Done', explain: `${body.agent} has finished the job.` };
+      case 'agent_spawned':
+        if (body.parent === undefined) return roots > 1 ? { label: 'Start', explain: `${body.agent} starts as another agent of its own.` } : { label: 'Start', explain: `${body.agent} starts.` };
+        return { label: 'Fan-out', explain: `${body.parent} hands part of the job to a subagent (${plural(started, 'subagent')} so far).` };
+      case 'brief_sent':
+        return { label: 'Fan-out', explain: `${body.from} tells ${body.to} what to do in a brief.` };
+      case 'tool_call':
+        if ((AGENT_TOOLS as readonly string[]).includes(body.tool)) return { label: 'Fan-out', explain: `${body.agent} calls the Agent tool to start a subagent.` };
+        break;
+      default:
+        break;
+    }
+    if (active >= 2) return { label: 'In parallel', explain: `${plural(active, 'subagent')} work at the same time, each with its own context window.` };
+    if (active === 1) return { label: 'Delegated', explain: 'A subagent works on its part of the job.' };
+    if (started > 0) return { label: 'Combine', explain: 'Every subagent has reported back, so the results can be combined.' };
+    if (body.type === 'tool_call') return { label: 'Working alone', explain: `${body.agent} uses a tool itself, with no subagents.` };
+    return { label: 'Planning', explain: 'The agent works out how to do the job.' };
+  });
+}

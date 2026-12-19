@@ -342,7 +342,12 @@ is an instructor demo, projected for the class. Setup is in
 `labkit/sample/claude-session/README.md`. Without Claude Code, replay the
 recorded sample: `swarm bridge convert claude-demo
 ~/swarm-labkit/sample/claude-session/hooks.jsonl`, then open
-`?run=claude-demo&pace=real`.
+`?run=claude-demo&pace=real`. The viewer also has two recorded sessions built
+in, `?view=claude-session` (two subagents) and `?view=claude-fanout` (four
+subagents fanned out and back in, a real counterpart to lesson 4). Each shows
+its task at the top, and names the approach at every step: Fan-out, In
+parallel, Fan-in, Answer. Pause on each change of approach and ask what
+happens next.
 
 A good prompt asks for two subagents in parallel on a small folder. Ask the
 class to predict the picture first: which agent calls the Agent tool, where

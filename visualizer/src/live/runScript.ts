@@ -5,6 +5,7 @@ import { agentsIn, durationOf } from '../timeline/sceneAt';
 import { captionFor } from './captions';
 import { frameAgents, layoutRun } from './layout';
 import { paceRun, type Pace } from './pace';
+import { runPhases } from './runPhases';
 import { runSteps, type RunStep } from './runSteps';
 import type { RunEvent } from './runEvents';
 
@@ -36,6 +37,8 @@ export interface RunScript {
   dropped: number;
   /** The run as numbered steps, for the step list beside the picture. */
   list: readonly RunStep[];
+  /** The approach at each step (Fan-out, In parallel, Fan-in...), named beside the step number. */
+  phases: readonly string[];
 }
 
 /** Tokens an event adds to an agent's context window, for the "over budget" notice. */
@@ -94,6 +97,7 @@ export function scriptFromRun(run: readonly RunEvent[], pace: Pace = 'watch'): R
   const budgets = new Map(layout.agents.map((a) => [a.id, a.contextBudget]));
   const held = new Map<string, number>();
   let shown = 0;
+  const phases = runPhases(usable.map((e) => e.body));
   const steps: Step[] = events.map((event, i) => {
     if (event.type === 'agent_spawned') shown += 1;
     const step: Step = {
@@ -117,14 +121,16 @@ export function scriptFromRun(run: readonly RunEvent[], pace: Pace = 'watch'): R
             : `${gain.agent} now holds ${after} tokens, which is more than its budget of ${budget}. Its ring overflows.`;
       }
     }
-    if (pace === 'real') {
-      // A real session replayed at its own speed: say when this really happened.
-      const when = `Recorded at +${(usable[i].ts - usable[0].ts).toFixed(3)} s.`;
-      step.notice = step.notice ? `${when} ${step.notice}` : when;
-    }
+    // What to notice: anything urgent first (a ring overflowing); then, for a session recorded from a
+    // real harness, the approach it is taking at this moment; then, at real speed, when it happened.
+    // A lab run keeps its notices for what matters there: its approach is named beside the step number.
+    const approach = layout.harnesses?.length ? phases[i].explain : '';
+    const when = pace === 'real' ? `Recorded at +${(usable[i].ts - usable[0].ts).toFixed(3)} s.` : '';
+    const notice = [step.notice, approach, when].filter(Boolean).join(' ');
+    if (notice) step.notice = notice;
     return step;
   });
 
   const last = events[events.length - 1];
-  return { layout, events, steps, duration: last ? last.t + timings.live.maxGap : 0, dropped: run.length - usable.length, list: runSteps(usable, times) };
+  return { layout, events, steps, duration: last ? last.t + timings.live.maxGap : 0, dropped: run.length - usable.length, list: runSteps(usable, times), phases: phases.map((p) => p.label) };
 }

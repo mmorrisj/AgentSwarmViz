@@ -216,6 +216,11 @@ body {
 .calm .caption-body { animation-name: caption-fade; }
 /* At real speed a run's events come faster than a caption could rise in, so each one simply appears. */
 .caption-body.caption-instant { animation: none; }
+/* A recorded session's task, above the step: quiet, and the same at every step. */
+.caption-task { margin: 0 auto var(--space-s); max-width: var(--measure); color: var(--c-textMuted); font-size: var(--text-m); }
+.caption-task strong { color: var(--c-text); font-weight: 650; }
+/* The approach at this step, beside the step number. */
+.caption-phase { color: var(--c-text); }
 @keyframes caption-fade { from { opacity: 0; } to { opacity: 1; } }
 .dock { bottom: var(--space-l); }
 /* A steady height, so the scene's frame does not shift when a caption is longer or shorter. */

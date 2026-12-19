@@ -11,7 +11,8 @@ import { captionFor } from './captions';
 import { DEFAULT_BUDGET, frameAgents, layoutRun, slotOffset } from './layout';
 import { paceRun } from './pace';
 import { LESSON_ONLY, parseRunLine, type EventBody, type RunEvent } from './runEvents';
-import { RECORDED_SESSION, recordedSeconds } from './recordedSession';
+import { RECORDED_SESSION, RECORDED_SESSIONS, recordedSeconds } from './recordedSession';
+import { runPhases } from './runPhases';
 import { blurred, scriptFromRun } from './runScript';
 import { emptyStream, runsFromResponse, streamReducer } from './stream';
 
@@ -224,7 +225,7 @@ describe('scriptFromRun', () => {
   });
 
   it('is empty for an empty run', () => {
-    expect(scriptFromRun([])).toEqual({ layout: { agents: [], memoryDrop: sizes.live.memoryDrop, actionLaps: true }, events: [], steps: [], duration: 0, dropped: 0, list: [] });
+    expect(scriptFromRun([])).toEqual({ layout: { agents: [], memoryDrop: sizes.live.memoryDrop, actionLaps: true }, events: [], steps: [], duration: 0, dropped: 0, list: [], phases: [] });
   });
 
   it('stays the same for the events already shown when a run grows', () => {
@@ -330,9 +331,9 @@ describe('a recorded real Claude Code session', () => {
 
   it('says on every step when it really happened', () => {
     const steps = scriptFromRun(run, 'real').steps;
-    expect(steps[0].notice).toBe('Recorded at +0.000 s.');
-    expect(steps.every((step) => /^Recorded at \+\d+\.\d{3} s\./.test(step.notice ?? ''))).toBe(true);
-    expect(scriptFromRun(run).steps.some((step) => step.notice?.startsWith('Recorded at'))).toBe(false);
+    expect(steps[0].notice).toBe('The harness starts and waits for a request. Recorded at +0.000 s.');
+    expect(steps.every((step) => / Recorded at \+\d+\.\d{3} s\.$/.test(step.notice ?? ''))).toBe(true);
+    expect(scriptFromRun(run).steps.some((step) => step.notice?.includes('Recorded at'))).toBe(false);
   });
 
   it('shows both subagents at work under the main agent at the same time', () => {
@@ -429,6 +430,57 @@ describe('the step list of a run', () => {
   it('does not change the steps already made as a run grows', () => {
     const early = scriptFromRun(run.slice(0, 12), 'real').list;
     expect(list.slice(0, early.length - 1)).toEqual(early.slice(0, -1));
+  });
+});
+
+describe('the approach a run is taking', () => {
+  const fanout = RECORDED_SESSIONS.find((s) => s.name === 'claude-fanout')!;
+  const labels = (events: readonly RunEvent[]) => runPhases(events.map((e) => e.body)).map((p) => p.label);
+  const order = (seen: readonly string[]) => seen.filter((label, i) => label !== seen[i - 1]);
+
+  it('goes from the request through fan-out, work in parallel and fan-in to the answer', () => {
+    const seen = order(labels(fanout.events));
+    for (const label of ['Request', 'Fan-out', 'In parallel', 'Fan-in', 'Answer']) expect(seen).toContain(label);
+    expect(seen.indexOf('Fan-out')).toBeLessThan(seen.indexOf('Fan-in'));
+    expect(seen.lastIndexOf('Fan-in')).toBeLessThan(seen.lastIndexOf('Answer'));
+  });
+
+  it('counts the subagents as they fan out and as they report back', () => {
+    const explained = runPhases(fanout.events.map((e) => e.body)).map((p) => p.explain);
+    expect(explained).toContain('main hands part of the job to a subagent (4 subagents so far).');
+    expect(explained).toContain('Results come back to main as each subagent finishes (4 of 4 subagents).');
+    expect(explained).toContain('check-delta is done. Every subagent has now reported back.');
+  });
+
+  it('names an agent working with no subagents as working alone, and a single subagent as delegated', () => {
+    const at = (ts: number, body: EventBody): RunEvent => ({ ts, body });
+    const seen = labels([
+      at(0, { type: 'agent_spawned', agent: 'a' }),
+      at(1, { type: 'tool_call', agent: 'a', tool: 'Read' }),
+      at(2, { type: 'agent_spawned', agent: 'b', parent: 'a' }),
+      at(3, { type: 'tool_call', agent: 'b', tool: 'Read' }),
+      at(4, { type: 'result_returned', from: 'b', to: 'a', tokens: 5 }),
+      at(5, { type: 'agent_finished', agent: 'b' }),
+      at(6, { type: 'tool_call', agent: 'a', tool: 'Read' }),
+    ]);
+    expect(seen).toEqual(['Start', 'Working alone', 'Fan-out', 'Delegated', 'Fan-in', 'Fan-in', 'Combine']);
+  });
+
+  it('names the approach beside each step, and explains it only for a session recorded from a harness', () => {
+    const real = scriptFromRun(fanout.events, 'watch');
+    expect(real.phases).toHaveLength(real.steps.length);
+    expect(real.steps.some((s) => s.notice?.includes('work at the same time'))).toBe(true);
+    const lab = scriptFromRun(contract.map(parseRunLine).flatMap((p) => (p.ok ? [p.event] : [])));
+    expect(lab.phases.length).toBe(lab.steps.length);
+    expect(lab.steps.some((s) => s.notice?.includes('work at the same time'))).toBe(false);
+  });
+
+  it('builds the fan-out session in, with every line, the stack and four subagents', () => {
+    expect(fanout.events.length).toBe(43);
+    const script = scriptFromRun(fanout.events, 'real');
+    expect(script.layout.harnesses).toHaveLength(1);
+    expect(script.layout.agents.map((a) => a.id)).toEqual(['main', 'check-alpha', 'check-beta', 'check-gamma', 'check-delta']);
+    expect(RECORDED_SESSIONS.every((s) => s.task.length > 0 && s.address === `?view=${s.name}`)).toBe(true);
   });
 });
 

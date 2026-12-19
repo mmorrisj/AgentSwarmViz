@@ -19,6 +19,8 @@ export interface Recorded {
   events: readonly RunEvent[];
   title: string;
   blurb: string;
+  /** What the session was asked to do, shown above the caption. */
+  task?: string;
 }
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
@@ -107,7 +109,7 @@ export function RunPlayer({ name, pace: initialPace = 'watch', recorded }: { nam
             <p className="caption-text">Waiting for the first event. Run your lab script in the terminal and it will appear here.</p>
           </section>
         ) : (
-          <CaptionPanel step={script.steps[stepIndex]} index={stepIndex} count={script.steps.length} noun="Event" instant={pace === 'real'} />
+          <CaptionPanel step={script.steps[stepIndex]} index={stepIndex} count={script.steps.length} noun="Event" instant={pace === 'real'} task={recorded?.task} phase={script.phases[stepIndex]} />
         )
       }
     />

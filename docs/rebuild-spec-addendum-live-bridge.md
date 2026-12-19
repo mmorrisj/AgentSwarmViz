@@ -53,9 +53,14 @@ too: use every given value exactly, record anything you had to guess in
   sending flat rings out from itself. This happens in lessons too.
 - **The step list.** Run pages show a numbered list of what has happened at
   the right edge, one plain sentence per step, with its recorded time.
-- **A recorded session in the site.** `?view=claude-session` replays a real
-  recorded session built into the bundle, so it works on a static host with
-  no lab kit (such as a review preview).
+- **Recorded sessions in the site.** `?view=claude-session` (two subagents)
+  and `?view=claude-fanout` (fan-out to four subagents and back in) replay real
+  recorded sessions built into the bundle. They work on a static host with no
+  lab kit, such as a review preview.
+- **Task and approach at the top.** A recorded session shows its task
+  above the caption. Every run names its approach beside the step number
+  ("Event 12 of 43 · In parallel"). Sessions recorded from a harness also
+  explain that approach in "What to notice".
 
 ## 2. How it fits together
 
@@ -587,6 +592,76 @@ class `caption-instant`, with `animation: none`. Otherwise events come faster
 than a caption can rise in, and captions stay blank. `RunPlayer` passes
 `instant={pace === 'real'}`.
 
+### 8.5 The task and the approach (`live/runPhases.ts`, `CaptionPanel`)
+
+**Recorded sessions.** `live/recordedSession.ts` exports `RECORDED_SESSIONS`
+(and `RECORDED_SESSION` as the first). Each entry is `{ name, address, title,
+task, blurb, card, events }`. A recording keeps no text, so each task is
+written by hand from what the session was asked to do:
+
+| name | title | task |
+|---|---|---|
+| `claude-session` | A real Claude Code session | List the functions in the Python files and the headings in the Markdown files, using two helpers at once, then summarise. |
+| `claude-fanout` | A real fan-out and fan-in | Check four Python files with four helpers at once, one file each, then combine what they found into one table. |
+
+- The cards read: "The same pictures, drawn from a real Claude Code session:
+  every layer of the harness, and two subagents working at once." and "Four
+  subagents started at once, one file each, working in parallel and reporting
+  back to be combined."
+- The blurbs both end with "The screen shows words as bars: the recording
+  keeps no text."
+- `App` routes `?view=<name>` for any entry, giving `RunPlayer` a `key` per
+  session.
+- The landing section is titled "Real sessions" and holds one card per
+  entry.
+
+**`runPhases(bodies) -> { label, explain }[]`** is pure and works one event
+at a time. It is steady as a run grows. It tracks subagents
+(`agent_spawned` with a parent), finished subagents, root agents and results
+received from subagents. For each event, after applying it:
+
+| event | label | explain |
+|---|---|---|
+| `harness_started` | Start | The harness starts and waits for a request. |
+| `request_received` | Request | The task arrives at AGENT from the screen. |
+| `answer_sent` | Answer | AGENT combines what its subagents found and answers on the screen. (if subagents were started and all have finished) / AGENT answers on the screen. |
+| `result_returned` | Fan-in | Results come back to TO as each subagent finishes (K of N subagents). |
+| `agent_finished`, a subagent | Fan-in | AGENT is done. Every subagent has now reported back. / N subagents still working. |
+| `agent_finished`, a root | Done | AGENT has finished the job. |
+| `agent_spawned`, a root | Start | AGENT starts. (or "AGENT starts as another agent of its own." after the first root) |
+| `agent_spawned`, a subagent | Fan-out | PARENT hands part of the job to a subagent (N subagents so far). |
+| `brief_sent` | Fan-out | FROM tells TO what to do in a brief. |
+| `tool_call` of `Agent` or `Task` | Fan-out | AGENT calls the Agent tool to start a subagent. |
+
+Otherwise, in order:
+- 2 or more active subagents give **In parallel**: "N subagents work at the
+  same time, each with its own context window."
+- 1 active gives **Delegated**: "A subagent works on its part of the job."
+- Some started but none active gives **Combine**: "Every subagent has
+  reported back, so the results can be combined."
+- A `tool_call` with no subagents yet gives **Working alone**: "AGENT uses a
+  tool itself, with no subagents."
+- Anything else gives **Planning**: "The agent works out how to do the job."
+
+Plurals: "1 subagent", "2 subagents". `AGENT_TOOLS = ['Agent', 'Task']` is
+exported from `live/runEvents.ts`.
+
+**In the run script.** `scriptFromRun` adds `phases: string[]` (the labels,
+one per step). Each step's notice is built in this order, joined by spaces:
+1. any overflow notice;
+2. the `explain`, **only if the layout has a harness** (a session recorded
+   from Claude Code), so lab runs keep their notices for what matters there;
+3. at real speed, `Recorded at +S.SSS s.`
+
+**In the caption.** `CaptionPanel` gets `task?: string` and
+`phase?: string`.
+- The task shows above the step line as `p.caption-task` with "**Task:**",
+  muted, `--text-m`, at most `--measure` wide.
+- The phase follows the step number as `span.caption-phase`:
+  "Event N of M · PHASE".
+- `RunPlayer` passes `task={recorded?.task}` and
+  `phase={script.phases[stepIndex]}`.
+
 ## 9. Acceptance tests
 
 ### 9.1 Kit (`labkit/tests/test_bridge.py`, 24 tests; `test_server.py`)
@@ -643,9 +718,9 @@ than a caption can rise in, and captions stay blank. `RunPlayer` passes
 - A valid run that doesn't exist yet opens a stream, and its first event
   arrives once the run is created.
 
-The full kit suite (112 tests) passes under Python 3.9 on Rocky Linux 9.
+The full kit suite (115 tests) passes under Python 3.9 on Rocky Linux 9.
 
-### 9.2 Viewer (vitest, 396 tests in total)
+### 9.2 Viewer (vitest, 401 tests in total)
 
 **`live.test.ts`, the recorded session**
 - Every line parses.
@@ -680,6 +755,21 @@ The full kit suite (112 tests) passes under Python 3.9 on Rocky Linux 9.
   - that start was recorded at 2.181 and plays at leadIn + 2.181;
   - play times are sorted;
   - earlier steps don't change as the run grows.
+
+**`live.test.ts`, the approach**
+- The fan-out session goes Request, Fan-out, In parallel, Fan-in, Answer,
+  with Fan-out before Fan-in and the last Fan-in before the last Answer.
+- Its explanations include "main hands part of the job to a subagent (4
+  subagents so far).", "Results come back to main as each subagent finishes
+  (4 of 4 subagents)." and "check-delta is done. Every subagent has now
+  reported back."
+- A made-up run reads Start, Working alone, Fan-out, Delegated, Fan-in,
+  Fan-in, Combine.
+- There's one phase per step. The explanation appears in the notices of
+  sessions with a harness and not in lab runs.
+- The fan-out session has 43 events and agents `main, check-alpha,
+  check-beta, check-gamma, check-delta`. Every recorded session has a task
+  and an address of `?view=<name>`.
 
 **`pulse.test.ts`**
 - `pulseAt(0)` is all zeros.
@@ -732,6 +822,8 @@ rebuild against the real recording.
 |---|---|
 | `labkit/sample/claude-session/hooks.jsonl` | The cleaned real recording: 29 hook records, no text. The kit tests and the converter use it. |
 | `labkit/sample/claude-session/run.jsonl` | Its conversion: 32 run events. The viewer bundles it for `?view=claude-session`, and tests compare against it. |
+| `labkit/sample/claude-fanout/hooks.jsonl` | A second cleaned recording: a fan-out to four subagents and back in, 34 hook records. |
+| `labkit/sample/claude-fanout/run.jsonl` | Its conversion: 43 run events, bundled for `?view=claude-fanout`. |
 
 **Documentation: port these**
 
@@ -740,6 +832,7 @@ rebuild against the real recording.
 | `docs/rebuild-spec-addendum-live-bridge.md` | This addendum. |
 | `docs/superpowers/specs/2026-12-18-claude-code-bridge-feasibility.md` | The study and step-by-step findings: what the hooks provide, and the live checks. |
 | `labkit/sample/claude-session/README.md` | Learner-facing: replay, record, and watch live. |
+| `labkit/sample/claude-fanout/README.md` | Learner-facing: what the fan-out session shows and how to replay it. |
 | `docs/instructor-guide.md` | Has the section "Watching a real Claude Code session (optional demo)". |
 | `README.md` | Lists `?view=claude-session`. |
 
@@ -761,7 +854,8 @@ Viewer, run side:
 - `visualizer/src/live/captions.ts`
 - `visualizer/src/live/runSteps.ts` (new)
 - `visualizer/src/live/StepList.tsx` (new)
-- `visualizer/src/live/recordedSession.ts` (new)
+- `visualizer/src/live/recordedSession.ts` (new; both sessions)
+- `visualizer/src/live/runPhases.ts` (new)
 - `visualizer/src/live/RunPlayer.tsx`
 - `visualizer/src/live/useRun.ts`
 - `visualizer/src/live/live.test.ts`
@@ -779,7 +873,7 @@ Viewer, theme and UI:
   and `tokens.css` (the values in sections 7 and 8)
 - `visualizer/src/lessons/types.ts` (`access`, `pulses`)
 - `visualizer/src/ui/PlayerFrame.tsx` (`aside`, `.right` column)
-- `visualizer/src/ui/CaptionPanel.tsx` (`instant`)
+- `visualizer/src/ui/CaptionPanel.tsx` (`instant`, `task`, `phase`)
 - `visualizer/src/ui/Legend.tsx` and `formText.ts` (`PULSE_TEXT`, harness cue)
 - `visualizer/src/ui/LandingPage.tsx` (the "A real session" card)
 - `visualizer/src/App.tsx` (`pace`, `?view=claude-session`)
