@@ -87,6 +87,8 @@ export interface AgentView {
   retries: number;
   /** 1 while it exists. When the harness running it stops, it fades towards 0 with the frame, and is then gone. Already eased. */
   present: number;
+  /** While its conversation is compacted: rises from 0 to 1 and back as the ring squeezes. 0 or absent otherwise. */
+  squeeze?: number;
 }
 
 export interface TetherView {

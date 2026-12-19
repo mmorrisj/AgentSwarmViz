@@ -18,6 +18,8 @@ interface ContextRingProps {
   fill: number;
   /** 1 = full strength. Lower when the current step is not about this agent. */
   dim?: number;
+  /** 0 to 1 while a compaction squeezes the ring. */
+  squeeze?: number;
 }
 
 /**
@@ -25,9 +27,10 @@ interface ContextRingProps {
  * from the top. A tick marks "nearly full". Overflow spills onto a dashed
  * outer arc, so the three levels differ by shape as well as colour.
  */
-export function ContextRing({ position, agentRadius, fill, dim = 1 }: ContextRingProps) {
+export function ContextRing({ position, agentRadius, fill, dim = 1, squeeze = 0 }: ContextRingProps) {
   const r = sizes.ring;
-  const radius = agentRadius * r.radiusFactor;
+  // A compaction pulls the ring in towards the agent, then lets it out again.
+  const radius = agentRadius * r.radiusFactor * (1 - shapes.compact.squeeze * squeeze);
   const level = ringLevel(fill);
   const colour = LEVEL_COLOUR[level];
   const filled = Math.min(Math.max(fill, 0), 1) * TURN;
@@ -52,6 +55,12 @@ export function ContextRing({ position, agentRadius, fill, dim = 1 }: ContextRin
         <mesh position={[0, 0, shapes.layer]}>
           <ringGeometry args={[radius - r.width / 2, radius + r.width / 2, r.segments, 1, TOP - filled, filled]} />
           <meshBasicMaterial color={colour} transparent opacity={dim} toneMapped={false} />
+        </mesh>
+      )}
+      {squeeze > 0 && (
+        <mesh position={[0, 0, shapes.layer]}>
+          <ringGeometry args={[radius + r.width, radius + r.width + r.trackWidth, r.segments]} />
+          <meshBasicMaterial color={palette.agent} transparent opacity={dim * squeeze * shapes.compact.outline} toneMapped={false} />
         </mesh>
       )}
       {level === 'overflow' &&

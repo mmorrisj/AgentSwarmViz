@@ -24,6 +24,7 @@ too: use every given value exactly, record anything you had to guess in
 11. Files to port
 12. Known limits
 13. Real tokens, resumed sessions and tools off the ring
+14. Compaction
 
 ## 1. What the feature does
 
@@ -959,3 +960,47 @@ inside a harness, to a tool not on its ring, gets a `shelf` label at the tool,
 `--continue` and `--resume` included. On Windows, Claude Code must run inside
 WSL. If a hook says `swarm: command not found`, write the full path of `swarm`
 into the settings.
+
+## 14. Compaction
+
+**What Claude Code reports.** Compacting (by itself, or `/compact`) fires
+`PreCompact` (with `trigger`: `auto` or `manual`), then `SessionStart` with
+source `compact`, then `PostCompact` (with `trigger` and the summary text, never
+kept). The transcript then gets a `"subtype": "compact_boundary"` entry with
+`timestamp` and `compactMetadata.preTokens` and `.postTokens`. Claude Code
+writes that entry only after the `PostCompact` hook returns, so the recorder
+waits for it: the hooks are async, so the wait never holds Claude Code up. A
+synchronous hook would block the write and always time out.
+
+**Lab kit.** `PreCompact` and `PostCompact` join `EVENTS`. `clean()` keeps
+`trigger`. For `PostCompact` and `SessionStart` (source `compact`), `record()`
+calls `await_compaction()`: it polls every 0.2 s for up to 3 s for a boundary
+whose `timestamp` is no more than 120 s before the hook, and keeps `before`
+and `after`. `context_tokens()` stops at a boundary, so a reply from before the
+compaction never counts as the context after it.
+
+`Bridge`: `PreCompact` (main only) sets `compacting` and writes
+`agent_status_changed main working`. The compaction ends at `PostCompact`, or
+at `SessionStart` source `compact` if that already has the sizes, whichever
+comes first, once. If neither comes (a session closed straight after), the
+next `UserPromptSubmit`, `Stop`, `SessionEnd` or other `SessionStart` ends it
+without sizes. Ending writes, for a manual one, `agent_status_changed main idle`
+first, then `{"type":"context_changed","agent":"main","delta":after-held,
+"measured":after,"compacted":"manual"}` (`delta` 0 and no `measured` without
+sizes). An auto one leaves main working.
+
+**Viewer.** `context_changed` takes `compacted` (`auto` or `manual`, kind
+`trigger?`). Its fill eases over `timings.compact` (1.8 s) instead of
+`contextFill`. `AgentView.squeeze` is `sin(pi * p)` over that time, and
+`ContextRing` pulls its radius in by `shapes.compact.squeeze` (0.22) times it,
+with an outline ring in the agent colour at `shapes.compact.outline` (0.9)
+times it. `calmScene` sets `squeeze` to 0: the ring drains without squeezing.
+New form `compaction` ("the ring squeezes in and empties as the conversation is
+summed up"), after `summarising`, with an icon of a small ring and four inward
+strokes. Caption: "Claude Code compacts main's conversation because it was
+asked to (/compact): it sums up the history to free space, so main now holds
+10,090 tokens instead of 34,186 tokens." (auto: "by itself, as the context
+window filled up"; without sizes the clause after "free space" is left out).
+Phase: Compact, "The conversation is summed up to free space in main's context
+window. Older detail is replaced by a summary." The token meter is not lowered:
+compacting refunds nothing already spent.

@@ -50,6 +50,9 @@ export function runPhases(bodies: readonly EventBody[]): Phase[] {
           : { label: 'Answer', explain: `${body.agent} answers on the screen.` };
       case 'result_returned':
         return { label: 'Fan-in', explain: `Results come back to ${body.to} as each subagent finishes (${results} of ${plural(started, 'subagent')}).` };
+      case 'context_changed':
+        if (body.compacted) return { label: 'Compact', explain: `The conversation is summed up to free space in ${body.agent}'s context window. Older detail is replaced by a summary.` };
+        break;
       case 'agent_status_changed':
         if (body.resumed) return { label: 'Resume', explain: `The session is resumed, so ${body.agent} carries on from where it was.` };
         if (body.status !== 'working' && parentOf.get(body.agent) === undefined && active === 0) {

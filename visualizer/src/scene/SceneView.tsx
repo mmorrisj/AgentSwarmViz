@@ -178,7 +178,7 @@ export function SceneView({ scene, layout, emphasis = () => 1 }: SceneViewProps)
       {scene.agents.map((a) => (
         <Hover key={a.id} info={describeAgent(a)}>
           <Agent position={a.position} state={a.status} orchestrator={a.orchestrator} appear={a.appear} dim={emphasis(a.id) * a.present} />
-          {a.appear === 1 && <ContextRing position={a.position} agentRadius={agentRadius(a.orchestrator)} fill={a.fill} dim={emphasis(a.id) * a.present} />}
+          {a.appear === 1 && <ContextRing position={a.position} agentRadius={agentRadius(a.orchestrator)} fill={a.fill} dim={emphasis(a.id) * a.present} squeeze={a.squeeze} />}
         </Hover>
       ))}
 

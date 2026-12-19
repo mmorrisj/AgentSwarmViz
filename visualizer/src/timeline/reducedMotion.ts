@@ -26,7 +26,8 @@ export function wantsReducedMotion(query: string, systemPrefers: boolean): boole
 export function calmScene(scene: SceneState): SceneState {
   return {
     ...scene,
-    agents: scene.agents.map((a) => (a.appear === 1 ? a : { ...a, appear: 1 })),
+    // The ring still drains to its new size after a compaction, without squeezing.
+    agents: scene.agents.map((a) => (a.appear === 1 && !a.squeeze ? a : { ...a, appear: 1, squeeze: 0 })),
     packets: scene.packets.map((p) => ({ ...p, progress: p.progress < 0.5 ? 0 : 1, fade: Math.abs(1 - 2 * p.progress) })),
     baton: scene.baton && { ...scene.baton, progress: 1 },
     effects: scene.effects.map((e) => ({ ...e, calm: true })),

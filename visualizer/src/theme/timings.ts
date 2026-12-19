@@ -46,6 +46,8 @@ export const timings = {
   harnessFade: 1.2,
   /** How long a context ring takes to fill after tokens arrive. */
   contextFill: 0.6,
+  /** A compaction: the ring squeezes and drains to the new size, slowly enough to see. */
+  compact: 1.8,
   /** The longest one frame may count for, so a paused tab does not leap ahead when it returns. */
   maxFrame: 0.25,
   /** How long the camera takes to glide to a new step's view. */

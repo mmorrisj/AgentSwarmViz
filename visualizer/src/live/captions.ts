@@ -26,6 +26,11 @@ export function captionFor(body: EventBody, orchestrator = false): string {
     case 'tool_call':
       return `${body.agent} uses the tool ${body.tool}.`;
     case 'context_changed':
+      if (body.compacted) {
+        const why = body.compacted === 'auto' ? 'by itself, as the context window filled up' : 'because it was asked to (/compact)';
+        const sizes = body.measured !== undefined ? `, so ${body.agent} now holds ${tokens(body.measured)} instead of ${tokens(body.measured - body.delta)}` : '';
+        return `Claude Code compacts ${body.agent}'s conversation ${why}: it sums up the history to free space${sizes}.`;
+      }
       if (body.measured !== undefined) return `Claude Code reports that ${body.agent}'s context now holds ${tokens(body.measured)}: its instructions, its tools, what it has read and the conversation so far.`;
       return body.delta >= 0
         ? `${body.agent} reads ${tokens(body.delta)} into its own context window.`

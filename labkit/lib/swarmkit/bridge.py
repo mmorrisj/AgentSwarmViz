@@ -25,6 +25,10 @@ What the hooks tell us, from a recorded session (Claude Code 2.1):
     subagent's own (`agent_transcript_path`, or `<session>/subagents/agent-<id>.jsonl`
     beside the session's), record the real token usage of every reply. The
     recorder keeps only those two numbers, so the context rings show real tokens.
+  - Compacting the conversation (by itself, or `/compact`) fires PreCompact and
+    PostCompact, each with `trigger` ("auto" or "manual"). Claude Code then
+    writes a `compact_boundary` entry to the transcript whose `compactMetadata`
+    has `preTokens` and `postTokens`: the size before and after.
 """
 
 from __future__ import annotations
@@ -34,6 +38,7 @@ import json
 import os
 import re
 import time
+from datetime import datetime
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional
 
@@ -41,7 +46,7 @@ from . import runs
 
 MAIN = "main"
 # The events worth recording. Others are ignored if a settings file sends them.
-EVENTS = ("SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "SubagentStart", "SubagentStop", "Stop", "SessionEnd")
+EVENTS = ("SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "SubagentStart", "SubagentStop", "Stop", "SessionEnd", "PreCompact", "PostCompact")
 AGENT_TOOLS = ("Agent", "Task")  # "Task" is the tool's name before Claude Code 2.1.63.
 NOTIFICATION = re.compile(r"^\s*<task-notification>")
 DEFAULT_LOG = "claude-hooks.jsonl"
@@ -62,6 +67,11 @@ READ_CONTEXT = MEASURED
 REDRAW_SHARE = 0.01
 # How far back from the end of a transcript to look for the last reply's usage.
 TAIL_BYTES = 256 * 1024
+# Claude Code can fire PostCompact a moment before the compaction's entry reaches the transcript: how
+# long to wait for it, how often to look, and how old an entry may be to count as this compaction.
+COMPACT_WAIT = 3.0
+COMPACT_POLL = 0.2
+COMPACT_FRESH = 120.0
 
 
 def log_path() -> Path:
@@ -80,6 +90,8 @@ def clean(hook: dict, received: float) -> dict:
     for key in ("agent_id", "agent_type", "tool_name", "tool_use_id", "duration_ms", "source"):
         if hook.get(key) is not None:
             record[key] = hook[key]
+    if hook.get("trigger") in ("auto", "manual"):
+        record["trigger"] = hook["trigger"]
     event = record["event"]
     tool_input = hook.get("tool_input") if isinstance(hook.get("tool_input"), dict) else {}
     if event == "UserPromptSubmit":
@@ -126,10 +138,8 @@ def _transcript(hook: dict) -> Optional[Path]:
     return Path(session)
 
 
-def context_tokens(transcript: Path) -> Optional[int]:
-    """How many tokens the agent's context held at its last reply, from the usage the transcript
-    recorded: everything it was sent (fresh, cached or newly cached) plus what it wrote. Only the
-    numbers are read; None if there are none yet."""
+def _tail(transcript: Path) -> Optional[List[dict]]:
+    """The entries at the end of a transcript, newest first. None if it cannot be read."""
     try:
         with open(transcript, "rb") as handle:
             handle.seek(0, os.SEEK_END)
@@ -138,12 +148,63 @@ def context_tokens(transcript: Path) -> Optional[int]:
             tail = handle.read().decode("utf-8", errors="replace")
     except OSError:
         return None
+    entries = []
     for line in reversed(tail.splitlines()):
         try:
             entry = json.loads(line)
         except ValueError:
             continue  # Also the first, cut line of the tail.
-        message = entry.get("message") if isinstance(entry, dict) else None
+        if isinstance(entry, dict):
+            entries.append(entry)
+    return entries
+
+
+def _seconds(stamp: object) -> Optional[float]:
+    """An ISO time such as 2026-12-19T03:52:20.931Z, as seconds since 1970."""
+    if not isinstance(stamp, str):
+        return None
+    try:
+        return datetime.fromisoformat(stamp.replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        return None
+
+
+def compaction(transcript: Path, since: Optional[float] = None) -> Optional[Dict[str, int]]:
+    """The sizes before and after the latest compaction, from the transcript's `compact_boundary`
+    entry. Only the two numbers are read. With `since`, only an entry written after that time counts.
+    None if there is no such entry."""
+    for entry in _tail(transcript) or []:
+        meta = entry.get("compactMetadata")
+        if entry.get("subtype") == "compact_boundary" and isinstance(meta, dict):
+            written = _seconds(entry.get("timestamp"))
+            if since is not None and (written is None or written < since):
+                return None
+            before, after = meta.get("preTokens"), meta.get("postTokens")
+            if isinstance(before, int) and isinstance(after, int):
+                return {"before": before, "after": after}
+            return None
+    return None
+
+
+def await_compaction(transcript: Path, received: float, wait: float = COMPACT_WAIT) -> Optional[Dict[str, int]]:
+    """The sizes of the compaction that has just happened, waiting a moment for its entry to be written."""
+    deadline = time.monotonic() + wait
+    while True:
+        sizes = compaction(transcript, since=received - COMPACT_FRESH)
+        if sizes or time.monotonic() >= deadline:
+            return sizes
+        time.sleep(COMPACT_POLL)
+
+
+def context_tokens(transcript: Path) -> Optional[int]:
+    """How many tokens the agent's context held at its last reply, from the usage the transcript
+    recorded: everything it was sent (fresh, cached or newly cached) plus what it wrote. Only the
+    numbers are read; None if there are none yet, or none since the conversation was last compacted
+    (a reply from before then counts what the compaction took away)."""
+    for entry in _tail(transcript) or []:
+        if entry.get("subtype") == "compact_boundary":
+            return None
+        message = entry.get("message")
         usage = message.get("usage") if isinstance(message, dict) else None
         if entry.get("type") == "assistant" and isinstance(usage, dict):
             keys = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")
@@ -165,6 +226,11 @@ def record(stdin_text: str, received: Optional[float] = None, path: Optional[Pat
             held = context_tokens(transcript) if transcript else None
             if held is not None:
                 line["context"] = held
+        if line["event"] == "PostCompact" or (line["event"] == "SessionStart" and line.get("source") == "compact"):
+            transcript = _transcript(hook)
+            sizes = await_compaction(transcript, line["recv"]) if transcript else None
+            if sizes:
+                line.update(sizes)
         target = path or log_path()
         target.parent.mkdir(parents=True, exist_ok=True)
         with open(target, "a") as handle:
@@ -249,12 +315,13 @@ class Bridge:
         self.measured: List[str] = s.get("measured", [])  # agents whose real context has been drawn
         self.window: Optional[int] = s.get("window")  # the model's context window, once a hook said
         self.main_done: bool = s.get("main_done", False)  # the session ended; a resume wakes main
+        self.compacting: Optional[str] = s.get("compacting")  # a compaction of main has started: its trigger
 
     def state(self) -> dict:
         return {
             "started_main": self.started_main, "names": self.names, "callers": self.callers, "calls": self.calls,
             "finished": self.finished, "count": self.count, "held": self.held, "measured": self.measured,
-            "window": self.window, "main_done": self.main_done,
+            "window": self.window, "main_done": self.main_done, "compacting": self.compacting,
         }
 
     def _gain(self, agent: str, tokens: int) -> None:
@@ -311,6 +378,25 @@ class Bridge:
                 return call
         return None
 
+    def _compacted(self, r: dict) -> List[dict]:
+        """A compaction of main's conversation: its ring drains to the size Claude Code reports. Asked
+        for between turns (manual), main rests again after; done by itself (auto), main works on."""
+        trigger = r.get("trigger") if r.get("trigger") in ("auto", "manual") else self.compacting or "auto"
+        self.compacting = None
+        event: dict = {"ts": r["recv"], "type": "context_changed", "agent": MAIN, "delta": 0, "compacted": trigger}
+        after = r.get("after")
+        if isinstance(after, int):
+            event["delta"] = after - self.held.get(MAIN, 0)
+            event["measured"] = after
+            self.held[MAIN] = after
+            if MAIN not in self.measured:
+                self.measured.append(MAIN)
+                if self.window:
+                    event["budget"] = self.window
+        # Main rests first, so the compaction is what the moment is named after.
+        rest = [{"ts": r["recv"], "type": "agent_status_changed", "agent": MAIN, "status": "idle"}] if trigger == "manual" else []
+        return rest + [event]
+
     def feed(self, r: dict) -> List[dict]:
         """The run events one hook record adds, stamped with when it really happened."""
         ts, event = r["recv"], r["event"]
@@ -326,7 +412,13 @@ class Bridge:
             add(type="harness_started", harness=HARNESS, **STACK)
             add(type="agent_spawned", agent=MAIN, orchestrator=True, budget=self.window or runs.DEFAULT_BUDGET)
         tool = r.get("tool_name")
-        if event == "SessionStart" and r.get("source") not in (None, "startup", "clear") and self.main_done:
+        # The end of a compaction: PostCompact, or the session starting again on the summary if the sizes
+        # are already written, whichever comes first. If neither came (a session closed straight after), the next event ends it, unsized.
+        ends = event == "PostCompact" or (event == "SessionStart" and r.get("source") == "compact" and isinstance(r.get("after"), int))
+        later = event in ("UserPromptSubmit", "SessionEnd", "Stop") or (event == "SessionStart" and r.get("source") != "compact")
+        if self.compacting and not ends and later:
+            out.extend(self._compacted({"recv": ts}))
+        if event == "SessionStart" and r.get("source") not in (None, "startup", "clear", "compact") and self.main_done:
             # A resumed session: the same main agent picks up where it left off.
             self.main_done = False
             add(type="agent_status_changed", agent=MAIN, status="idle", resumed=True)
@@ -373,6 +465,12 @@ class Bridge:
                 add(type="answer_sent", harness=HARNESS, agent=MAIN, tokens=r["words"])  # Its reply, on the screen.
             out.extend(self._measure(r, MAIN, always=True))
             add(type="agent_status_changed", agent=MAIN, status="waiting" if r.get("running") else "idle")
+        elif event == "PreCompact" and not r.get("agent_id"):
+            # Summing up the conversation is work for main: it swirls while it happens.
+            self.compacting = r.get("trigger") if r.get("trigger") in ("auto", "manual") else "auto"
+            add(type="agent_status_changed", agent=MAIN, status="working")
+        elif ends and not r.get("agent_id") and self.compacting:
+            out.extend(self._compacted(r))
         elif event == "SessionEnd" and not self.main_done:
             self.main_done = True
             add(type="agent_finished", agent=MAIN)

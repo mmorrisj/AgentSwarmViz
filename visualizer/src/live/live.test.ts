@@ -6,6 +6,7 @@ import type { TimelineEvent } from '../lessons/types';
 import { view } from '../lessons/views';
 import { sizes, timings } from '../theme';
 import { sceneAt } from '../timeline/sceneAt';
+import { calmScene } from '../timeline/reducedMotion';
 import { validateScript } from '../timeline/validate';
 import { captionFor } from './captions';
 import { DEFAULT_BUDGET, frameAgents, layoutRun, slotOffset } from './layout';
@@ -539,5 +540,52 @@ describe('a live Claude Code session in real tokens', () => {
       { type: 'tool_call', agent: 'main', tool: 'Read' },
     ]).map((p) => p.label);
     expect(follow.slice(-1)).toEqual(['Working alone']);
+  });
+});
+
+describe('a compaction in a live Claude Code session', () => {
+  const C = 'claude';
+  const run = [
+    at(0, { type: 'harness_started', harness: C }, { harness: { label: 'Claude Code', caller: 'you', tools: ['Read'] } }),
+    spawn(0, 'main', undefined, { orchestrator: true }),
+    at(1, { type: 'context_changed', agent: 'main', delta: 400000, measured: 400000 }, { budget: 1000000 }),
+    at(2, { type: 'agent_status_changed', agent: 'main', status: 'working' }),
+    at(7, { type: 'context_changed', agent: 'main', delta: -362000, measured: 38000, compacted: 'manual' }),
+    at(7, { type: 'agent_status_changed', agent: 'main', status: 'idle' }),
+  ];
+  const script = scriptFromRun(run, 'real');
+  const compactAt = script.events[4].t;
+
+  it('reads how the compaction started, and refuses anything else', () => {
+    const line = parseRunLine('{"ts":7,"type":"context_changed","agent":"main","delta":-362000,"measured":38000,"compacted":"manual"}');
+    expect(line.ok && line.event.body).toEqual(run[4].body);
+    expect(parseRunLine('{"ts":7,"type":"context_changed","agent":"main","delta":0,"compacted":"sometimes"}').ok).toBe(false);
+  });
+
+  it('says what happened, why, and the sizes before and after', () => {
+    expect(captionFor(run[4].body)).toBe(
+      "Claude Code compacts main's conversation because it was asked to (/compact): it sums up the history to free space, so main now holds 38,000 tokens instead of 400,000 tokens.",
+    );
+    expect(captionFor({ type: 'context_changed', agent: 'main', delta: 0, compacted: 'auto' })).toBe(
+      "Claude Code compacts main's conversation by itself, as the context window filled up: it sums up the history to free space.",
+    );
+    expect(runPhases(run.map((e) => e.body))[4].label).toBe('Compact');
+  });
+
+  it('squeezes the ring while it drains to the new size, slowly enough to see', () => {
+    const main = (t: number) => sceneAt(script, t).agents.find((a) => a.id === 'main')!;
+    expect(main(compactAt - 0.1).squeeze ?? 0).toBe(0);
+    const middle = main(compactAt + timings.compact / 2);
+    expect(middle.squeeze).toBeCloseTo(1, 5);
+    expect(middle.contextUsed).toBeGreaterThan(38000);
+    expect(middle.contextUsed).toBeLessThan(400000);
+    const after = main(compactAt + timings.compact + 0.01);
+    expect(after.squeeze ?? 0).toBe(0);
+    expect(after.contextUsed).toBeCloseTo(38000, 0);
+  });
+
+  it('keeps still in reduced motion: the ring drains without squeezing', () => {
+    const calm = calmScene(sceneAt(script, compactAt + timings.compact / 2));
+    expect(calm.agents.every((a) => !a.squeeze)).toBe(true);
   });
 });
