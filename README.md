@@ -89,8 +89,9 @@ the static site to `visualizer/dist/`.
 The lab kit's own checks are in `labkit/DEVELOPING.md`.
 
 Every pull request runs all of these on GitHub (see `.github/workflows/ci.yml`):
-the viewer's type check, tests and build, and the lab kit's tests on Python
-3.9, the version on the learners' Rocky Linux 9 machines, with shellcheck.
+the viewer's type check, tests and build, the lab kit's tests in a Rocky
+Linux 9 container with its Python 3.9, as on the learners' machines, and
+shellcheck.
 
 ## Moving the repository as .txt files
 

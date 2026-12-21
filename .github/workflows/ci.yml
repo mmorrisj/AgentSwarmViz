@@ -1,5 +1,5 @@
 # Checks every pull request before it can be merged: the viewer's type check, tests and build,
-# and the lab kit's tests on Python 3.9 (the version on the learners' Rocky Linux 9 machines).
+# and the lab kit's tests in Rocky Linux 9 with its Python 3.9, as on the learners' machines.
 # Pushes to main are checked by pages.yml, which runs the viewer's tests before it deploys.
 name: CI
 
@@ -25,8 +25,8 @@ jobs:
       run:
         working-directory: visualizer
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -37,19 +37,28 @@ jobs:
       - run: npm run build
 
   labkit:
-    name: Lab kit (Python 3.9 tests, shellcheck)
+    name: Lab kit (tests on Rocky Linux 9, Python 3.9)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # The learners' system, with its own Python 3.9. Current GitHub runners no longer offer 3.9.
+    container: rockylinux:9
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.9"
+      - uses: actions/checkout@v5
       - name: Lab kit tests
         working-directory: labkit
-        run: python -m unittest discover -s . -t . -p 'test_*.py'
+        run: |
+          python3 --version
+          python3 -m unittest discover -s . -t . -p 'test_*.py'
       - name: Transfer tool tests
-        run: python -m unittest discover -s tools
-      - name: Shellcheck
+        run: python3 -m unittest discover -s tools
+
+  shellcheck:
+    name: Lab kit (shellcheck)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
         working-directory: labkit
-        run: shellcheck -x bin/swarm install.sh build.sh sample/sample-run.sh tests/rocky9.sh agents/*.sh labs/check-lib.sh labs/*/*.sh labs/capstone/tools/*.sh
+    steps:
+      - uses: actions/checkout@v5
+      - run: shellcheck -x bin/swarm install.sh build.sh sample/sample-run.sh tests/rocky9.sh agents/*.sh labs/check-lib.sh labs/*/*.sh labs/capstone/tools/*.sh
