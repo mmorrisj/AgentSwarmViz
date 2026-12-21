@@ -86,6 +86,12 @@ moves, dimming, legend and tooltip wording, and that every lesson script is
 well formed. `npm run build` type-checks and writes
 the static site to `visualizer/dist/`.
 
+The lab kit's own checks are in `labkit/DEVELOPING.md`.
+
+Every pull request runs all of these on GitHub (see `.github/workflows/ci.yml`):
+the viewer's type check, tests and build, and the lab kit's tests on Python
+3.9, the version on the learners' Rocky Linux 9 machines, with shellcheck.
+
 ## Moving the repository as .txt files
 
 Some transfer routes accept only `.txt` files and reject any name that merely
