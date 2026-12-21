@@ -25,6 +25,12 @@ Rules for the agent doing the rebuild:
 6. **Keep the separation of concerns exactly:** pure timeline logic, theme
    constants, lesson data, rendering components and HTML UI are separate
    layers. The tests rely on it.
+7. **Then apply the addendum.** This document describes the application as
+   it stood after PR 26. `docs/rebuild-spec-addendum-live-bridge.md` covers
+   PRs 27 to 38: the Claude Code bridge, live and recorded sessions, real
+   tokens, compaction, the tool tally and keeping up with a live run. Build
+   this document first, then follow the addendum's integration order. Its
+   section 11 lists every file that changed since.
 
 Sections:
 
