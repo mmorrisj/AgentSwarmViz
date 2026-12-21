@@ -2,12 +2,45 @@
 
 This addendum extends `docs/rebuild-spec.md`. That specification describes
 the application as it stood after PR 26. This one describes everything added
-since (PRs 27 to 31), which lets a student watch a real Claude Code session in
-the viewer, live or recorded, with every layer of the harness stack drawn.
+since, up to PR 38 (main at `768a68e`). Together, the additions let a student
+watch a real Claude Code session in the viewer, live or recorded, with every
+layer of the harness stack drawn.
+
+- Sections 1 to 12 cover PRs 27 to 34: the bridge, live drawing, pulses,
+  ripples and tool bursts, the step list, the timing choice, and the two
+  recorded sessions with their task and approach.
+- Sections 13 to 16 cover PRs 35 to 38, added after the first classroom
+  trial: real tokens, compaction, the tool tally, and keeping up with a live
+  run.
+
+Start with the change log just below to see what each PR added and where it
+is specified. Section 3 gives the order to build it in, and section 11 lists
+every file that changed.
 
 The rules in "How to use this document" in the main specification apply here
 too: use every given value exactly, record anything you had to guess in
 `REBUILD-NOTES.md`, and keep the tests green at each step.
+
+## Change log by PR
+
+Each row is one merged pull request. "Sections" says where it is specified;
+"Key files" names the files that carry the change (section 11 has the full
+list).
+
+| PR | What it added | Sections | Key files |
+|---|---|---|---|
+| 27 | The bridge: record, convert and show Claude Code hook events; live drawing with `--run`; firing lines at real speed; the harness stack in runs; ring ripples; instant captions. | 4, 5, 6, 7, 8.4 | `bridge.py`, `cli.py`, `server.py`, `pace.ts`, `layout.ts`, `pulse.ts`, `Pulse.tsx`, `ripples.ts`, `Harness.tsx` |
+| 28 | The recorded session built into the site: `?view=claude-session` and its landing card. | 8.1 | `recordedSession.ts`, `useRun.ts`, `App.tsx`, `LandingPage.tsx`, `vite.config.ts` |
+| 29 | Stronger firing lines and ring ripples. | 7.1, 7.2 | `Pulse.tsx`, `Harness.tsx`, `theme/effects.ts`, `theme/shapes.ts`, `theme/sizes.ts`, `theme/timings.ts` |
+| 30 | The step list at the right edge. | 8.2 | `runSteps.ts`, `StepList.tsx`, `runScript.ts`, `PlayerFrame.tsx`, `styles.css` |
+| 31 | The "Real time / Slowed down" choice. | 8.3 | `RunPlayer.tsx`, `App.tsx`, `styles.css`, `README.md` |
+| 32 | This addendum (docs only). | all | `docs/rebuild-spec-addendum-live-bridge.md` |
+| 33 | A single ring pulse per use, and a burst at the tool that was called. | 7.2 | `ripples.ts`, `Harness.tsx`, `theme/shapes.ts`, `formText.ts` |
+| 34 | The task above the caption, the approach (phase) of each step, and the fan-out recorded session. | 8.1, 8.4, 9.2 | `runPhases.ts`, `CaptionPanel.tsx`, `recordedSession.ts`, `sample/claude-fanout/*` |
+| 35 | Real tokens in the context rings, resumed sessions, Resume and Waiting phases, WebSearch on the ring, labels for tools off the ring. | 13 | `bridge.py`, `runs.py`, `runEvents.ts`, `layout.ts`, `captions.ts`, `runPhases.ts`, `sceneLabels.ts` |
+| 36 | The compaction picture: the ring squeezes and drains to the new size. | 14 | `bridge.py`, `runEvents.ts`, `sceneAt.ts`, `sceneState.ts`, `ContextRing.tsx`, `forms.ts`, `LegendIcon.tsx` |
+| 37 | The "Tools used" tally panel. | 15 | `toolTally.ts`, `ToolTally.tsx`, `RunPlayer.tsx`, `styles.css` |
+| 38 | Keeping up with a live run: skip quiet time, catch up after bursts. | 16 | `catchUp.ts`, `playback.ts`, `RunPlayer.tsx`, `theme/timings.ts` |
 
 ## Contents
 
@@ -117,7 +150,23 @@ Each step ends with its tests passing.
    which are already the final, stronger ones.
 10. **The step list** (section 8.2).
 11. **The "Real time | Slowed down" choice** (section 8.3).
-12. **Docs** (section 11, "Documentation"), then the end-to-end check in
+12. **The task and the approach** (sections 8.1 and 8.4): `runPhases`, the
+    task line above the caption, the phase beside each step, and the fan-out
+    recorded session (`?view=claude-fanout`).
+13. **Real tokens, resume and tools off the ring** (section 13). Kit first:
+    `window` and `context` in `record()`, and the `context_changed` lines
+    with `measured` and `budget`. Then the viewer: `budget` in `layoutRun`,
+    the captions, the Resume and Waiting phases, WebSearch on the ring, and
+    `toolTag`. Re-convert both samples, because WebSearch changes the ring.
+14. **Compaction** (section 14). Kit first: `PreCompact` and `PostCompact`,
+    `await_compaction`, and `context_tokens` stopping at a boundary. Then the
+    viewer: `compacted`, `squeeze`, the `compaction` form and its legend icon.
+15. **Tool tally** (section 15): `toolTally` with its tests, then
+    `ToolTally`, its CSS, and the `aside` in `RunPlayer`.
+16. **Keeping up with a live run** (section 16): `boost` in the playback
+    store, `catchUp.ts` with its tests, then the two effects in `RunPlayer`
+    and the "Catching up" note.
+17. **Docs** (section 11, "Documentation"), then the end-to-end checks in
     section 10.
 
 ## 4. Lab kit: the bridge (`swarm bridge`)
@@ -668,7 +717,7 @@ one per step). Each step's notice is built in this order, joined by spaces:
 
 ## 9. Acceptance tests
 
-### 9.1 Kit (`labkit/tests/test_bridge.py`, 24 tests; `test_server.py`)
+### 9.1 Kit (`labkit/tests/test_bridge.py`, 43 tests; `test_server.py`)
 
 **Cleaning**
 - A cleaned Agent PreToolUse keeps `description` and `words` (9 for the
@@ -722,9 +771,11 @@ one per step). Each step's notice is built in this order, joined by spaces:
 - A valid run that doesn't exist yet opens a stream, and its first event
   arrives once the run is created.
 
-The full kit suite (115 tests) passes under Python 3.9 on Rocky Linux 9.
+The full kit suite (131 tests) passes under Python 3.9 on Rocky Linux 9.
+In a kit unpacked from the tarball, the 2 notebook tests fail because
+`notebooks/src` isn't shipped; that is expected.
 
-### 9.2 Viewer (vitest, 401 tests in total)
+### 9.2 Viewer (vitest, 423 tests in total)
 
 **`live.test.ts`, the recorded session**
 - Every line parses.
@@ -789,6 +840,43 @@ The full kit suite (115 tests) passes under Python 3.9 on Rocky Linux 9.
 - The harness ring pulses while the request passes the screen.
 - None in reduced motion.
 
+### 9.3 Tests added by PRs 35 to 38
+
+These are described in sections 13 to 16. Here they are by file.
+
+**Kit, `test_bridge.py`**
+- `FanOutSessionTest` (3): the fan-out sample keeps no text; four subagents
+  fan out from main and all report back; the shipped run equals its
+  conversion.
+- `RealContextTest` (7): reads the last reply's usage and nothing else; reads
+  only the tail of a long transcript; `record` keeps the window and context
+  as numbers only; the ring is drawn to the real window with the real
+  tokens; the end of a tool call catches a reply written late; a subagent
+  gets its own real ring; a recording without usage stays in words.
+- `ResumeTest` (1): a resumed session wakes main instead of leaving it
+  finished.
+- `CompactionTest` (8): reads the sizes before and after the latest
+  compaction; a reply from before the compaction is not the context after
+  it; only a compaction written just now counts; `record` keeps the trigger
+  and the two sizes but not the summary; main works while it compacts and
+  its ring drains to the new size; the session starting on the summary ends
+  it once; a compaction that never reports back is closed by the next event;
+  a compaction in the middle of a turn leaves main working.
+
+**Viewer**
+- `live.test.ts`: reads the real total, the real window and a resume from the
+  run file; draws the ring to the reported window from the start; says where
+  the real numbers come from and that a session was resumed; waits after an
+  answer, resumes, and starts each request afresh; reads how a compaction
+  started and refuses anything else; says what happened, why, and the sizes
+  before and after; squeezes the ring while it drains, slowly enough to see;
+  keeps still in reduced motion.
+- `sceneLabels.test.ts`: `toolTag` names, and labels for tools off the ring.
+- `toolTally.test.ts` (5): section 15.
+- `catchUp.test.ts` (6): section 16.
+- `playback.test.ts` (1 new): the boost multiplies the chosen speed, and a
+  boost below 1 is refused.
+
 ## 10. Verifying end to end
 
 On a machine where Claude Code is allowed:
@@ -809,6 +897,23 @@ On a machine where Claude Code is allowed:
 6. Run `swarm bridge show` on `~/swarm-runs/claude-hooks.jsonl`. It should
    list the events with no text.
 
+7. **Real tokens.** While the session runs, the context rings show the real
+   window (for example 1,000,000 tokens), and a step reads "Claude Code
+   reports that main's context now holds N tokens". Quit, then start again
+   with `claude --continue --settings ~/swarm-hooks.json`. The page shows
+   "The session is resumed".
+8. **Compaction.** In the same session, type `/compact`. main's ring squeezes
+   and drains, and the caption gives the sizes before and after.
+   `grep -c PostCompact ~/swarm-hooks.json` must print 1, or the hooks are
+   from an older kit.
+9. **Tool tally.** The "Tools used" panel under the token meter counts each
+   tool call and lights the tool just called. Hover shows which agent made
+   the calls.
+10. **Keeping up.** Choose "Real time", wait 30 seconds, then give a new
+    task. It must appear as soon as it starts, not 30 seconds later. Ask for
+    something with many quick tool calls in "Slowed down": "Catching up"
+    appears, and goes away once the picture is close again. Pausing ends it.
+
 Where Claude Code isn't available, the recorded sample covers the same ground:
 `swarm bridge convert claude-demo ~/swarm-labkit/sample/claude-session/hooks.jsonl`,
 then open `?run=claude-demo`. Or open `?view=claude-session` without the kit.
@@ -817,73 +922,119 @@ then open `?run=claude-demo`. Or open `?view=claude-session` without the kit.
 
 Plain-text data and documents are the most likely to pass a strict transfer
 route. Port them first. Source files (`.py`, `.ts`, `.tsx`) may be blocked;
-if so, rebuild them from sections 4 to 8. The data files let you check the
-rebuild against the real recording.
+if so, rebuild them from the sections named in each row. The data files let
+you check the rebuild against the real recordings.
 
-**Data: port these (the tests depend on them)**
+64 files changed from PR 26 (`c0d11a7`) to PR 38 (`768a68e`), screenshots
+aside: 24 new and 40 changed. To list them in a clone:
+`git diff --name-status c0d11a7 768a68e`. "PRs" says which pull requests
+touched each file, so you can tell which parts of the spec drive it.
 
-| File | What it is |
+### 11.1 Key files
+
+If you can port only a few files, port these. They hold most of the
+behaviour, and each is a self-contained module with its own tests.
+
+| File | Why it matters |
 |---|---|
-| `labkit/sample/claude-session/hooks.jsonl` | The cleaned real recording: 29 hook records, no text. The kit tests and the converter use it. |
-| `labkit/sample/claude-session/run.jsonl` | Its conversion: 32 run events. The viewer bundles it for `?view=claude-session`, and tests compare against it. |
-| `labkit/sample/claude-fanout/hooks.jsonl` | A second cleaned recording: a fan-out to four subagents and back in, 34 hook records. |
-| `labkit/sample/claude-fanout/run.jsonl` | Its conversion: 43 run events, bundled for `?view=claude-fanout`. |
+| `labkit/lib/swarmkit/bridge.py` | The whole recorder and converter: cleaning, real tokens, compaction, live drawing. |
+| `labkit/tests/test_bridge.py` | 43 tests that pin the bridge's behaviour to the real samples. |
+| `labkit/sample/*/hooks.jsonl`, `run.jsonl` | The real recordings and their conversions; the tests compare against them. |
+| `visualizer/src/live/runEvents.ts` | The run-line format the viewer accepts, including `measured`, `budget`, `compacted` and `resumed`. |
+| `visualizer/src/live/layout.ts`, `pace.ts`, `runScript.ts` | How a run becomes a scene: the harness stack, the pacing and the script. |
+| `visualizer/src/live/RunPlayer.tsx` | The run page: timing choice, step list, tool tally, catch-up. |
+| `visualizer/src/timeline/sceneAt.ts` | Pure scene-at-time, including the compaction squeeze. |
+| `visualizer/src/theme/timings.ts`, `shapes.ts`, `sizes.ts`, `tokens.css` | Every value the sections quote. |
 
-**Documentation: port these**
+### 11.2 Data (the tests depend on these)
 
-| File | What it is |
-|---|---|
-| `docs/rebuild-spec-addendum-live-bridge.md` | This addendum. |
-| `docs/superpowers/specs/2026-12-18-claude-code-bridge-feasibility.md` | The study and step-by-step findings: what the hooks provide, and the live checks. |
-| `labkit/sample/claude-session/README.md` | Learner-facing: replay, record, and watch live. |
-| `labkit/sample/claude-fanout/README.md` | Learner-facing: what the fan-out session shows and how to replay it. |
-| `docs/instructor-guide.md` | Has the section "Watching a real Claude Code session (optional demo)". |
-| `README.md` | Lists `?view=claude-session`. |
+| File | PRs | What it is |
+|---|---|---|
+| `labkit/sample/claude-session/hooks.jsonl` | 27 | The cleaned real recording: 29 hook records, no text. The kit tests and the converter use it. |
+| `labkit/sample/claude-session/run.jsonl` | 27, 35 | Its conversion: 32 run events, bundled for `?view=claude-session`. Re-converted in PR 35 (WebSearch on the ring). |
+| `labkit/sample/claude-fanout/hooks.jsonl` | 34 | A fan-out to four subagents and back in: 34 hook records. |
+| `labkit/sample/claude-fanout/run.jsonl` | 34, 35 | Its conversion: 43 run events, bundled for `?view=claude-fanout`. Re-converted in PR 35. |
 
-**Source: port these if the route allows, else rebuild from this addendum**
+### 11.3 Documentation
 
-Lab kit:
-- `labkit/lib/swarmkit/bridge.py` (new; the core of the feature)
-- `labkit/lib/swarmkit/cli.py` (the `bridge` subcommand)
-- `labkit/lib/swarmkit/server.py` (wait for runs that don't exist yet)
-- `labkit/lib/swarmkit/runs.py` (request tokens in `swarm show`)
-- `labkit/tests/test_bridge.py` (new)
-- `labkit/tests/test_server.py` (changed tests)
+| File | PRs | What it is |
+|---|---|---|
+| `docs/rebuild-spec-addendum-live-bridge.md` | 32 to 38 | This addendum. |
+| `docs/superpowers/specs/2026-12-18-claude-code-bridge-feasibility.md` | 27 | The feasibility study: what the hooks provide, and the live checks. |
+| `labkit/sample/claude-session/README.md` | 27, 35 to 38 | Learner-facing: replay, record, watch live, setup gotchas, real tokens, compaction, the tally, catching up. |
+| `labkit/sample/claude-fanout/README.md` | 34 | Learner-facing: what the fan-out session shows. |
+| `docs/instructor-guide.md` | 27, 34 to 36 | "Watching a real Claude Code session (optional demo)", with real tokens and compaction. |
+| `README.md` | 28, 31, 32, 34 | Lists `?view=claude-session` and `?view=claude-fanout`. |
 
-Viewer, run side:
-- `visualizer/src/live/runEvents.ts`
-- `visualizer/src/live/pace.ts`
-- `visualizer/src/live/layout.ts`
-- `visualizer/src/live/runScript.ts`
-- `visualizer/src/live/captions.ts`
-- `visualizer/src/live/runSteps.ts` (new)
-- `visualizer/src/live/StepList.tsx` (new)
-- `visualizer/src/live/recordedSession.ts` (new; both sessions)
-- `visualizer/src/live/runPhases.ts` (new)
-- `visualizer/src/live/RunPlayer.tsx`
-- `visualizer/src/live/useRun.ts`
-- `visualizer/src/live/live.test.ts`
+### 11.4 Lab kit source
 
-Viewer, pictures:
-- `visualizer/src/scene/pulse.ts` and `pulse.test.ts` (new)
-- `visualizer/src/scene/Pulse.tsx` (new)
-- `visualizer/src/scene/ripples.ts` and `ripples.test.ts` (new)
-- `visualizer/src/scene/Harness.tsx` (`RingPulse`, `ToolBurst`, `ripples` prop)
-- `visualizer/src/scene/SceneView.tsx` (pulse branch, ripples, `access`
-  filter)
+| File | New? | PRs | What changed | Sections |
+|---|---|---|---|---|
+| `labkit/lib/swarmkit/bridge.py` | new | 27, 35, 36 | Recorder, converter, live drawing; real tokens and resume; compaction. | 4, 13, 14 |
+| `labkit/lib/swarmkit/cli.py` | | 27 | The `swarm bridge` subcommands. | 4 |
+| `labkit/lib/swarmkit/server.py` | | 27 | Waits for runs that don't exist yet. | 5.2 |
+| `labkit/lib/swarmkit/runs.py` | | 27, 35 | Request tokens in `swarm show`; `summarise` applies the `context_changed` budget. | 5, 13 |
+| `labkit/tests/test_bridge.py` | new | 27, 34 to 36 | 43 tests. | 9.1, 9.3 |
+| `labkit/tests/test_server.py` | | 27 | The waiting-run tests. | 9.1 |
 
-Viewer, theme and UI:
-- `visualizer/src/theme/timings.ts`, `shapes.ts`, `sizes.ts`, `effects.ts`
-  and `tokens.css` (the values in sections 7 and 8)
-- `visualizer/src/lessons/types.ts` (`access`, `pulses`)
-- `visualizer/src/ui/PlayerFrame.tsx` (`aside`, `.right` column)
-- `visualizer/src/ui/CaptionPanel.tsx` (`instant`, `task`, `phase`)
-- `visualizer/src/ui/Legend.tsx` and `formText.ts` (`PULSE_TEXT`, harness cue)
-- `visualizer/src/ui/LandingPage.tsx` (the "A real session" card)
-- `visualizer/src/App.tsx` (`pace`, `?view=claude-session`)
-- `visualizer/src/styles.css` (`.right`, `.step-list`, `.pace-toggle`,
-  `.caption-instant`)
-- `visualizer/vite.config.ts` (`server.fs.allow`)
+### 11.5 Viewer source: runs (`visualizer/src/live/`)
+
+| File | New? | PRs | What changed | Sections |
+|---|---|---|---|---|
+| `runEvents.ts` | | 27, 34 to 36 | `harness_started`, `request_received`, `answer_sent`; `measured`, `budget`, `resumed`, `compacted`. | 6, 13, 14 |
+| `pace.ts` | | 27 | `paceRun(events, 'real')`. | 6.3 |
+| `layout.ts` | | 27, 35 | The harness stack in runs; the last reported `budget`. | 6.1, 13 |
+| `runScript.ts` | | 27, 30, 34 | `scriptFromRun(run, pace)`, notices, phases. | 6.3, 8.4 |
+| `captions.ts` | | 27, 35, 36 | Request and answer captions; real-token, resume and compaction captions. | 6, 13, 14 |
+| `runSteps.ts` | new | 30, 35 | The step list. | 8.2, 13 |
+| `StepList.tsx` | new | 30 | The step list panel. | 8.2 |
+| `runPhases.ts` | new | 34 to 36 | The approach of each step: Fan-out, Fan-in, Resume, Waiting, Compact. | 8.4, 13, 14 |
+| `recordedSession.ts` | new | 28, 34 | The two built-in sessions, with title, blurb and task. | 8.1 |
+| `RunPlayer.tsx` | | 27, 28, 30, 31, 34, 35, 37, 38 | Timing choice, blurb, step list, tool tally, idle skip and catch-up. | 8, 13, 15, 16 |
+| `useRun.ts` | | 28 | Follows a run that doesn't exist yet. | 6 |
+| `toolTally.ts` | new | 37 | The pure tally. | 15 |
+| `ToolTally.tsx` | new | 37 | The "Tools used" panel. | 15 |
+| `catchUp.ts` | new | 38 | `idleSkip`, `backlog`, `chasing`. | 16 |
+| `live.test.ts` | | 27, 28, 30, 34 to 36 | 60 tests. | 9.2, 9.3 |
+| `toolTally.test.ts` | new | 37 | 5 tests. | 15 |
+| `catchUp.test.ts` | new | 38 | 6 tests. | 16 |
+
+### 11.6 Viewer source: scene and timeline
+
+| File | New? | PRs | What changed | Sections |
+|---|---|---|---|---|
+| `scene/pulse.ts`, `pulse.test.ts` | new | 27 | `pulseAt`: the firing segment. | 7.1 |
+| `scene/Pulse.tsx` | new | 27, 29 | Draws a pulse. | 7.1 |
+| `scene/ripples.ts`, `ripples.test.ts` | new | 27, 33 | Ring pulses and tool bursts. | 7.2 |
+| `scene/Harness.tsx` | | 27, 29, 33 | `RingPulse`, `ToolBurst`, `ripples` prop. | 7.2 |
+| `scene/SceneView.tsx` | | 27, 36 | The pulse branch, ripples, `access` filter, `squeeze`. | 7, 14 |
+| `scene/ContextRing.tsx` | | 36 | The `squeeze` prop and outline ring. | 14 |
+| `scene/sceneLabels.ts`, `sceneLabels.test.ts` | | 35 | `toolTag` and labels for tools off the ring. | 13 |
+| `timeline/sceneAt.ts` | | 36 | `squeezeAt`; `receive` takes a fill time. | 14 |
+| `timeline/sceneState.ts` | | 36 | `AgentView.squeeze`. | 14 |
+| `timeline/reducedMotion.ts` | | 36 | `calmScene` sets `squeeze` to 0. | 14 |
+| `timeline/forms.ts` | | 36 | The `compaction` form. | 14 |
+| `timeline/playback.ts`, `playback.test.ts` | | 38 | `boost` and `setBoost`. | 16 |
+
+### 11.7 Viewer source: theme, UI and app
+
+| File | PRs | What changed | Sections |
+|---|---|---|---|
+| `lessons/types.ts` | 27, 35, 36 | `access`, `pulses`; `measured`, `compacted`, `resumed`. | 6, 13, 14 |
+| `theme/timings.ts` | 27, 29, 36 to 38 | Pulse, live, compact, tally, idle-skip and catch-up values. | 7, 8, 14 to 16 |
+| `theme/shapes.ts` | 27, 29, 33, 36 | Pulse, ripple, burst and compaction shapes. | 7, 14 |
+| `theme/sizes.ts` | 27, 29, 35, 37 | Harness sizes, `tool.tagChars`, `tally.rows`. | 7, 13, 15 |
+| `theme/effects.ts` | 27, 29 | Pulse glow. | 7 |
+| `theme/tokens.css` | 30, 37 | `--steps-narrow`, `--tally-grow`. | 8.2, 15 |
+| `ui/PlayerFrame.tsx` | 27, 30 | `aside` and the `.right` column. | 8.2 |
+| `ui/CaptionPanel.tsx` | 27, 34 | `instant`, `task`, `phase`. | 8.4 |
+| `ui/Legend.tsx` | 27 | The harness cue. | 7 |
+| `ui/LegendIcon.tsx` | 36 | The compaction icon. | 14 |
+| `ui/formText.ts` | 27, 33, 36 | `PULSE_TEXT`, ring and burst wording, compaction wording. | 7, 14 |
+| `ui/LandingPage.tsx` | 28, 34 | The "A real session" cards. | 8.1 |
+| `App.tsx` | 27, 28, 31, 34 | `pace`, `?view=claude-session`, `?view=claude-fanout`. | 8.1, 8.3 |
+| `styles.css` | 27, 30, 31, 34, 37, 38 | `.right`, `.step-list`, `.pace-toggle`, `.caption-instant`, `.caption-task`, `.tally*`, `.run-catching`. | 8, 15, 16 |
+| `vite.config.ts` | 28 | `server.fs.allow` for the bundled samples. | 8.1 |
 
 **Not needed:** `docs/screenshots/*`, `labkit/dist/`, `visualizer/dist/` and
 the scratch recordings. They are outputs, not sources.
@@ -893,8 +1044,16 @@ the scratch recordings. They are outputs, not sources.
 - **Model access.** Claude Code must reach a model. On machines with no
   internet, this is an instructor demo on a connected machine, and students
   use the recorded session.
-- **No live context sizes in hooks.** Word counts stand in for tokens, and
-  the model's thinking and real token usage aren't shown.
+- **Context sizes come from the transcript.** Since PR 35 the rings show
+  real tokens, read from the transcript's usage figures. Requests, briefs,
+  results and answers are still counted in words, and the model's thinking
+  isn't shown.
+- **Headless runs.** `claude -p` exits before its async Stop and compaction
+  hooks run, so its last reply and any compaction may be missing. Use an
+  interactive session for demos.
+- **Slowed down trails during bursts.** Catching up (section 16) shortens the
+  delay but doesn't remove it: each event still gets its screen time. For
+  following a session as it happens, use Real time.
 - **Naming guesses.** Live naming matches a subagent that starts before its
   Agent response by taking the oldest unmatched call of its type. That's
   exact for one-at-a-time starts and for the recorded session. Several
@@ -904,7 +1063,7 @@ the scratch recordings. They are outputs, not sources.
   be applied in a slightly different order from the one they fired in.
 - **Fixed labels can touch.** An agent's name and the machine's name are
   never pushed apart, because only movable labels are.
-- **Version.** Tested with Claude Code 2.1.352. Hook fields are documented
+- **Version.** Tested with Claude Code 2.1.352 and 2.1.353. Hook fields are documented
   as able to change. If they do, record a new session (section 10) and update
   the tests in section 9.1.
 
