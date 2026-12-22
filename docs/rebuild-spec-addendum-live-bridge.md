@@ -41,6 +41,7 @@ list).
 | 36 | The compaction picture: the ring squeezes and drains to the new size. | 14 | `bridge.py`, `runEvents.ts`, `sceneAt.ts`, `sceneState.ts`, `ContextRing.tsx`, `forms.ts`, `LegendIcon.tsx` |
 | 37 | The "Tools used" tally panel. | 15 | `toolTally.ts`, `ToolTally.tsx`, `RunPlayer.tsx`, `styles.css` |
 | 38 | Keeping up with a live run: skip quiet time, catch up after bursts. | 16 | `catchUp.ts`, `playback.ts`, `RunPlayer.tsx`, `theme/timings.ts` |
+| 41 | Ring pulses and tool bursts stay visible in Low-effects mode: solid tubes with a soft halo stand in for the glow. | 7.2 | `scene/Harness.tsx`, `theme/shapes.ts` |
 
 ## Contents
 
@@ -504,7 +505,7 @@ When a layer is used, the whole ring **pulses once**. When a tool is called,
 **that tool bursts**: flat rings spread out from it.
 
 Theme values:
-- `shapes.ripple = { share: 0.7, bright: 3.5, burst: { echoes: 3, echoGap: 0.22, from: 0.2, to: 1.0, width: 1.6, segments: 48 } }`
+- `shapes.ripple = { share: 0.7, bright: 3.5, burst: { echoes: 3, echoGap: 0.22, from: 0.2, to: 1.0, width: 1.6, segments: 48 }, noBloom: { core: 0.085, halo: 0.24, haloOpacity: 0.35, burst: 0.04, tubeSides: 8 } }` (`noBloom` from PR 41)
 - `look.opacity.ripple = 1`, `look.opacity.rippleEcho = 0.7`
 
 `ripplesAt(scene, layout) -> { harness, y, u, at? }[]` (pure), where
@@ -535,6 +536,23 @@ Theme values:
     sides;
   - colour white, width `ringWidth * burst.width`;
   - opacity `rippleEcho * (1 - e) * show`.
+
+**Low-effects mode (PR 41).** Low-effects mode has no bloom and no
+antialiasing, so a wide see-through line speckles and nothing glows. When
+`useEffectsSettings().bloom` is false (`Harness` reads it once and passes
+`bloom` down), draw the same shapes as solid tubes instead of lines: a
+`torusGeometry(radius, thickness, noBloom.tubeSides, segments)` lying flat
+(rotation x = -PI/2), `meshBasicMaterial` white, `transparent`,
+`depthWrite={false}`, skipped when thickness or opacity is 0.
+- `RingPulse`: a halo tube, thickness `noBloom.halo * swell`, opacity
+  `noBloom.haloOpacity * swell * show`, then a core tube, thickness
+  `noBloom.core * swell`, opacity `ripple * swell * show`. The halo stands in
+  for the bloom glow.
+- `ToolBurst`: each echo is a tube of thickness `noBloom.burst` at the same
+  radius and opacity as above.
+
+Reduced motion still turns ripples off in both modes (`ripplesAt` skips calm
+calls).
 
 The legend's harness entry becomes: "rings over its agents, tools branching
 off the lower one; a ring pulses when it is used and a tool bursts when it is

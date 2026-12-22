@@ -58,7 +58,18 @@ export const shapes = {
    * another, each `burst.echoGap` of the ripple behind the one before, from radius `burst.from` to
    * `burst.to` (scene units), drawn `burst.width` times the ring's width with `burst.segments` sides.
    */
-  ripple: { share: 0.7, bright: 3.5, burst: { echoes: 3, echoGap: 0.22, from: 0.2, to: 1.0, width: 1.6, segments: 48 } },
+  ripple: {
+    share: 0.7,
+    bright: 3.5,
+    burst: { echoes: 3, echoGap: 0.22, from: 0.2, to: 1.0, width: 1.6, segments: 48 },
+    /**
+     * Low-effects mode has no bloom and no antialiasing, where wide see-through lines speckle. So
+     * there the pulse is drawn as solid tubes, which look as thick from any angle. Thicknesses are
+     * tube radii in scene units at the pulse's peak: a bright `core`, and a soft `halo` round it at
+     * `haloOpacity` standing in for the glow. Each burst ring is a `burst` tube.
+     */
+    noBloom: { core: 0.085, halo: 0.24, haloOpacity: 0.35, burst: 0.04, tubeSides: 8 },
+  },
   trail: { /** On a route with a corner, how far back along it (0 to 1) a packet's streak starts. */ routeBack: 0.06, widthFactor: 2 },
   /** The retry badge's circular arrow, as SVG paths on a 24-unit grid. */
   retryIcon: { size: 13, box: '0 0 24 24', arc: 'M12 5a7 7 0 1 1-6.6 4.7', head: 'M12 1.2 7.4 5l4.6 3.8z', stroke: 2.6 },
