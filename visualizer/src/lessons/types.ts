@@ -119,6 +119,8 @@ export interface Step {
   camera?: { position: Vec3; target: Vec3 };
   /** Agent ids this step is about. Everything else is dimmed. Empty or missing means nothing is dimmed. */
   highlight?: readonly string[];
+  /** Agent ids that fade out of sight during this step, with any harness that runs only them. */
+  hide?: readonly string[];
   /** Optional "what to notice" callout. */
   notice?: string;
   /** Short tags pinned to agents while this step shows, naming the part an agent plays, such as "searcher's caller". */

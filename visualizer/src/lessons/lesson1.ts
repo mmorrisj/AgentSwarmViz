@@ -3,7 +3,6 @@ import { view } from './views';
 
 // Position carries meaning: the agent working alone is on the left, the team is on the right.
 const alone = view(-5.8, 0.5, 6.5);
-const team = view(3, 1.2, 12.5);
 const both = view(0.3, 1, 13.5);
 
 /** Lesson 1: the same job done alone and with subagents. */
@@ -85,14 +84,14 @@ export const lesson1: LessonScript = {
       at: 32,
       caption: 'Now the same job with help. An orchestrator starts three subagents, one for each report.',
       highlight: ['lead', 'r1', 'r2', 'r3'],
-      camera: team,
+      camera: both,
     },
     {
       id: 'briefs',
       at: 41,
       caption: 'The orchestrator sends each subagent a brief that says which report to read. Then it waits.',
       highlight: ['lead', 'r1', 'r2', 'r3'],
-      camera: team,
+      camera: both,
     },
     {
       id: 'reading',
@@ -100,14 +99,14 @@ export const lesson1: LessonScript = {
       caption: 'Each subagent reads one report in its own context window. Their rings fill, but none comes close to overflowing.',
       notice: "The orchestrator's ring is not moving. The reports never reach it.",
       highlight: ['r1', 'r2', 'r3'],
-      camera: team,
+      camera: both,
     },
     {
       id: 'results',
       at: 59,
       caption: "Each subagent sends back a short result. The orchestrator's ring grows only a little each time.",
       highlight: ['lead', 'r1', 'r2', 'r3'],
-      camera: team,
+      camera: both,
     },
     {
       id: 'compare',

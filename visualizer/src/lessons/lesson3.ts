@@ -3,7 +3,8 @@ import { view } from './views';
 
 const lead = view(0, -1, 7.5);
 const left = view(-2.1, 0.5, 10);
-const right = view(2.1, 0.5, 10);
+/** Both subagents, so the first one is not half hidden behind the legend. */
+const pair = view(0, 0.5, 10.5);
 const all = view(0, 0.5, 12.5);
 
 /** Lesson 3: what crosses between context windows, and what does not. */
@@ -101,7 +102,7 @@ export const lesson3: LessonScript = {
       at: 64.5,
       caption: "A second subagent also starts empty. It knows nothing about the first subagent's work unless its brief says so.",
       highlight: ['lead', 'second'],
-      camera: right,
+      camera: pair,
     },
     {
       id: 'end',

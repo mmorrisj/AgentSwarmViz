@@ -143,6 +143,9 @@ function checkSteps(script: LessonScript, known: Set<string>): string[] {
     for (const tag of step.tags ?? []) {
       if (!known.has(tag.agent)) out.push(`${label} tags an agent called "${tag.agent}", but the layout has no agent with that id.`);
     }
+    for (const id of step.hide ?? []) {
+      if (!known.has(id)) out.push(`${label} hides an agent called "${id}", but the layout has no agent with that id.`);
+    }
     for (const id of step.highlight ?? []) {
       if (!known.has(id)) out.push(`${label} highlights an agent called "${id}", but the layout has no agent with that id.`);
     }
