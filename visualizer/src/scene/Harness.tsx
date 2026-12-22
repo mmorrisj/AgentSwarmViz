@@ -7,6 +7,7 @@ import { Glow } from './Glow';
 import { callerAt, machineRadius, machineUnder, onRing, ringOf, shelfAngles, shelfSpots, type Frame } from './harnessFrame';
 import { SkillCard } from './Packet';
 import { Screen } from './Screen';
+import { useEffectsSettings } from '../ui/settingsStore';
 
 interface HarnessProps {
   frame: Frame;
@@ -43,14 +44,36 @@ function MachineRing({ frame, show }: { frame: Frame; show: number }) {
   return <Line points={asPoints(points)} color={palette.harness} lineWidth={h.ringWidth} dashed dashSize={h.machineDash} gapSize={h.machineGap} transparent opacity={look.opacity.machine * show} />;
 }
 
+/** A thin solid tube in a circle round a centre at height `y`: no line joins to speckle, and as thick from any angle. */
+function Tube({ centre, y, radius, thickness, opacity, segments }: { centre: readonly [number, number] | Vec3; y: number; radius: number; thickness: number; opacity: number; segments: number }) {
+  const [x, z] = centre.length === 3 ? [centre[0], centre[2]] : centre;
+  if (thickness <= 0 || opacity <= 0) return null;
+  return (
+    <mesh position={[x, y, z]} rotation={[-Math.PI / 2, 0, 0]}>
+      <torusGeometry args={[radius, thickness, shapes.ripple.noBloom.tubeSides, segments]} />
+      <meshBasicMaterial color={palette.white} transparent opacity={opacity} depthWrite={false} />
+    </mesh>
+  );
+}
+
 /**
- * A ring being hit pulses once: it swells and brightens, then settles back. `u` runs 0 to 1.
+ * A ring being hit pulses once: it swells and brightens, then settles back. `u` runs 0 to 1. With bloom it is a wide
+ * bright line the bloom makes glow. Without bloom it is a solid core tube inside a soft halo tube.
  */
-function RingPulse({ frame, y, u, show }: { frame: Frame; y: number; u: number; show: number }) {
+function RingPulse({ frame, y, u, show, bloom }: { frame: Frame; y: number; u: number; show: number; bloom: boolean }) {
   const h = sizes.harness;
-  const { radius } = ringOf(frame);
-  const n = h.ringSegments;
+  const { centre, radius } = ringOf(frame);
   const swell = Math.sin(Math.PI * u);
+  if (!bloom) {
+    const own = shapes.ripple.noBloom;
+    return (
+      <>
+        <Tube centre={centre} y={y} radius={radius} thickness={own.halo * swell} opacity={own.haloOpacity * swell * show} segments={h.ringSegments} />
+        <Tube centre={centre} y={y} radius={radius} thickness={own.core * swell} opacity={look.opacity.ripple * swell * show} segments={h.ringSegments} />
+      </>
+    );
+  }
+  const n = h.ringSegments;
   const points = asPoints(Array.from({ length: n + 1 }, (_, i) => onRing(frame, (i / n) * Math.PI * 2, radius, y)));
   return <Line points={points} color={palette.white} lineWidth={h.ringWidth * (1 + (shapes.ripple.bright - 1) * swell)} transparent opacity={look.opacity.ripple * swell * show} />;
 }
@@ -58,7 +81,7 @@ function RingPulse({ frame, y, u, show }: { frame: Frame; y: number; u: number; 
 /**
  * The tool that was hit bursts: flat rings spread out round it, one after another, and fade.
  */
-function ToolBurst({ at, u, show }: { at: Vec3; u: number; show: number }) {
+function ToolBurst({ at, u, show, bloom }: { at: Vec3; u: number; show: number; bloom: boolean }) {
   const b = shapes.ripple.burst;
   const circle = (r: number) => asPoints(Array.from({ length: b.segments + 1 }, (_, i) => {
     const a = (i / b.segments) * Math.PI * 2;
@@ -67,9 +90,15 @@ function ToolBurst({ at, u, show }: { at: Vec3; u: number; show: number }) {
   const echoes = Array.from({ length: b.echoes }, (_, i) => u - i * b.echoGap).filter((e) => e > 0 && e < 1);
   return (
     <>
-      {echoes.map((e, i) => (
-        <Line key={i} points={circle(b.from + (b.to - b.from) * e)} color={palette.white} lineWidth={sizes.harness.ringWidth * b.width} transparent opacity={look.opacity.rippleEcho * (1 - e) * show} />
-      ))}
+      {echoes.map((e, i) => {
+        const r = b.from + (b.to - b.from) * e;
+        const opacity = look.opacity.rippleEcho * (1 - e) * show;
+        return bloom ? (
+          <Line key={i} points={circle(r)} color={palette.white} lineWidth={sizes.harness.ringWidth * b.width} transparent opacity={opacity} />
+        ) : (
+          <Tube key={i} centre={at} y={at[1]} radius={r} thickness={shapes.ripple.noBloom.burst} opacity={opacity} segments={b.segments} />
+        );
+      })}
     </>
   );
 }
@@ -83,6 +112,7 @@ function ToolBurst({ at, u, show }: { at: Vec3; u: number; show: number }) {
  */
 export function Harness({ frame, show, shelf = [], caller, screen = [], lit, machine = false, ripples = [] }: HarnessProps) {
   const h = sizes.harness;
+  const { bloom } = useEffectsSettings();
   const { radius } = ringOf(frame);
   const spots = shelfSpots(frame, shelf.length);
   const angles = shelfAngles(shelf.length);
@@ -100,8 +130,8 @@ export function Harness({ frame, show, shelf = [], caller, screen = [], lit, mac
       {machine && <MachineRing frame={frame} show={show} />}
       {ripples.map((r, i) => (
         <group key={i}>
-          <RingPulse frame={frame} y={r.y} u={r.u} show={show} />
-          {r.at && <ToolBurst at={r.at} u={r.u} show={show} />}
+          <RingPulse frame={frame} y={r.y} u={r.u} show={show} bloom={bloom} />
+          {r.at && <ToolBurst at={r.at} u={r.u} show={show} bloom={bloom} />}
         </group>
       ))}
 
