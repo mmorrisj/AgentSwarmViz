@@ -4,7 +4,8 @@ import { view } from './views';
 // Position carries meaning: the thin brief goes left, the full brief goes right.
 const lead = view(0, -1, 7.5);
 const left = view(-2.1, 0.5, 10);
-const right = view(2.1, 0.5, 10);
+/** Both subagents, so the first one is not half hidden behind the legend. */
+const pair = view(0, 0.5, 10.5);
 const all = view(0, 0.5, 12.5);
 
 /** Lesson 2: a subagent knows only what its brief says. */
@@ -92,14 +93,14 @@ export const lesson2: LessonScript = {
       caption: 'The orchestrator tries again with a fuller brief. It gives the goal, what is already known, and what to send back.',
       notice: "Watch the new subagent's ring when the brief lands. It starts with much more.",
       highlight: ['lead', 'informed'],
-      camera: right,
+      camera: pair,
     },
     {
       id: 'good',
       at: 66,
       caption: 'This subagent knows what it needs. It does a little work and sends back a short result that is right.',
       highlight: ['lead', 'informed'],
-      camera: right,
+      camera: pair,
     },
     {
       id: 'compare',

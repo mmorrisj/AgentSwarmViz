@@ -3,7 +3,6 @@ import { view } from './views';
 
 // As in lesson 1: the agent working alone is on the left, the team is on the right.
 const alone = view(-5.8, 0.5, 6.5);
-const team = view(3, 0.9, 10.5);
 const both = view(0, 1, 13);
 
 /** Lesson 9: the same small job done by one agent and by a team, and what each cost. */
@@ -75,7 +74,7 @@ export const lesson9: LessonScript = {
       at: 18,
       caption: 'Now the same small job is given to a team. The orchestrator plans the work and starts a subagent to make the fix.',
       highlight: ['lead', 'w1'],
-      camera: team,
+      camera: both,
     },
     {
       id: 'fix',
@@ -83,7 +82,7 @@ export const lesson9: LessonScript = {
       caption: 'The subagent starts with an empty context window, so it has to read the file for itself. It makes the fix and reports back.',
       notice: 'Watch the meter climb. The brief, the reading and the result all cost tokens.',
       highlight: ['lead', 'w1'],
-      camera: team,
+      camera: both,
     },
     {
       id: 'check',
@@ -91,14 +90,14 @@ export const lesson9: LessonScript = {
       caption: 'Only now can a second subagent check the fix, because there was nothing to check before. It starts empty too, so it reads the same file again.',
       notice: 'The check depends on the fix, so the two cannot run at the same time.',
       highlight: ['lead', 'w1', 'w2'],
-      camera: team,
+      camera: both,
     },
     {
       id: 'gather',
       at: 55,
       caption: "The check passes. The spelling mistake is fixed, and the result is the same as the single agent's.",
       highlight: ['lead', 'w1', 'w2'],
-      camera: team,
+      camera: both,
     },
     {
       id: 'compare',

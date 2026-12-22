@@ -135,6 +135,8 @@ silent, apply them.
    The legend shows only forms that have appeared so far.
 5. **Slow enough to follow.** Every step is on screen for at least 6 seconds, and long enough to read its caption and notice at 180 words a minute.
    Travel times are long enough to watch. The camera glides between views.
+   Every step's view keeps every agent on screen, ring included, clear of the
+   panels (`lessons/views.test.ts`).
 6. **Never colour alone.** Every colour is paired with a shape, an icon or a
    motion. The hues are based on the Okabe-Ito set and tested for protanopia,
    deuteranopia and tritanopia.
@@ -1325,6 +1327,8 @@ export interface Step {
   camera?: { position: Vec3; target: Vec3 };
   /** Agent ids this step is about. Everything else is dimmed. Empty or missing means nothing is dimmed. */
   highlight?: readonly string[];
+  /** Agent ids that fade out of sight during this step, with any harness that runs only them. */
+  hide?: readonly string[];
   /** Optional "what to notice" callout. */
   notice?: string;
   /** Short tags pinned to agents while this step shows, naming the part an agent plays, such as "searcher's caller". */
@@ -2098,6 +2102,7 @@ Checks, in the order their messages are produced:
     - blank caption (`trim() === ''`): `${label} has no caption. Every step needs one or two plain sentences.`
     - sentence count: `caption.split(/[.!?]+(?=\s+[A-Z]|\s*$)/).filter(part => part.trim() !== '').length`; if > 2: `${label}: the caption has ${n} sentences. Keep each caption to one or two, or split the step.` (a sentence end is a run of `.!?` followed by whitespace and a capital letter, or by end of text, so "e.g. this" does not split)
     - each tag naming an unknown agent: `${label} tags an agent called "${tag.agent}", but the layout has no agent with that id.`
+    - each `hide` naming an unknown agent: `${label} hides an agent called "${id}", but the layout has no agent with that id.`
     - each highlight naming an unknown agent: `${label} highlights an agent called "${id}", but the layout has no agent with that id.`
 
 `validateScript` validates the script's own events only (derived action laps are not validated). Note `durationOf` makes the default durations count towards the "finishes after" check, including `agent_turn` (4 s) and `tools_granted` (3.5 s).
@@ -2242,15 +2247,18 @@ Tests (`steps.test.ts`, everyEvent steps at 0, 9, 14.5, 19): 0 → 0; 8.99 → 0
 
 ```ts
 export function emphasisAt(steps: readonly Step[], t: number, agent: string): number;
+export function withoutHidden(scene: SceneState, emphasis: (agent: string) => number): SceneState;
 ```
 
-- `strengthIn(step, agent)`: `highlight = step?.highlight ?? []`; return 1 if `highlight` is empty or includes the agent, else `look.dim` (0.3).
+- `strengthIn(step, agent)`: 0 if `step.hide` includes the agent; otherwise `highlight = step?.highlight ?? []`; return 1 if `highlight` is empty or includes the agent, else `look.dim` (0.3).
 - No steps → 1.
 - `index = stepIndexAt(steps, t)`; `now = strengthIn(steps[index])`; `before = index === 0 ? now : strengthIn(steps[index - 1])`.
 - `p = easeInOut(progressAt(t, steps[index].at, timings.dimFade))` (0.6 s).
 - Return `p === 1 ? now : before + (now - before) * p` (exact value once the fade has finished).
 
 Used per agent by the UI (`emphasisAt(steps, time, agentId)`) to scale agent strength.
+
+`withoutHidden` removes every agent at exactly 0, with its tethers, packets, baton, tool calls, laps and grants, and any harness whose agents are all hidden. Token totals stay. It returns the same object when nothing is hidden. `PlayerFrame` applies it to `sceneAt` before `calmScene`, so nothing of a hidden agent is drawn, tagged or hoverable.
 
 Tests (`emphasis.test.ts`; steps all@0 no highlight, one@10 `['w1']`, none@20 `[]`):
 - At 5 both w1 and w2 are 1; at 25 w2 is 1.
@@ -3023,6 +3031,7 @@ Effects of `calm` in the UI:
 </aside>
 ```
 
+- When the full list is taller than the space under the title panel, the legend gets the class `legend-compact`: names only, `--space-xs` between rows, and each cue becomes the row's `title` hint. It measures the full list in a layout effect when the forms change and on window resize.
 - The legend grows as the lesson introduces forms. It lists only forms that have appeared by the current time (it shrinks again when scrubbing back), in fixed legend order: harness, agent, working, waiting, done, error, context, delegation, brief, result, summarising, message, handoff, tool, skill, loop, access, memory, conflict, failure, retry, cost.
 - Which events introduce which forms (`timeline/forms.ts`):
   - agent_spawned gives agent and context, plus delegation if it has a parent.
@@ -3404,7 +3413,7 @@ A lesson script is a layout plus a list of timed events plus a list of captioned
 
 `HarnessLayout`: `id`; `label` ("what the program is, in a few words"); `around: string[]` (agent ids it runs; the frame is drawn round them unless `extent` is given); `shelf?: {name, kind: 'tool' | 'skill'}[]` (tools/skills along the back of the frame); `ports?: boolean` (show the "requests in" / "answers out" ports at the caller's end); `caller?: {kind: 'person' | 'schedule', name}` (stands beside the ports); `machine?: string` (dashed ring under the agents that tools reach down to); `extent?: {min: [x, z], max: [x, z]}` (frame corners on the floor when larger than the agents need).
 
-`Step`: `id`; `at` (start time, s); `caption` ("one or two plain sentences"); `camera?: {position: Vec3, target: Vec3}`; `highlight?: string[]` (agent ids this step is about; everything else dimmed; empty/missing = nothing dimmed); `notice?: string` (optional "what to notice" callout); `tags?: {agent, text}[]` (short tags pinned to agents while this step shows). A step runs from its `at` to the next step's `at` (the last step runs to `duration`).
+`Step`: `id`; `at` (start time, s); `caption` ("one or two plain sentences"); `camera?: {position: Vec3, target: Vec3}`; `highlight?: string[]` (agent ids this step is about; everything else dimmed; empty/missing = nothing dimmed); `hide?: string[]` (agent ids that fade out of sight during this step, with any harness that runs only them); `notice?: string` (optional "what to notice" callout); `tags?: {agent, text}[]` (short tags pinned to agents while this step shows). A step runs from its `at` to the next step's `at` (the last step runs to `duration`).
 
 #### Event types and default durations
 
@@ -3741,7 +3750,6 @@ Named views (source comment: "Each step's view follows what the caption talks ab
 
 - `wide = view(-5.8, 1.2, 20, STACK_LIFT - 0.5)`
 - `loopCam = view(-5.8, 1.6, 14, 0.2)` ("The loop: an agent and the tool ring it reaches up to.")
-- `topCam = view(-5.8, 0.5, 12, 4.4)` ("The top of the stack: the caller and the screen in the harness ring.")
 - `pairCam = view(-5.6, 3.2, 11.5, 0.2)` ("The floor: the orchestrator and its subagents, for briefs and results.")
 - `right = view(8.8, 1.2, 20, STACK_LIFT - 0.5)`
 - `close = view(-5.8, 2.4, 13)`
@@ -3800,7 +3808,7 @@ Named views (source comment: "Each step's view follows what the caption talks ab
 - Notice: The answer streams onto the person's screen as it arrives.
 - Highlight: `main`
 - Tags: — (none)
-- Camera: `topCam` = `view(-5.8, 0.5, 12, 4.4)` → position [-5.8, 11.14, 12.5], target [-5.8, 4.9, 0.5]
+- Camera: `wide` = `view(-5.8, 1.2, 20, STACK_LIFT - 0.5)` → position [-5.8, 13, 21.2], target [-5.8, 2.6, 1.2]
 
 **Step 8: `own-program` (at 78 s, runs to 96 s)**
 
@@ -3809,6 +3817,7 @@ Named views (source comment: "Each step's view follows what the caption talks ab
 - Highlight: `lead`, `w1`, `w2`
 - Tags: `lead` → "the workers' caller"
 - Camera: `right` = `view(8.8, 1.2, 20, STACK_LIFT - 0.5)` → position [8.8, 13, 21.2], target [8.8, 2.6, 1.2]
+- Hidden: `main`, `searcher`, `tester` (the first stack fades out)
 
 **Step 9: `stops` (at 96 s, runs to 108 s)**
 
@@ -3817,6 +3826,7 @@ Named views (source comment: "Each step's view follows what the caption talks ab
 - Highlight: — (none; nothing dimmed)
 - Tags: — (none)
 - Camera: `right` = `view(8.8, 1.2, 20, STACK_LIFT - 0.5)` → position [8.8, 13, 21.2], target [8.8, 2.6, 1.2]
+- Hidden: `main`, `searcher`, `tester` (the first stack fades out)
 
 **Step 10: `fold` (at 108 s, runs to 120 s)**
 
@@ -3903,7 +3913,7 @@ Source comments: "Alone" (events 1–6), "With subagents" (7 onward). Note the w
 
 #### Steps
 
-Named views: `alone = view(-5.8, 0.5, 6.5)`, `team = view(3, 1.2, 12.5)`, `both = view(0.3, 1, 13.5)`.
+Named views: `alone = view(-5.8, 0.5, 6.5)`, `both = view(0.3, 1, 13.5)`.
 
 **Step 1: `alone` (at 0 s, runs to 8.5 s)**
 
@@ -3935,7 +3945,7 @@ Named views: `alone = view(-5.8, 0.5, 6.5)`, `team = view(3, 1.2, 12.5)`, `both 
 - Notice: — (none)
 - Highlight: `lead`, `r1`, `r2`, `r3`
 - Tags: — (none)
-- Camera: `team` = `view(3, 1.2, 12.5)` → position [3, 7, 13.7], target [3, 0.5, 1.2]
+- Camera: `both` = `view(0.3, 1, 13.5)` → position [0.3, 7.52, 14.5], target [0.3, 0.5, 1]
 
 **Step 5: `briefs` (at 41 s, runs to 49 s)**
 
@@ -3943,7 +3953,7 @@ Named views: `alone = view(-5.8, 0.5, 6.5)`, `team = view(3, 1.2, 12.5)`, `both 
 - Notice: — (none)
 - Highlight: `lead`, `r1`, `r2`, `r3`
 - Tags: — (none)
-- Camera: `team` = `view(3, 1.2, 12.5)` → position [3, 7, 13.7], target [3, 0.5, 1.2]
+- Camera: `both` = `view(0.3, 1, 13.5)` → position [0.3, 7.52, 14.5], target [0.3, 0.5, 1]
 
 **Step 6: `reading` (at 49 s, runs to 59 s)**
 
@@ -3951,7 +3961,7 @@ Named views: `alone = view(-5.8, 0.5, 6.5)`, `team = view(3, 1.2, 12.5)`, `both 
 - Notice: The orchestrator's ring is not moving. The reports never reach it.
 - Highlight: `r1`, `r2`, `r3`
 - Tags: — (none)
-- Camera: `team` = `view(3, 1.2, 12.5)` → position [3, 7, 13.7], target [3, 0.5, 1.2]
+- Camera: `both` = `view(0.3, 1, 13.5)` → position [0.3, 7.52, 14.5], target [0.3, 0.5, 1]
 
 **Step 7: `results` (at 59 s, runs to 72 s)**
 
@@ -3959,7 +3969,7 @@ Named views: `alone = view(-5.8, 0.5, 6.5)`, `team = view(3, 1.2, 12.5)`, `both 
 - Notice: — (none)
 - Highlight: `lead`, `r1`, `r2`, `r3`
 - Tags: — (none)
-- Camera: `team` = `view(3, 1.2, 12.5)` → position [3, 7, 13.7], target [3, 0.5, 1.2]
+- Camera: `both` = `view(0.3, 1, 13.5)` → position [0.3, 7.52, 14.5], target [0.3, 0.5, 1]
 
 **Step 8: `compare` (at 72 s, runs to 84.5 s)**
 
@@ -4035,7 +4045,7 @@ Source comments: "The thin brief" (before event 4), "The full brief" (before eve
 
 #### Steps
 
-Named views: `lead = view(0, -1, 7.5)`, `left = view(-2.1, 0.5, 10)`, `right = view(2.1, 0.5, 10)`, `all = view(0, 0.5, 12.5)`.
+Named views: `lead = view(0, -1, 7.5)`, `left = view(-2.1, 0.5, 10)`, `pair = view(0, 0.5, 10.5)`, `all = view(0, 0.5, 12.5)`.
 
 **Step 1: `knows` (at 0 s, runs to 10 s)**
 
@@ -4083,7 +4093,7 @@ Named views: `lead = view(0, -1, 7.5)`, `left = view(-2.1, 0.5, 10)`, `right = v
 - Notice: Watch the new subagent's ring when the brief lands. It starts with much more.
 - Highlight: `lead`, `informed`
 - Tags: — (none)
-- Camera: `right` = `view(2.1, 0.5, 10)` → position [2.1, 5.7, 10.5], target [2.1, 0.5, 0.5]
+- Camera: `pair` = `view(0, 0.5, 10.5)` → position [0, 5.96, 11], target [0, 0.5, 0.5]
 
 **Step 7: `good` (at 66 s, runs to 78 s)**
 
@@ -4091,7 +4101,7 @@ Named views: `lead = view(0, -1, 7.5)`, `left = view(-2.1, 0.5, 10)`, `right = v
 - Notice: — (none)
 - Highlight: `lead`, `informed`
 - Tags: — (none)
-- Camera: `right` = `view(2.1, 0.5, 10)` → position [2.1, 5.7, 10.5], target [2.1, 0.5, 0.5]
+- Camera: `pair` = `view(0, 0.5, 10.5)` → position [0, 5.96, 11], target [0, 0.5, 0.5]
 
 **Step 8: `compare` (at 78 s, runs to 88 s)**
 
@@ -4167,7 +4177,7 @@ Source comments: "The first subagent" (before event 4), "The second subagent" (b
 
 #### Steps
 
-Named views: `lead = view(0, -1, 7.5)`, `left = view(-2.1, 0.5, 10)`, `right = view(2.1, 0.5, 10)`, `all = view(0, 0.5, 12.5)` (same values as Lesson 2).
+Named views: `lead = view(0, -1, 7.5)`, `left = view(-2.1, 0.5, 10)`, `pair = view(0, 0.5, 10.5)`, `all = view(0, 0.5, 12.5)` (same values as Lesson 2).
 
 **Step 1: `lead` (at 0 s, runs to 9 s)**
 
@@ -4223,7 +4233,7 @@ Named views: `lead = view(0, -1, 7.5)`, `left = view(-2.1, 0.5, 10)`, `right = v
 - Notice: — (none)
 - Highlight: `lead`, `second`
 - Tags: — (none)
-- Camera: `right` = `view(2.1, 0.5, 10)` → position [2.1, 5.7, 10.5], target [2.1, 0.5, 0.5]
+- Camera: `pair` = `view(0, 0.5, 10.5)` → position [0, 5.96, 11], target [0, 0.5, 0.5]
 
 **Step 8: `end` (at 80.5 s, runs to 89.5 s)**
 
@@ -4592,7 +4602,7 @@ Source comments: "The baton appears on the planner." (before event 4), "Messages
 
 #### Steps
 
-Named views: `all = view(0, 0, 11.5)`, `planning = view(-2.25, 0, 9)`, `building = view(2.25, 0, 9)`.
+Named views: `all = view(0, 0, 11.5)`, `near = view(0, 0, 10)`.
 
 **Step 1: `peers` (at 0 s, runs to 12.5 s)**
 
@@ -4624,7 +4634,7 @@ Named views: `all = view(0, 0, 11.5)`, `planning = view(-2.25, 0, 9)`, `building
 - Notice: Only the baton moves. The coder still knows only what it was sent.
 - Highlight: `planner`, `coder`
 - Tags: — (none)
-- Camera: `planning` = `view(-2.25, 0, 9)` → position [-2.25, 5.18, 9], target [-2.25, 0.5, 0]
+- Camera: `near` = `view(0, 0, 10)` → position [0, 5.7, 10], target [0, 0.5, 0]
 
 **Step 5: `ask` (at 47.5 s, runs to 60.5 s)**
 
@@ -4632,7 +4642,7 @@ Named views: `all = view(0, 0, 11.5)`, `planning = view(-2.25, 0, 9)`, `building
 - Notice: The baton stays with the coder. Answering a question does not put the tester in charge.
 - Highlight: `coder`, `tester`
 - Tags: — (none)
-- Camera: `building` = `view(2.25, 0, 9)` → position [2.25, 5.18, 9], target [2.25, 0.5, 0]
+- Camera: `near` = `view(0, 0, 10)` → position [0, 5.7, 10], target [0, 0.5, 0]
 
 **Step 6: `test` (at 60.5 s, runs to 68.5 s)**
 
@@ -4640,7 +4650,7 @@ Named views: `all = view(0, 0, 11.5)`, `planning = view(-2.25, 0, 9)`, `building
 - Notice: — (none)
 - Highlight: `coder`, `tester`
 - Tags: — (none)
-- Camera: `building` = `view(2.25, 0, 9)` → position [2.25, 5.18, 9], target [2.25, 0.5, 0]
+- Camera: `near` = `view(0, 0, 10)` → position [0, 5.7, 10], target [0, 0.5, 0]
 
 **Step 7: `problem` (at 68.5 s, runs to 75.5 s)**
 
@@ -4648,7 +4658,7 @@ Named views: `all = view(0, 0, 11.5)`, `planning = view(-2.25, 0, 9)`, `building
 - Notice: — (none)
 - Highlight: `coder`, `tester`
 - Tags: — (none)
-- Camera: `building` = `view(2.25, 0, 9)` → position [2.25, 5.18, 9], target [2.25, 0.5, 0]
+- Camera: `near` = `view(0, 0, 10)` → position [0, 5.7, 10], target [0, 0.5, 0]
 
 **Step 8: `fix` (at 75.5 s, runs to 84 s)**
 
@@ -4656,7 +4666,7 @@ Named views: `all = view(0, 0, 11.5)`, `planning = view(-2.25, 0, 9)`, `building
 - Notice: The baton can go back and forth. Nothing fixes the order in advance.
 - Highlight: `coder`, `tester`
 - Tags: — (none)
-- Camera: `building` = `view(2.25, 0, 9)` → position [2.25, 5.18, 9], target [2.25, 0.5, 0]
+- Camera: `near` = `view(0, 0, 10)` → position [0, 5.7, 10], target [0, 0.5, 0]
 
 **Step 9: `end` (at 84 s, runs to 96 s)**
 
@@ -5025,7 +5035,7 @@ Source comments: "Alone: 180 tokens" (events 1–5), "The team: 760 tokens" (6�
 
 #### Steps
 
-Named views: `alone = view(-5.8, 0.5, 6.5)`, `team = view(3, 0.9, 10.5)`, `both = view(0, 1, 13)`.
+Named views: `alone = view(-5.8, 0.5, 6.5)`, `both = view(0, 1, 13)`.
 
 **Step 1: `small` (at 0 s, runs to 8 s)**
 
@@ -5049,7 +5059,7 @@ Named views: `alone = view(-5.8, 0.5, 6.5)`, `team = view(3, 0.9, 10.5)`, `both 
 - Notice: — (none)
 - Highlight: `lead`, `w1`
 - Tags: — (none)
-- Camera: `team` = `view(3, 0.9, 10.5)` → position [3, 5.96, 11.4], target [3, 0.5, 0.9]
+- Camera: `both` = `view(0, 1, 13)` → position [0, 7.26, 14], target [0, 0.5, 1]
 
 **Step 4: `fix` (at 27 s, runs to 41 s)**
 
@@ -5057,7 +5067,7 @@ Named views: `alone = view(-5.8, 0.5, 6.5)`, `team = view(3, 0.9, 10.5)`, `both 
 - Notice: Watch the meter climb. The brief, the reading and the result all cost tokens.
 - Highlight: `lead`, `w1`
 - Tags: — (none)
-- Camera: `team` = `view(3, 0.9, 10.5)` → position [3, 5.96, 11.4], target [3, 0.5, 0.9]
+- Camera: `both` = `view(0, 1, 13)` → position [0, 7.26, 14], target [0, 0.5, 1]
 
 **Step 5: `check` (at 41 s, runs to 55 s)**
 
@@ -5065,7 +5075,7 @@ Named views: `alone = view(-5.8, 0.5, 6.5)`, `team = view(3, 0.9, 10.5)`, `both 
 - Notice: The check depends on the fix, so the two cannot run at the same time.
 - Highlight: `lead`, `w1`, `w2`
 - Tags: — (none)
-- Camera: `team` = `view(3, 0.9, 10.5)` → position [3, 5.96, 11.4], target [3, 0.5, 0.9]
+- Camera: `both` = `view(0, 1, 13)` → position [0, 7.26, 14], target [0, 0.5, 1]
 
 **Step 6: `gather` (at 55 s, runs to 65 s)**
 
@@ -5073,7 +5083,7 @@ Named views: `alone = view(-5.8, 0.5, 6.5)`, `team = view(3, 0.9, 10.5)`, `both 
 - Notice: — (none)
 - Highlight: `lead`, `w1`, `w2`
 - Tags: — (none)
-- Camera: `team` = `view(3, 0.9, 10.5)` → position [3, 5.96, 11.4], target [3, 0.5, 0.9]
+- Camera: `both` = `view(0, 1, 13)` → position [0, 7.26, 14], target [0, 0.5, 1]
 
 **Step 7: `compare` (at 65 s, runs to 79.5 s)**
 

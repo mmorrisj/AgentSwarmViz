@@ -3,8 +3,8 @@ import { view } from './views';
 
 // The peers stand in a level row, so none looks larger than another. Size is kept for the orchestrator.
 const all = view(0, 0, 11.5);
-const planning = view(-2.25, 0, 9);
-const building = view(2.25, 0, 9);
+/** Closer, with all three peers still in view. */
+const near = view(0, 0, 10);
 
 /** Lesson 6: peers with no orchestrator, messages between them, and the baton. */
 export const lesson6: LessonScript = {
@@ -89,7 +89,7 @@ export const lesson6: LessonScript = {
       caption: 'The planner has finished its part, so it hands the baton to the coder. This is a handoff: control of the job moves to another agent.',
       notice: "Only the baton moves. The coder still knows only what it was sent.",
       highlight: ['planner', 'coder'],
-      camera: planning,
+      camera: near,
     },
     {
       id: 'ask',
@@ -97,21 +97,21 @@ export const lesson6: LessonScript = {
       caption: 'The coder asks the tester a question and gets an answer straight back. No agent in the middle has to pass it along.',
       notice: 'The baton stays with the coder. Answering a question does not put the tester in charge.',
       highlight: ['coder', 'tester'],
-      camera: building,
+      camera: near,
     },
     {
       id: 'test',
       at: 60.5,
       caption: 'The coder hands the baton to the tester, who checks the work.',
       highlight: ['coder', 'tester'],
-      camera: building,
+      camera: near,
     },
     {
       id: 'problem',
       at: 68.5,
       caption: 'The tester finds a problem. It sends a message saying what is wrong and hands the baton back to the coder.',
       highlight: ['coder', 'tester'],
-      camera: building,
+      camera: near,
     },
     {
       id: 'fix',
@@ -119,7 +119,7 @@ export const lesson6: LessonScript = {
       caption: 'The coder fixes the problem and returns the baton to the tester.',
       notice: 'The baton can go back and forth. Nothing fixes the order in advance.',
       highlight: ['coder', 'tester'],
-      camera: building,
+      camera: near,
     },
     {
       id: 'end',

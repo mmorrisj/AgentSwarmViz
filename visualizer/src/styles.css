@@ -179,6 +179,9 @@ body {
 .legend li > span { display: flex; flex-direction: column; }
 .legend-icon { flex: none; width: var(--icon); height: var(--icon); }
 .legend-cue { color: var(--c-textMuted); font-size: var(--text-s); }
+/* Too many forms for the window's height: names only. */
+.legend-compact .legend-cue { display: none; }
+.legend-compact ul { gap: var(--space-xs); }
 
 /* Top: the caption, between the title column and the token meter. Bottom: the controls. */
 .headline, .dock {

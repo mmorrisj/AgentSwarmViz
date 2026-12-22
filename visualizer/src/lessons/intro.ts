@@ -6,12 +6,12 @@ import { STACK_LIFT, view } from './views';
 const wide = view(-5.8, 1.2, 20, STACK_LIFT - 0.5);
 /** The loop: an agent and the tool ring it reaches up to. */
 const loopCam = view(-5.8, 1.6, 14, 0.2);
-/** The top of the stack: the caller and the screen in the harness ring. */
-const topCam = view(-5.8, 0.5, 12, 4.4);
 /** The floor: the orchestrator and its subagents, for briefs and results. */
 const pairCam = view(-5.6, 3.2, 11.5, 0.2);
 const right = view(8.8, 1.2, 20, STACK_LIFT - 0.5);
 const close = view(-5.8, 2.4, 13);
+/** Out of sight while the second harness is explained, so its stack does not show behind the legend. */
+const FIRST_TEAM = ['main', 'searcher', 'tester'];
 
 /**
  * The introduction, between lesson 0 and lesson 1. Learners already know the
@@ -201,7 +201,7 @@ export const intro: LessonScript = {
       caption: 'The orchestrator loads its review skill, checks the results, and answers the person. The person never talks to a subagent.',
       notice: "The answer streams onto the person's screen as it arrives.",
       highlight: ['main'],
-      camera: topCam,
+      camera: wide,
     },
     {
       id: 'own-program',
@@ -209,6 +209,7 @@ export const intro: LessonScript = {
       caption: "The same mapping holds in a program you write and trigger. The schedule is the orchestrator's caller, and the orchestrator is each worker's caller.",
       notice: 'The lab scripts, such as team.sh in lab 1, are small programs like this.',
       highlight: ['lead', 'w1', 'w2'],
+      hide: FIRST_TEAM,
       tags: [{ agent: 'lead', text: "the workers' caller" }],
       camera: right,
     },
@@ -217,6 +218,7 @@ export const intro: LessonScript = {
       at: 96,
       caption: 'When the job is done, the program sends its answer and stops. Its team exists only while it runs.',
       notice: 'The stack fades away, and its team with it: nothing is left running.',
+      hide: FIRST_TEAM,
       camera: right,
     },
     {

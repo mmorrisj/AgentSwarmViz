@@ -91,6 +91,11 @@ describe('validateScript', () => {
     expect(problems({ steps: [fine] })).not.toContain('sentences');
   });
 
+  it('reports a step that hides an agent the layout does not have', () => {
+    const text = problems({ steps: [{ ...everyEvent.steps[0], hide: ['nobody'] }] });
+    expect(text).toContain('hides an agent called "nobody"');
+  });
+
   it('reports a step that highlights an agent the layout does not have', () => {
     const text = problems({ steps: [{ ...everyEvent.steps[0], highlight: ['nobody'] }] });
     expect(text).toContain('Step 1 ("delegate")');
