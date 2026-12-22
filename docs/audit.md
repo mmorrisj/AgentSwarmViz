@@ -12,7 +12,7 @@ and fixed, and what is still imperfect.
 | 2 | Position carries meaning | Lessons: read each authored layout. Lab runs: tests that an agent never moves once placed. |
 | 3 | Motion means something happened | Read every per-frame animation in `scene/` (there are three files with any). Test: every step has an event in it. |
 | 4 | One new idea per lesson | Tests: one-sentence principle and takeaway; each lesson adds only the forms named for it. |
-| 5 | Slow enough to follow | Tests: every step is on screen at least 6 seconds. Read the shortest travel times. |
+| 5 | Slow enough to follow | Tests: every step is on screen at least 6 seconds, and long enough to read its words at 180 a minute. Read the shortest travel times. |
 | 6 | Never colour alone | Simulated the style tile for three kinds of colour blindness and looked at each. A test keeps the palette hues apart. |
 | 7 | Caption and scene agree | Tests: one or two sentences per caption; no caption says something has arrived while it is still travelling. Viewed frames. |
 | 8 | The lab uses the same pictures | Lab runs are drawn by the same components as lessons, from the same kinds of event. One shared contract file is read by both the kit's tests and the viewer's tests. |

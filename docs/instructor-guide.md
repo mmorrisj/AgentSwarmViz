@@ -37,7 +37,7 @@ starts from a team with a deliberate mistake for the learner to find.
 
 ## Timings
 
-The lesson animations run 70 to 90 seconds each. The times below allow for
+The lesson animations run about 75 seconds to two minutes each. The times below allow for
 stepping through with the arrow keys, reading each caption aloud and a short
 discussion. The lab times are estimates from walk-throughs by a first-time
 reader, not measurements from a real class, so treat them as a starting

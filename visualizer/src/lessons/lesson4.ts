@@ -13,7 +13,7 @@ export const lesson4: LessonScript = {
   principle: 'Parts of a job that do not depend on each other can be handed out at once and gathered back in.',
   takeaway: 'Fan out the parts of a job that do not depend on each other, then fan the results back in to one agent that combines them.',
   lab: 'Lab 4, Serial versus parallel. Go to the folder ~/swarm-labkit/labs/04-parallel and follow its README.',
-  duration: 70,
+  duration: 74,
   layout: {
     actionLaps: true,
     agents: [
@@ -50,9 +50,9 @@ export const lesson4: LessonScript = {
     { t: 48, type: 'result_returned', from: 'w2', to: 'lead', tokens: 50, duration: 2.4 },
     { t: 50.6, type: 'agent_finished', agent: 'w2' },
     // Combine.
-    { t: 52.5, type: 'agent_status_changed', agent: 'lead', status: 'working' },
-    { t: 54, type: 'context_changed', agent: 'lead', delta: 120 },
-    { t: 58, type: 'agent_finished', agent: 'lead' },
+    { t: 53, type: 'agent_status_changed', agent: 'lead', status: 'working' },
+    { t: 54.5, type: 'context_changed', agent: 'lead', delta: 120 },
+    { t: 58.5, type: 'agent_finished', agent: 'lead' },
   ],
   steps: [
     {
@@ -91,14 +91,14 @@ export const lesson4: LessonScript = {
     },
     {
       id: 'combine',
-      at: 52,
+      at: 52.5,
       caption: 'With all four results in, the orchestrator combines them into one answer.',
       highlight: ['lead'],
       camera: all,
     },
     {
       id: 'caveat',
-      at: 61,
+      at: 61.5,
       caption: 'Fan-out works because these parts did not depend on each other. It saves time, not tokens: every subagent still has to be paid for.',
       notice: 'Point at the meter to see what each of the five agents used.',
       camera: all,

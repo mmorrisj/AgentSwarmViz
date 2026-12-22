@@ -133,7 +133,7 @@ silent, apply them.
 4. **One new idea per lesson.** Each lesson has a one-sentence principle and a
    one-sentence takeaway, and introduces only the visual forms named for it.
    The legend shows only forms that have appeared so far.
-5. **Slow enough to follow.** Every step is on screen for at least 6 seconds.
+5. **Slow enough to follow.** Every step is on screen for at least 6 seconds, and long enough to read its caption and notice at 180 words a minute.
    Travel times are long enough to watch. The camera glides between views.
 6. **Never colour alone.** Every colour is paired with a shape, an icon or a
    motion. The hues are based on the Okabe-Ito set and tested for protanopia,
@@ -3523,7 +3523,7 @@ Teaching point: every visual form has one fixed meaning: sphere = agent, swirl =
 | title | Lesson 0: Reading the picture |
 | principle | Every shape and movement in these lessons has one fixed meaning. |
 | takeaway | Spheres are agents, rings are their context windows, and the packets on the lines are briefs going out and results coming back. |
-| duration | 72 s |
+| duration | 81.5 s |
 | lab | — (no lab field) |
 | layout.actionLaps | — (not set; falsy) |
 | layout.memory | — (not set) |
@@ -3551,16 +3551,16 @@ Agents:
 | 2 | 10.5 | agent_status_changed | agent="lead", status="working" | — |
 | 3 | 20 | context_changed | agent="lead", delta=200 | — |
 | 4 | 24 | context_changed | agent="lead", delta=250 | — |
-| 5 | 31.5 | agent_spawned | agent="helper", parent="lead" | — |
-| 6 | 35 | agent_status_changed | agent="lead", status="waiting" | — |
-| 7 | 43 | brief_sent | from="lead", to="helper", tokens=60 | 3 |
-| 8 | 46.2 | agent_status_changed | agent="helper", status="working" | — |
-| 9 | 48 | context_changed | agent="helper", delta=150 | — |
-| 10 | 53.5 | result_returned | from="helper", to="lead", tokens=50 | 3 |
-| 11 | 57 | agent_finished | agent="helper" | — |
-| 12 | 57.5 | agent_status_changed | agent="lead", status="working" | — |
-| 13 | 63.5 | context_changed | agent="lead", delta=100 | — |
-| 14 | 67 | agent_finished | agent="lead" | — |
+| 5 | 35.5 | agent_spawned | agent="helper", parent="lead" | — |
+| 6 | 39 | agent_status_changed | agent="lead", status="waiting" | — |
+| 7 | 50 | brief_sent | from="lead", to="helper", tokens=60 | 3 |
+| 8 | 53.2 | agent_status_changed | agent="helper", status="working" | — |
+| 9 | 55 | context_changed | agent="helper", delta=150 | — |
+| 10 | 60.5 | result_returned | from="helper", to="lead", tokens=50 | 3 |
+| 11 | 64 | agent_finished | agent="helper" | — |
+| 12 | 64.5 | agent_status_changed | agent="lead", status="working" | — |
+| 13 | 70.5 | context_changed | agent="lead", delta=100 | — |
+| 14 | 74 | agent_finished | agent="lead" | — |
 
 #### Steps
 
@@ -3582,7 +3582,7 @@ Named views: `close = view(0, 0, 7.5)`, `pair = view(1.9, 1, 9.5)`.
 - Tags: — (none)
 - Camera: `close` = `view(0, 0, 7.5)` → position [0, 4.4, 7.5], target [0, 0.5, 0]
 
-**Step 3: `context` (at 18 s, runs to 30 s)**
+**Step 3: `context` (at 18 s, runs to 34 s)**
 
 - Caption: The ring is the agent's context window: everything it can keep in mind at once. It fills clockwise as the agent reads and writes.
 - Notice: The small mark on the ring shows where "nearly full" begins. Size is counted in tokens, and a token is about one word.
@@ -3590,7 +3590,7 @@ Named views: `close = view(0, 0, 7.5)`, `pair = view(1.9, 1, 9.5)`.
 - Tags: — (none)
 - Camera: `close` = `view(0, 0, 7.5)` → position [0, 4.4, 7.5], target [0, 0.5, 0]
 
-**Step 4: `delegation` (at 30 s, runs to 41 s)**
+**Step 4: `delegation` (at 34 s, runs to 48 s)**
 
 - Caption: The agent starts a helper, called a subagent, and a line joins them. The agent that hands out the work is called the orchestrator, and it is drawn larger.
 - Notice: The orchestrator gets a thin outline that pulses. That means it is waiting.
@@ -3598,7 +3598,7 @@ Named views: `close = view(0, 0, 7.5)`, `pair = view(1.9, 1, 9.5)`.
 - Tags: — (none)
 - Camera: `pair` = `view(1.9, 1, 9.5)` → position [1.9, 5.44, 10.5], target [1.9, 0.5, 1]
 
-**Step 5: `brief` (at 41 s, runs to 52 s)**
+**Step 5: `brief` (at 48 s, runs to 59 s)**
 
 - Caption: The orchestrator sends a brief along the line. A brief is a short document that tells the subagent what to do.
 - Notice: The subagent's ring starts to fill when the brief arrives.
@@ -3606,7 +3606,7 @@ Named views: `close = view(0, 0, 7.5)`, `pair = view(1.9, 1, 9.5)`.
 - Tags: — (none)
 - Camera: `pair` = `view(1.9, 1, 9.5)` → position [1.9, 5.44, 10.5], target [1.9, 0.5, 1]
 
-**Step 6: `result` (at 52 s, runs to 62 s)**
+**Step 6: `result` (at 59 s, runs to 69 s)**
 
 - Caption: The subagent sends its result back along the line. The check mark means the subagent is done.
 - Notice: A bigger block would mean a longer result.
@@ -3614,7 +3614,7 @@ Named views: `close = view(0, 0, 7.5)`, `pair = view(1.9, 1, 9.5)`.
 - Tags: — (none)
 - Camera: `pair` = `view(1.9, 1, 9.5)` → position [1.9, 5.44, 10.5], target [1.9, 0.5, 1]
 
-**Step 7: `cost` (at 62 s, runs to 72 s)**
+**Step 7: `cost` (at 69 s, runs to 81.5 s)**
 
 - Caption: The meter in the corner counts every token that every agent has used. Tokens are what you pay for, so that total is the cost of the work.
 - Notice: Point at the meter to see each agent's share.
@@ -3636,7 +3636,7 @@ Source doc comment: "The introduction, between lesson 0 and lesson 1. Learners a
 | title | Introduction: Harness, orchestrator and subagent |
 | principle | A subagent runs the same agent loop as its orchestrator, in the same harness, with the orchestrator as its caller. |
 | takeaway | To a subagent, its orchestrator is the caller: the brief is its request and its result is its answer, and it uses the harness's tools with a context window of its own. |
-| duration | 110 s |
+| duration | 120 s |
 | lab | — (no lab field) |
 | layout.actionLaps | — (not set; falsy) |
 | layout.memory | — (not set) |
@@ -3678,62 +3678,62 @@ The source groups the events with these comments (in order): "The stack they kno
 | 1 | 1 | harness_started | harness="assistant" | — |
 | 2 | 2 | agent_spawned | agent="main" | — |
 | 3 | 3.5 | request_received | harness="assistant", agent="main", tokens=60, text="Why are the login tests failing?" | 2.2 |
-| 4 | 8.5 | agent_status_changed | agent="main", status="working" | — |
-| 5 | 9.5 | agent_turn | agent="main" | 7 |
-| 6 | 11 | tool_call | agent="main", tool="read file", tokens=120 | 3.2 |
-| 7 | 19.5 | agent_turn | agent="main" | 6 |
-| 8 | 20.5 | tool_call | agent="main", tool="start subagent" | 3 |
-| 9 | 23.5 | agent_spawned | agent="searcher", parent="main" | — |
-| 10 | 24 | agent_spawned | agent="tester", parent="main" | — |
-| 11 | 27 | agent_status_changed | agent="main", status="waiting" | — |
-| 12 | 28 | brief_sent | from="main", to="searcher", tokens=40 | 2.4 |
-| 13 | 28.5 | brief_sent | from="main", to="tester", tokens=40 | 2.4 |
-| 14 | 34 | tools_granted | agent="searcher" | 4 |
-| 15 | 34.5 | tools_granted | agent="tester" | 4 |
-| 16 | 35 | agent_status_changed | agent="searcher", status="working" | — |
-| 17 | 35 | agent_status_changed | agent="tester", status="working" | — |
-| 18 | 36 | agent_turn | agent="searcher" | 6.5 |
-| 19 | 36.5 | agent_turn | agent="tester" | 6.5 |
-| 20 | 38 | tool_call | agent="searcher", tool="read file", tokens=160 | 3 |
-| 21 | 38.6 | tool_call | agent="tester", tool="run tests", tokens=200 | 3 |
-| 22 | 43 | agent_turn | agent="searcher" | 6 |
-| 23 | 43.5 | agent_turn | agent="tester" | 6 |
-| 24 | 44.5 | tool_call | agent="searcher", tool="read file", tokens=120 | 3 |
-| 25 | 45.1 | tool_call | agent="tester", tool="read file", tokens=120 | 3 |
-| 26 | 50.5 | result_returned | from="searcher", to="main", tokens=40 | 2.4 |
-| 27 | 52 | result_returned | from="tester", to="main", tokens=40 | 2.4 |
-| 28 | 53.5 | agent_finished | agent="searcher" | — |
-| 29 | 55 | agent_finished | agent="tester" | — |
-| 30 | 56.5 | agent_status_changed | agent="main", status="working" | — |
-| 31 | 57 | skill_loaded | agent="main", skill="code review", tokens=120 | 2.4 |
-| 32 | 60.5 | answer_sent | harness="assistant", agent="main", tokens=50, text="Two login tests fail because the session timeout changed. I can update them to the new value." | 2 |
-| 33 | 64 | agent_finished | agent="main" | — |
-| 34 | 67 | harness_started | harness="program" | — |
-| 35 | 68 | agent_spawned | agent="lead" | — |
-| 36 | 69 | request_received | harness="program", agent="lead", tokens=40, text="Nightly run: summarise yesterday's error logs." | 2.2 |
-| 37 | 71.5 | agent_status_changed | agent="lead", status="working" | — |
-| 38 | 72 | agent_turn | agent="lead" | 4 |
-| 39 | 72.5 | tool_call | agent="lead", tool="start subagent" | 2.4 |
-| 40 | 75 | agent_spawned | agent="w1", parent="lead" | — |
-| 41 | 75.5 | agent_spawned | agent="w2", parent="lead" | — |
-| 42 | 76 | agent_status_changed | agent="lead", status="waiting" | — |
-| 43 | 76.5 | brief_sent | from="lead", to="w1", tokens=40 | 2.2 |
-| 44 | 76.5 | brief_sent | from="lead", to="w2", tokens=40 | 2.2 |
-| 45 | 79 | agent_status_changed | agent="w1", status="working" | — |
-| 46 | 79 | agent_status_changed | agent="w2", status="working" | — |
-| 47 | 79.5 | agent_turn | agent="w1" | 4.5 |
-| 48 | 80 | agent_turn | agent="w2" | 4.5 |
-| 49 | 80.5 | tool_call | agent="w1", tool="read file", tokens=150 | 2.6 |
-| 50 | 81 | tool_call | agent="w2", tool="read file", tokens=150 | 2.6 |
-| 51 | 85 | result_returned | from="w1", to="lead", tokens=30 | 2.2 |
-| 52 | 86.5 | result_returned | from="w2", to="lead", tokens=30 | 2.2 |
-| 53 | 88 | agent_finished | agent="w1" | — |
-| 54 | 89 | agent_finished | agent="w2" | — |
-| 55 | 89 | agent_status_changed | agent="lead", status="working" | — |
-| 56 | 90 | answer_sent | harness="program", agent="lead", tokens=40, text="Summary saved: 3 new errors, 1 fixed." | 2 |
-| 57 | 92.5 | agent_finished | agent="lead" | — |
-| 58 | 94 | harness_stopped | harness="program" | — |
-| 59 | 99 | harness_folded | harness="assistant" | — |
+| 4 | 11.5 | agent_status_changed | agent="main", status="working" | — |
+| 5 | 12.5 | agent_turn | agent="main" | 7 |
+| 6 | 14 | tool_call | agent="main", tool="read file", tokens=120 | 3.2 |
+| 7 | 24.5 | agent_turn | agent="main" | 6 |
+| 8 | 25.5 | tool_call | agent="main", tool="start subagent" | 3 |
+| 9 | 28.5 | agent_spawned | agent="searcher", parent="main" | — |
+| 10 | 29 | agent_spawned | agent="tester", parent="main" | — |
+| 11 | 32 | agent_status_changed | agent="main", status="waiting" | — |
+| 12 | 33 | brief_sent | from="main", to="searcher", tokens=40 | 2.4 |
+| 13 | 33.5 | brief_sent | from="main", to="tester", tokens=40 | 2.4 |
+| 14 | 41.5 | tools_granted | agent="searcher" | 4 |
+| 15 | 42 | tools_granted | agent="tester" | 4 |
+| 16 | 42.5 | agent_status_changed | agent="searcher", status="working" | — |
+| 17 | 42.5 | agent_status_changed | agent="tester", status="working" | — |
+| 18 | 43.5 | agent_turn | agent="searcher" | 6.5 |
+| 19 | 44 | agent_turn | agent="tester" | 6.5 |
+| 20 | 45.5 | tool_call | agent="searcher", tool="read file", tokens=160 | 3 |
+| 21 | 46.1 | tool_call | agent="tester", tool="run tests", tokens=200 | 3 |
+| 22 | 50.5 | agent_turn | agent="searcher" | 6 |
+| 23 | 51 | agent_turn | agent="tester" | 6 |
+| 24 | 52 | tool_call | agent="searcher", tool="read file", tokens=120 | 3 |
+| 25 | 52.6 | tool_call | agent="tester", tool="read file", tokens=120 | 3 |
+| 26 | 58 | result_returned | from="searcher", to="main", tokens=40 | 2.4 |
+| 27 | 59.5 | result_returned | from="tester", to="main", tokens=40 | 2.4 |
+| 28 | 61 | agent_finished | agent="searcher" | — |
+| 29 | 62.5 | agent_finished | agent="tester" | — |
+| 30 | 68.5 | agent_status_changed | agent="main", status="working" | — |
+| 31 | 69 | skill_loaded | agent="main", skill="code review", tokens=120 | 2.4 |
+| 32 | 72.5 | answer_sent | harness="assistant", agent="main", tokens=50, text="Two login tests fail because the session timeout changed. I can update them to the new value." | 2 |
+| 33 | 76 | agent_finished | agent="main" | — |
+| 34 | 79 | harness_started | harness="program" | — |
+| 35 | 80 | agent_spawned | agent="lead" | — |
+| 36 | 81 | request_received | harness="program", agent="lead", tokens=40, text="Nightly run: summarise yesterday's error logs." | 2.2 |
+| 37 | 83.5 | agent_status_changed | agent="lead", status="working" | — |
+| 38 | 84 | agent_turn | agent="lead" | 4 |
+| 39 | 84.5 | tool_call | agent="lead", tool="start subagent" | 2.4 |
+| 40 | 87 | agent_spawned | agent="w1", parent="lead" | — |
+| 41 | 87.5 | agent_spawned | agent="w2", parent="lead" | — |
+| 42 | 88 | agent_status_changed | agent="lead", status="waiting" | — |
+| 43 | 88.5 | brief_sent | from="lead", to="w1", tokens=40 | 2.2 |
+| 44 | 88.5 | brief_sent | from="lead", to="w2", tokens=40 | 2.2 |
+| 45 | 91 | agent_status_changed | agent="w1", status="working" | — |
+| 46 | 91 | agent_status_changed | agent="w2", status="working" | — |
+| 47 | 91.5 | agent_turn | agent="w1" | 4.5 |
+| 48 | 92 | agent_turn | agent="w2" | 4.5 |
+| 49 | 92.5 | tool_call | agent="w1", tool="read file", tokens=150 | 2.6 |
+| 50 | 93 | tool_call | agent="w2", tool="read file", tokens=150 | 2.6 |
+| 51 | 97 | result_returned | from="w1", to="lead", tokens=30 | 2.2 |
+| 52 | 98.5 | result_returned | from="w2", to="lead", tokens=30 | 2.2 |
+| 53 | 100 | agent_finished | agent="w1" | — |
+| 54 | 101 | agent_finished | agent="w2" | — |
+| 55 | 101 | agent_status_changed | agent="lead", status="working" | — |
+| 56 | 102 | answer_sent | harness="program", agent="lead", tokens=40, text="Summary saved: 3 new errors, 1 fixed." | 2 |
+| 57 | 104.5 | agent_finished | agent="lead" | — |
+| 58 | 106 | harness_stopped | harness="program" | — |
+| 59 | 109 | harness_folded | harness="assistant" | — |
 
 #### Steps
 
@@ -3746,39 +3746,39 @@ Named views (source comment: "Each step's view follows what the caption talks ab
 - `right = view(8.8, 1.2, 20, STACK_LIFT - 0.5)`
 - `close = view(-5.8, 2.4, 13)`
 
-**Step 1: `recap` (at 0 s, runs to 8 s)**
+**Step 1: `recap` (at 0 s, runs to 11 s)**
 
-- Caption: You know this stack: a person calls the harness from above, the harness runs the agent loop, and its tools and skills sit in the ring below it, reaching down to the machine.
-- Notice: The screen in the harness ring is what the person sees: their request, typed out.
+- Caption: You know this stack. A person calls the harness, the harness runs the agent loop, and its tools and skills reach down to the machine.
+- Notice: The screen shows the person's request, typed out.
 - Highlight: `main`
 - Tags: — (none)
 - Camera: `wide` = `view(-5.8, 1.2, 20, STACK_LIFT - 0.5)` → position [-5.8, 13, 21.2], target [-5.8, 2.6, 1.2]
 
-**Step 2: `loop` (at 8 s, runs to 19 s)**
+**Step 2: `loop` (at 11 s, runs to 24 s)**
 
-- Caption: The loop, once more: the agent decides and calls a tool, the harness runs it on the machine below, and the result comes back into its context window. Then it decides again.
-- Notice: Watch the call go up to the tool, the tool reach down to the machine, and the result come back.
+- Caption: The loop, once more: the agent decides and calls a tool, the harness runs it, and the result comes back into its context window. Then it decides again.
+- Notice: Watch the call go up and the result come back.
 - Highlight: `main`
 - Tags: — (none)
 - Camera: `loopCam` = `view(-5.8, 1.6, 14, 0.2)` → position [-5.8, 7.98, 15.6], target [-5.8, 0.7, 1.6]
 
-**Step 3: `start-subagent` (at 19 s, runs to 27 s)**
+**Step 3: `start-subagent` (at 24 s, runs to 32 s)**
 
 - Caption: To hand out work, the main agent calls one more tool: start subagent. That makes it an orchestrator, and the new agents its subagents.
-- Notice: Here it starts two.
+- Notice: — (none)
 - Highlight: `main`, `searcher`, `tester`
 - Tags: — (none)
 - Camera: `wide` = `view(-5.8, 1.2, 20, STACK_LIFT - 0.5)` → position [-5.8, 13, 21.2], target [-5.8, 2.6, 1.2]
 
-**Step 4: `caller` (at 27 s, runs to 33.5 s)**
+**Step 4: `caller` (at 32 s, runs to 41 s)**
 
 - Caption: To each subagent, the orchestrator is the caller. The orchestrator's brief arrives just as the person's request did.
-- Notice: Each context window starts with its brief and nothing else.
+- Notice: Each context window starts with only its brief.
 - Highlight: `main`, `searcher`, `tester`
 - Tags: `main` → "their caller"; `searcher` → "its request: a brief"; `tester` → "its request: a brief"
 - Camera: `pairCam` = `view(-5.6, 3.2, 11.5, 0.2)` → position [-5.6, 6.68, 14.7], target [-5.6, 0.7, 3.2]
 
-**Step 5: `parallel` (at 33.5 s, runs to 50 s)**
+**Step 5: `parallel` (at 41 s, runs to 57.5 s)**
 
 - Caption: Each subagent now runs the same loop, on its own and at the same time: decide, call a tool, take in the result, decide again.
 - Notice: Same harness, same tools or fewer, a separate context window each. The searcher may only read files.
@@ -3786,15 +3786,15 @@ Named views (source comment: "Each step's view follows what the caption talks ab
 - Tags: — (none)
 - Camera: `loopCam` = `view(-5.8, 1.6, 14, 0.2)` → position [-5.8, 7.98, 15.6], target [-5.8, 0.7, 1.6]
 
-**Step 6: `result` (at 50 s, runs to 56 s)**
+**Step 6: `result` (at 57.5 s, runs to 68 s)**
 
-- Caption: Each result goes back to its caller, the orchestrator, as an answer goes back to a person. Only the results enter the orchestrator's context window.
-- Notice: Nothing the subagents do appears on the person's screen.
+- Caption: Each result goes back to its caller, as an answer goes back to a person. Only the results enter the orchestrator's context window.
+- Notice: The person's screen shows none of their work.
 - Highlight: `main`, `searcher`, `tester`
 - Tags: `main` → "their caller"; `searcher` → "its answer: a result"; `tester` → "its answer: a result"
 - Camera: `pairCam` = `view(-5.6, 3.2, 11.5, 0.2)` → position [-5.6, 6.68, 14.7], target [-5.6, 0.7, 3.2]
 
-**Step 7: `answer` (at 56 s, runs to 66 s)**
+**Step 7: `answer` (at 68 s, runs to 78 s)**
 
 - Caption: The orchestrator loads its review skill, checks the results, and answers the person. The person never talks to a subagent.
 - Notice: The answer streams onto the person's screen as it arrives.
@@ -3802,7 +3802,7 @@ Named views (source comment: "Each step's view follows what the caption talks ab
 - Tags: — (none)
 - Camera: `topCam` = `view(-5.8, 0.5, 12, 4.4)` → position [-5.8, 11.14, 12.5], target [-5.8, 4.9, 0.5]
 
-**Step 8: `own-program` (at 66 s, runs to 84 s)**
+**Step 8: `own-program` (at 78 s, runs to 96 s)**
 
 - Caption: The same mapping holds in a program you write and trigger. The schedule is the orchestrator's caller, and the orchestrator is each worker's caller.
 - Notice: The lab scripts, such as team.sh in lab 1, are small programs like this.
@@ -3810,7 +3810,7 @@ Named views (source comment: "Each step's view follows what the caption talks ab
 - Tags: `lead` → "the workers' caller"
 - Camera: `right` = `view(8.8, 1.2, 20, STACK_LIFT - 0.5)` → position [8.8, 13, 21.2], target [8.8, 2.6, 1.2]
 
-**Step 9: `stops` (at 84 s, runs to 98 s)**
+**Step 9: `stops` (at 96 s, runs to 108 s)**
 
 - Caption: When the job is done, the program sends its answer and stops. Its team exists only while it runs.
 - Notice: The stack fades away, and its team with it: nothing is left running.
@@ -3818,7 +3818,7 @@ Named views (source comment: "Each step's view follows what the caption talks ab
 - Tags: — (none)
 - Camera: `right` = `view(8.8, 1.2, 20, STACK_LIFT - 0.5)` → position [8.8, 13, 21.2], target [8.8, 2.6, 1.2]
 
-**Step 10: `fold` (at 98 s, runs to 110 s)**
+**Step 10: `fold` (at 108 s, runs to 120 s)**
 
 - Caption: From now on, the lessons draw each agent as just its sphere. Every sphere stands for this stack, whether it is an orchestrator or a subagent.
 - Notice: A subagent's caller is always the orchestrator that started it.
@@ -3840,7 +3840,7 @@ Source comment: "Position carries meaning: the agent working alone is on the lef
 | title | Lesson 1: Why subagents |
 | principle | Subagents split a big job so that no single context window has to hold all of it. |
 | takeaway | Subagents split a big job so that no single context window has to hold all of it. |
-| duration | 80 s |
+| duration | 84.5 s |
 | lab | Lab 1, Overflow. Go to the folder ~/swarm-labkit/labs/01-overflow and follow its README. |
 | layout.actionLaps | true |
 | layout.memory | — (not set) |
@@ -3865,7 +3865,7 @@ Agents:
 
 #### Events
 
-Source comments: "Alone" (events 1–6), "With subagents" (7 onward). Note the written order of events 13–15 (briefs at 39, 40.2, 41.4) precedes events 16–19 (status changes at 41.2, 42.4, 43.6, 43.6); playback sorts by `t`.
+Source comments: "Alone" (events 1–6), "With subagents" (7 onward). Note the written order of events 13–15 (briefs at 42, 43.2, 44.4) precedes events 16–19 (status changes at 44.2, 45.4, 46.6, 46.6); playback sorts by `t`.
 
 | # | t | type | fields | duration (explicit / default) |
 |---|---|---|---|---|
@@ -3875,31 +3875,31 @@ Source comments: "Alone" (events 1–6), "With subagents" (7 onward). Note the w
 | 4 | 14 | context_changed | agent="solo", delta=420 | — |
 | 5 | 21 | context_changed | agent="solo", delta=400 | — |
 | 6 | 25 | agent_finished | agent="solo", ok=false | — |
-| 7 | 30.5 | agent_spawned | agent="lead" | — |
-| 8 | 31.5 | agent_status_changed | agent="lead", status="working" | — |
-| 9 | 32 | context_changed | agent="lead", delta=80 | — |
-| 10 | 33.5 | agent_spawned | agent="r1", parent="lead" | — |
-| 11 | 34.5 | agent_spawned | agent="r2", parent="lead" | — |
-| 12 | 35.5 | agent_spawned | agent="r3", parent="lead" | — |
-| 13 | 39 | brief_sent | from="lead", to="r1", tokens=40 | 2 |
-| 14 | 40.2 | brief_sent | from="lead", to="r2", tokens=40 | 2 |
-| 15 | 41.4 | brief_sent | from="lead", to="r3", tokens=40 | 2 |
-| 16 | 41.2 | agent_status_changed | agent="r1", status="working" | — |
-| 17 | 42.4 | agent_status_changed | agent="r2", status="working" | — |
-| 18 | 43.6 | agent_status_changed | agent="r3", status="working" | — |
-| 19 | 43.6 | agent_status_changed | agent="lead", status="waiting" | — |
-| 20 | 47 | context_changed | agent="r1", delta=400 | — |
-| 21 | 48.5 | context_changed | agent="r2", delta=420 | — |
-| 22 | 50 | context_changed | agent="r3", delta=400 | — |
-| 23 | 56 | result_returned | from="r1", to="lead", tokens=40 | 2.2 |
-| 24 | 58.4 | agent_finished | agent="r1" | — |
-| 25 | 59 | result_returned | from="r2", to="lead", tokens=40 | 2.2 |
-| 26 | 61.4 | agent_finished | agent="r2" | — |
-| 27 | 62 | result_returned | from="r3", to="lead", tokens=40 | 2.2 |
-| 28 | 64.4 | agent_finished | agent="r3" | — |
-| 29 | 64.8 | agent_status_changed | agent="lead", status="working" | — |
-| 30 | 69.5 | context_changed | agent="lead", delta=60 | — |
-| 31 | 73 | agent_finished | agent="lead" | — |
+| 7 | 33.5 | agent_spawned | agent="lead" | — |
+| 8 | 34.5 | agent_status_changed | agent="lead", status="working" | — |
+| 9 | 35 | context_changed | agent="lead", delta=80 | — |
+| 10 | 36.5 | agent_spawned | agent="r1", parent="lead" | — |
+| 11 | 37.5 | agent_spawned | agent="r2", parent="lead" | — |
+| 12 | 38.5 | agent_spawned | agent="r3", parent="lead" | — |
+| 13 | 42 | brief_sent | from="lead", to="r1", tokens=40 | 2 |
+| 14 | 43.2 | brief_sent | from="lead", to="r2", tokens=40 | 2 |
+| 15 | 44.4 | brief_sent | from="lead", to="r3", tokens=40 | 2 |
+| 16 | 44.2 | agent_status_changed | agent="r1", status="working" | — |
+| 17 | 45.4 | agent_status_changed | agent="r2", status="working" | — |
+| 18 | 46.6 | agent_status_changed | agent="r3", status="working" | — |
+| 19 | 46.6 | agent_status_changed | agent="lead", status="waiting" | — |
+| 20 | 50 | context_changed | agent="r1", delta=400 | — |
+| 21 | 51.5 | context_changed | agent="r2", delta=420 | — |
+| 22 | 53 | context_changed | agent="r3", delta=400 | — |
+| 23 | 60 | result_returned | from="r1", to="lead", tokens=40 | 2.2 |
+| 24 | 62.4 | agent_finished | agent="r1" | — |
+| 25 | 63 | result_returned | from="r2", to="lead", tokens=40 | 2.2 |
+| 26 | 65.4 | agent_finished | agent="r2" | — |
+| 27 | 66 | result_returned | from="r3", to="lead", tokens=40 | 2.2 |
+| 28 | 68.4 | agent_finished | agent="r3" | — |
+| 29 | 68.8 | agent_status_changed | agent="lead", status="working" | — |
+| 30 | 73.5 | context_changed | agent="lead", delta=60 | — |
+| 31 | 77 | agent_finished | agent="lead" | — |
 
 #### Steps
 
@@ -3921,7 +3921,7 @@ Named views: `alone = view(-5.8, 0.5, 6.5)`, `team = view(3, 1.2, 12.5)`, `both 
 - Tags: — (none)
 - Camera: `alone` = `view(-5.8, 0.5, 6.5)` → position [-5.8, 3.88, 7], target [-5.8, 0.5, 0.5]
 
-**Step 3: `overflow` (at 19.5 s, runs to 29 s)**
+**Step 3: `overflow` (at 19.5 s, runs to 32 s)**
 
 - Caption: The third report does not fit, and the ring overflows. The agent loses track of what it read first and gets the job wrong.
 - Notice: The warning sign and the jagged flicker mean an agent has gone wrong.
@@ -3929,7 +3929,7 @@ Named views: `alone = view(-5.8, 0.5, 6.5)`, `team = view(3, 1.2, 12.5)`, `both 
 - Tags: — (none)
 - Camera: `alone` = `view(-5.8, 0.5, 6.5)` → position [-5.8, 3.88, 7], target [-5.8, 0.5, 0.5]
 
-**Step 4: `team` (at 29 s, runs to 38 s)**
+**Step 4: `team` (at 32 s, runs to 41 s)**
 
 - Caption: Now the same job with help. An orchestrator starts three subagents, one for each report.
 - Notice: — (none)
@@ -3937,7 +3937,7 @@ Named views: `alone = view(-5.8, 0.5, 6.5)`, `team = view(3, 1.2, 12.5)`, `both 
 - Tags: — (none)
 - Camera: `team` = `view(3, 1.2, 12.5)` → position [3, 7, 13.7], target [3, 0.5, 1.2]
 
-**Step 5: `briefs` (at 38 s, runs to 46 s)**
+**Step 5: `briefs` (at 41 s, runs to 49 s)**
 
 - Caption: The orchestrator sends each subagent a brief that says which report to read. Then it waits.
 - Notice: — (none)
@@ -3945,7 +3945,7 @@ Named views: `alone = view(-5.8, 0.5, 6.5)`, `team = view(3, 1.2, 12.5)`, `both 
 - Tags: — (none)
 - Camera: `team` = `view(3, 1.2, 12.5)` → position [3, 7, 13.7], target [3, 0.5, 1.2]
 
-**Step 6: `reading` (at 46 s, runs to 55 s)**
+**Step 6: `reading` (at 49 s, runs to 59 s)**
 
 - Caption: Each subagent reads one report in its own context window. Their rings fill, but none comes close to overflowing.
 - Notice: The orchestrator's ring is not moving. The reports never reach it.
@@ -3953,7 +3953,7 @@ Named views: `alone = view(-5.8, 0.5, 6.5)`, `team = view(3, 1.2, 12.5)`, `both 
 - Tags: — (none)
 - Camera: `team` = `view(3, 1.2, 12.5)` → position [3, 7, 13.7], target [3, 0.5, 1.2]
 
-**Step 7: `results` (at 55 s, runs to 68 s)**
+**Step 7: `results` (at 59 s, runs to 72 s)**
 
 - Caption: Each subagent sends back a short result. The orchestrator's ring grows only a little each time.
 - Notice: — (none)
@@ -3961,7 +3961,7 @@ Named views: `alone = view(-5.8, 0.5, 6.5)`, `team = view(3, 1.2, 12.5)`, `both 
 - Tags: — (none)
 - Camera: `team` = `view(3, 1.2, 12.5)` → position [3, 7, 13.7], target [3, 0.5, 1.2]
 
-**Step 8: `compare` (at 68 s, runs to 80 s)**
+**Step 8: `compare` (at 72 s, runs to 84.5 s)**
 
 - Caption: The same job, two outcomes. Alone, the context window overflowed; with subagents, the orchestrator finishes with room to spare.
 - Notice: The team used more tokens in total than the agent working alone. Splitting a job is not free.
@@ -3983,7 +3983,7 @@ Source comment: "Position carries meaning: the thin brief goes left, the full br
 | title | Lesson 2: The brief |
 | principle | A subagent knows only what its brief tells it. |
 | takeaway | A subagent knows only what its brief tells it, so say the goal, give the background, and say what to send back. |
-| duration | 78 s |
+| duration | 88 s |
 | lab | Lab 2, Write the brief. Go to the folder ~/swarm-labkit/labs/02-brief and follow its README. |
 | layout.actionLaps | true |
 | layout.memory | — (not set) |
@@ -4017,21 +4017,21 @@ Source comments: "The thin brief" (before event 4), "The full brief" (before eve
 | 5 | 13.5 | brief_sent | from="lead", to="guesser", tokens=10 | 3 |
 | 6 | 16.7 | agent_status_changed | agent="lead", status="waiting" | — |
 | 7 | 20.5 | agent_status_changed | agent="guesser", status="working" | — |
-| 8 | 28.5 | context_changed | agent="guesser", delta=150 | — |
-| 9 | 31.5 | context_changed | agent="guesser", delta=150 | — |
-| 10 | 34.5 | context_changed | agent="guesser", delta=130 | — |
-| 11 | 39.5 | result_returned | from="guesser", to="lead", tokens=320 | 3 |
-| 12 | 43 | agent_finished | agent="guesser", ok=false | — |
-| 13 | 43.5 | agent_status_changed | agent="lead", status="working" | — |
-| 14 | 48.5 | agent_spawned | agent="informed", parent="lead" | — |
-| 15 | 50.5 | brief_sent | from="lead", to="informed", tokens=120 | 3 |
-| 16 | 53.7 | agent_status_changed | agent="lead", status="waiting" | — |
-| 17 | 53.7 | agent_status_changed | agent="informed", status="working" | — |
-| 18 | 58 | context_changed | agent="informed", delta=60 | — |
-| 19 | 61.5 | result_returned | from="informed", to="lead", tokens=40 | 3 |
-| 20 | 64.7 | agent_finished | agent="informed" | — |
-| 21 | 65 | agent_status_changed | agent="lead", status="working" | — |
-| 22 | 71 | agent_finished | agent="lead" | — |
+| 8 | 31.5 | context_changed | agent="guesser", delta=150 | — |
+| 9 | 34.5 | context_changed | agent="guesser", delta=150 | — |
+| 10 | 37.5 | context_changed | agent="guesser", delta=130 | — |
+| 11 | 42.5 | result_returned | from="guesser", to="lead", tokens=320 | 3 |
+| 12 | 46 | agent_finished | agent="guesser", ok=false | — |
+| 13 | 46.5 | agent_status_changed | agent="lead", status="working" | — |
+| 14 | 55.5 | agent_spawned | agent="informed", parent="lead" | — |
+| 15 | 57.5 | brief_sent | from="lead", to="informed", tokens=120 | 3 |
+| 16 | 60.7 | agent_status_changed | agent="lead", status="waiting" | — |
+| 17 | 60.7 | agent_status_changed | agent="informed", status="working" | — |
+| 18 | 68 | context_changed | agent="informed", delta=60 | — |
+| 19 | 71.5 | result_returned | from="informed", to="lead", tokens=40 | 3 |
+| 20 | 74.7 | agent_finished | agent="informed" | — |
+| 21 | 75 | agent_status_changed | agent="lead", status="working" | — |
+| 22 | 81 | agent_finished | agent="lead" | — |
 
 #### Steps
 
@@ -4053,7 +4053,7 @@ Named views: `lead = view(0, -1, 7.5)`, `left = view(-2.1, 0.5, 10)`, `right = v
 - Tags: — (none)
 - Camera: `left` = `view(-2.1, 0.5, 10)` → position [-2.1, 5.7, 10.5], target [-2.1, 0.5, 0.5]
 
-**Step 3: `blank` (at 19.5 s, runs to 27 s)**
+**Step 3: `blank` (at 19.5 s, runs to 30 s)**
 
 - Caption: The subagent's ring has hardly moved. The brief is all it knows, because it cannot see inside the orchestrator's context window.
 - Notice: Compare the two rings: one half full, one almost empty.
@@ -4061,7 +4061,7 @@ Named views: `lead = view(0, -1, 7.5)`, `left = view(-2.1, 0.5, 10)`, `right = v
 - Tags: — (none)
 - Camera: `left` = `view(-2.1, 0.5, 10)` → position [-2.1, 5.7, 10.5], target [-2.1, 0.5, 0.5]
 
-**Step 4: `guessing` (at 27 s, runs to 38 s)**
+**Step 4: `guessing` (at 30 s, runs to 41 s)**
 
 - Caption: With so little to go on, the subagent has to guess. It works for a long time and nearly fills its context window.
 - Notice: — (none)
@@ -4069,7 +4069,7 @@ Named views: `lead = view(0, -1, 7.5)`, `left = view(-2.1, 0.5, 10)`, `right = v
 - Tags: — (none)
 - Camera: `left` = `view(-2.1, 0.5, 10)` → position [-2.1, 5.7, 10.5], target [-2.1, 0.5, 0.5]
 
-**Step 5: `poor` (at 38 s, runs to 47 s)**
+**Step 5: `poor` (at 41 s, runs to 54 s)**
 
 - Caption: It sends back a long result that misses the point. The orchestrator's ring jumps, and the job is still not done.
 - Notice: The block is large because the result is long. The warning sign means the subagent got it wrong.
@@ -4077,7 +4077,7 @@ Named views: `lead = view(0, -1, 7.5)`, `left = view(-2.1, 0.5, 10)`, `right = v
 - Tags: — (none)
 - Camera: `left` = `view(-2.1, 0.5, 10)` → position [-2.1, 5.7, 10.5], target [-2.1, 0.5, 0.5]
 
-**Step 6: `full` (at 47 s, runs to 56 s)**
+**Step 6: `full` (at 54 s, runs to 66 s)**
 
 - Caption: The orchestrator tries again with a fuller brief. It gives the goal, what is already known, and what to send back.
 - Notice: Watch the new subagent's ring when the brief lands. It starts with much more.
@@ -4085,7 +4085,7 @@ Named views: `lead = view(0, -1, 7.5)`, `left = view(-2.1, 0.5, 10)`, `right = v
 - Tags: — (none)
 - Camera: `right` = `view(2.1, 0.5, 10)` → position [2.1, 5.7, 10.5], target [2.1, 0.5, 0.5]
 
-**Step 7: `good` (at 56 s, runs to 68 s)**
+**Step 7: `good` (at 66 s, runs to 78 s)**
 
 - Caption: This subagent knows what it needs. It does a little work and sends back a short result that is right.
 - Notice: — (none)
@@ -4093,7 +4093,7 @@ Named views: `lead = view(0, -1, 7.5)`, `left = view(-2.1, 0.5, 10)`, `right = v
 - Tags: — (none)
 - Camera: `right` = `view(2.1, 0.5, 10)` → position [2.1, 5.7, 10.5], target [2.1, 0.5, 0.5]
 
-**Step 8: `compare` (at 68 s, runs to 78 s)**
+**Step 8: `compare` (at 78 s, runs to 88 s)**
 
 - Caption: Both subagents were the same kind of agent. The only difference between them was the brief.
 - Notice: Left: a one-line brief. Right: a full brief.
@@ -4113,7 +4113,7 @@ Teaching point: each agent has its own context window; only the brief goes in an
 | title | Lesson 3: Context isolation |
 | principle | Each agent has its own context window, and nothing is shared unless it is sent. |
 | takeaway | Each agent has its own context window: only the brief goes in, and only the result comes out. |
-| duration | 79 s |
+| duration | 89.5 s |
 | lab | Lab 3, Return the summary. Go to the folder ~/swarm-labkit/labs/03-summary and follow its README. |
 | layout.actionLaps | true |
 | layout.memory | — (not set) |
@@ -4136,7 +4136,7 @@ Agents:
 
 #### Events
 
-Source comments: "The first subagent" (before event 4), "The second subagent" (before event 15). The negative `context_changed` events (−430 on `first` at 48.5, −260 on `second` at 71) empty each subagent's ring after it finishes ("thrown away"); 430 = 60 brief + 120 + 130 tool tokens + 120 own work, 260 = 60 brief + 200 own work.
+Source comments: "The first subagent" (before event 4), "The second subagent" (before event 15). The negative `context_changed` events (−430 on `first` at 57, −260 on `second` at 81.5) empty each subagent's ring after it finishes ("thrown away"); 430 = 60 brief + 120 + 130 tool tokens + 120 own work, 260 = 60 brief + 200 own work.
 
 | # | t | type | fields | duration (explicit / default) |
 |---|---|---|---|---|
@@ -4150,20 +4150,20 @@ Source comments: "The first subagent" (before event 4), "The second subagent" (b
 | 8 | 26.5 | tool_call | agent="first", tool="read files", tokens=120 | 1.6 |
 | 9 | 29.5 | tool_call | agent="first", tool="read files", tokens=130 | 1.6 |
 | 10 | 33 | context_changed | agent="first", delta=120 | — |
-| 11 | 38.5 | result_returned | from="first", to="lead", tokens=40, rawTokens=370 | 3.5 |
-| 12 | 46 | agent_finished | agent="first" | — |
-| 13 | 46.5 | agent_status_changed | agent="lead", status="working" | — |
-| 14 | 48.5 | context_changed | agent="first", delta=-430 | — |
-| 15 | 55 | agent_spawned | agent="second", parent="lead" | — |
-| 16 | 57.5 | brief_sent | from="lead", to="second", tokens=60 | 2.4 |
-| 17 | 60.1 | agent_status_changed | agent="second", status="working" | — |
-| 18 | 60.1 | agent_status_changed | agent="lead", status="waiting" | — |
-| 19 | 61.5 | context_changed | agent="second", delta=200 | — |
-| 20 | 64 | result_returned | from="second", to="lead", tokens=40, rawTokens=200 | 3 |
-| 21 | 67.2 | agent_finished | agent="second" | — |
-| 22 | 67.5 | agent_status_changed | agent="lead", status="working" | — |
-| 23 | 71 | context_changed | agent="second", delta=-260 | — |
-| 24 | 73.5 | agent_finished | agent="lead" | — |
+| 11 | 42.5 | result_returned | from="first", to="lead", tokens=40, rawTokens=370 | 3.5 |
+| 12 | 54.5 | agent_finished | agent="first" | — |
+| 13 | 55 | agent_status_changed | agent="lead", status="working" | — |
+| 14 | 57 | context_changed | agent="first", delta=-430 | — |
+| 15 | 65.5 | agent_spawned | agent="second", parent="lead" | — |
+| 16 | 68 | brief_sent | from="lead", to="second", tokens=60 | 2.4 |
+| 17 | 70.6 | agent_status_changed | agent="second", status="working" | — |
+| 18 | 70.6 | agent_status_changed | agent="lead", status="waiting" | — |
+| 19 | 72 | context_changed | agent="second", delta=200 | — |
+| 20 | 74.5 | result_returned | from="second", to="lead", tokens=40, rawTokens=200 | 3 |
+| 21 | 77.7 | agent_finished | agent="second" | — |
+| 22 | 78 | agent_status_changed | agent="lead", status="working" | — |
+| 23 | 81.5 | context_changed | agent="second", delta=-260 | — |
+| 24 | 84 | agent_finished | agent="lead" | — |
 
 #### Steps
 
@@ -4193,7 +4193,7 @@ Named views: `lead = view(0, -1, 7.5)`, `left = view(-2.1, 0.5, 10)`, `right = v
 - Tags: — (none)
 - Camera: `left` = `view(-2.1, 0.5, 10)` → position [-2.1, 5.7, 10.5], target [-2.1, 0.5, 0.5]
 
-**Step 4: `private` (at 25 s, runs to 37 s)**
+**Step 4: `private` (at 25 s, runs to 41 s)**
 
 - Caption: The subagent uses a tool to read files, and its ring fills up. The orchestrator's ring does not move, because none of this reaches it.
 - Notice: A tool is something an agent can use to act, such as reading a file. It is drawn as a small angular shape.
@@ -4201,7 +4201,7 @@ Named views: `lead = view(0, -1, 7.5)`, `left = view(-2.1, 0.5, 10)`, `right = v
 - Tags: — (none)
 - Camera: `left` = `view(-2.1, 0.5, 10)` → position [-2.1, 5.7, 10.5], target [-2.1, 0.5, 0.5]
 
-**Step 5: `summary` (at 37 s, runs to 45 s)**
+**Step 5: `summary` (at 41 s, runs to 53.5 s)**
 
 - Caption: Before it reports back, the subagent boils its work down to a short summary. The block shrinks on the way, because only the summary is sent.
 - Notice: See how little the orchestrator's ring grows when the summary lands.
@@ -4209,7 +4209,7 @@ Named views: `lead = view(0, -1, 7.5)`, `left = view(-2.1, 0.5, 10)`, `right = v
 - Tags: — (none)
 - Camera: `left` = `view(-2.1, 0.5, 10)` → position [-2.1, 5.7, 10.5], target [-2.1, 0.5, 0.5]
 
-**Step 6: `discard` (at 45 s, runs to 54 s)**
+**Step 6: `discard` (at 53.5 s, runs to 64.5 s)**
 
 - Caption: The subagent is done, and its context window is thrown away. The orchestrator keeps only the short summary.
 - Notice: The meter does not go down. Those tokens were still used and paid for.
@@ -4217,7 +4217,7 @@ Named views: `lead = view(0, -1, 7.5)`, `left = view(-2.1, 0.5, 10)`, `right = v
 - Tags: — (none)
 - Camera: `left` = `view(-2.1, 0.5, 10)` → position [-2.1, 5.7, 10.5], target [-2.1, 0.5, 0.5]
 
-**Step 7: `second` (at 54 s, runs to 70 s)**
+**Step 7: `second` (at 64.5 s, runs to 80.5 s)**
 
 - Caption: A second subagent also starts empty. It knows nothing about the first subagent's work unless its brief says so.
 - Notice: — (none)
@@ -4225,7 +4225,7 @@ Named views: `lead = view(0, -1, 7.5)`, `left = view(-2.1, 0.5, 10)`, `right = v
 - Tags: — (none)
 - Camera: `right` = `view(2.1, 0.5, 10)` → position [2.1, 5.7, 10.5], target [2.1, 0.5, 0.5]
 
-**Step 8: `end` (at 70 s, runs to 79 s)**
+**Step 8: `end` (at 80.5 s, runs to 89.5 s)**
 
 - Caption: The second subagent's context window is thrown away too. The orchestrator finishes holding two short summaries, not everything the subagents read.
 - Notice: — (none)
@@ -4245,7 +4245,7 @@ Teaching point: independent parts can be handed out at once (fan-out) and gather
 | title | Lesson 4: Fan-out and fan-in |
 | principle | Parts of a job that do not depend on each other can be handed out at once and gathered back in. |
 | takeaway | Fan out the parts of a job that do not depend on each other, then fan the results back in to one agent that combines them. |
-| duration | 70 s |
+| duration | 74 s |
 | lab | Lab 4, Serial versus parallel. Go to the folder ~/swarm-labkit/labs/04-parallel and follow its README. |
 | layout.actionLaps | true |
 | layout.memory | — (not set) |
@@ -4312,9 +4312,9 @@ They expand to exactly rows 4–15 below. Other source comments: "All four work 
 | 27 | 44 | context_changed | agent="w2", delta=80 | — |
 | 28 | 48 | result_returned | from="w2", to="lead", tokens=50 | 2.4 |
 | 29 | 50.6 | agent_finished | agent="w2" | — |
-| 30 | 52.5 | agent_status_changed | agent="lead", status="working" | — |
-| 31 | 54 | context_changed | agent="lead", delta=120 | — |
-| 32 | 58 | agent_finished | agent="lead" | — |
+| 30 | 53 | agent_status_changed | agent="lead", status="working" | — |
+| 31 | 54.5 | context_changed | agent="lead", delta=120 | — |
+| 32 | 58.5 | agent_finished | agent="lead" | — |
 
 #### Steps
 
@@ -4352,7 +4352,7 @@ Named views: `one = view(0, -1.5, 7.5)`, `all = view(0, 0.9, 13)`.
 - Tags: — (none)
 - Camera: `all` = `view(0, 0.9, 13)` → position [0, 7.26, 13.9], target [0, 0.5, 0.9]
 
-**Step 5: `slowest` (at 43 s, runs to 52 s)**
+**Step 5: `slowest` (at 43 s, runs to 52.5 s)**
 
 - Caption: One subagent had a longer file and is still working, so the orchestrator has to keep waiting. The whole job is only as fast as its slowest part.
 - Notice: — (none)
@@ -4360,7 +4360,7 @@ Named views: `one = view(0, -1.5, 7.5)`, `all = view(0, 0.9, 13)`.
 - Tags: — (none)
 - Camera: `all` = `view(0, 0.9, 13)` → position [0, 7.26, 13.9], target [0, 0.5, 0.9]
 
-**Step 6: `combine` (at 52 s, runs to 61 s)**
+**Step 6: `combine` (at 52.5 s, runs to 61.5 s)**
 
 - Caption: With all four results in, the orchestrator combines them into one answer.
 - Notice: — (none)
@@ -4368,7 +4368,7 @@ Named views: `one = view(0, -1.5, 7.5)`, `all = view(0, 0.9, 13)`.
 - Tags: — (none)
 - Camera: `all` = `view(0, 0.9, 13)` → position [0, 7.26, 13.9], target [0, 0.5, 0.9]
 
-**Step 7: `caveat` (at 61 s, runs to 70 s)**
+**Step 7: `caveat` (at 61.5 s, runs to 74 s)**
 
 - Caption: Fan-out works because these parts did not depend on each other. It saves time, not tokens: every subagent still has to be paid for.
 - Notice: Point at the meter to see what each of the five agents used.
@@ -4390,7 +4390,7 @@ Source comments: "Position carries meaning: the pipeline is the row at the back,
 | title | Lesson 5: Pipeline or orchestrator |
 | principle | A pipeline follows fixed steps, while an orchestrator decides the next step as it goes. |
 | takeaway | Use a pipeline when the steps are known in advance, and an orchestrator when the next step depends on what is found. |
-| duration | 80 s |
+| duration | 87.5 s |
 | lab | Lab 5, Rewire the shape. Go to the folder ~/swarm-labkit/labs/05-shape and follow its README. |
 | layout.actionLaps | true |
 | layout.memory | — (not set) |
@@ -4423,45 +4423,45 @@ Source comments: "The pipeline" (events 1–14), "The orchestrator" (15 onward),
 | 1 | 1 | agent_spawned | agent="s1" | — |
 | 2 | 1.8 | agent_spawned | agent="s2" | — |
 | 3 | 2.6 | agent_spawned | agent="s3" | — |
-| 4 | 9.5 | agent_status_changed | agent="s1", status="working" | — |
-| 5 | 11 | context_changed | agent="s1", delta=250 | — |
-| 6 | 14 | result_returned | from="s1", to="s2", tokens=120 | 2.6 |
-| 7 | 16.8 | agent_finished | agent="s1" | — |
-| 8 | 17 | agent_status_changed | agent="s2", status="working" | — |
-| 9 | 21 | context_changed | agent="s2", delta=150 | — |
-| 10 | 24 | result_returned | from="s2", to="s3", tokens=120 | 2.6 |
-| 11 | 26.8 | agent_finished | agent="s2" | — |
-| 12 | 27 | agent_status_changed | agent="s3", status="working" | — |
-| 13 | 28.5 | context_changed | agent="s3", delta=120 | — |
-| 14 | 32 | agent_finished | agent="s3" | — |
-| 15 | 36 | agent_spawned | agent="lead" | — |
-| 16 | 37 | agent_status_changed | agent="lead", status="working" | — |
-| 17 | 38 | context_changed | agent="lead", delta=150 | — |
-| 18 | 40 | agent_spawned | agent="w1", parent="lead" | — |
-| 19 | 41.5 | brief_sent | from="lead", to="w1", tokens=60 | 2.4 |
-| 20 | 44 | agent_status_changed | agent="lead", status="waiting" | — |
-| 21 | 44 | agent_status_changed | agent="w1", status="working" | — |
-| 22 | 45.5 | context_changed | agent="w1", delta=200 | — |
-| 23 | 48.5 | result_returned | from="w1", to="lead", tokens=120 | 2.4 |
-| 24 | 51 | agent_finished | agent="w1" | — |
-| 25 | 51.2 | agent_status_changed | agent="lead", status="working" | — |
-| 26 | 52.5 | context_changed | agent="lead", delta=80 | — |
-| 27 | 56 | agent_spawned | agent="w2", parent="lead" | — |
-| 28 | 57.5 | brief_sent | from="lead", to="w2", tokens=60 | 2.4 |
-| 29 | 60 | agent_status_changed | agent="lead", status="waiting" | — |
-| 30 | 60 | agent_status_changed | agent="w2", status="working" | — |
-| 31 | 61 | context_changed | agent="w2", delta=180 | — |
-| 32 | 63.5 | result_returned | from="w2", to="lead", tokens=120 | 2.4 |
-| 33 | 66 | agent_finished | agent="w2" | — |
-| 34 | 66.2 | agent_status_changed | agent="lead", status="working" | — |
-| 35 | 69.5 | context_changed | agent="lead", delta=60 | — |
-| 36 | 73 | agent_finished | agent="lead" | — |
+| 4 | 10 | agent_status_changed | agent="s1", status="working" | — |
+| 5 | 11.5 | context_changed | agent="s1", delta=250 | — |
+| 6 | 14.5 | result_returned | from="s1", to="s2", tokens=120 | 2.6 |
+| 7 | 17.3 | agent_finished | agent="s1" | — |
+| 8 | 17.5 | agent_status_changed | agent="s2", status="working" | — |
+| 9 | 23.5 | context_changed | agent="s2", delta=150 | — |
+| 10 | 26.5 | result_returned | from="s2", to="s3", tokens=120 | 2.6 |
+| 11 | 29.3 | agent_finished | agent="s2" | — |
+| 12 | 29.5 | agent_status_changed | agent="s3", status="working" | — |
+| 13 | 31 | context_changed | agent="s3", delta=120 | — |
+| 14 | 34.5 | agent_finished | agent="s3" | — |
+| 15 | 38.5 | agent_spawned | agent="lead" | — |
+| 16 | 39.5 | agent_status_changed | agent="lead", status="working" | — |
+| 17 | 40.5 | context_changed | agent="lead", delta=150 | — |
+| 18 | 42.5 | agent_spawned | agent="w1", parent="lead" | — |
+| 19 | 44 | brief_sent | from="lead", to="w1", tokens=60 | 2.4 |
+| 20 | 46.5 | agent_status_changed | agent="lead", status="waiting" | — |
+| 21 | 46.5 | agent_status_changed | agent="w1", status="working" | — |
+| 22 | 48 | context_changed | agent="w1", delta=200 | — |
+| 23 | 51 | result_returned | from="w1", to="lead", tokens=120 | 2.4 |
+| 24 | 53.5 | agent_finished | agent="w1" | — |
+| 25 | 53.7 | agent_status_changed | agent="lead", status="working" | — |
+| 26 | 55 | context_changed | agent="lead", delta=80 | — |
+| 27 | 62.5 | agent_spawned | agent="w2", parent="lead" | — |
+| 28 | 64 | brief_sent | from="lead", to="w2", tokens=60 | 2.4 |
+| 29 | 66.5 | agent_status_changed | agent="lead", status="waiting" | — |
+| 30 | 66.5 | agent_status_changed | agent="w2", status="working" | — |
+| 31 | 67.5 | context_changed | agent="w2", delta=180 | — |
+| 32 | 70 | result_returned | from="w2", to="lead", tokens=120 | 2.4 |
+| 33 | 72.5 | agent_finished | agent="w2" | — |
+| 34 | 72.7 | agent_status_changed | agent="lead", status="working" | — |
+| 35 | 76 | context_changed | agent="lead", delta=60 | — |
+| 36 | 79.5 | agent_finished | agent="lead" | — |
 
 #### Steps
 
 Named views: `back = view(0, -4.5, 10.5)`, `front = view(0, 3.5, 10.5)`, `all = view(0, 0.3, 16)`.
 
-**Step 1: `pipeline` (at 0 s, runs to 9 s)**
+**Step 1: `pipeline` (at 0 s, runs to 9.5 s)**
 
 - Caption: A pipeline is a fixed line of agents, set up in advance by a person. Each one does one stage of the job, always in the same order.
 - Notice: — (none)
@@ -4469,7 +4469,7 @@ Named views: `back = view(0, -4.5, 10.5)`, `front = view(0, 3.5, 10.5)`, `all = 
 - Tags: — (none)
 - Camera: `back` = `view(0, -4.5, 10.5)` → position [0, 5.96, 6], target [0, 0.5, -4.5]
 
-**Step 2: `pass` (at 9 s, runs to 20 s)**
+**Step 2: `pass` (at 9.5 s, runs to 22.5 s)**
 
 - Caption: The first stage does its work and passes its result to the next. That result is all the second stage has to work from.
 - Notice: There is no line between them, because no agent here started or directs another.
@@ -4477,7 +4477,7 @@ Named views: `back = view(0, -4.5, 10.5)`, `front = view(0, 3.5, 10.5)`, `all = 
 - Tags: — (none)
 - Camera: `back` = `view(0, -4.5, 10.5)` → position [0, 5.96, 6], target [0, 0.5, -4.5]
 
-**Step 3: `fixed` (at 20 s, runs to 35 s)**
+**Step 3: `fixed` (at 22.5 s, runs to 37.5 s)**
 
 - Caption: The work moves down the line until the last stage is done. Nobody decides anything on the way: the order was fixed before the work began.
 - Notice: — (none)
@@ -4485,7 +4485,7 @@ Named views: `back = view(0, -4.5, 10.5)`, `front = view(0, 3.5, 10.5)`, `all = 
 - Tags: — (none)
 - Camera: `back` = `view(0, -4.5, 10.5)` → position [0, 5.96, 6], target [0, 0.5, -4.5]
 
-**Step 4: `orchestrator` (at 35 s, runs to 48 s)**
+**Step 4: `orchestrator` (at 37.5 s, runs to 50.5 s)**
 
 - Caption: A second team does the same kind of job another way. One agent, the orchestrator, is in charge: it starts a subagent and hands it part of the job.
 - Notice: — (none)
@@ -4493,7 +4493,7 @@ Named views: `back = view(0, -4.5, 10.5)`, `front = view(0, 3.5, 10.5)`, `all = 
 - Tags: — (none)
 - Camera: `front` = `view(0, 3.5, 10.5)` → position [0, 5.96, 14], target [0, 0.5, 3.5]
 
-**Step 5: `decide` (at 48 s, runs to 55 s)**
+**Step 5: `decide` (at 50.5 s, runs to 61.5 s)**
 
 - Caption: The result comes back to the orchestrator. It reads the result and then decides what to do next.
 - Notice: Nothing is planned beyond this point yet. The next step depends on what came back.
@@ -4501,7 +4501,7 @@ Named views: `back = view(0, -4.5, 10.5)`, `front = view(0, 3.5, 10.5)`, `all = 
 - Tags: — (none)
 - Camera: `front` = `view(0, 3.5, 10.5)` → position [0, 5.96, 14], target [0, 0.5, 3.5]
 
-**Step 6: `adapt` (at 55 s, runs to 68 s)**
+**Step 6: `adapt` (at 61.5 s, runs to 74.5 s)**
 
 - Caption: This time it decides a second subagent is needed, so it starts one. A pipeline could not have changed its plan like this.
 - Notice: — (none)
@@ -4509,7 +4509,7 @@ Named views: `back = view(0, -4.5, 10.5)`, `front = view(0, 3.5, 10.5)`, `all = 
 - Tags: — (none)
 - Camera: `front` = `view(0, 3.5, 10.5)` → position [0, 5.96, 14], target [0, 0.5, 3.5]
 
-**Step 7: `compare` (at 68 s, runs to 80 s)**
+**Step 7: `compare` (at 74.5 s, runs to 87.5 s)**
 
 - Caption: A pipeline is simple and easy to predict. An orchestrator can adapt, but every result has to pass through its one context window.
 - Notice: The orchestrator's ring is the fullest on screen. Each pipeline stage holds only its own stage.
@@ -4531,7 +4531,7 @@ Source comment: "The peers stand in a level row, so none looks larger than anoth
 | title | Lesson 6: Peer swarms and handoffs |
 | principle | In a swarm, agents are equals that message each other and pass control between them. |
 | takeaway | In a swarm, peers message each other directly and pass a baton to show who is in charge right now. |
-| duration | 82 s |
+| duration | 96 s |
 | lab | Lab 6, Pass the baton. Go to the folder ~/swarm-labkit/labs/06-baton and follow its README. |
 | layout.actionLaps | true |
 | layout.memory | — (not set) |
@@ -4561,40 +4561,40 @@ Source comments: "The baton appears on the planner." (before event 4), "Messages
 | 1 | 1 | agent_spawned | agent="planner" | — |
 | 2 | 2 | agent_spawned | agent="coder" | — |
 | 3 | 3 | agent_spawned | agent="tester" | — |
-| 4 | 10 | handoff | to="planner" | (0: first baton appears) |
-| 5 | 11.5 | agent_status_changed | agent="planner", status="working" | — |
-| 6 | 13 | context_changed | agent="planner", delta=180 | — |
-| 7 | 19.5 | message_sent | from="planner", to="coder", tokens=40 | 2.4 |
-| 8 | 22.5 | message_sent | from="coder", to="planner", tokens=20 | 2.4 |
-| 9 | 27 | agent_finished | agent="planner" | — |
-| 10 | 27.5 | handoff | from="planner", to="coder" | 2 |
-| 11 | 29.7 | agent_status_changed | agent="coder", status="working" | — |
-| 12 | 31 | context_changed | agent="coder", delta=200 | — |
-| 13 | 37 | message_sent | from="coder", to="tester", tokens=30 | 2.2 |
-| 14 | 39.4 | agent_status_changed | agent="tester", status="working" | — |
-| 15 | 41 | message_sent | from="tester", to="coder", tokens=40 | 2.2 |
-| 16 | 43.4 | agent_status_changed | agent="tester", status="idle" | — |
-| 17 | 44.5 | context_changed | agent="coder", delta=120 | — |
-| 18 | 49 | agent_status_changed | agent="coder", status="idle" | — |
-| 19 | 49.2 | handoff | from="coder", to="tester" | 2 |
-| 20 | 51.4 | agent_status_changed | agent="tester", status="working" | — |
-| 21 | 52.5 | context_changed | agent="tester", delta=220 | — |
-| 22 | 57.5 | message_sent | from="tester", to="coder", tokens=50 | 2 |
-| 23 | 59.8 | agent_status_changed | agent="tester", status="idle" | — |
-| 24 | 60 | handoff | from="tester", to="coder" | 2 |
-| 25 | 62.2 | agent_status_changed | agent="coder", status="working" | — |
-| 26 | 63.5 | context_changed | agent="coder", delta=100 | — |
-| 27 | 66 | agent_finished | agent="coder" | — |
-| 28 | 66.3 | handoff | from="coder", to="tester" | 2 |
-| 29 | 68.5 | agent_status_changed | agent="tester", status="working" | — |
-| 30 | 71 | context_changed | agent="tester", delta=80 | — |
-| 31 | 75 | agent_finished | agent="tester" | — |
+| 4 | 13.5 | handoff | to="planner" | (0: first baton appears) |
+| 5 | 15 | agent_status_changed | agent="planner", status="working" | — |
+| 6 | 16.5 | context_changed | agent="planner", delta=180 | — |
+| 7 | 23 | message_sent | from="planner", to="coder", tokens=40 | 2.4 |
+| 8 | 26 | message_sent | from="coder", to="planner", tokens=20 | 2.4 |
+| 9 | 35.5 | agent_finished | agent="planner" | — |
+| 10 | 36 | handoff | from="planner", to="coder" | 2 |
+| 11 | 38.2 | agent_status_changed | agent="coder", status="working" | — |
+| 12 | 39.5 | context_changed | agent="coder", delta=200 | — |
+| 13 | 48.5 | message_sent | from="coder", to="tester", tokens=30 | 2.2 |
+| 14 | 50.9 | agent_status_changed | agent="tester", status="working" | — |
+| 15 | 52.5 | message_sent | from="tester", to="coder", tokens=40 | 2.2 |
+| 16 | 54.9 | agent_status_changed | agent="tester", status="idle" | — |
+| 17 | 56 | context_changed | agent="coder", delta=120 | — |
+| 18 | 61.5 | agent_status_changed | agent="coder", status="idle" | — |
+| 19 | 61.7 | handoff | from="coder", to="tester" | 2 |
+| 20 | 63.9 | agent_status_changed | agent="tester", status="working" | — |
+| 21 | 65 | context_changed | agent="tester", delta=220 | — |
+| 22 | 70 | message_sent | from="tester", to="coder", tokens=50 | 2 |
+| 23 | 72.3 | agent_status_changed | agent="tester", status="idle" | — |
+| 24 | 72.5 | handoff | from="tester", to="coder" | 2 |
+| 25 | 75.7 | agent_status_changed | agent="coder", status="working" | — |
+| 26 | 77 | context_changed | agent="coder", delta=100 | — |
+| 27 | 79.5 | agent_finished | agent="coder" | — |
+| 28 | 79.8 | handoff | from="coder", to="tester" | 2 |
+| 29 | 82 | agent_status_changed | agent="tester", status="working" | — |
+| 30 | 85 | context_changed | agent="tester", delta=80 | — |
+| 31 | 89 | agent_finished | agent="tester" | — |
 
 #### Steps
 
 Named views: `all = view(0, 0, 11.5)`, `planning = view(-2.25, 0, 9)`, `building = view(2.25, 0, 9)`.
 
-**Step 1: `peers` (at 0 s, runs to 9 s)**
+**Step 1: `peers` (at 0 s, runs to 12.5 s)**
 
 - Caption: This group is a swarm: it has no orchestrator. The three agents are peers, which means equals, and each has its own context window.
 - Notice: No sphere is drawn larger than the others, and no lines join them.
@@ -4602,7 +4602,7 @@ Named views: `all = view(0, 0, 11.5)`, `planning = view(-2.25, 0, 9)`, `building
 - Tags: — (none)
 - Camera: `all` = `view(0, 0, 11.5)` → position [0, 6.48, 11.5], target [0, 0.5, 0]
 
-**Step 2: `baton` (at 9 s, runs to 18 s)**
+**Step 2: `baton` (at 12.5 s, runs to 21.5 s)**
 
 - Caption: The halo is the baton. It marks the one agent that is in charge of the job right now.
 - Notice: — (none)
@@ -4610,23 +4610,23 @@ Named views: `all = view(0, 0, 11.5)`, `planning = view(-2.25, 0, 9)`, `building
 - Tags: — (none)
 - Camera: `all` = `view(0, 0, 11.5)` → position [0, 6.48, 11.5], target [0, 0.5, 0]
 
-**Step 3: `message` (at 18 s, runs to 26 s)**
+**Step 3: `message` (at 21.5 s, runs to 34.5 s)**
 
-- Caption: Peers talk by sending messages, drawn as round packets on a curved path. Unlike a brief, a message is not an order from above, and either peer can send one.
+- Caption: Peers talk by sending messages, drawn as round packets on a curved path. A message is not an order, and any peer can send one.
 - Notice: Each message lands in the other agent's context window, so its ring grows.
 - Highlight: — (none; nothing dimmed)
 - Tags: — (none)
 - Camera: `all` = `view(0, 0, 11.5)` → position [0, 6.48, 11.5], target [0, 0.5, 0]
 
-**Step 4: `handoff` (at 26 s, runs to 36 s)**
+**Step 4: `handoff` (at 34.5 s, runs to 47.5 s)**
 
 - Caption: The planner has finished its part, so it hands the baton to the coder. This is a handoff: control of the job moves to another agent.
-- Notice: Only the baton moves. The planner's context window stays behind, so the coder knows only what it was sent.
+- Notice: Only the baton moves. The coder still knows only what it was sent.
 - Highlight: `planner`, `coder`
 - Tags: — (none)
 - Camera: `planning` = `view(-2.25, 0, 9)` → position [-2.25, 5.18, 9], target [-2.25, 0.5, 0]
 
-**Step 5: `ask` (at 36 s, runs to 48 s)**
+**Step 5: `ask` (at 47.5 s, runs to 60.5 s)**
 
 - Caption: The coder asks the tester a question and gets an answer straight back. No agent in the middle has to pass it along.
 - Notice: The baton stays with the coder. Answering a question does not put the tester in charge.
@@ -4634,7 +4634,7 @@ Named views: `all = view(0, 0, 11.5)`, `planning = view(-2.25, 0, 9)`, `building
 - Tags: — (none)
 - Camera: `building` = `view(2.25, 0, 9)` → position [2.25, 5.18, 9], target [2.25, 0.5, 0]
 
-**Step 6: `test` (at 48 s, runs to 56 s)**
+**Step 6: `test` (at 60.5 s, runs to 68.5 s)**
 
 - Caption: The coder hands the baton to the tester, who checks the work.
 - Notice: — (none)
@@ -4642,7 +4642,7 @@ Named views: `all = view(0, 0, 11.5)`, `planning = view(-2.25, 0, 9)`, `building
 - Tags: — (none)
 - Camera: `building` = `view(2.25, 0, 9)` → position [2.25, 5.18, 9], target [2.25, 0.5, 0]
 
-**Step 7: `problem` (at 56 s, runs to 62 s)**
+**Step 7: `problem` (at 68.5 s, runs to 75.5 s)**
 
 - Caption: The tester finds a problem. It sends a message saying what is wrong and hands the baton back to the coder.
 - Notice: — (none)
@@ -4650,7 +4650,7 @@ Named views: `all = view(0, 0, 11.5)`, `planning = view(-2.25, 0, 9)`, `building
 - Tags: — (none)
 - Camera: `building` = `view(2.25, 0, 9)` → position [2.25, 5.18, 9], target [2.25, 0.5, 0]
 
-**Step 8: `fix` (at 62 s, runs to 70 s)**
+**Step 8: `fix` (at 75.5 s, runs to 84 s)**
 
 - Caption: The coder fixes the problem and returns the baton to the tester.
 - Notice: The baton can go back and forth. Nothing fixes the order in advance.
@@ -4658,7 +4658,7 @@ Named views: `all = view(0, 0, 11.5)`, `planning = view(-2.25, 0, 9)`, `building
 - Tags: — (none)
 - Camera: `building` = `view(2.25, 0, 9)` → position [2.25, 5.18, 9], target [2.25, 0.5, 0]
 
-**Step 9: `end` (at 70 s, runs to 82 s)**
+**Step 9: `end` (at 84 s, runs to 96 s)**
 
 - Caption: The tester finishes the job while holding the baton. In a swarm no one is in charge all the way through, so the baton is how you tell who is responsible now.
 - Notice: — (none)
@@ -4680,7 +4680,7 @@ Source comment on views: "The camera sits a little further back than usual, so t
 | title | Lesson 7: Shared memory |
 | principle | Shared memory lets agents share what they learn without sending it, but only if they do not write over each other. |
 | takeaway | Shared memory lets agents share without sending messages, but each note needs one owner so that two writes never collide. |
-| duration | 76 s |
+| duration | 86.5 s |
 | lab | Lab 7, The race. Go to the folder ~/swarm-labkit/labs/07-race and follow its README. |
 | layout.actionLaps | true |
 | layout.memory | — (not set) |
@@ -4719,25 +4719,25 @@ Source comments: "A note is written" (before event 11), "and read by someone els
 | 10 | 8.7 | agent_status_changed | agent="lead", status="waiting" | — |
 | 11 | 12 | context_changed | agent="w1", delta=150 | — |
 | 12 | 14.5 | memory_write | agent="w1", key="findings" | 1.6 |
-| 13 | 20.5 | memory_read | agent="w2", key="findings", tokens=60 | 1.6 |
-| 14 | 23.5 | context_changed | agent="w2", delta=100 | — |
-| 15 | 28 | context_changed | agent="w1", delta=80 | — |
-| 16 | 28.5 | context_changed | agent="w2", delta=80 | — |
-| 17 | 31 | conflict | agents=["w1", "w2"], key="plan" | 1.8 |
-| 18 | 39 | memory_write | agent="w1", key="plan" | 1.6 |
-| 19 | 42 | memory_read | agent="w2", key="plan", tokens=40 | 1.6 |
-| 20 | 45 | memory_write | agent="w2", key="tests" | 1.6 |
-| 21 | 50 | result_returned | from="w1", to="lead", tokens=40 | 2.2 |
-| 22 | 52.4 | agent_finished | agent="w1" | — |
-| 23 | 53 | result_returned | from="w2", to="lead", tokens=40 | 2.2 |
-| 24 | 54.2 | context_changed | agent="w1", delta=-280 | — |
-| 25 | 55.4 | agent_finished | agent="w2" | — |
-| 26 | 55.6 | agent_status_changed | agent="lead", status="working" | — |
-| 27 | 57.2 | context_changed | agent="w2", delta=-330 | — |
-| 28 | 61.5 | memory_read | agent="lead", key="findings", tokens=60 | 1.6 |
-| 29 | 64 | memory_read | agent="lead", key="tests", tokens=40 | 1.6 |
-| 30 | 66.5 | context_changed | agent="lead", delta=60 | — |
-| 31 | 69 | agent_finished | agent="lead" | — |
+| 13 | 25.5 | memory_read | agent="w2", key="findings", tokens=60 | 1.6 |
+| 14 | 28.5 | context_changed | agent="w2", delta=100 | — |
+| 15 | 36.5 | context_changed | agent="w1", delta=80 | — |
+| 16 | 37 | context_changed | agent="w2", delta=80 | — |
+| 17 | 39.5 | conflict | agents=["w1", "w2"], key="plan" | 1.8 |
+| 18 | 49 | memory_write | agent="w1", key="plan" | 1.6 |
+| 19 | 52 | memory_read | agent="w2", key="plan", tokens=40 | 1.6 |
+| 20 | 55 | memory_write | agent="w2", key="tests" | 1.6 |
+| 21 | 60.5 | result_returned | from="w1", to="lead", tokens=40 | 2.2 |
+| 22 | 62.9 | agent_finished | agent="w1" | — |
+| 23 | 63.5 | result_returned | from="w2", to="lead", tokens=40 | 2.2 |
+| 24 | 64.7 | context_changed | agent="w1", delta=-280 | — |
+| 25 | 65.9 | agent_finished | agent="w2" | — |
+| 26 | 66.1 | agent_status_changed | agent="lead", status="working" | — |
+| 27 | 67.7 | context_changed | agent="w2", delta=-330 | — |
+| 28 | 72 | memory_read | agent="lead", key="findings", tokens=60 | 1.6 |
+| 29 | 74.5 | memory_read | agent="lead", key="tests", tokens=40 | 1.6 |
+| 30 | 77 | context_changed | agent="lead", delta=60 | — |
+| 31 | 79.5 | agent_finished | agent="lead" | — |
 
 #### Steps
 
@@ -4751,15 +4751,15 @@ Named view: `all = view(0, 0.2, 13)` (every step).
 - Tags: — (none)
 - Camera: `all` = `view(0, 0.2, 13)` → position [0, 7.26, 13.2], target [0, 0.5, 0.2]
 
-**Step 2: `write` (at 11 s, runs to 19 s)**
+**Step 2: `write` (at 11 s, runs to 24 s)**
 
-- Caption: Subagent-1 learns something the whole team needs, and writes a note to shared memory. Shared memory is a common notebook that any agent on the team can read or write.
-- Notice: The disc below the agents is shared memory. Each small shape on it is one note.
+- Caption: Subagent-1 learns something the whole team needs, so it writes a note to shared memory: a notebook any agent on the team can read or write.
+- Notice: The disc is shared memory. Each small shape on it is one note.
 - Highlight: `w1`
 - Tags: — (none)
 - Camera: `all` = `view(0, 0.2, 13)` → position [0, 7.26, 13.2], target [0, 0.5, 0.2]
 
-**Step 3: `read` (at 19 s, runs to 27 s)**
+**Step 3: `read` (at 24 s, runs to 35.5 s)**
 
 - Caption: Subagent-2 reads the note. Nobody had to send it a message, and the orchestrator did not have to pass anything along.
 - Notice: Subagent-2's ring grows when the note arrives. Reading a note is not free.
@@ -4767,7 +4767,7 @@ Named view: `all = view(0, 0.2, 13)` (every step).
 - Tags: — (none)
 - Camera: `all` = `view(0, 0.2, 13)` → position [0, 7.26, 13.2], target [0, 0.5, 0.2]
 
-**Step 4: `conflict` (at 27 s, runs to 37 s)**
+**Step 4: `conflict` (at 35.5 s, runs to 47 s)**
 
 - Caption: Now both subagents try to change the same note at the same moment. Their writes collide, and one of them is lost.
 - Notice: The clash marks a conflict. The note can no longer be trusted.
@@ -4775,7 +4775,7 @@ Named view: `all = view(0, 0.2, 13)` (every step).
 - Tags: — (none)
 - Camera: `all` = `view(0, 0.2, 13)` → position [0, 7.26, 13.2], target [0, 0.5, 0.2]
 
-**Step 5: `owner` (at 37 s, runs to 49 s)**
+**Step 5: `owner` (at 47 s, runs to 59.5 s)**
 
 - Caption: The fix is a rule: each note has one owner, the only agent allowed to change it. Subagent-1 owns this note and writes it again, while subagent-2 only reads it and keeps a note of its own.
 - Notice: — (none)
@@ -4783,7 +4783,7 @@ Named view: `all = view(0, 0.2, 13)` (every step).
 - Tags: — (none)
 - Camera: `all` = `view(0, 0.2, 13)` → position [0, 7.26, 13.2], target [0, 0.5, 0.2]
 
-**Step 6: `outlive` (at 49 s, runs to 60 s)**
+**Step 6: `outlive` (at 59.5 s, runs to 70.5 s)**
 
 - Caption: Both subagents finish, and their context windows are thrown away. Their notes stay behind in shared memory.
 - Notice: — (none)
@@ -4791,7 +4791,7 @@ Named view: `all = view(0, 0.2, 13)` (every step).
 - Tags: — (none)
 - Camera: `all` = `view(0, 0.2, 13)` → position [0, 7.26, 13.2], target [0, 0.5, 0.2]
 
-**Step 7: `later` (at 60 s, runs to 76 s)**
+**Step 7: `later` (at 70.5 s, runs to 86.5 s)**
 
 - Caption: The orchestrator reads the notes it needs to finish the job. Shared memory outlasts the agents that wrote to it.
 - Notice: — (none)
@@ -4811,7 +4811,7 @@ Teaching point: subagents fail; a visible failure (red flash, shattered result) 
 | title | Lesson 8: Failure and verification |
 | principle | Subagents fail, sometimes without showing it, so results need to be retried or checked. |
 | takeaway | Expect subagents to fail: retry the failures you can see, and use a separate check to catch the ones you cannot. |
-| duration | 88 s |
+| duration | 94.5 s |
 | lab | Lab 8, Break it, then fix it. Go to the folder ~/swarm-labkit/labs/08-failure and follow its README. |
 | layout.actionLaps | true |
 | layout.memory | — (not set) |
@@ -4849,38 +4849,38 @@ Source comments: "A failure you can see" (before event 8), "Retry" (before 11), 
 | 8 | 12 | tool_call | agent="fetcher", tool="web", tokens=80 | 1.4 |
 | 9 | 14 | context_changed | agent="fetcher", delta=100 | — |
 | 10 | 16 | failure | agent="fetcher" | 1.6 |
-| 11 | 21.5 | retry | agent="fetcher", attempt=1, tokens=50 | 2.2 |
-| 12 | 25 | context_changed | agent="fetcher", delta=120 | — |
-| 13 | 27.5 | result_returned | from="fetcher", to="lead", tokens=60 | 2.2 |
-| 14 | 29.9 | agent_finished | agent="fetcher" | — |
-| 15 | 32.2 | agent_status_changed | agent="lead", status="working" | — |
-| 16 | 33 | agent_spawned | agent="writer", parent="lead" | — |
-| 17 | 34.5 | brief_sent | from="lead", to="writer", tokens=60 | 2.2 |
-| 18 | 36.9 | agent_status_changed | agent="writer", status="working" | — |
-| 19 | 36.9 | agent_status_changed | agent="lead", status="waiting" | — |
-| 20 | 38 | context_changed | agent="writer", delta=180 | — |
-| 21 | 40.5 | result_returned | from="writer", to="lead", tokens=80 | 2.2 |
-| 22 | 42.9 | agent_finished | agent="writer" | — |
-| 23 | 45.2 | agent_status_changed | agent="lead", status="working" | — |
-| 24 | 46 | agent_spawned | agent="checker", parent="lead" | — |
-| 25 | 47.5 | brief_sent | from="lead", to="checker", tokens=100 | 2.2 |
-| 26 | 49.9 | agent_status_changed | agent="checker", status="working" | — |
-| 27 | 49.9 | agent_status_changed | agent="lead", status="waiting" | — |
-| 28 | 51 | tool_call | agent="checker", tool="run tests", tokens=60 | 1.4 |
-| 29 | 54 | result_returned | from="checker", to="lead", tokens=30 | 2.2 |
-| 30 | 56.3 | agent_status_changed | agent="checker", status="idle" | — |
-| 31 | 58.5 | retry | agent="writer", attempt=1, tokens=80 | 2.2 |
-| 32 | 62 | context_changed | agent="writer", delta=100 | — |
-| 33 | 64 | result_returned | from="writer", to="lead", tokens=80 | 2.2 |
-| 34 | 66.3 | agent_finished | agent="writer" | — |
-| 35 | 67.5 | brief_sent | from="lead", to="checker", tokens=100 | 2.2 |
-| 36 | 69.8 | agent_status_changed | agent="checker", status="working" | — |
-| 37 | 70.2 | tool_call | agent="checker", tool="run tests", tokens=60 | 1.4 |
-| 38 | 72.5 | result_returned | from="checker", to="lead", tokens=20 | 2.2 |
-| 39 | 74.8 | agent_finished | agent="checker" | — |
-| 40 | 77.2 | agent_status_changed | agent="lead", status="working" | — |
-| 41 | 78.5 | context_changed | agent="lead", delta=60 | — |
-| 42 | 81 | agent_finished | agent="lead" | — |
+| 11 | 23 | retry | agent="fetcher", attempt=1, tokens=50 | 2.2 |
+| 12 | 26.5 | context_changed | agent="fetcher", delta=120 | — |
+| 13 | 29 | result_returned | from="fetcher", to="lead", tokens=60 | 2.2 |
+| 14 | 31.4 | agent_finished | agent="fetcher" | — |
+| 15 | 35.2 | agent_status_changed | agent="lead", status="working" | — |
+| 16 | 36 | agent_spawned | agent="writer", parent="lead" | — |
+| 17 | 37.5 | brief_sent | from="lead", to="writer", tokens=60 | 2.2 |
+| 18 | 39.9 | agent_status_changed | agent="writer", status="working" | — |
+| 19 | 39.9 | agent_status_changed | agent="lead", status="waiting" | — |
+| 20 | 41 | context_changed | agent="writer", delta=180 | — |
+| 21 | 43.5 | result_returned | from="writer", to="lead", tokens=80 | 2.2 |
+| 22 | 45.9 | agent_finished | agent="writer" | — |
+| 23 | 49.2 | agent_status_changed | agent="lead", status="working" | — |
+| 24 | 50 | agent_spawned | agent="checker", parent="lead" | — |
+| 25 | 51.5 | brief_sent | from="lead", to="checker", tokens=100 | 2.2 |
+| 26 | 53.9 | agent_status_changed | agent="checker", status="working" | — |
+| 27 | 53.9 | agent_status_changed | agent="lead", status="waiting" | — |
+| 28 | 55 | tool_call | agent="checker", tool="run tests", tokens=60 | 1.4 |
+| 29 | 58 | result_returned | from="checker", to="lead", tokens=30 | 2.2 |
+| 30 | 60.3 | agent_status_changed | agent="checker", status="idle" | — |
+| 31 | 65 | retry | agent="writer", attempt=1, tokens=80 | 2.2 |
+| 32 | 68.5 | context_changed | agent="writer", delta=100 | — |
+| 33 | 70.5 | result_returned | from="writer", to="lead", tokens=80 | 2.2 |
+| 34 | 72.8 | agent_finished | agent="writer" | — |
+| 35 | 74 | brief_sent | from="lead", to="checker", tokens=100 | 2.2 |
+| 36 | 76.3 | agent_status_changed | agent="checker", status="working" | — |
+| 37 | 76.7 | tool_call | agent="checker", tool="run tests", tokens=60 | 1.4 |
+| 38 | 79 | result_returned | from="checker", to="lead", tokens=20 | 2.2 |
+| 39 | 81.3 | agent_finished | agent="checker" | — |
+| 40 | 83.7 | agent_status_changed | agent="lead", status="working" | — |
+| 41 | 85 | context_changed | agent="lead", delta=60 | — |
+| 42 | 87.5 | agent_finished | agent="lead" | — |
 
 #### Steps
 
@@ -4894,7 +4894,7 @@ Named views: `all = view(0, 1.2, 13.5)`, `left = view(-2.4, 0, 10)`.
 - Tags: — (none)
 - Camera: `left` = `view(-2.4, 0, 10)` → position [-2.4, 5.7, 10], target [-2.4, 0.5, 0]
 
-**Step 2: `fail` (at 11 s, runs to 20 s)**
+**Step 2: `fail` (at 11 s, runs to 21.5 s)**
 
 - Caption: This time the subagent fails, because a tool it needs stops working. It flashes red, and its result breaks apart before it arrives.
 - Notice: A result that shatters never reaches the orchestrator.
@@ -4902,7 +4902,7 @@ Named views: `all = view(0, 1.2, 13.5)`, `left = view(-2.4, 0, 10)`.
 - Tags: — (none)
 - Camera: `left` = `view(-2.4, 0, 10)` → position [-2.4, 5.7, 10], target [-2.4, 0.5, 0]
 
-**Step 3: `retry` (at 20 s, runs to 32 s)**
+**Step 3: `retry` (at 21.5 s, runs to 35 s)**
 
 - Caption: The orchestrator sees the failure and asks the same subagent to try again. This is a retry, and the small counter shows how many there have been.
 - Notice: This kind of failure is the easy kind, because you can see it.
@@ -4910,7 +4910,7 @@ Named views: `all = view(0, 1.2, 13.5)`, `left = view(-2.4, 0, 10)`.
 - Tags: — (none)
 - Camera: `left` = `view(-2.4, 0, 10)` → position [-2.4, 5.7, 10], target [-2.4, 0.5, 0]
 
-**Step 4: `hidden` (at 32 s, runs to 45 s)**
+**Step 4: `hidden` (at 35 s, runs to 49 s)**
 
 - Caption: A second subagent does its job and reports that it is done. But its result has a mistake in it, and nothing in the picture shows that.
 - Notice: A check mark means the agent finished. It does not mean the result is right.
@@ -4918,7 +4918,7 @@ Named views: `all = view(0, 1.2, 13.5)`, `left = view(-2.4, 0, 10)`.
 - Tags: — (none)
 - Camera: `all` = `view(0, 1.2, 13.5)` → position [0, 7.52, 14.7], target [0, 0.5, 1.2]
 
-**Step 5: `check` (at 45 s, runs to 57 s)**
+**Step 5: `check` (at 49 s, runs to 63.5 s)**
 
 - Caption: So the orchestrator does not take its word for it. It starts a separate checker, which tests the result and reports a problem.
 - Notice: The checker is a different agent with its own context window, so it does not simply repeat the writer's mistake.
@@ -4926,7 +4926,7 @@ Named views: `all = view(0, 1.2, 13.5)`, `left = view(-2.4, 0, 10)`.
 - Tags: — (none)
 - Camera: `all` = `view(0, 1.2, 13.5)` → position [0, 7.52, 14.7], target [0, 0.5, 1.2]
 
-**Step 6: `redo` (at 57 s, runs to 67 s)**
+**Step 6: `redo` (at 63.5 s, runs to 73.5 s)**
 
 - Caption: The orchestrator sends the writer back to work with the checker's report. The writer fixes the mistake and sends a new result.
 - Notice: — (none)
@@ -4934,7 +4934,7 @@ Named views: `all = view(0, 1.2, 13.5)`, `left = view(-2.4, 0, 10)`.
 - Tags: — (none)
 - Camera: `all` = `view(0, 1.2, 13.5)` → position [0, 7.52, 14.7], target [0, 0.5, 1.2]
 
-**Step 7: `recheck` (at 67 s, runs to 77 s)**
+**Step 7: `recheck` (at 73.5 s, runs to 83.5 s)**
 
 - Caption: The checker tests the new result, and this time it passes.
 - Notice: — (none)
@@ -4942,7 +4942,7 @@ Named views: `all = view(0, 1.2, 13.5)`, `left = view(-2.4, 0, 10)`.
 - Tags: — (none)
 - Camera: `all` = `view(0, 1.2, 13.5)` → position [0, 7.52, 14.7], target [0, 0.5, 1.2]
 
-**Step 8: `end` (at 77 s, runs to 88 s)**
+**Step 8: `end` (at 83.5 s, runs to 94.5 s)**
 
 - Caption: Retries deal with the failures you can see, and a separate check catches the ones you cannot. Both cost extra tokens, which the meter shows.
 - Notice: — (none)
@@ -4964,12 +4964,12 @@ Source comment: "As in lesson 1: the agent working alone is on the left, the tea
 | title | Lesson 9: Cost, and when not to |
 | principle | Every extra agent costs tokens, so a team is only worth it when the job needs one. |
 | takeaway | Every extra agent costs tokens, so use subagents only when a job is too big, splits cleanly, or needs a separate check. |
-| duration | 74 s |
+| duration | 90 s |
 | lab | Lab 9, Count the cost. Go to the folder ~/swarm-labkit/labs/09-cost and follow its README. Then do the capstone in ~/swarm-labkit/labs/capstone. |
 | layout.actionLaps | true |
 | layout.memory | — (not set) |
 | layout.memoryDrop | — (not set; renderer default) |
-| steps / events | 7 steps, 26 events |
+| steps / events | 8 steps, 28 events |
 
 Forms introduced: core plus tool (no new form).
 
@@ -4990,7 +4990,7 @@ Agents:
 
 #### Events
 
-Source comments: "Alone: 180 tokens" (events 1–5), "The team: 760 tokens" (6 onward).
+Source comments: "Alone: 180 tokens" (events 1–5), "The team: 760 tokens" (6–8), "First the fix" (9–17), "Then the check, which depends on the fix" (18 onward).
 
 | # | t | type | fields | duration (explicit / default) |
 |---|---|---|---|---|
@@ -5002,24 +5002,26 @@ Source comments: "Alone: 180 tokens" (events 1–5), "The team: 760 tokens" (6 o
 | 6 | 19 | agent_spawned | agent="lead" | — |
 | 7 | 20 | agent_status_changed | agent="lead", status="working" | — |
 | 8 | 21 | context_changed | agent="lead", delta=120 | — |
-| 9 | 23 | agent_spawned | agent="w1", parent="lead" | — |
-| 10 | 23.6 | agent_spawned | agent="w2", parent="lead" | — |
-| 11 | 28 | brief_sent | from="lead", to="w1", tokens=60 | 2 |
-| 12 | 29 | brief_sent | from="lead", to="w2", tokens=60 | 2 |
-| 13 | 30.2 | agent_status_changed | agent="w1", status="working" | — |
-| 14 | 31.2 | agent_status_changed | agent="w2", status="working" | — |
-| 15 | 31.2 | agent_status_changed | agent="lead", status="waiting" | — |
-| 16 | 32.5 | tool_call | agent="w1", tool="read file", tokens=120 | 1.4 |
-| 17 | 34 | tool_call | agent="w2", tool="read file", tokens=120 | 1.4 |
-| 18 | 36 | context_changed | agent="w1", delta=60 | — |
-| 19 | 37 | context_changed | agent="w2", delta=60 | — |
-| 20 | 41 | result_returned | from="w1", to="lead", tokens=40 | 2.2 |
-| 21 | 43.4 | agent_finished | agent="w1" | — |
-| 22 | 44 | result_returned | from="w2", to="lead", tokens=40 | 2.2 |
-| 23 | 46.4 | agent_finished | agent="w2" | — |
-| 24 | 46.6 | agent_status_changed | agent="lead", status="working" | — |
-| 25 | 55 | context_changed | agent="lead", delta=80 | — |
-| 26 | 58 | agent_finished | agent="lead" | — |
+| 9 | 23.5 | agent_spawned | agent="w1", parent="lead" | — |
+| 10 | 28 | brief_sent | from="lead", to="w1", tokens=60 | 2 |
+| 11 | 30.2 | agent_status_changed | agent="w1", status="working" | — |
+| 12 | 30.2 | agent_status_changed | agent="lead", status="waiting" | — |
+| 13 | 32 | tool_call | agent="w1", tool="read file", tokens=120 | 1.4 |
+| 14 | 35 | context_changed | agent="w1", delta=60 | — |
+| 15 | 37 | result_returned | from="w1", to="lead", tokens=40 | 2.2 |
+| 16 | 39.4 | agent_finished | agent="w1" | — |
+| 17 | 39.6 | agent_status_changed | agent="lead", status="working" | — |
+| 18 | 41.5 | agent_spawned | agent="w2", parent="lead" | — |
+| 19 | 43.5 | brief_sent | from="lead", to="w2", tokens=60 | 2 |
+| 20 | 45.7 | agent_status_changed | agent="w2", status="working" | — |
+| 21 | 45.7 | agent_status_changed | agent="lead", status="waiting" | — |
+| 22 | 47.5 | tool_call | agent="w2", tool="read file", tokens=120 | 1.4 |
+| 23 | 50.5 | context_changed | agent="w2", delta=60 | — |
+| 24 | 55.5 | result_returned | from="w2", to="lead", tokens=40 | 2.2 |
+| 25 | 57.9 | agent_finished | agent="w2" | — |
+| 26 | 58.1 | agent_status_changed | agent="lead", status="working" | — |
+| 27 | 60 | context_changed | agent="lead", delta=80 | — |
+| 28 | 66 | agent_finished | agent="lead" | — |
 
 #### Steps
 
@@ -5043,29 +5045,37 @@ Named views: `alone = view(-5.8, 0.5, 6.5)`, `team = view(3, 0.9, 10.5)`, `both 
 
 **Step 3: `team` (at 18 s, runs to 27 s)**
 
-- Caption: Now the same small job is given to a team. The orchestrator plans the work and starts two subagents, one to make the fix and one to check it.
+- Caption: Now the same small job is given to a team. The orchestrator plans the work and starts a subagent to make the fix.
+- Notice: — (none)
+- Highlight: `lead`, `w1`
+- Tags: — (none)
+- Camera: `team` = `view(3, 0.9, 10.5)` → position [3, 5.96, 11.4], target [3, 0.5, 0.9]
+
+**Step 4: `fix` (at 27 s, runs to 41 s)**
+
+- Caption: The subagent starts with an empty context window, so it has to read the file for itself. It makes the fix and reports back.
+- Notice: Watch the meter climb. The brief, the reading and the result all cost tokens.
+- Highlight: `lead`, `w1`
+- Tags: — (none)
+- Camera: `team` = `view(3, 0.9, 10.5)` → position [3, 5.96, 11.4], target [3, 0.5, 0.9]
+
+**Step 5: `check` (at 41 s, runs to 55 s)**
+
+- Caption: Only now can a second subagent check the fix, because there was nothing to check before. It starts empty too, so it reads the same file again.
+- Notice: The check depends on the fix, so the two cannot run at the same time.
+- Highlight: `lead`, `w1`, `w2`
+- Tags: — (none)
+- Camera: `team` = `view(3, 0.9, 10.5)` → position [3, 5.96, 11.4], target [3, 0.5, 0.9]
+
+**Step 6: `gather` (at 55 s, runs to 65 s)**
+
+- Caption: The check passes. The spelling mistake is fixed, and the result is the same as the single agent's.
 - Notice: — (none)
 - Highlight: `lead`, `w1`, `w2`
 - Tags: — (none)
 - Camera: `team` = `view(3, 0.9, 10.5)` → position [3, 5.96, 11.4], target [3, 0.5, 0.9]
 
-**Step 4: `overhead` (at 27 s, runs to 40 s)**
-
-- Caption: Each subagent starts with an empty context window, so each one has to read the file for itself. The briefs and the reading all cost tokens.
-- Notice: Watch the meter climb while the same file is read twice more.
-- Highlight: `lead`, `w1`, `w2`
-- Tags: — (none)
-- Camera: `team` = `view(3, 0.9, 10.5)` → position [3, 5.96, 11.4], target [3, 0.5, 0.9]
-
-**Step 5: `gather` (at 40 s, runs to 54 s)**
-
-- Caption: The results come back to the orchestrator. The spelling mistake is fixed, and the result is the same as the single agent's.
-- Notice: — (none)
-- Highlight: `lead`, `w1`, `w2`
-- Tags: — (none)
-- Camera: `team` = `view(3, 0.9, 10.5)` → position [3, 5.96, 11.4], target [3, 0.5, 0.9]
-
-**Step 6: `compare` (at 54 s, runs to 64 s)**
+**Step 7: `compare` (at 65 s, runs to 79.5 s)**
 
 - Caption: Same job, same result. One agent used 180 tokens, and the team used 760 tokens, which is more than four times as much.
 - Notice: The meter shows 940 because it counts both: 180 and 760. Point at it to see what each agent used.
@@ -5073,7 +5083,7 @@ Named views: `alone = view(-5.8, 0.5, 6.5)`, `team = view(3, 0.9, 10.5)`, `both 
 - Tags: — (none)
 - Camera: `both` = `view(0, 1, 13)` → position [0, 7.26, 14], target [0, 0.5, 1]
 
-**Step 7: `rule` (at 64 s, runs to 74 s)**
+**Step 8: `rule` (at 79.5 s, runs to 90 s)**
 
 - Caption: Use subagents when a job is too big for one context window, splits into separate parts, or needs an independent check. For a small job, one agent is cheaper and simpler.
 - Notice: — (none)
@@ -5202,7 +5212,7 @@ Definitions used by the tests: a step "ends" at the next step's `at`, or at `dur
 4. `validateScript(lesson)` returns no problems. The validator (in `timeline/validate.ts`, outside this area) checks, among other things: unique agent ids; harness `around` ids exist and are non-empty; no duplicate shelf names in a harness; an agent with `tools` is run by a harness with a shelf and each listed tool is on it; no event starts before 0 or ends (t + duration) after `duration`; every event names known agents; harness events name known harnesses, start once and stop only after starting; `request_received`/`answer_sent` name a harness with `ports: true` that runs that agent; `skill_loaded` names a shelf skill the agent may use; `tool_call` (when the agent has a shelf) names a shelf tool the agent may use; `tools_granted` needs a shelf; a `parent` is spawned before its child; an agent is spawned before any event uses it; a `handoff` with `from` comes from the current baton holder; a `retry` is for an agent that has a parent; there is at least one step; the first step starts at 0; steps are in strictly increasing `at`; no step starts after `duration`; every caption is non-empty and has at most 2 sentences (sentences counted by splitting on `/[.!?]+(?=\s+[A-Z]|\s*$)/` and dropping empty parts); every tag and highlight names a known agent.
 5. `duration` is between 60 and 120 seconds inclusive.
 6. Between 5 and 10 steps inclusive.
-7. Every step has a `camera`, and every step is on screen at least 6 seconds (step end − `at` ≥ 6).
+7. Every step has a `camera`, and every step is on screen at least 6 seconds (step end − `at` ≥ 6). Each step also leaves time to read: words in the caption plus notice, divided by the step's length, round to at most 180 a minute.
 8. Every step except the last has at least one event with `at ≤ t < step end` ("no caption describes a still picture"; the last step may be a still comparison).
 9. Every agent in a step's `highlight` is on screen (spawned and visible per `sceneAt`) at that step's end time.
 10. The lesson ends settled: at `t = duration`, `sceneAt` has no packets in flight, no effects, and no agent with status `working` or `waiting`.
@@ -5237,7 +5247,7 @@ Core forms = agent, working, waiting, done, context, delegation, brief, result, 
 31. Lesson 7: the first `memory_read` uses the same key as the first `memory_write`, by a different agent, at a later time; 3 s after the `conflict`, some memory entry is conflicted; at the end, no entry is conflicted.
 32. Lesson 8: the first `retry` is for the agent of the `failure` and after it; the second `retry` is for a different agent and its `t` > (the first `result_returned` from `checker`).t + 1.6; at the end every agent's status is `done`.
 33. Lesson 9: the total tokens of `solo` > 0, and (tokens of `lead` + `w1` + `w2`) / (tokens of `solo`) ≥ 4.
-34. Lesson 9: the concatenated text of all captions and notices contains `<solo total> tokens` (i.e. "180 tokens") and `<meter total − solo total> tokens` (i.e. "760 tokens").
+34. Lesson 9: the checker (`w2`) is spawned only after `w1` has finished, because the check depends on the fix. The concatenated text of all captions and notices contains `<solo total> tokens` (i.e. "180 tokens") and `<meter total − solo total> tokens` (i.e. "760 tokens").
 
 #### Finding lessons (`find.test.ts`)
 
