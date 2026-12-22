@@ -44,6 +44,14 @@ describe.each(lessons.map((l) => [l.id, l] as const))('lesson %s', (_, lesson) =
     });
   });
 
+  it('leaves time to read each step: no more than 180 words a minute, notice included', () => {
+    lesson.steps.forEach((step, i) => {
+      const words = `${step.caption} ${step.notice ?? ''}`.trim().split(/\s+/).length;
+      const minutes = (endOf(i) - step.at) / 60;
+      expect(Math.round(words / minutes), `${step.id}: ${words} words`).toBeLessThanOrEqual(180);
+    });
+  });
+
   it('makes something happen in every step, so no caption describes a still picture', () => {
     lesson.steps.forEach((step, i) => {
       const during = lesson.events.filter((e) => e.t >= step.at && e.t < endOf(i));
@@ -253,6 +261,14 @@ describe('lessons 7 to 9', () => {
     const team = total('cost', ['lead', 'w1', 'w2']);
     expect(solo).toBeGreaterThan(0);
     expect(team / solo).toBeGreaterThanOrEqual(4);
+  });
+
+  it('lesson 9: the check starts only after the fix has come back, because it depends on it', () => {
+    const { events } = byId('cost');
+    const fixed = events.find((e) => e.type === 'agent_finished' && e.agent === 'w1');
+    const checker = events.find((e) => e.type === 'agent_spawned' && e.agent === 'w2');
+    if (!fixed || !checker) throw new Error('missing events');
+    expect(checker.t).toBeGreaterThan(fixed.t);
   });
 
   it('lesson 9 says the numbers the meter will show', () => {

@@ -11,8 +11,8 @@ const at = (t: number) => sceneAt(intro, t);
 
 describe('a harness ring is hit', () => {
   it('ripples the tool ring as a call reaches its tool, and only then', () => {
-    // main calls read file at 11 s for 3.2 s: the call reaches the tool at shapes.toolRound.up of the way.
-    const reach = 11 + 3.2 * shapes.toolRound.up;
+    // main calls read file at 14 s for 3.2 s: the call reaches the tool at shapes.toolRound.up of the way.
+    const reach = 14 + 3.2 * shapes.toolRound.up;
     expect(ripplesAt(at(reach - 0.1), intro.layout)).toEqual([]);
     const hit = ripplesAt(at(reach + 0.2), intro.layout);
     expect(hit).toHaveLength(1);
@@ -22,7 +22,7 @@ describe('a harness ring is hit', () => {
   });
 
   it('bursts the tool that was hit, where it stands, and only for a tool', () => {
-    const reach = 11 + 3.2 * shapes.toolRound.up;
+    const reach = 14 + 3.2 * shapes.toolRound.up;
     const [hit] = ripplesAt(at(reach + 0.2), intro.layout);
     expect(hit.at).toEqual(shelfToolFor(intro.layout, 'main', 'read file'));
     const passing = Array.from({ length: 40 }, (_, i) => 3.5 + i * 0.06).flatMap((t) => ripplesAt(at(t), intro.layout)).filter((r) => r.y === sizes.harness.slab);
@@ -35,7 +35,7 @@ describe('a harness ring is hit', () => {
   });
 
   it('does not ripple in reduced motion', () => {
-    const reach = 11 + 3.2 * shapes.toolRound.up;
+    const reach = 14 + 3.2 * shapes.toolRound.up;
     expect(ripplesAt(calmScene(at(reach + 0.2)), intro.layout)).toEqual([]);
   });
 });

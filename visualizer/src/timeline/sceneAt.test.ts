@@ -280,55 +280,55 @@ describe('inside a harness', () => {
   });
 
   it('sends the answer out through the "answers out" port, without adding it to anyone', () => {
-    expect(at(61.5).packets[0]).toMatchObject({ kind: 'result', from: 'main', to: '@out:assistant' });
-    expect(at(64).tokens.total).toBe(at(60.4).tokens.total);
+    expect(at(73.5).packets[0]).toMatchObject({ kind: 'result', from: 'main', to: '@out:assistant' });
+    expect(at(76).tokens.total).toBe(at(72.4).tokens.total);
   });
 
   it('carries a skill from the shelf into the context window', () => {
-    expect(at(58).packets[0]).toMatchObject({ kind: 'skill', from: '@shelf:assistant:code review', to: 'main', tokens: 120 });
-    expect(used(at(60.4), 'main') - used(at(56.9), 'main')).toBe(120);
+    expect(at(70).packets[0]).toMatchObject({ kind: 'skill', from: '@shelf:assistant:code review', to: 'main', tokens: 120 });
+    expect(used(at(72.4), 'main') - used(at(68.9), 'main')).toBe(120);
   });
 
   it('goes once round the loop for each turn, and only while the turn lasts', () => {
-    expect(at(9.4).turns).toEqual([]);
-    const early = at(10).turns[0].progress;
-    const late = at(15).turns[0].progress;
+    expect(at(12.4).turns).toEqual([]);
+    const early = at(13).turns[0].progress;
+    const late = at(18).turns[0].progress;
     expect(early).toBeGreaterThan(0);
     expect(late).toBeGreaterThan(early);
-    expect(at(17).turns).toEqual([]);
+    expect(at(20).turns).toEqual([]);
   });
 
   it('runs both subagents\' loops at the same time, each with its own tool call', () => {
-    const scene = at(39.5);
+    const scene = at(47);
     expect(scene.turns.map((turn) => turn.agent).sort()).toEqual(['searcher', 'tester']);
     expect(scene.toolCalls.map((call) => `${call.agent}:${call.tool}`).sort()).toEqual(['searcher:read file', 'tester:run tests']);
   });
 
   it('shows a tool call as a round trip, with its result counted only once it is back', () => {
     const call = (t: number) => at(t).toolCalls.find((c) => c.agent === 'main');
-    expect(call(11.5)!.progress).toBeLessThan(call(13.5)!.progress);
-    expect(used(at(13.9), 'main')).toBe(60);
-    expect(used(at(17), 'main')).toBeCloseTo(180);
-    expect(calmScene(at(12)).toolCalls[0].calm).toBe(true);
+    expect(call(14.5)!.progress).toBeLessThan(call(16.5)!.progress);
+    expect(used(at(16.9), 'main')).toBe(60);
+    expect(used(at(20), 'main')).toBeCloseTo(180);
+    expect(calmScene(at(15)).toolCalls[0].calm).toBe(true);
   });
 
   it('folds the harness away and keeps its agents', () => {
-    expect(at(97).harnesses.map((h) => h.id)).toEqual(['assistant']);
-    expect(at(110).harnesses).toEqual([]);
-    expect(at(110).agents.map((a) => a.id)).toEqual(['main', 'searcher', 'tester']);
+    expect(at(109).harnesses.map((h) => h.id)).toEqual(['assistant']);
+    expect(at(120).harnesses).toEqual([]);
+    expect(at(120).agents.map((a) => a.id)).toEqual(['main', 'searcher', 'tester']);
   });
 
   it('lights only the tools a subagent may use, strongest in the middle of the grant', () => {
-    const grant = at(36).grants.find((g) => g.agent === 'searcher')!;
+    const grant = at(43.5).grants.find((g) => g.agent === 'searcher')!;
     expect(grant).toMatchObject({ harness: 'assistant', allowed: ['read file'] });
     expect(grant.strength).toBe(1);
-    expect(at(36.5).grants.find((g) => g.agent === 'tester')).toMatchObject({ allowed: ['read file', 'run tests'] });
-    expect(at(34).grants.find((g) => g.agent === 'searcher')?.strength ?? 0).toBe(0);
-    expect(at(39).grants).toEqual([]);
+    expect(at(44).grants.find((g) => g.agent === 'tester')).toMatchObject({ allowed: ['read file', 'run tests'] });
+    expect(at(41.5).grants.find((g) => g.agent === 'searcher')?.strength ?? 0).toBe(0);
+    expect(at(46.5).grants).toEqual([]);
   });
 
   it('shows a reduced-motion lap as the track alone, with nothing going round', () => {
-    expect(calmScene(at(10)).turns[0].calm).toBe(true);
+    expect(calmScene(at(13)).turns[0].calm).toBe(true);
   });
 
   it("types the person's request onto the screen, and streams the answer in once it arrives", () => {
@@ -338,15 +338,15 @@ describe('inside a harness', () => {
     expect(typing.who).toBe('caller');
     expect(typing.shown).toBeGreaterThan(0);
     expect(typing.shown).toBeLessThan(typing.text.length);
-    expect(screen(10)[0].shown).toBe(typing.text.length);
+    expect(screen(13)[0].shown).toBe(typing.text.length);
     // The answer appears only once it reaches the port, then streams.
-    expect(screen(62)).toHaveLength(1);
-    const streaming = screen(63.2)[1];
+    expect(screen(74)).toHaveLength(1);
+    const streaming = screen(75.2)[1];
     expect(streaming.who).toBe('agent');
     expect(streaming.shown).toBeLessThan(streaming.text.length);
-    expect(screen(70)[1].shown).toBe(streaming.text.length);
+    expect(screen(82)[1].shown).toBe(streaming.text.length);
     // A subagent's work never reaches the screen.
-    expect(screen(45).map((line) => line.who)).toEqual(['caller']);
+    expect(screen(52.5).map((line) => line.who)).toEqual(['caller']);
   });
 
   it('names the machine each harness runs on, which its tools reach down to', () => {
