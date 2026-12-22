@@ -40,8 +40,8 @@ function lengthOf(body: EventBody): number {
  * growing never changes the times already shown.
  */
 /**
- * How a run is timed: `watch` re-spaces events so each can be followed (the default for lab
- * runs); `real` keeps the recorded times exactly, for a recorded real session replayed at speed.
+ * How a run is timed: `watch` re-spaces events so each can be followed (how lab runs
+ * open); `real` keeps the recorded times exactly, for a recorded real session replayed at speed.
  */
 export type Pace = 'watch' | 'real';
 

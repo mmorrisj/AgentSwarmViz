@@ -51,8 +51,8 @@ To draw the session while it runs, give the hooks a run name:
 swarm bridge settings --live claude-live > swarm-hooks.json
 ```
 
-Start `swarm serve`, open `http://localhost:8000/?run=claude-live&pace=real`
-(the page waits until the run starts), then in another terminal:
+Start `swarm serve`, open `http://localhost:8000/?run=claude-live` (the page
+waits until the run starts), then in another terminal:
 
 ```bash
 claude --settings swarm-hooks.json
@@ -88,6 +88,11 @@ On the right, under the token meter, **Tools used** keeps a running count of
 every tool call so far, one bar per tool, most-used first. The tool just
 called lights up. Hover over the panel to see which agent made the calls,
 and any tools past the first six. Going back in the run lowers the counts.
+
+A session that is still going opens in **Real time** at its newest event, so you
+can open or reload the page at any point. The steps before it are in the list on
+the right; choose one to go back, or press Restart to play from the beginning.
+A session that has ended opens slowed down, from the beginning.
 
 While you follow a live session, the picture keeps up with Claude Code. A
 quiet spell between tasks is skipped, so a new task shows up straight away

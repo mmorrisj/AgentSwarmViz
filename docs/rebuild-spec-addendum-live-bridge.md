@@ -42,6 +42,7 @@ list).
 | 37 | The "Tools used" tally panel. | 15 | `toolTally.ts`, `ToolTally.tsx`, `RunPlayer.tsx`, `styles.css` |
 | 38 | Keeping up with a live run: skip quiet time, catch up after bursts. | 16 | `catchUp.ts`, `playback.ts`, `RunPlayer.tsx`, `theme/timings.ts` |
 | 41 | Ring pulses and tool bursts stay visible in Low-effects mode: solid tubes with a soft halo stand in for the glow. | 7.2 | `scene/Harness.tsx`, `theme/shapes.ts` |
+| 44 | A session still going opens in Real time at its newest event, also after a reconnection. | 17 | `opening.ts`, `RunPlayer.tsx`, `App.tsx`, `theme/timings.ts` |
 
 ## Contents
 
@@ -61,6 +62,7 @@ list).
 14. Compaction
 15. Tool tally
 16. Keeping up with a live run
+17. How a run opens
 
 ## 1. What the feature does
 
@@ -589,9 +591,10 @@ called; the dashed ring under them is the machine the tools act on".
   - the status line is "A recorded session: N events."
 - **`App`:** `?view=claude-session` renders
   `<RunPlayer name="claude-session" pace={pace} recorded={RECORDED_SESSION} />`.
-- **The `pace` parameter:** `pace = params.get('pace') === 'real' ? 'real' : 'watch'`.
-  `?run=` passes it too. So the recorded session opens **slowed down** unless
-  the address says `&pace=real`.
+- **The `pace` parameter:** `real` or `watch`; anything else, or nothing, is
+  passed on as undefined, and the run decides (section 17). `?run=` passes it
+  too. The recorded session opens **slowed down** unless the address says
+  `&pace=real`.
 - **Landing page:** a section "A real session" between "Lessons" and "My
   runs", with one card linking to the address:
   - label: "Recorded · {round(recordedSeconds)} seconds at real speed";
@@ -637,12 +640,13 @@ called; the dashed ring under them is the machine the tools act on".
 
 ### 8.3 The "Real time | Slowed down" choice (`RunPlayer`)
 
-- **State:** `pace` (starting from the prop) and a `resume` ref.
+- **State:** the chosen `pace` (starting from the prop, which may be
+  undefined: see section 17) and a `resume` ref.
 - **Choosing a different pace:**
   1. set `resume = playback.getState().stepIndex`;
   2. set the new pace;
-  3. update the address with `history.replaceState`, setting `pace=real` or
-     deleting `pace`.
+  3. update the address with `history.replaceState`, setting `pace` to
+     `real` or `watch`.
 - **When the script rebuilds:** in the effect that calls
   `state.extend(script)`, if `resume` is set, seek to
   `script.steps[min(resume, steps.length - 1)].at` and clear it. The
@@ -892,6 +896,7 @@ These are described in sections 13 to 16. Here they are by file.
 - `sceneLabels.test.ts`: `toolTag` names, and labels for tools off the ring.
 - `toolTally.test.ts` (5): section 15.
 - `catchUp.test.ts` (6): section 16.
+- `opening.test.ts` (6): section 17.
 - `playback.test.ts` (1 new): the boost multiplies the chosen speed, and a
   boost below 1 is refused.
 
@@ -902,8 +907,8 @@ On a machine where Claude Code is allowed:
 1. Write the hook settings:
    `swarm bridge settings --live claude-live > ~/swarm-hooks.json`
 2. Start the server: `swarm serve`
-3. Open `http://localhost:8000/?run=claude-live&pace=real`. It waits for
-   the run.
+3. Open `http://localhost:8000/?run=claude-live`. It waits for the run, and
+   opens in "Real time".
 4. In a small project folder, run `claude --settings ~/swarm-hooks.json`,
    and ask for two subagents in parallel. For example: "use two subagents in
    parallel: one lists the functions in every .py file under src/, the other
@@ -931,6 +936,9 @@ On a machine where Claude Code is allowed:
     task. It must appear as soon as it starts, not 30 seconds later. Ask for
     something with many quick tool calls in "Slowed down": "Catching up"
     appears, and goes away once the picture is close again. Pausing ends it.
+11. **Joining late.** Reload the page part-way through the session. It opens
+    in "Real time" at the newest event and says so, with every earlier step in
+    the list. Restart plays from the beginning.
 
 Where Claude Code isn't available, the recorded sample covers the same ground:
 `swarm bridge convert claude-demo ~/swarm-labkit/sample/claude-session/hooks.jsonl`,
@@ -1016,6 +1024,8 @@ behaviour, and each is a self-contained module with its own tests.
 | `live.test.ts` | | 27, 28, 30, 34 to 36 | 60 tests. | 9.2, 9.3 |
 | `toolTally.test.ts` | new | 37 | 5 tests. | 15 |
 | `catchUp.test.ts` | new | 38 | 6 tests. | 16 |
+| `opening.ts` | new | 44 | `stillGoing`, `openingPace`, `joinAt`. | 17 |
+| `opening.test.ts` | new | 44 | 6 tests. | 17 |
 
 ### 11.6 Viewer source: scene and timeline
 
@@ -1249,3 +1259,42 @@ in Real time the second task used to appear about 30 s late; now it appears
 about 0.3 s after it is recorded. In Slowed down, the last event of a burst of
 13 used to appear about 15 s after it was recorded; now it appears about 6 s
 after.
+
+## 17. How a run opens
+
+A session still going is opened to see what it is doing now. A lab run or a
+finished session is opened to be studied. So they open differently:
+
+| Run | Timing | Starts at |
+|---|---|---|
+| Claude Code session still going | Real time | the newest event |
+| Claude Code session that has ended | Slowed down | the beginning |
+| Lab run, finished or not | Slowed down | the beginning |
+| Recorded session built into the site | Slowed down | the beginning |
+
+`&pace=real` or `&pace=watch` in the address, or the learner's own choice,
+wins over the timing column. It does not change where the run starts.
+
+**Still going.** `stillGoing(events)` in `live/opening.ts` is true when the run
+has a `harness_started` and its main agent (the first one spawned without a
+parent) has not finished. A status change for main after it finished, as when
+a session is resumed, makes it true again. No clock is compared. A session
+that was killed never records its end, so it opens as if still going.
+
+**The timing** is decided once, when the first events arrive, so it does not
+change under the learner when the session ends. It is decided again when the
+run starts again or the page reconnects.
+
+**The start.** `joinAt(events, eventTimes, time)` gives `leadIn` (0.5 s) before
+the newest event, or null when that is `catchUp.start` (4 s) or less ahead: a
+page opened before the session began simply plays. A long run may arrive in
+several pieces, so for `timings.live.opening` (1 s) after the first, each piece
+moves the start again, unless the learner has paused or changed the timing.
+
+**Reconnecting.** The server sends the whole run again after a lost
+connection. Before, that replayed it from the start; now it rejoins at the
+newest event by the same rule.
+
+**On the page.** The title column says "Opened at the newest event. To see it
+from the beginning, press Restart or choose a step." until the learner goes
+back.
