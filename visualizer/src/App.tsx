@@ -14,8 +14,9 @@ const params = new URLSearchParams(window.location.search);
 const view = params.get('view');
 const asked = params.get('lesson');
 const run = params.get('run');
-// `&pace=real` replays a run at the times it was recorded, for a recorded real session.
-const pace = params.get('pace') === 'real' ? 'real' : 'watch';
+// `&pace=real` replays a run at the times it was recorded and `&pace=watch` slows it down. With neither, the run decides.
+const askedPace = params.get('pace');
+const pace = askedPace === 'real' || askedPace === 'watch' ? askedPace : undefined;
 const lesson = findLesson(lessons, asked);
 const next = lessonAfter(lessons, lesson.id);
 

@@ -73,6 +73,8 @@ export const timings = {
     batch: 0.05,
     /** Watching a live run, a quiet stretch longer than this before new events is skipped, landing `leadIn` before them. */
     idleSkip: 2,
+    /** A run that already exists may arrive in several pieces. For this long after the first, each one still moves the start to the newest event. */
+    opening: 1,
     /**
      * Watching a live run, once the newest event is more than `start` seconds ahead, play `rate`
      * times faster until it is less than `stop` seconds ahead.
