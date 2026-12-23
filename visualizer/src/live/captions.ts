@@ -16,6 +16,14 @@ const API_ERRORS: Record<string, string> = {
   cloud_credential_error: 'the cloud sign-in did not work',
 };
 
+/** What a web page's error status means, in plain words. */
+function pageError(status: number): string {
+  if (status === 404 || status === 410) return 'the page was not found';
+  if (status === 401 || status === 403) return 'the site refused access';
+  if (status === 429) return 'the site is getting too many requests';
+  return status >= 500 ? 'the site had a problem of its own' : 'the site answered with an error';
+}
+
 /** One plain sentence saying what an event of a run was. Shown as the caption while it plays. */
 export function captionFor(body: EventBody, orchestrator = false): string {
   switch (body.type) {
@@ -58,7 +66,7 @@ export function captionFor(body: EventBody, orchestrator = false): string {
     case 'tool_failed':
       if (body.why === 'denied') return `${body.agent} is not allowed to use ${body.tool} this time, so the call does not run.`;
       if (body.why === 'interrupted') return `${body.tool} is interrupted before it finishes its work for ${body.agent}.`;
-      return `${body.tool} fails for ${body.agent}${body.code === undefined ? '' : ` with exit code ${body.code}`}. ${body.agent} sees the error and decides what to do next.`;
+      return `${body.tool} fails for ${body.agent}${body.code === undefined ? '' : ` with exit code ${body.code}`}${body.http === undefined ? '' : `: ${pageError(body.http)} (${body.http})`}. ${body.agent} sees the error and decides what to do next.`;
     case 'failure':
       if (body.error !== undefined) {
         const why = Object.hasOwn(API_ERRORS, body.error) ? API_ERRORS[body.error] : 'something went wrong that Claude Code could not name';

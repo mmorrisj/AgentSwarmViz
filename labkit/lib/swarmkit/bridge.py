@@ -33,7 +33,9 @@ What the hooks tell us, from a recorded session (Claude Code 2.1):
     that auto mode refuses fires PermissionDenied, and a turn that an API error
     ends fires StopFailure instead of Stop. Their messages can hold file
     contents, commands and paths, so the recorder keeps only the kind of
-    failure, and a command's exit code.
+    failure, and a command's exit code. WebFetch is the exception: a page that
+    answers with an error such as 404 fires PostToolUse, with the status in
+    `tool_response.code`, so the recorder keeps that number too.
 """
 
 from __future__ import annotations
@@ -61,6 +63,9 @@ EXIT_CODE = re.compile(r"Exit code (\d{1,10})(?:\r?\n|$)")
 # The kinds of API error Claude Code names. Anything else is kept as "unknown", so no text gets through.
 API_ERRORS = ("rate_limit", "authentication_failed", "oauth_org_not_allowed", "account_on_hold", "billing_error", "invalid_request",
               "model_not_found", "server_error", "max_output_tokens", "cloud_credential_error", "unknown")
+# The built-in subagent that fetches pages. Claude Code sends its SubagentStart only to managed settings, and
+# shows its work as one tool call.
+WEB_FETCHER = "web-fetch"
 AGENT_TOOLS = ("Agent", "Task")  # "Task" is the tool's name before Claude Code 2.1.63.
 NOTIFICATION = re.compile(r"^\s*<task-notification>")
 DEFAULT_LOG = "claude-hooks.jsonl"
@@ -137,6 +142,12 @@ def clean(hook: dict, received: float) -> dict:
             record["code"] = int(code.group(1))
     elif event == "StopFailure":
         record["error"] = hook["error"] if hook.get("error") in API_ERRORS else "unknown"
+    if event == "PostToolUse" and hook.get("tool_name") == "WebFetch":
+        # A page that answers with an error, such as 404, is a success to Claude Code: the site did answer.
+        page = hook.get("tool_response")
+        status = page.get("code") if isinstance(page, dict) else None
+        if isinstance(status, int) and 400 <= status <= 599:
+            record["http"] = status
     window = hook.get("context_window")
     if event in MEASURED and isinstance(window, dict) and isinstance(window.get("context_window_size"), int):
         record["window"] = window["context_window_size"]
@@ -402,6 +413,17 @@ class Bridge:
                 return call
         return None
 
+    def _as_caller(self, r: dict) -> dict:
+        """A tool used by the built-in web-fetch subagent, which never says it started, counts as used by
+        whoever asked for the page. The context it measured is its own, so that is left out."""
+        agent_id = r.get("agent_id")
+        if r.get("agent_type") != WEB_FETCHER or not agent_id or agent_id in self.names or not r.get("tool_name"):
+            return r
+        caller = (self._call_for(agent_id, WEB_FETCHER) or {}).get("caller", MAIN)
+        own = next((i for i, name in self.names.items() if name == caller), None)
+        kept = {k: v for k, v in r.items() if k not in ("agent_id", "agent_type", "window", "context")}
+        return kept if own is None else {**kept, "agent_id": own}
+
     def _compacted(self, r: dict) -> List[dict]:
         """A compaction of main's conversation: its ring drains to the size Claude Code reports. Asked
         for between turns (manual), main rests again after; done by itself (auto), main works on."""
@@ -423,6 +445,7 @@ class Bridge:
 
     def feed(self, r: dict) -> List[dict]:
         """The run events one hook record adds, stamped with when it really happened."""
+        r = self._as_caller(r)
         ts, event = r["recv"], r["event"]
         out: List[dict] = []
 
@@ -512,6 +535,8 @@ class Bridge:
             self.main_done = True
             add(type="agent_finished", agent=MAIN)
         if event == "PostToolUse" and (not r.get("agent_id") or (r["agent_id"] in self.names and r["agent_id"] not in self.finished)):
+            if isinstance(r.get("http"), int):
+                add(type="tool_failed", agent=self._who(r), tool=tool, why="error", http=r["http"])
             out.extend(self._measure(r, self._who(r), always=False))
         return out
 

@@ -44,6 +44,7 @@ list).
 | 41 | Ring pulses and tool bursts stay visible in Low-effects mode: solid tubes with a soft halo stand in for the glow. | 7.2 | `scene/Harness.tsx`, `theme/shapes.ts` |
 | 44 | A session still going opens in Real time at its newest event, also after a reconnection. | 17 | `opening.ts`, `RunPlayer.tsx`, `App.tsx`, `theme/timings.ts` |
 | 45 | Errors: failed, interrupted and refused tool calls, and turns ended by an API error, are recorded, drawn and counted. | 18 | `bridge.py`, `runEvents.ts`, `captions.ts`, `runSteps.ts`, `toolTally.ts`, `sceneAt.ts`, `SceneView.tsx`, `theme/shapes.ts` |
+| 46 | Web pages that answer with an error, such as 404, count as a failed WebFetch. | 18 | `bridge.py`, `runEvents.ts`, `captions.ts` |
 
 ## Contents
 
@@ -1314,18 +1315,25 @@ out, because an older Claude Code warns about a hook name it does not know.
   (`PermissionDenied`);
 - `code`: for Bash and PowerShell only, the number when the first line of
   `error` is exactly `Exit code N`;
+- `http`, for `WebFetch` only: the page's status when it is 400 to 599. Claude
+  Code reports such a page as a success (`PostToolUse`), because the site did
+  answer, with the status in `tool_response.code`;
 - `error`, for `StopFailure`: one of the kinds Claude Code documents
   (`API_ERRORS`), or `unknown` for anything else.
 
 **Run events.**
 
-- `tool_failed` with `agent`, `tool`, `why` and an optional `code`. The agent's
+- `tool_failed` with `agent`, `tool`, `why` and an optional `code` or `http`. The agent's
   status does not change: it sees the error and carries on. An Agent call that
   fails is forgotten, so it cannot name the next subagent.
 - `failure` with `error`, for a turn an API error ended. The agent shows its
   error state until its next status change, usually the next prompt. A
   compaction still open is dropped, because it did not finish.
 - Both are skipped for a subagent never seen starting.
+- The built-in `web-fetch` subagent is the exception. Claude Code sends its
+  `SubagentStart` only to managed settings, and shows its work as one tool call.
+  `_as_caller()` turns its tool events into those of whoever called it, without
+  the context it measured, which is its own.
 
 **Picture.** Red pieces burst from the tool (`shapes.toolFailure`,
 `timings.travel.tool_failed` 1.8 s). In reduced motion they stand still and
@@ -1340,5 +1348,6 @@ or "Turn failed".
 
 **Limits.** Claude Code sends none of these hooks for a call it rejects before
 it runs (an unknown tool or bad input) or for a permission you refuse yourself,
-so those are not shown. A failed command is not always a problem: a test run
+so those are not shown. A tool that reports success but says in its text that
+something went wrong is not caught either, because the text is never read. A failed command is not always a problem: a test run
 that finds a bug also ends with exit code 1.
