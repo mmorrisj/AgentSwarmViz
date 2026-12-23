@@ -3077,7 +3077,7 @@ Effects of `calm` in the UI:
 | `access` | Allowed tools | dashed links up to the tools one agent may use |
 | `memory` | Shared memory | a disc below the agents |
 | `conflict` | Conflict | two writes clash |
-| `failure` | Failure | the packet shatters |
+| `failure` | Failure | it breaks into red pieces |
 | `retry` | Retry | the same path again, with a counter |
 | `cost` | Cost | the token meter in the corner |
 

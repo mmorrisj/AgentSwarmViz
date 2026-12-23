@@ -29,7 +29,7 @@ export const FORM_TEXT: Record<FormId, { name: string; cue: string }> = {
   access: { name: 'Allowed tools', cue: 'dashed links up to the tools one agent may use' },
   memory: { name: 'Shared memory', cue: 'a disc below the agents' },
   conflict: { name: 'Conflict', cue: 'two writes clash' },
-  failure: { name: 'Failure', cue: 'the packet shatters' },
+  failure: { name: 'Failure', cue: 'it breaks into red pieces' },
   retry: { name: 'Retry', cue: 'the same path again, with a counter' },
   cost: { name: 'Cost', cue: 'the token meter in the corner' },
 };

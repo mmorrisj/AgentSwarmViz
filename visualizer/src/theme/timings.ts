@@ -31,6 +31,7 @@ export const timings = {
     memory_read: 1.2,
     conflict: 1.4,
     failure: 1.2,
+    tool_failed: 1.8,
     retry: 1.6,
     request_received: 1.8,
     answer_sent: 1.8,

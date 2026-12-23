@@ -2,6 +2,20 @@ import type { EventBody } from './runEvents';
 
 const tokens = (n: number) => `${n.toLocaleString('en-US')} ${n === 1 ? 'token' : 'tokens'}`;
 
+/** What each kind of API error means, in plain words. The names are Claude Code's own. */
+const API_ERRORS: Record<string, string> = {
+  rate_limit: 'a usage or rate limit was reached',
+  authentication_failed: 'Claude Code could not sign in',
+  oauth_org_not_allowed: 'this sign-in is not allowed for the organization',
+  account_on_hold: 'the account is on hold',
+  billing_error: 'there is a problem with billing',
+  invalid_request: 'the model service did not accept the request',
+  model_not_found: 'the chosen model was not found',
+  server_error: 'the model service had an error or was overloaded',
+  max_output_tokens: 'the reply reached its length limit',
+  cloud_credential_error: 'the cloud sign-in did not work',
+};
+
 /** One plain sentence saying what an event of a run was. Shown as the caption while it plays. */
 export function captionFor(body: EventBody, orchestrator = false): string {
   switch (body.type) {
@@ -41,7 +55,15 @@ export function captionFor(body: EventBody, orchestrator = false): string {
       return `${body.agent} reads the note ${body.key} from shared memory.`;
     case 'conflict':
       return `${body.agents[0]} and ${body.agents[1]} both write the note ${body.key} at the same moment, and their writes collide.`;
+    case 'tool_failed':
+      if (body.why === 'denied') return `${body.agent} is not allowed to use ${body.tool} this time, so the call does not run.`;
+      if (body.why === 'interrupted') return `${body.tool} is interrupted before it finishes its work for ${body.agent}.`;
+      return `${body.tool} fails for ${body.agent}${body.code === undefined ? '' : ` with exit code ${body.code}`}. ${body.agent} sees the error and decides what to do next.`;
     case 'failure':
+      if (body.error !== undefined) {
+        const why = Object.hasOwn(API_ERRORS, body.error) ? API_ERRORS[body.error] : 'something went wrong that Claude Code could not name';
+        return `${body.agent}'s turn ends early: ${why}.`;
+      }
       return `${body.agent} fails.`;
     case 'retry':
       return `${body.agent} is asked to try again. This is retry number ${body.attempt}.`;

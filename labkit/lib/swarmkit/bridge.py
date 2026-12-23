@@ -29,6 +29,11 @@ What the hooks tell us, from a recorded session (Claude Code 2.1):
     PostCompact, each with `trigger` ("auto" or "manual"). Claude Code then
     writes a `compact_boundary` entry to the transcript whose `compactMetadata`
     has `preTokens` and `postTokens`: the size before and after.
+  - A tool that fails fires PostToolUseFailure instead of PostToolUse, a call
+    that auto mode refuses fires PermissionDenied, and a turn that an API error
+    ends fires StopFailure instead of Stop. Their messages can hold file
+    contents, commands and paths, so the recorder keeps only the kind of
+    failure, and a command's exit code.
 """
 
 from __future__ import annotations
@@ -46,7 +51,16 @@ from . import runs
 
 MAIN = "main"
 # The events worth recording. Others are ignored if a settings file sends them.
-EVENTS = ("SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "SubagentStart", "SubagentStop", "Stop", "SessionEnd", "PreCompact", "PostCompact")
+EVENTS = ("SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "SubagentStart", "SubagentStop", "Stop", "SessionEnd", "PreCompact", "PostCompact",
+          "PostToolUseFailure", "PermissionDenied", "StopFailure")
+# A tool call that did not work, or that was not allowed to run.
+TOOL_FAILURES = ("PostToolUseFailure", "PermissionDenied")
+# The tools whose error starts with the command's exit code, as "Exit code N" alone on the first line.
+SHELLS = ("Bash", "PowerShell")
+EXIT_CODE = re.compile(r"Exit code (\d{1,10})(?:\r?\n|$)")
+# The kinds of API error Claude Code names. Anything else is kept as "unknown", so no text gets through.
+API_ERRORS = ("rate_limit", "authentication_failed", "oauth_org_not_allowed", "account_on_hold", "billing_error", "invalid_request",
+              "model_not_found", "server_error", "max_output_tokens", "cloud_credential_error", "unknown")
 AGENT_TOOLS = ("Agent", "Task")  # "Task" is the tool's name before Claude Code 2.1.63.
 NOTIFICATION = re.compile(r"^\s*<task-notification>")
 DEFAULT_LOG = "claude-hooks.jsonl"
@@ -113,6 +127,16 @@ def clean(hook: dict, received: float) -> dict:
                 record["started"] = response["agentId"]
             if response.get("isAsync") is not None:
                 record["background"] = bool(response["isAsync"])
+    if event == "PermissionDenied":
+        record["why"] = "denied"
+    elif event == "PostToolUseFailure":
+        record["why"] = "interrupted" if hook.get("is_interrupt") is True else "error"
+        error = hook.get("error")
+        code = EXIT_CODE.match(error) if isinstance(error, str) and hook.get("tool_name") in SHELLS else None
+        if code:
+            record["code"] = int(code.group(1))
+    elif event == "StopFailure":
+        record["error"] = hook["error"] if hook.get("error") in API_ERRORS else "unknown"
     window = hook.get("context_window")
     if event in MEASURED and isinstance(window, dict) and isinstance(window.get("context_window_size"), int):
         record["window"] = window["context_window_size"]
@@ -453,6 +477,19 @@ class Bridge:
                 return out  # A subagent we never saw start.
             out.extend(self._measure(r, self._who(r), always=False))
             add(type="tool_call", agent=self._who(r), tool=tool)
+        elif event in TOOL_FAILURES and tool:
+            # A call that never started its subagent must not lend its name to the next one.
+            self.calls = [c for c in self.calls if c.get("agent") or not r.get("tool_use_id") or c.get("tool_use_id") != r["tool_use_id"]]
+            if r.get("agent_id") and r["agent_id"] not in self.names:
+                return out
+            code = {"code": r["code"]} if isinstance(r.get("code"), int) else {}
+            add(type="tool_failed", agent=self._who(r), tool=tool, why=r.get("why", "error"), **code)
+        elif event == "StopFailure":
+            if r.get("agent_id") and r["agent_id"] not in self.names:
+                return out
+            if not r.get("agent_id"):
+                self.compacting = None  # A compaction still open was cut off, so its ring does not drain.
+            add(type="failure", agent=self._who(r), error=r.get("error", "unknown"))
         elif event == "SubagentStop" and r.get("agent_id") in self.names and r["agent_id"] not in self.finished:
             self.finished.append(r["agent_id"])
             name = self.names[r["agent_id"]]
@@ -503,7 +540,7 @@ def timeline(records: List[dict]) -> str:
     lines = []
     for r in records:
         rest = {k: v for k, v in r.items() if k not in ("recv", "event")}
-        lines.append(f"{r['recv'] - start:8.3f}s  {r['event']:<17} {json.dumps(rest, separators=(',', ':'))}")
+        lines.append(f"{r['recv'] - start:8.3f}s  {r['event']:<18} {json.dumps(rest, separators=(',', ':'))}")
     return "\n".join(lines)
 
 

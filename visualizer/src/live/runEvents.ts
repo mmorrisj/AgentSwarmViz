@@ -41,7 +41,7 @@ export interface RunEvent {
 
 export type Parsed = { ok: true; event: RunEvent } | { ok: false; problem: string };
 
-type Kind = 'agent' | 'agent?' | 'count' | 'count?' | 'number' | 'text' | 'status' | 'flag?' | 'pair' | 'trigger?';
+type Kind = 'agent' | 'agent?' | 'count' | 'count?' | 'number' | 'text' | 'status' | 'flag?' | 'pair' | 'trigger?' | 'text?' | 'why';
 
 /** The fields each event type carries. The lab kit writes exactly these names. */
 const FIELDS: Record<LabEventType, Record<string, Kind>> = {
@@ -56,7 +56,8 @@ const FIELDS: Record<LabEventType, Record<string, Kind>> = {
   memory_write: { agent: 'agent', key: 'text' },
   memory_read: { agent: 'agent', key: 'text', tokens: 'count?' },
   conflict: { agents: 'pair', key: 'text' },
-  failure: { agent: 'agent' },
+  failure: { agent: 'agent', error: 'text?' },
+  tool_failed: { agent: 'agent', tool: 'text', why: 'why', code: 'count?' },
   retry: { agent: 'agent', attempt: 'count', tokens: 'count?' },
   agent_finished: { agent: 'agent', ok: 'flag?' },
   harness_started: { harness: 'text' },
@@ -78,6 +79,8 @@ const CHECKS: Record<Kind, (v: unknown) => boolean> = {
   status: (v) => v === 'idle' || v === 'working' || v === 'waiting',
   'flag?': (v) => v === undefined || typeof v === 'boolean',
   pair: (v) => Array.isArray(v) && v.length === 2 && v.every(isText),
+  'text?': (v) => v === undefined || isText(v),
+  why: (v) => v === 'error' || v === 'interrupted' || v === 'denied',
   'trigger?': (v) => v === undefined || v === 'auto' || v === 'manual',
 };
 

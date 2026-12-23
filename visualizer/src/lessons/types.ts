@@ -75,6 +75,9 @@ interface Travels {
   duration?: number;
 }
 
+/** Why a tool call did not do its work. */
+export type ToolFailure = 'error' | 'interrupted' | 'denied';
+
 export type TimelineEvent = At &
   (
     | { type: 'agent_spawned'; agent: string; parent?: string }
@@ -88,7 +91,9 @@ export type TimelineEvent = At &
     | ({ type: 'memory_write'; agent: string; key: string } & Travels)
     | ({ type: 'memory_read'; agent: string; key: string; tokens?: number } & Travels)
     | ({ type: 'conflict'; agents: readonly [string, string]; key: string } & Travels)
-    | ({ type: 'failure'; agent: string } & Travels)
+    | ({ type: 'failure'; agent: string; /** For a turn a real harness could not finish: the kind of API error, such as "rate_limit". */ error?: string } & Travels)
+    /** A tool call did not work (error), was cut short (interrupted) or was not allowed to run (denied). The agent carries on. */
+    | ({ type: 'tool_failed'; agent: string; tool: string; why: ToolFailure; /** A command's exit code. */ code?: number } & Travels)
     | ({ type: 'retry'; agent: string; attempt: number; tokens?: number } & Travels)
     | { type: 'agent_finished'; agent: string; ok?: boolean }
     | { type: 'harness_started'; harness: string }

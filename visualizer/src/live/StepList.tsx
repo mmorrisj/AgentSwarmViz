@@ -30,8 +30,8 @@ export function StepList({ steps, time, calm, onSeek }: { steps: readonly RunSte
       <ol ref={box}>
         {shown.map((step, i) => (
           <li key={step.n}>
-            <button type="button" className={i === current ? 'step-now' : undefined} aria-current={i === current ? 'step' : undefined} onClick={() => onSeek(step.at)}>
-              <span className="step-n">{step.n}.</span>
+            <button type="button" className={[i === current && 'step-now', step.wrong && 'step-wrong'].filter(Boolean).join(' ') || undefined} aria-current={i === current ? 'step' : undefined} onClick={() => onSeek(step.at)}>
+              <span className="step-n">{step.wrong ? '✕' : `${step.n}.`}</span>
               <span className="step-text">{step.text}</span>
               <span className="step-time">+{step.recorded.toFixed(2)} s</span>
             </button>

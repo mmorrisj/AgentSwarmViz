@@ -85,6 +85,8 @@ function momentsFor(e: TimelineEvent): Moment[] {
         { time: start, apply: (d) => { if (!d.tools.includes(e.tool)) d.tools.push(e.tool); } },
         { time: end, apply: (d, t) => receive(d, e.agent, e.tokens ?? 0, end, t) },
       ];
+    case 'tool_failed':
+      return [{ time: start, apply: (d) => { if (!d.tools.includes(e.tool)) d.tools.push(e.tool); } }];
     case 'handoff':
       return [{ time: start, apply: (d) => { d.baton = { holder: e.to, from: e.from ?? null, start, duration: end - start }; } }];
     case 'memory_write':
@@ -325,6 +327,7 @@ export function sceneAt(script: { layout: Layout; events: readonly TimelineEvent
     }
     else if (e.type === 'tool_call') toolCalls.push({ id, agent: e.agent, tool: e.tool, progress: p });
     else if (e.type === 'failure') effects.push({ id, kind: 'failure', agent: e.agent, toward: parentOf(e.agent), progress: p });
+    else if (e.type === 'tool_failed') effects.push({ id, kind: 'tool_failed', agent: e.agent, tool: e.tool, why: e.why, progress: p });
     else if (e.type === 'conflict') effects.push({ id, kind: 'conflict', agents: e.agents, key: e.key, progress: p });
   }
 

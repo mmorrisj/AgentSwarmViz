@@ -66,6 +66,82 @@ class RecordTest(RunsFolderTest):
         self.assertEqual(bridge.log_path(), runs.runs_dir() / "claude-hooks.jsonl")
 
 
+class ErrorTest(RunsFolderTest):
+    """Failures: a tool that fails or is not allowed, and a turn that Claude Code could not finish."""
+
+    START = [{"recv": 1.0, "event": "SessionStart", "source": "startup"}, {"recv": 2.0, "event": "UserPromptSubmit", "words": 5}]
+
+    def after(self, *records):
+        """The events the last of these records adds."""
+        b = bridge.Bridge()
+        for r in [*self.START, *records[:-1]]:
+            b.feed(r)
+        return b.feed(records[-1])
+
+    def test_a_failed_command_keeps_its_exit_code_and_none_of_its_output(self):
+        raw = hook("PostToolUseFailure", tool_name="Bash", tool_use_id="t1", tool_input={"command": "cat secret.txt"}, error="Exit code 127\nsecret.txt: no such 404 file", is_interrupt=False, duration_ms=40)
+        cleaned = bridge.clean(raw, 1.0)
+        self.assertEqual(cleaned, {"recv": 1.0, "event": "PostToolUseFailure", "tool_name": "Bash", "tool_use_id": "t1", "duration_ms": 40, "why": "error", "code": 127})
+
+    def test_an_exit_code_counts_only_as_a_shell_commands_first_line(self):
+        for tool, error in (("Read", "Exit code 3"), ("Bash", "secret\nExit code 3"), ("Bash", "Exit code 3secret"), ("Bash", None)):
+            cleaned = bridge.clean(hook("PostToolUseFailure", tool_name=tool, error=error), 1.0)
+            self.assertNotIn("code", cleaned, (tool, error))
+            self.assertNotIn("secret", json.dumps(cleaned))
+
+    def test_an_interrupted_tool_says_so(self):
+        self.assertEqual(bridge.clean(hook("PostToolUseFailure", tool_name="Read", error="x", is_interrupt=True), 1.0)["why"], "interrupted")
+
+    def test_a_denied_call_keeps_no_reason(self):
+        cleaned = bridge.clean(hook("PermissionDenied", tool_name="Bash", tool_input={"command": "rm secret"}, reason="[secret policy]"), 1.0)
+        self.assertEqual(cleaned, {"recv": 1.0, "event": "PermissionDenied", "tool_name": "Bash", "why": "denied"})
+
+    def test_an_api_error_keeps_only_a_known_kind(self):
+        raw = hook("StopFailure", error="rate_limit", error_details="429 secret", last_assistant_message="API Error: secret")
+        self.assertEqual(bridge.clean(raw, 1.0), {"recv": 1.0, "event": "StopFailure", "error": "rate_limit"})
+        for odd in ("secret text", None, ["rate_limit"]):
+            self.assertEqual(bridge.clean(hook("StopFailure", error=odd), 1.0)["error"], "unknown")
+
+    def test_a_failed_tool_is_drawn_on_whoever_called_it(self):
+        self.assertEqual(
+            self.after({"recv": 3.0, "event": "PostToolUseFailure", "tool_name": "Bash", "why": "error", "code": 2}),
+            [{"ts": 3.0, "type": "tool_failed", "agent": "main", "tool": "Bash", "why": "error", "code": 2}],
+        )
+        started = {"recv": 3.0, "event": "SubagentStart", "agent_id": "a1", "agent_type": "Explore"}
+        failed = self.after(started, {"recv": 4.0, "event": "PermissionDenied", "agent_id": "a1", "tool_name": "Bash", "why": "denied"})
+        self.assertEqual(failed, [{"ts": 4.0, "type": "tool_failed", "agent": "Explore", "tool": "Bash", "why": "denied"}])
+
+    def test_a_subagent_never_seen_starting_draws_nothing(self):
+        self.assertEqual(self.after({"recv": 3.0, "event": "PostToolUseFailure", "agent_id": "ghost", "tool_name": "Bash", "why": "error"}), [])
+        self.assertEqual(self.after({"recv": 3.0, "event": "StopFailure", "agent_id": "ghost", "error": "unknown"}), [])
+
+    def test_a_failed_agent_call_does_not_name_the_next_subagent(self):
+        def call(at, use, label):
+            return {"recv": at, "event": "PreToolUse", "tool_name": "Agent", "tool_use_id": use, "description": label, "subagent_type": "Explore", "words": 1}
+
+        for event in ("PostToolUseFailure", "PermissionDenied"):
+            spawned = self.after(
+                call(3.0, "t1", "first"),
+                {"recv": 3.5, "event": event, "tool_name": "Agent", "tool_use_id": "t1", "why": "error"},
+                call(4.0, "t2", "second"),
+                {"recv": 4.5, "event": "SubagentStart", "agent_id": "a2", "agent_type": "Explore"},
+            )[0]
+            self.assertEqual((spawned["type"], spawned["agent"]), ("agent_spawned", "second"))
+
+    def test_an_api_error_ends_the_turn_and_the_next_prompt_clears_it(self):
+        failed = {"recv": 3.0, "event": "StopFailure", "error": "rate_limit"}
+        self.assertEqual(self.after(failed), [{"ts": 3.0, "type": "failure", "agent": "main", "error": "rate_limit"}])
+        again = self.after(failed, {"recv": 9.0, "event": "UserPromptSubmit", "words": 2})
+        self.assertIn({"ts": 9.0, "type": "agent_status_changed", "agent": "main", "status": "working"}, again)
+
+    def test_a_compaction_cut_off_by_an_api_error_is_not_drawn_as_done(self):
+        pre = {"recv": 3.0, "event": "PreCompact", "trigger": "auto"}
+        failed = {"recv": 4.0, "event": "StopFailure", "error": "server_error"}
+        self.assertEqual([e["type"] for e in self.after(pre, failed)], ["failure"])
+        later = self.after(pre, failed, {"recv": 9.0, "event": "UserPromptSubmit", "words": 2})
+        self.assertNotIn("context_changed", [e["type"] for e in later])
+
+
 class RecordedSessionTest(unittest.TestCase):
     """The sample: a real Claude Code session whose main agent started two background subagents."""
 

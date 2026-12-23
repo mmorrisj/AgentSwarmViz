@@ -43,6 +43,7 @@ list).
 | 38 | Keeping up with a live run: skip quiet time, catch up after bursts. | 16 | `catchUp.ts`, `playback.ts`, `RunPlayer.tsx`, `theme/timings.ts` |
 | 41 | Ring pulses and tool bursts stay visible in Low-effects mode: solid tubes with a soft halo stand in for the glow. | 7.2 | `scene/Harness.tsx`, `theme/shapes.ts` |
 | 44 | A session still going opens in Real time at its newest event, also after a reconnection. | 17 | `opening.ts`, `RunPlayer.tsx`, `App.tsx`, `theme/timings.ts` |
+| 45 | Errors: failed, interrupted and refused tool calls, and turns ended by an API error, are recorded, drawn and counted. | 18 | `bridge.py`, `runEvents.ts`, `captions.ts`, `runSteps.ts`, `toolTally.ts`, `sceneAt.ts`, `SceneView.tsx`, `theme/shapes.ts` |
 
 ## Contents
 
@@ -63,6 +64,7 @@ list).
 15. Tool tally
 16. Keeping up with a live run
 17. How a run opens
+18. Errors
 
 ## 1. What the feature does
 
@@ -1298,3 +1300,45 @@ newest event by the same rule.
 **On the page.** The title column says "Opened at the newest event. To see it
 from the beginning, press Restart or choose a step." until the learner goes
 back.
+
+## 18. Errors
+
+**Hooks.** `PostToolUseFailure`, `PermissionDenied` and `StopFailure` join
+`EVENTS`. All three exist from Claude Code 2.1.89. `Interrupt` (2.1.335) is left
+out, because an older Claude Code warns about a hook name it does not know.
+
+**What is kept.** Error messages can hold file contents, commands and paths, so
+`clean()` keeps none of their text:
+
+- `why`: `error`, `interrupted` (`is_interrupt` is true) or `denied`
+  (`PermissionDenied`);
+- `code`: for Bash and PowerShell only, the number when the first line of
+  `error` is exactly `Exit code N`;
+- `error`, for `StopFailure`: one of the kinds Claude Code documents
+  (`API_ERRORS`), or `unknown` for anything else.
+
+**Run events.**
+
+- `tool_failed` with `agent`, `tool`, `why` and an optional `code`. The agent's
+  status does not change: it sees the error and carries on. An Agent call that
+  fails is forgotten, so it cannot name the next subagent.
+- `failure` with `error`, for a turn an API error ended. The agent shows its
+  error state until its next status change, usually the next prompt. A
+  compaction still open is dropped, because it did not finish.
+- Both are skipped for a subagent never seen starting.
+
+**Picture.** Red pieces burst from the tool (`shapes.toolFailure`,
+`timings.travel.tool_failed` 1.8 s). In reduced motion they stand still and
+fade. A tool off the ring keeps its name tag meanwhile. A failed turn uses the
+existing failure and error drawings.
+
+**Panels.** The caption says what went wrong in plain words. The step list shows
+a red cross in place of the step's number. The tally shows "1 failed" and "1 not
+allowed" beside the tool's count; an interrupted call counts as failed, and the
+count is still every call made. The approach reads "Tool failed", "Not allowed"
+or "Turn failed".
+
+**Limits.** Claude Code sends none of these hooks for a call it rejects before
+it runs (an unknown tool or bad input) or for a permission you refuse yourself,
+so those are not shown. A failed command is not always a problem: a test run
+that finds a bug also ends with exit code 1.
