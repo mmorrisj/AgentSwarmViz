@@ -1,4 +1,4 @@
-"""`swarm serve`: the viewer's static files, the list of runs, and a live stream of one run.
+"""`swarm serve`: the viewer's static files, the list of runs, a report on a run, and a live stream of one run.
 
 The live stream uses server-sent events: the browser keeps one request open
 and the server writes a line to it whenever the run file grows.
@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Optional
 from urllib.parse import urlsplit
 
-from . import runs
+from . import report, runs
 
 POLL_SECONDS = 0.2
 KEEP_ALIVE_SECONDS = 15
@@ -45,6 +45,8 @@ class Handler(SimpleHTTPRequestHandler):
             return self._json(runs.list_runs())
         if len(parts) == 4 and parts[:2] == ["api", "runs"] and parts[3] == "events":
             return self._stream(parts[2])
+        if len(parts) == 4 and parts[:2] == ["api", "runs"] and parts[3] == "report":
+            return self._report(parts[2])
         if parts[:1] == ["api"]:
             return self._json({"problem": "There is nothing at this address."}, HTTPStatus.NOT_FOUND)
         return super().do_GET()
@@ -57,6 +59,13 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(data)
+
+    def _report(self, name: str):
+        """What `swarm report` prints, as numbers, for the viewer's report."""
+        path = _resolve(name)
+        if path is None or not path.is_file():
+            return self._json({"problem": f"There is no run called '{name}'."}, HTTPStatus.NOT_FOUND)
+        return self._json(report.measure(runs.read_events(path.stem)))
 
     def _stream(self, name: str):
         # A run that does not exist yet is waited for, so a page can be opened before the run starts

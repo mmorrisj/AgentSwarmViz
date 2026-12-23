@@ -9,6 +9,8 @@ import { useLessonKeys } from '../ui/useLessonKeys';
 import { timings } from '../theme';
 import { useReducedMotion } from '../ui/useReducedMotion';
 import { backlog, chasing, idleSkip } from './catchUp';
+import type { RunReport } from './report';
+import { ReportButton } from './ReportButton';
 import { StepList } from './StepList';
 import { joinAt, openingPace } from './opening';
 import { ToolTally } from './ToolTally';
@@ -25,6 +27,8 @@ export interface Recorded {
   blurb: string;
   /** What the session was asked to do, shown above the caption. */
   task?: string;
+  /** How it went, measured by the lab kit when it was recorded. */
+  report: RunReport;
 }
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
@@ -152,6 +156,7 @@ export function RunPlayer({ name, pace: askedPace, recorded }: { name: string; /
           <h1>{title}</h1>
           <p>{blurb}</p>
           <PaceToggle pace={pace} onChoose={choosePace} />
+          <ReportButton name={name} events={stream.events} recorded={recorded?.report} />
           <p className="run-status" role="status">
             {recorded ? `A recorded session: ${plural(script.events.length, 'event')}.` : statusLine(stream, script.events.length)}
           </p>

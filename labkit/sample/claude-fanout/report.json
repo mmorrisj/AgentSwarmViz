@@ -1,0 +1,55 @@
+{
+ "seconds": 7.437,
+ "calls": 8,
+ "problems": [],
+ "tools": [
+  {
+   "name": "Agent",
+   "calls": 4,
+   "failed": 0,
+   "denied": 0,
+   "typical": null,
+   "slowest": null
+  },
+  {
+   "name": "Read",
+   "calls": 4,
+   "failed": 0,
+   "denied": 0,
+   "typical": 9.0,
+   "slowest": 20
+  }
+ ],
+ "agents": [
+  {
+   "name": "main",
+   "calls": 4,
+   "problems": 0,
+   "busy": 6.008
+  },
+  {
+   "name": "check-alpha",
+   "calls": 1,
+   "problems": 0,
+   "busy": 1.764
+  },
+  {
+   "name": "check-beta",
+   "calls": 1,
+   "problems": 0,
+   "busy": 1.606
+  },
+  {
+   "name": "check-gamma",
+   "calls": 1,
+   "problems": 0,
+   "busy": 1.865
+  },
+  {
+   "name": "check-delta",
+   "calls": 1,
+   "problems": 0,
+   "busy": 2.571
+  }
+ ]
+}

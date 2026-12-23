@@ -72,6 +72,8 @@ export const timings = {
     leadIn: 0.5,
     /** How long new lines are gathered before the scene is redrawn. */
     batch: 0.05,
+    /** How long the open report waits after new events before it is asked for again, so a burst asks once. */
+    report: 0.2,
     /** Watching a live run, a quiet stretch longer than this before new events is skipped, landing `leadIn` before them. */
     idleSkip: 2,
     /** A run that already exists may arrive in several pieces. For this long after the first, each one still moves the start to the newest event. */

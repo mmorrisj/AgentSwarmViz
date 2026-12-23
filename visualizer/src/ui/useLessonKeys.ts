@@ -9,6 +9,8 @@ const USES_ARROWS = new Set(['INPUT', 'SELECT', 'TEXTAREA']);
 export function useLessonKeys(playback: StoreApi<Playback>): void {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // An open dialog covers the picture, so the keys belong to it.
+      if (document.querySelector('dialog[open]')) return;
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       const tag = e.target instanceof HTMLElement ? e.target.tagName : '';
       if (USES_ARROWS.has(tag)) return;

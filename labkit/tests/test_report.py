@@ -107,6 +107,12 @@ class BadLinesTest(unittest.TestCase):
         self.assertEqual(report.measure([])["seconds"], 0)
 
 
+class SpanTest(unittest.TestCase):
+    def test_a_length_of_time_reads_naturally(self):
+        # visualizer/src/live/report.test.ts checks the viewer says the same.
+        self.assertEqual([report.span(s) for s in (None, 0, 0.005, 0.85, 12.34, 59.96, 75, 7500, 0.0085, 0.125, 12.25, 76.5)], ["-", "0 s", "5 ms", "0.85 s", "12.3 s", "1 min 0 s", "1 min 15 s", "2 h 5 min", "9 ms", "0.13 s", "12.3 s", "1 min 17 s"])
+
+
 class CommandTest(RunsFolderTest):
     def swarm(self, *args):
         return subprocess.run([str(KIT / "bin" / "swarm"), *args], capture_output=True, text=True)
@@ -149,6 +155,13 @@ class RecordedSessionTest(unittest.TestCase):
             self.assertTrue(all(a["busy"] > 0 for a in found["agents"]), name)
             # Starting a subagent has no time of its own: the agents table has it.
             self.assertIsNone(next(t for t in found["tools"] if t["name"] == "Agent")["slowest"])
+
+    def test_the_shipped_reports_are_these_sessions(self):
+        # The viewer builds these in, for pages with no lab kit behind them.
+        for name in ("claude-session", "claude-fanout"):
+            folder = KIT / "sample" / name
+            found = report.measure(bridge.to_events(bridge.read_log(folder / "hooks.jsonl")))
+            self.assertEqual(json.loads((folder / "report.json").read_text()), json.loads(json.dumps(found)), name)
 
 
 if __name__ == "__main__":

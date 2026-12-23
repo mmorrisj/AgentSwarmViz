@@ -1,0 +1,67 @@
+{
+ "seconds": 12.956,
+ "calls": 9,
+ "problems": [],
+ "tools": [
+  {
+   "name": "Read",
+   "calls": 3,
+   "failed": 0,
+   "denied": 0,
+   "typical": 3,
+   "slowest": 5
+  },
+  {
+   "name": "Agent",
+   "calls": 2,
+   "failed": 0,
+   "denied": 0,
+   "typical": null,
+   "slowest": null
+  },
+  {
+   "name": "Grep",
+   "calls": 2,
+   "failed": 0,
+   "denied": 0,
+   "typical": 13.5,
+   "slowest": 18
+  },
+  {
+   "name": "Bash",
+   "calls": 1,
+   "failed": 0,
+   "denied": 0,
+   "typical": null,
+   "slowest": null
+  },
+  {
+   "name": "Glob",
+   "calls": 1,
+   "failed": 0,
+   "denied": 0,
+   "typical": 6,
+   "slowest": 6
+  }
+ ],
+ "agents": [
+  {
+   "name": "main",
+   "calls": 2,
+   "problems": 0,
+   "busy": 6.725
+  },
+  {
+   "name": "code-counter",
+   "calls": 6,
+   "problems": 0,
+   "busy": 9.084
+  },
+  {
+   "name": "doc-reader",
+   "calls": 1,
+   "problems": 0,
+   "busy": 3.125
+  }
+ ]
+}
