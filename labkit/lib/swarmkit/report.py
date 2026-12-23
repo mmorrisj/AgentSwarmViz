@@ -132,6 +132,11 @@ def measure(events: List[dict]) -> dict:
     }
 
 
+def _nearest(value: float) -> int:
+    """To the nearest whole number, halves up. Python's own round() takes 8.5 to 8, and the viewer would say 9."""
+    return int(value + 0.5)
+
+
 def span(seconds: Optional[float]) -> str:
     """A length of time as a person would say it: 5 ms, 0.85 s, 12.3 s, 1 min 15 s, 2 h 5 min."""
     if seconds is None:
@@ -139,12 +144,12 @@ def span(seconds: Optional[float]) -> str:
     if seconds == 0:
         return "0 s"
     if seconds < 0.1:
-        return f"{seconds * 1000:.0f} ms"
+        return f"{_nearest(seconds * 1000)} ms"
     if seconds < 9.995:
-        return f"{seconds:.2f} s"
+        return f"{_nearest(seconds * 100) / 100:.2f} s"
     if seconds < 59.95:
-        return f"{seconds:.1f} s"
-    whole = round(seconds)
+        return f"{_nearest(seconds * 10) / 10:.1f} s"
+    whole = _nearest(seconds)
     if whole < 3600:
         return f"{whole // 60} min {whole % 60} s"
     return f"{whole // 3600} h {whole % 3600 // 60} min"

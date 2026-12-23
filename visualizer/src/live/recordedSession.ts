@@ -1,5 +1,8 @@
+import fanoutReport from '../../../labkit/sample/claude-fanout/report.json';
 import fanoutText from '../../../labkit/sample/claude-fanout/run.jsonl?raw';
+import sessionReport from '../../../labkit/sample/claude-session/report.json';
 import sessionText from '../../../labkit/sample/claude-session/run.jsonl?raw';
+import { reportFrom, type RunReport } from './report';
 import { parseRunLine, type RunEvent } from './runEvents';
 
 /**
@@ -18,9 +21,17 @@ export interface RecordedSession {
   /** One sentence for its card on the landing page. */
   card: string;
   events: readonly RunEvent[];
+  /** How it went, as `swarm report` measured it. */
+  report: RunReport;
 }
 
 const parse = (text: string): readonly RunEvent[] => text.trim().split('\n').map(parseRunLine).flatMap((parsed) => (parsed.ok ? [parsed.event] : []));
+
+const measured = (body: unknown): RunReport => {
+  const report = reportFrom(body);
+  if (!report) throw new Error('A recorded session has a report that cannot be read.');
+  return report;
+};
 
 const NO_TEXT = 'The screen shows words as bars: the recording keeps no text.';
 
@@ -33,6 +44,7 @@ export const RECORDED_SESSIONS: readonly RecordedSession[] = [
     blurb: `Recorded from Claude Code with swarm bridge and replayed at the speed it happened. Its main agent starts two subagents, which work at the same time on the same tools. ${NO_TEXT}`,
     card: 'The same pictures, drawn from a real Claude Code session: every layer of the harness, and two subagents working at once.',
     events: parse(sessionText),
+    report: measured(sessionReport),
   },
   {
     name: 'claude-fanout',
@@ -42,6 +54,7 @@ export const RECORDED_SESSIONS: readonly RecordedSession[] = [
     blurb: `Recorded from Claude Code with swarm bridge. The main agent fans the job out to four subagents in one go, they work in parallel, and their results fan back in before it answers. ${NO_TEXT}`,
     card: 'Four subagents started at once, one file each, working in parallel and reporting back to be combined.',
     events: parse(fanoutText),
+    report: measured(fanoutReport),
   },
 ];
 

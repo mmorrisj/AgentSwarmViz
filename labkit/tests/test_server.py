@@ -8,7 +8,7 @@ from pathlib import Path
 
 from .helpers import RunsFolderTest
 
-from swarmkit import runs, server
+from swarmkit import report, runs, server
 
 
 class ServerTest(RunsFolderTest):
@@ -74,6 +74,19 @@ class ServerTest(RunsFolderTest):
         response = self.get("/api/runs/bad name!/events".replace(" ", "%20"))
         self.assertEqual(response.status, 404)
         self.assertIn("no run called", json.loads(response.read())["problem"])
+
+    def test_it_gives_the_same_report_as_the_command(self):
+        runs.new_run("one")
+        runs.spawn("one", "lead", None, True, 100)
+        runs.tool("one", "lead", "Bash")
+        for name in ("one", "current"):
+            response = self.get(f"/api/runs/{name}/report")
+            self.assertEqual(response.status, 200)
+            self.assertEqual(json.loads(response.read()), json.loads(json.dumps(report.measure(runs.read_events("one")))))
+
+    def test_a_run_that_does_not_exist_has_no_report(self):
+        for name in ("nope", "current", "bad%20name!", "..%2f..%2fetc"):
+            self.assertEqual(self.get(f"/api/runs/{name}/report").status, 404, name)
 
     def test_a_run_that_does_not_exist_yet_is_waited_for(self):
         response = self.get("/api/runs/later/events")

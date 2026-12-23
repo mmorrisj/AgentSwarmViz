@@ -46,6 +46,7 @@ list).
 | 45 | Errors: failed, interrupted and refused tool calls, and turns ended by an API error, are recorded, drawn and counted. | 18 | `bridge.py`, `runEvents.ts`, `captions.ts`, `runSteps.ts`, `toolTally.ts`, `sceneAt.ts`, `SceneView.tsx`, `theme/shapes.ts` |
 | 46 | Web pages that answer with an error, such as 404, count as a failed WebFetch. | 18 | `bridge.py`, `runEvents.ts`, `captions.ts` |
 | 47 | `swarm report`: failures, tool times and working time per agent, in the terminal. | 19 | `report.py`, `cli.py`, `bridge.py`, `runEvents.ts`, `stream.ts` |
+| 48 | The same report in the viewer, behind a Report button. | 19 | `ReportButton.tsx`, `report.ts`, `server.py`, `sample/*/report.json` |
 
 ## Contents
 
@@ -1388,4 +1389,20 @@ Only names and numbers are shown, because the run file holds nothing else.
 **Limits.** Working time includes waiting for a permission, since no hook in
 `EVENTS` marks that wait. The limits in section 18 apply here too.
 
-**Tests.** `labkit/tests/test_report.py`; `live/live.test.ts` for the quiet line.
+**The report in the viewer.** `ReportButton` sits under the timing choice and
+opens a native `<dialog>` over the picture. It covers the whole run so far, not
+the moment shown. The sums are made only in `report.py`:
+
+- `swarm serve` answers `api/runs/NAME/report` with `measure()` as JSON
+  (`current` works too; an unknown run is a 404);
+- the panel asks when it opens, and again `timings.live.report` (0.2 s) after new
+  events arrive while it is open;
+- the sessions built into the page have no lab kit behind them, so each ships a
+  `report.json` beside its `run.jsonl`. A kit test fails if one is out of date.
+
+`reportFrom()` refuses an answer it does not understand, such as an older kit's
+404, and the panel says the report could not be loaded. `span()` exists in both
+languages; both tests hold the same examples, and halves round up in both.
+While a dialog is open, `useLessonKeys` leaves the keyboard alone.
+
+**Tests.** `live/report.test.ts`; `test_server.py`; `labkit/tests/test_report.py`; `live/live.test.ts` for the quiet line.

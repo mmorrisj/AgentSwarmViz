@@ -16,6 +16,9 @@
   /* On a narrow window the step list is only this tall, so it stays clear of the controls. */
   --steps-narrow: 160px;
   --meter-bar: 6px;
+  /* The report: how wide it is, and how dark the picture behind it goes. */
+  --report-width: 620px;
+  --report-dim: 60%;
   /* How long a tally bar takes to grow to its new length. */
   --tally-grow: 300ms;
   --transport-width: 760px;

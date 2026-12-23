@@ -105,6 +105,9 @@ To see **how a session went**, during it or afterwards, run:
 swarm report claude-live
 ```
 
+Or press **Report** in the viewer, under the run's name: it shows the same numbers,
+and keeps up with a session that is still going.
+
 It lists what failed and how often, how many calls each tool had with its
 typical and slowest time, and how long each agent worked. A few things to know
 when you read it:

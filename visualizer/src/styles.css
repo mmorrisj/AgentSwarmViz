@@ -140,6 +140,23 @@ body {
 .tally:hover .tally-split, .tally:focus-within .tally-split { display: block; }
 .tally:hover .tally-extra, .tally:focus-within .tally-extra { display: grid; }
 .tally:hover .tally-more, .tally:focus-within .tally-more { display: none; }
+/* The report on how a run went, opened over the picture. */
+.report-open { align-self: flex-start; }
+.report { width: min(var(--report-width), calc(100vw - 2 * var(--space-l))); max-height: calc(100vh - 2 * var(--space-l)); padding: 0; border: 0; border-radius: var(--radius); background: var(--c-background); color: var(--c-text); font-size: var(--text-m); }
+.report::backdrop { background: color-mix(in srgb, var(--c-background) var(--report-dim), transparent); }
+.report-body { padding: var(--space-l); }
+.report-head { display: flex; justify-content: space-between; align-items: center; }
+.report h2 { margin: 0; font-size: var(--text-l); font-weight: 650; }
+.report p { margin: var(--space-s) 0 0; color: var(--c-textMuted); line-height: 1.4; }
+.report .report-sum { margin-top: var(--space-m); color: var(--c-text); font-size: var(--text-l); font-variant-numeric: tabular-nums; }
+.report .report-wrong { color: var(--c-error); font-weight: 650; }
+.report-problems { margin: var(--space-s) 0 0; padding: 0; list-style: none; line-height: 1.6; }
+.report table { width: 100%; margin-top: var(--space-l); border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.report caption { padding-bottom: var(--space-xs); color: var(--c-textMuted); font-size: var(--text-s); text-align: left; text-transform: uppercase; letter-spacing: 0.08em; }
+.report th, .report td { padding: var(--space-xs) 0 var(--space-xs) var(--space-m); border-top: var(--line) solid var(--c-panelBorder); font-weight: 400; text-align: right; vertical-align: top; white-space: nowrap; }
+.report th:first-child { padding-left: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.report thead th { border-top: 0; color: var(--c-textMuted); font-size: var(--text-s); }
+.report-bar-tool span { background: var(--c-tool); }
 .message { display: grid; place-items: center; height: 100%; padding: var(--space-l); }
 .message div { max-width: 34em; line-height: 1.5; font-size: var(--text-l); }
 
