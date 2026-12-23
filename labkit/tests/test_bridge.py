@@ -148,6 +148,19 @@ class ErrorTest(RunsFolderTest):
         # An API error inside it does not end main's turn.
         self.assertEqual(self.after(ask(3.0), {"recv": 4.0, "event": "StopFailure", "agent_id": "f1", "agent_type": "web-fetch", "error": "server_error"}), [])
 
+    def test_how_long_a_tool_took_is_kept_whether_it_worked_or_not(self):
+        read = {"recv": 3.0, "event": "PostToolUse", "tool_name": "Read", "duration_ms": 12}
+        self.assertEqual(self.after(read), [{"ts": 3.0, "type": "tool_finished", "agent": "main", "tool": "Read", "ms": 12}])
+        page = {**read, "tool_name": "WebFetch", "http": 404}
+        self.assertEqual(self.after(page), [{"ts": 3.0, "type": "tool_failed", "agent": "main", "tool": "WebFetch", "why": "error", "http": 404, "ms": 12}])
+        broken = {**read, "event": "PostToolUseFailure", "why": "error"}
+        self.assertEqual(self.after(broken), [{"ts": 3.0, "type": "tool_failed", "agent": "main", "tool": "Read", "why": "error", "ms": 12}])
+        self.assertEqual(self.after({**read, "agent_id": "ghost"}), [])
+        # A background Agent call "ends" as its subagent starts, so its time says nothing.
+        self.assertEqual(self.after({**read, "tool_name": "Agent"}), [])
+        for odd in ("12 secret", True, -1, None):
+            self.assertEqual(self.after({**read, "duration_ms": odd}), [])
+
     def test_a_subagent_never_seen_starting_draws_nothing(self):
         self.assertEqual(self.after({"recv": 3.0, "event": "PostToolUseFailure", "agent_id": "ghost", "tool_name": "Bash", "why": "error"}), [])
         self.assertEqual(self.after({"recv": 3.0, "event": "StopFailure", "agent_id": "ghost", "error": "unknown"}), [])

@@ -30,7 +30,7 @@ export function streamReducer(stream: RunStream, action: StreamAction): RunStrea
       for (const line of action.lines) {
         const parsed = parseRunLine(line);
         if (parsed.ok) events.push(parsed.event);
-        else skipped += 1;
+        else if (!parsed.quiet) skipped += 1;
       }
       return { ...stream, state: 'live', events, skipped };
     }

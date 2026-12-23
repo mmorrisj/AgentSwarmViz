@@ -45,6 +45,7 @@ list).
 | 44 | A session still going opens in Real time at its newest event, also after a reconnection. | 17 | `opening.ts`, `RunPlayer.tsx`, `App.tsx`, `theme/timings.ts` |
 | 45 | Errors: failed, interrupted and refused tool calls, and turns ended by an API error, are recorded, drawn and counted. | 18 | `bridge.py`, `runEvents.ts`, `captions.ts`, `runSteps.ts`, `toolTally.ts`, `sceneAt.ts`, `SceneView.tsx`, `theme/shapes.ts` |
 | 46 | Web pages that answer with an error, such as 404, count as a failed WebFetch. | 18 | `bridge.py`, `runEvents.ts`, `captions.ts` |
+| 47 | `swarm report`: failures, tool times and working time per agent, in the terminal. | 19 | `report.py`, `cli.py`, `bridge.py`, `runEvents.ts`, `stream.ts` |
 
 ## Contents
 
@@ -66,6 +67,7 @@ list).
 16. Keeping up with a live run
 17. How a run opens
 18. Errors
+19. The session report
 
 ## 1. What the feature does
 
@@ -1351,3 +1353,39 @@ it runs (an unknown tool or bad input) or for a permission you refuse yourself,
 so those are not shown. A tool that reports success but says in its text that
 something went wrong is not caught either, because the text is never read. A failed command is not always a problem: a test run
 that finds a bug also ends with exit code 1.
+
+## 19. The session report
+
+`swarm report [RUN]` (default: the current run) prints how a run went. The code
+is `labkit/lib/swarmkit/report.py`: `measure(events)` returns the numbers and is
+pure, `text(name, found)` lays them out.
+
+**New run event.** `tool_finished` with `agent`, `tool` and `ms`, from
+`duration_ms` on `PostToolUse`. `tool_failed` carries the same `ms` when Claude
+Code gives one. `ms` must be a whole number, 0 or more. Agent calls write no
+`tool_finished`: one in the background ends as its subagent starts, and the
+subagent's own time is measured anyway. No new hooks are needed.
+
+**In the viewer** there is nothing to draw. `parseRunLine` returns
+`{ ok: false, quiet: true }` for the types in `REPORT_ONLY`, and `streamReducer`
+does not count a quiet line among those that "could not be drawn".
+
+**Tools.** Calls, failed (interrupted calls included, as in the tally), not
+allowed, the median time ("typical") and the slowest. Failed calls count towards
+the times, because a timeout is a slow call.
+
+**Working time.** The time an agent's status is `working`.
+
+- `failure` and `agent_finished` stop the clock.
+- Escape fires no hook, so `main` can still be `working` when the next
+  `request_received` or its `agent_finished` arrives. The clock then stops at
+  the event before, so the person's own pause is never counted.
+- An agent still working at the end of the file counts up to its own last event.
+
+**Problems.** Each kind is listed once with its count, most frequent first.
+Only names and numbers are shown, because the run file holds nothing else.
+
+**Limits.** Working time includes waiting for a permission, since no hook in
+`EVENTS` marks that wait. The limits in section 18 apply here too.
+
+**Tests.** `labkit/tests/test_report.py`; `live/live.test.ts` for the quiet line.

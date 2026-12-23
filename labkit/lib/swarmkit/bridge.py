@@ -99,6 +99,12 @@ def log_path() -> Path:
     return Path(named) if named else runs.runs_dir() / DEFAULT_LOG
 
 
+def _took(record: dict) -> Dict[str, int]:
+    """How long a tool ran, as Claude Code timed it. It leaves out the wait for a permission."""
+    ms = record.get("duration_ms")
+    return {"ms": ms} if isinstance(ms, int) and not isinstance(ms, bool) and ms >= 0 else {}
+
+
 def _words(value: object) -> int:
     return runs.count_words(value) if isinstance(value, str) else 0
 
@@ -506,7 +512,7 @@ class Bridge:
             if r.get("agent_id") and r["agent_id"] not in self.names:
                 return out
             code = {"code": r["code"]} if isinstance(r.get("code"), int) else {}
-            add(type="tool_failed", agent=self._who(r), tool=tool, why=r.get("why", "error"), **code)
+            add(type="tool_failed", agent=self._who(r), tool=tool, why=r.get("why", "error"), **code, **_took(r))
         elif event == "StopFailure":
             if r.get("agent_id") and r["agent_id"] not in self.names:
                 return out
@@ -536,7 +542,11 @@ class Bridge:
             add(type="agent_finished", agent=MAIN)
         if event == "PostToolUse" and (not r.get("agent_id") or (r["agent_id"] in self.names and r["agent_id"] not in self.finished)):
             if isinstance(r.get("http"), int):
-                add(type="tool_failed", agent=self._who(r), tool=tool, why="error", http=r["http"])
+                add(type="tool_failed", agent=self._who(r), tool=tool, why="error", http=r["http"], **_took(r))
+            elif tool not in AGENT_TOOLS and _took(r):
+                # Nothing to draw: `swarm report` uses it. An Agent call is left out, because one in the
+                # background ends as its subagent starts, and the subagent's own work is timed anyway.
+                add(type="tool_finished", agent=self._who(r), tool=tool, **_took(r))
             out.extend(self._measure(r, self._who(r), always=False))
         return out
 

@@ -303,12 +303,20 @@ describe('runsFromResponse', () => {
   });
 });
 
+describe('lines that are only for swarm report', () => {
+  it('are left out without being called broken', () => {
+    const s = streamReducer(emptyStream, { type: 'lines', lines: [contract[0], '{"ts":2,"type":"tool_finished","agent":"main","tool":"Bash","ms":850}', 'broken'] });
+    expect([s.events.length, s.skipped]).toEqual([1, 1]);
+  });
+});
+
 describe('a recorded real Claude Code session', () => {
   const parsed = claudeSessionText.trim().split('\n').map(parseRunLine);
   const run = parsed.flatMap((p) => (p.ok ? [p.event] : []));
 
   it('is written in the run format, every line of it', () => {
-    expect(parsed.filter((p) => !p.ok)).toEqual([]);
+    // How long a tool took is for swarm report: left out of the picture, but not a broken line.
+    expect(parsed.filter((p) => !p.ok && !p.quiet)).toEqual([]);
   });
 
   it('plays at the times it was recorded with pace=real, and is re-spaced without it', () => {
@@ -392,8 +400,9 @@ describe('a harness line in a run file', () => {
 });
 
 describe('the recorded session built into the viewer', () => {
-  it('is the whole sample, every line of it, about 13 seconds long', () => {
-    expect(RECORDED_SESSION.events).toHaveLength(claudeSessionText.trim().split('\n').length);
+  it('is the whole sample, every line there is to draw, about 13 seconds long', () => {
+    const drawn = claudeSessionText.trim().split('\n').filter((line) => !line.includes('"type":"tool_finished"'));
+    expect(RECORDED_SESSION.events).toHaveLength(drawn.length);
     expect(recordedSeconds(RECORDED_SESSION.events)).toBeCloseTo(12.956, 3);
   });
 

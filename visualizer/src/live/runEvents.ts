@@ -39,7 +39,13 @@ export interface RunEvent {
   harness?: RunHarness;
 }
 
-export type Parsed = { ok: true; event: RunEvent } | { ok: false; problem: string };
+/**
+ * Lines that are only for `swarm report`, such as how long a tool took. There is nothing to draw, and
+ * nothing wrong with them.
+ */
+export const REPORT_ONLY = ['tool_finished'] as const;
+
+export type Parsed = { ok: true; event: RunEvent } | { ok: false; problem: string; /** Left out on purpose, so not a problem to tell the learner about. */ quiet?: true };
 
 type Kind = 'agent' | 'agent?' | 'count' | 'count?' | 'number' | 'text' | 'status' | 'flag?' | 'pair' | 'trigger?' | 'text?' | 'why';
 
@@ -95,6 +101,7 @@ export function parseRunLine(line: string): Parsed {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return { ok: false, problem: 'This line is not an event.' };
   const record = raw as Record<string, unknown>;
   const type = record.type;
+  if (REPORT_ONLY.some((t) => t === type)) return { ok: false, problem: 'This line is only for swarm report.', quiet: true };
   if (typeof type !== 'string' || !Object.hasOwn(FIELDS, type)) return { ok: false, problem: `"${String(type)}" is not a kind of event.` };
   if (!isNumber(record.ts)) return { ok: false, problem: 'The event has no time ("ts").' };
 
