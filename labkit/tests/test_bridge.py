@@ -111,6 +111,43 @@ class ErrorTest(RunsFolderTest):
         failed = self.after(started, {"recv": 4.0, "event": "PermissionDenied", "agent_id": "a1", "tool_name": "Bash", "why": "denied"})
         self.assertEqual(failed, [{"ts": 4.0, "type": "tool_failed", "agent": "Explore", "tool": "Bash", "why": "denied"}])
 
+    def fetched(self, code, tool="WebFetch"):
+        return hook("PostToolUse", tool_name=tool, tool_response={"code": code, "codeText": "secret", "result": "secret page", "url": "https://secret.example/", "bytes": 0})
+
+    def test_a_page_that_answers_with_an_error_keeps_only_the_status(self):
+        # Claude Code calls this a success: the fetch worked, and the site answered.
+        self.assertEqual(bridge.clean(self.fetched(404), 1.0), {"recv": 1.0, "event": "PostToolUse", "tool_name": "WebFetch", "http": 404})
+        for raw in (self.fetched(200), self.fetched(302), self.fetched("404 secret"), self.fetched(True), self.fetched(404040), self.fetched(404, tool="Read")):
+            cleaned = bridge.clean(raw, 1.0)
+            self.assertNotIn("http", cleaned)
+            self.assertNotIn("secret", json.dumps(cleaned))
+
+    def test_a_page_error_is_drawn_as_a_failed_tool(self):
+        page = {"recv": 3.0, "event": "PostToolUse", "tool_name": "WebFetch", "http": 404}
+        self.assertEqual(self.after(page), [{"ts": 3.0, "type": "tool_failed", "agent": "main", "tool": "WebFetch", "why": "error", "http": 404}])
+        self.assertEqual(self.after({**page, "agent_id": "ghost"}), [])
+        self.assertEqual(self.after({"recv": 3.0, "event": "PostToolUse", "tool_name": "WebFetch"}), [])
+
+    def test_a_fetch_by_the_built_in_web_fetch_subagent_belongs_to_whoever_asked(self):
+        # Claude Code does not say when this subagent starts, and shows its work as one tool call.
+        def web(event, at, **fields):
+            return {"recv": at, "event": event, "agent_id": "f1", "agent_type": "web-fetch", "tool_name": "WebFetch", "window": 200000, "context": 3754, **fields}
+
+        def ask(at, **fields):
+            return {"recv": at, "event": "PreToolUse", "tool_name": "Agent", "tool_use_id": "t1", "description": "Fetch a page", "subagent_type": "web-fetch", "words": 9, **fields}
+
+        # Its own small context is not main's, so no ring changes.
+        self.assertEqual(self.after(ask(3.0), web("PreToolUse", 4.0)), [{"ts": 4.0, "type": "tool_call", "agent": "main", "tool": "WebFetch"}])
+        page = web("PostToolUse", 5.0, http=404)
+        self.assertEqual(self.after(ask(3.0), web("PreToolUse", 4.0), page), [{"ts": 5.0, "type": "tool_failed", "agent": "main", "tool": "WebFetch", "why": "error", "http": 404}])
+        unreachable = web("PostToolUseFailure", 5.0, why="error")
+        self.assertEqual(self.after(ask(3.0), web("PreToolUse", 4.0), unreachable)[0]["agent"], "main")
+        # Asked for by a subagent, it is that subagent's call.
+        helper = {"recv": 2.5, "event": "SubagentStart", "agent_id": "a1", "agent_type": "Explore"}
+        self.assertEqual(self.after(helper, ask(3.0, agent_id="a1"), web("PreToolUse", 4.0), page)[0]["agent"], "Explore")
+        # An API error inside it does not end main's turn.
+        self.assertEqual(self.after(ask(3.0), {"recv": 4.0, "event": "StopFailure", "agent_id": "f1", "agent_type": "web-fetch", "error": "server_error"}), [])
+
     def test_a_subagent_never_seen_starting_draws_nothing(self):
         self.assertEqual(self.after({"recv": 3.0, "event": "PostToolUseFailure", "agent_id": "ghost", "tool_name": "Bash", "why": "error"}), [])
         self.assertEqual(self.after({"recv": 3.0, "event": "StopFailure", "agent_id": "ghost", "error": "unknown"}), [])

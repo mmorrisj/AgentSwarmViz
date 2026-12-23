@@ -41,6 +41,15 @@ describe('errors in a recorded session', () => {
     expect(say('{"ts":4,"type":"failure","agent":"w1"}')).toBe('w1 fails.');
   });
 
+  it('says what a page error means', () => {
+    const say = (http: number) => captionFor(read(`{"ts":4,"type":"tool_failed","agent":"main","tool":"WebFetch","why":"error","http":${http}}`).body);
+    expect(say(404)).toBe('WebFetch fails for main: the page was not found (404). main sees the error and decides what to do next.');
+    expect(say(403)).toContain(': the site refused access (403). ');
+    expect(say(429)).toContain(': the site is getting too many requests (429). ');
+    expect(say(503)).toContain(': the site had a problem of its own (503). ');
+    expect(say(418)).toContain(': the site answered with an error (418). ');
+  });
+
   it('shows the failure at the tool for a moment, and leaves the agent working', () => {
     for (const pace of ['real', 'watch'] as const) {
       const script = scriptFromRun(run, pace);

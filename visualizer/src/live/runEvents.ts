@@ -57,7 +57,7 @@ const FIELDS: Record<LabEventType, Record<string, Kind>> = {
   memory_read: { agent: 'agent', key: 'text', tokens: 'count?' },
   conflict: { agents: 'pair', key: 'text' },
   failure: { agent: 'agent', error: 'text?' },
-  tool_failed: { agent: 'agent', tool: 'text', why: 'why', code: 'count?' },
+  tool_failed: { agent: 'agent', tool: 'text', why: 'why', code: 'count?', http: 'count?' },
   retry: { agent: 'agent', attempt: 'count', tokens: 'count?' },
   agent_finished: { agent: 'agent', ok: 'flag?' },
   harness_started: { harness: 'text' },

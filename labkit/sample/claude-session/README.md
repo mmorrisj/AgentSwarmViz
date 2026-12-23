@@ -91,10 +91,11 @@ and any tools past the first six. Going back in the run lowers the counts.
 
 When something **goes wrong**, the viewer shows it. A tool that fails bursts
 into red pieces, its step gets a red cross, and **Tools used** counts it ("1
-failed"). A call that auto mode refuses is counted as "not allowed". If an API
+failed"). A web page that answers with an error, such as 404, counts as a
+failed WebFetch. A call that auto mode refuses is counted as "not allowed". If an API
 error ends the turn, such as a usage limit, `main` shows its error state until
-your next prompt. Only the kind of error and a command's exit code are
-recorded, never the message. A failed command is not always a problem: a test
+your next prompt. Only the kind of error, a command's exit code and a
+web page's status number are recorded, never the message. A failed command is not always a problem: a test
 run that finds a bug also ends with exit code 1. If you made your settings file
 before this was added, make it again with `swarm bridge settings`.
 
