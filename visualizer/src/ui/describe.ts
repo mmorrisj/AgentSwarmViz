@@ -64,7 +64,9 @@ export const describeTether = (parent: string, child: string): Description => ({
   detail: `${parent} started ${child} and can send it briefs.`,
 });
 
-export const describeEffect = (kind: 'failure' | 'conflict'): Description =>
-  kind === 'failure'
+export const describeEffect = (kind: 'failure' | 'tool_failed' | 'conflict'): Description =>
+  kind === 'tool_failed'
+    ? { title: 'Tool failed', detail: 'The call did not work, or was not allowed. The agent is told, and carries on.' }
+    : kind === 'failure'
     ? { title: 'Failure', detail: 'The result broke before it arrived.' }
     : { title: 'Conflict', detail: 'Two agents wrote to the same place at the same time.' };

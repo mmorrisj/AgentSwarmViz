@@ -67,6 +67,13 @@ export function runPhases(bodies: readonly EventBody[]): Phase[] {
         return { label: 'Fan-out', explain: `${body.parent} hands part of the job to a subagent (${plural(started, 'subagent')} so far).` };
       case 'brief_sent':
         return { label: 'Fan-out', explain: `${body.from} tells ${body.to} what to do in a brief.` };
+      case 'tool_failed':
+        return body.why === 'denied'
+          ? { label: 'Not allowed', explain: 'The harness checks each call before it runs, and refused this one.' }
+          : { label: 'Tool failed', explain: 'A failed tool does not stop the agent: the error goes back to it like any other result.' };
+      case 'failure':
+        if (body.error !== undefined) return { label: 'Turn failed', explain: 'An error between the harness and the model ended the turn. The agent stops here until the next request.' };
+        break;
       case 'tool_call':
         if ((AGENT_TOOLS as readonly string[]).includes(body.tool)) return { label: 'Fan-out', explain: `${body.agent} calls the Agent tool to start a subagent.` };
         break;

@@ -120,8 +120,9 @@ export function sceneLabels(scene: SceneState, layout: Layout, emphasis: (agent:
     labels.push({ id: `name-${a.id}`, kind: 'name', anchor: raise(a.position, -(ringReach(a.orchestrator) + sizes.agent.nameDrop)), text: a.name, dim: emphasis(a.id) * a.present });
   }
   // A tool that is not on its harness's ring (a connector, a skill, a tool the stack does not list)
-  // is named while it is used, so its beam never points at something nameless.
-  for (const call of scene.toolCalls) {
+  // is named while it is used or has just failed, so its beam never points at something nameless.
+  const failing = scene.effects.flatMap((e) => (e.kind === 'tool_failed' && !scene.toolCalls.some((c) => c.agent === e.agent && c.tool === e.tool) ? [e] : []));
+  for (const call of [...scene.toolCalls, ...failing]) {
     const agent = scene.agents.find((a) => a.id === call.agent);
     if (!agent || !scene.harnesses.some((h) => h.around.includes(agent.id)) || shelfToolFor(layout, agent.id, call.tool)) continue;
     const at = toolPosition(layout, agent.position, scene.tools.indexOf(call.tool));

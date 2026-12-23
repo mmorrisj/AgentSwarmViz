@@ -89,6 +89,15 @@ every tool call so far, one bar per tool, most-used first. The tool just
 called lights up. Hover over the panel to see which agent made the calls,
 and any tools past the first six. Going back in the run lowers the counts.
 
+When something **goes wrong**, the viewer shows it. A tool that fails bursts
+into red pieces, its step gets a red cross, and **Tools used** counts it ("1
+failed"). A call that auto mode refuses is counted as "not allowed". If an API
+error ends the turn, such as a usage limit, `main` shows its error state until
+your next prompt. Only the kind of error and a command's exit code are
+recorded, never the message. A failed command is not always a problem: a test
+run that finds a bug also ends with exit code 1. If you made your settings file
+before this was added, make it again with `swarm bridge settings`.
+
 A session that is still going opens in **Real time** at its newest event, so you
 can open or reload the page at any point. The steps before it are in the list on
 the right; choose one to go back, or press Restart to play from the beginning.

@@ -1,4 +1,4 @@
-import type { AgentStatus, ShelfItem, Vec3 } from '../lessons/types';
+import type { AgentStatus, ShelfItem, Vec3, ToolFailure } from '../lessons/types';
 
 /** Everything the renderer needs to draw one instant. Plain data, no behaviour. */
 export interface SceneState {
@@ -142,6 +142,8 @@ export interface MemoryView {
 /** `calm` is set in reduced motion: the effect is drawn still, fading away, with nothing flying. */
 export type EffectView =
   | { id: string; kind: 'failure'; calm?: boolean; agent: string; /** The parent the lost packet was heading for, if any. */ toward: string | null; progress: number }
+  /** A tool call that did not work, shown at the tool. */
+  | { id: string; kind: 'tool_failed'; calm?: boolean; agent: string; tool: string; why: ToolFailure; progress: number }
   | { id: string; kind: 'conflict'; calm?: boolean; agents: readonly [string, string]; key: string; progress: number };
 
 export interface TokenView {

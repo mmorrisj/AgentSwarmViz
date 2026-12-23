@@ -9,7 +9,11 @@ export interface RunStep {
   at: number;
   /** When it was recorded, in seconds after the run's first event. */
   recorded: number;
+  /** Something failed or was refused at this step, so the list marks it. */
+  wrong: boolean;
 }
+
+const isWrong = ({ body }: RunEvent) => body.type === 'tool_failed' || body.type === 'failure' || (body.type === 'agent_finished' && body.ok === false);
 
 const tokens = (n: number) => `${n.toLocaleString('en-US')} ${n === 1 ? 'token' : 'tokens'}`;
 
@@ -43,7 +47,7 @@ export function runSteps(events: readonly RunEvent[], times: readonly number[]):
   while (i < events.length) {
     let j = i + 1;
     while (j < events.length && Math.abs(events[j].ts - events[i].ts) < 1e-6) j += 1;
-    out.push({ n: out.length + 1, text: summarise(events.slice(i, j)), at: times[i], recorded: events[i].ts - first });
+    out.push({ n: out.length + 1, text: summarise(events.slice(i, j)), at: times[i], recorded: events[i].ts - first, wrong: events.slice(i, j).some(isWrong) });
     i = j;
   }
   return out;

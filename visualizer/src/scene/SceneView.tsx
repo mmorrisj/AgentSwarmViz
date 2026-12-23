@@ -69,7 +69,7 @@ function Packet({ packet, scene, layout }: Props & { packet: PacketView }) {
   }
 }
 
-function Effect({ effect, agents, layout }: { effect: EffectView; agents: Map<string, AgentView>; layout: Layout }) {
+function Effect({ effect, agents, layout, tools }: { effect: EffectView; agents: Map<string, AgentView>; layout: Layout; tools: readonly string[] }) {
   if (effect.kind === 'conflict') {
     const a = agents.get(effect.agents[0]);
     const b = agents.get(effect.agents[1]);
@@ -78,6 +78,24 @@ function Effect({ effect, agents, layout }: { effect: EffectView; agents: Map<st
     const meet: Vec3 = [x, y + sizes.memory.height / 2 + shapes.conflict.lift, z + sizes.memory.radius * shapes.conflict.forward];
     // In reduced motion the clash is simply shown, with nothing flying in.
     return <Conflict position={meet} fromA={a.position} fromB={b.position} progress={effect.calm ? 1 : effect.progress} />;
+  }
+
+  // A tool call that failed: the tool's call breaks apart where the tool stands.
+  if (effect.kind === 'tool_failed') {
+    const caller = agents.get(effect.agent);
+    if (!caller) return null;
+    const at = shelfToolFor(layout, caller.id, effect.tool) ?? toolPosition(layout, caller.position, tools.indexOf(effect.tool));
+    const k = shapes.toolFailure;
+    return (
+      <group position={[...at]} scale={k.scale}>
+        <FailureShatter
+          position={[0, 0, 0]}
+          packetColour={palette.error}
+          spread={effect.calm ? k.calmSpread : k.from + (1 - k.from) * effect.progress}
+          opacity={Math.min(1, (1 - effect.progress) / (1 - k.fadeFrom))}
+        />
+      </group>
+    );
   }
 
   // Failure: a result sets off towards the parent, then breaks apart on the way.
@@ -238,7 +256,7 @@ export function SceneView({ scene, layout, emphasis = () => 1 }: SceneViewProps)
 
       {scene.effects.map((effect) => (
         <Hover key={effect.id} info={describeEffect(effect.kind)}>
-          <Effect effect={effect} agents={agents} layout={layout} />
+          <Effect effect={effect} agents={agents} layout={layout} tools={scene.tools} />
         </Hover>
       ))}
     </>

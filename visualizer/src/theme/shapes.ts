@@ -76,6 +76,11 @@ export const shapes = {
   leaderDot: 2.5,
   /** Conflict: the two writes meet by `meetAt` of the way through, then the clash grows. */
   conflict: { lift: 0.9, /** The clash happens this far towards the front of the disc (share of its radius), clear of the agent above. */ forward: 0.5, meetAt: 0.6, burstFrom: 0.55, burstGrow: 0.2, tilePose: 0.85 },
+  /**
+   * A tool call that failed: red pieces burst from the tool, `scale` times the size of a broken packet's.
+   * They start `from` of the way out, and stay solid until `fadeFrom` of the time has passed.
+   */
+  toolFailure: { scale: 2.8, from: 0.35, fadeFrom: 0.5, calmSpread: 0.6 },
   /** Failure: the packet travels this far towards the parent, then breaks. */
   failure: { breakAt: 0.4, travelShare: 0.45, lift: 0.9, /** How far apart the pieces sit when they are drawn still, in reduced motion. */ calmSpread: 0.6 },
   badge: { packetLift: 0.45, agentCorner: 1.15 },

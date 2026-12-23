@@ -35,6 +35,8 @@ function formsOf(e: TimelineEvent): FormId[] {
       return ['memory', 'conflict'];
     case 'failure':
       return ['failure', 'error'];
+    case 'tool_failed':
+      return ['failure'];
     case 'retry':
       return ['retry', 'brief'];
     case 'harness_started':

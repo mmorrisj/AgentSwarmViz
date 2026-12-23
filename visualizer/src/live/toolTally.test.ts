@@ -17,7 +17,7 @@ const events: TimelineEvent[] = [
 
 describe('toolTally', () => {
   it('counts only the calls made so far', () => {
-    expect(toolTally(events, 0.5)).toEqual({ total: 0, rows: [] });
+    expect(toolTally(events, 0.5)).toEqual({ total: 0, failed: 0, denied: 0, rows: [] });
     const tally = toolTally(events, 2);
     expect(tally.total).toBe(2);
     expect(tally.rows.map((r) => [r.tool, r.count])).toEqual([['Read', 1], ['Bash', 1]]);
@@ -43,5 +43,24 @@ describe('toolTally', () => {
   it('lowers the counts again when the run goes back', () => {
     expect(toolTally(events, 10).total).toBe(5);
     expect(toolTally(events, 3).total).toBe(3);
+  });
+
+  it('counts failures and denials apart from the calls, only once they happen', () => {
+    const run: TimelineEvent[] = [
+      call(1, 'main', 'Bash'),
+      { t: 2, type: 'tool_failed', agent: 'main', tool: 'Bash', why: 'error', code: 1 },
+      call(3, 'main', 'Bash'),
+      { t: 4, type: 'tool_failed', agent: 'main', tool: 'Bash', why: 'denied' },
+      call(5, 'main', 'Read'),
+    ];
+    expect(toolTally(run, 1.5)).toMatchObject({ total: 1, failed: 0, denied: 0 });
+    const end = toolTally(run, 10);
+    expect(end).toMatchObject({ total: 3, failed: 1, denied: 1 });
+    expect(end.rows.map((r) => [r.tool, r.count, r.failed, r.denied])).toEqual([['Bash', 2, 1, 1], ['Read', 1, 0, 0]]);
+  });
+
+  it('still shows a failure whose call was never recorded', () => {
+    const row = toolTally([{ t: 1, type: 'tool_failed', agent: 'main', tool: 'Bash', why: 'error' }], 2).rows[0];
+    expect(row).toMatchObject({ tool: 'Bash', count: 0, failed: 1 });
   });
 });
