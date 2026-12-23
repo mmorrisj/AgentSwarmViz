@@ -11,11 +11,13 @@
 {"ts":1797643995.193,"type":"brief_sent","from":"main","to":"check-beta","tokens":25}
 {"ts":1797643995.193,"type":"agent_status_changed","agent":"check-beta","status":"working"}
 {"ts":1797643995.631,"type":"tool_call","agent":"check-alpha","tool":"Read"}
+{"ts":1797643995.641,"type":"tool_finished","agent":"check-alpha","tool":"Read","ms":11}
 {"ts":1797643995.784,"type":"tool_call","agent":"main","tool":"Agent"}
 {"ts":1797643995.792,"type":"agent_spawned","agent":"check-gamma","parent":"main","budget":500}
 {"ts":1797643995.792,"type":"brief_sent","from":"main","to":"check-gamma","tokens":25}
 {"ts":1797643995.792,"type":"agent_status_changed","agent":"check-gamma","status":"working"}
 {"ts":1797643996.118,"type":"tool_call","agent":"check-beta","tool":"Read"}
+{"ts":1797643996.127,"type":"tool_finished","agent":"check-beta","tool":"Read","ms":6}
 {"ts":1797643996.311,"type":"tool_call","agent":"main","tool":"Agent"}
 {"ts":1797643996.332,"type":"agent_spawned","agent":"check-delta","parent":"main","budget":500}
 {"ts":1797643996.332,"type":"brief_sent","from":"main","to":"check-delta","tokens":25}
@@ -23,6 +25,7 @@
 {"ts":1797643996.369,"type":"result_returned","from":"check-alpha","to":"main","tokens":9}
 {"ts":1797643996.369,"type":"agent_finished","agent":"check-alpha"}
 {"ts":1797643996.732,"type":"tool_call","agent":"check-gamma","tool":"Read"}
+{"ts":1797643996.743,"type":"tool_finished","agent":"check-gamma","tool":"Read","ms":7}
 {"ts":1797643996.799,"type":"result_returned","from":"check-beta","to":"main","tokens":9}
 {"ts":1797643996.799,"type":"agent_finished","agent":"check-beta"}
 {"ts":1797643997.195,"type":"answer_sent","harness":"claude","agent":"main","tokens":21}
@@ -30,6 +33,7 @@
 {"ts":1797643997.212,"type":"agent_status_changed","agent":"main","status":"working"}
 {"ts":1797643997.22,"type":"agent_status_changed","agent":"main","status":"working"}
 {"ts":1797643997.254,"type":"tool_call","agent":"check-delta","tool":"Read"}
+{"ts":1797643997.268,"type":"tool_finished","agent":"check-delta","tool":"Read","ms":20}
 {"ts":1797643997.657,"type":"result_returned","from":"check-gamma","to":"main","tokens":15}
 {"ts":1797643997.657,"type":"agent_finished","agent":"check-gamma"}
 {"ts":1797643998.366,"type":"answer_sent","harness":"claude","agent":"main","tokens":20}

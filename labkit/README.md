@@ -184,6 +184,7 @@ The lab scripts call these for you. You can also type them yourself.
 | `swarm retry worker-1 1` | `worker-1` is asked to try again. The number counts the retries. |
 | `swarm runs` | Lists your runs. |
 | `swarm show` | Prints a table for the current run: each agent, how many tokens it holds, its budget and its status. Add a run's name, as in `swarm show my-run`, to see a different run. |
+| `swarm report` | Says how the current run went: what failed, how often each tool was used, which were slow, and how long each agent worked. Add a run's name to see a different run. Made for sessions recorded from Claude Code; a lab run has no tool times. |
 | `swarm check plan.json` | Checks a plan file and explains any problems. |
 | `swarm run plan.json` | Runs a plan file: starts its agents and records what they do. If a run with the plan's name already exists, it is started again from nothing. |
 | `swarm serve` | Starts the viewer. |

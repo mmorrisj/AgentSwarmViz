@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from typing import List, Optional
 
-from . import __version__, bridge, plan, runs, server
+from . import __version__, bridge, plan, report, runs, server
 from . import run as runner
 
 EPILOG = """\
@@ -18,6 +18,7 @@ examples:
   swarm result worker-1 out.txt        worker-1 sends back the text in out.txt
   swarm finish worker-1                worker-1 is done
   swarm show                           what the run adds up to
+  swarm report                         what failed, and what took the time
   swarm check plan.json                check a plan file for mistakes
   swarm run plan.json                  run a plan file
   swarm serve                          show your runs in the browser
@@ -125,6 +126,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("run", nargs="?", help="which run (default: the current run)")
     p.add_argument("--plain", action="store_true", help="tab-separated lines, for scripts")
 
+    p = sub.add_parser("report", help="how a run went: what failed, which tools were slow, how long each agent worked")
+    p.add_argument("run", nargs="?", help="which run (default: the current run)")
+
     p = sub.add_parser("check", help="check a plan file")
     p.add_argument("plan")
 
@@ -150,13 +154,18 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _show(run: Optional[str], plain: bool) -> None:
+def _which(run: Optional[str]) -> str:
+    """The run a command is about: the one named, or else the current one."""
     if run is None:
-        run = runs.current_run()
-    else:
-        runs.check_name(run, "a run name")
-        if not runs.run_path(run).exists():
-            raise runs.SwarmError(f"There is no run called '{run}'. See your runs with: swarm runs")
+        return runs.current_run()
+    runs.check_name(run, "a run name")
+    if not runs.run_path(run).exists():
+        raise runs.SwarmError(f"There is no run called '{run}'. See your runs with: swarm runs")
+    return run
+
+
+def _show(named: Optional[str], plain: bool) -> None:
+    run = _which(named)
     summary = runs.summarise(run)
     if plain:
         print("\t".join(["run", run, str(summary["events"]), str(summary["seconds"]), str(summary["total"])]))
@@ -215,6 +224,8 @@ def _run(args: argparse.Namespace) -> int:
             print(f"{run['name']}: {run['events']} events{mark}")
     elif command == "show":
         _show(args.run, args.plain)
+    elif command == "report":
+        print(report.build(_which(args.run)))
     elif command == "check":
         problems, summary = plan.check_plan(Path(args.plan))
         if problems:

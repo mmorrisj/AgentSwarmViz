@@ -99,6 +99,25 @@ web page's status number are recorded, never the message. A failed command is no
 run that finds a bug also ends with exit code 1. If you made your settings file
 before this was added, make it again with `swarm bridge settings`.
 
+To see **how a session went**, during it or afterwards, run:
+
+```bash
+swarm report claude-live
+```
+
+It lists what failed and how often, how many calls each tool had with its
+typical and slowest time, and how long each agent worked. A few things to know
+when you read it:
+
+- An agent's working time includes its thinking, its tools and any wait for you
+  to allow a tool. For `main` it can include waiting for a subagent.
+- Tool times leave out the wait for permission. `Agent` has none: look at the
+  subagent's own working time.
+- If you stop a turn with Escape, Claude Code does not say so. The time is
+  counted up to the last recorded event, so it can come out a little short.
+- Runs recorded before this was added have no tool times. Your settings file
+  does not need to be made again for them.
+
 A session that is still going opens in **Real time** at its newest event, so you
 can open or reload the page at any point. The steps before it are in the list on
 the right; choose one to go back, or press Restart to play from the beginning.
