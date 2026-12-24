@@ -1,4 +1,4 @@
-import type { AgentStatus, ShelfItem, Vec3, ToolFailure } from '../lessons/types';
+import type { AgentStatus, GateOutcome, ShelfItem, Vec3, ToolFailure } from '../lessons/types';
 
 /** Everything the renderer needs to draw one instant. Plain data, no behaviour. */
 export interface SceneState {
@@ -61,6 +61,8 @@ export interface HarnessView {
   caller?: { kind: 'person' | 'schedule'; name: string };
   /** The machine it runs on, if the lesson draws one. */
   machine?: string;
+  /** What its gate is called, if the lesson draws one. */
+  gate?: string;
   /** The agents it runs, by id. */
   around: readonly string[];
   /** What the caller sees on the harness's screen: the requests and answers so far, each as much as has appeared. */
@@ -130,6 +132,8 @@ export interface ToolCallView {
   agent: string;
   tool: string;
   progress: number;
+  /** What the gate decided, if the harness has one. */
+  gate?: GateOutcome;
   /** Only in reduced motion: the call is shown as the beam alone, with nothing travelling along it. */
   calm?: boolean;
 }

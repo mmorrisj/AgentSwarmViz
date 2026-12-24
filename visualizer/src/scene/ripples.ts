@@ -17,8 +17,8 @@ export interface Ripple {
 const length = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
 /** How far through a ripple that starts at `hit` (a share of an event's progress) the event is, or null outside it. */
-function phase(progress: number, hit: number): number | null {
-  const u = (progress - hit) / shapes.ripple.share;
+function phase(progress: number, hit: number, share: number = shapes.ripple.share): number | null {
+  const u = (progress - hit) / share;
   return u >= 0 && u < 1 ? u : null;
 }
 
@@ -31,11 +31,12 @@ export function ripplesAt(scene: SceneState, layout: Layout): Ripple[] {
   const out: Ripple[] = [];
   const h = sizes.harness;
   for (const call of scene.toolCalls) {
-    if (call.calm) continue;
+    // A refused call never reaches its tool.
+    if (call.calm || call.gate === 'refused') continue;
     const harness = scene.harnesses.find((x) => x.around.includes(call.agent));
     const at = harness && shelfToolFor(layout, call.agent, call.tool);
     if (!harness || !at) continue;
-    const u = phase(call.progress, shapes.toolRound.up);
+    const u = call.gate === 'asked' ? phase(call.progress, shapes.gate.ask.tool, shapes.gate.ask.ripple) : phase(call.progress, shapes.toolRound.up);
     if (u !== null) out.push({ harness: harness.id, y: h.tools, u, at });
   }
   for (const packet of scene.packets) {

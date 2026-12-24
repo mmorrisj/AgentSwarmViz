@@ -28,6 +28,25 @@ const ICONS: Record<FormId, ReactNode> = {
       <path d="M12 6l5 6-5 6-5-6z" fill="var(--c-white)" />
     </>
   ),
+  gate: (
+    <>
+      <ellipse cx="12" cy="10" rx="9.5" ry="4.5" {...line} strokeWidth={1.3} stroke="var(--c-harness)" />
+      <ellipse cx="12" cy="14" rx="9.5" ry="4.5" {...line} strokeWidth={1.3} stroke="var(--c-harness)" />
+      <path d="M8.5 18.2a9.5 4.5 0 0 0 7 0" {...line} strokeWidth={3} stroke="var(--c-white)" />
+    </>
+  ),
+  asked: (
+    <>
+      <circle cx="12" cy="12" r="9" fill="var(--c-warn)" />
+      <path d="M9 9.8a3 3 0 1 1 3 3v1.7M12 17.3v.3" {...line} stroke="var(--c-background)" />
+    </>
+  ),
+  refused: (
+    <>
+      <circle cx="12" cy="12" r="9" fill={ERROR} />
+      <rect x="6.5" y="10.3" width="11" height="3.4" fill="var(--c-background)" />
+    </>
+  ),
   harness: (
     <>
       <rect x="2.5" y="5" width="19" height="14" rx="3.5" {...line} fill="var(--c-harness)" fillOpacity="0.12" strokeWidth={1.5} stroke="var(--c-harness)" />

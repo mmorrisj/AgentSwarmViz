@@ -47,6 +47,7 @@ list).
 | 46 | Web pages that answer with an error, such as 404, count as a failed WebFetch. | 18 | `bridge.py`, `runEvents.ts`, `captions.ts` |
 | 47 | `swarm report`: failures, tool times and working time per agent, in the terminal. | 19 | `report.py`, `cli.py`, `bridge.py`, `runEvents.ts`, `stream.ts` |
 | 48 | The same report in the viewer, behind a Report button. | 19 | `ReportButton.tsx`, `report.ts`, `server.py`, `sample/*/report.json` |
+| 51 | Lesson 10 and the gate: each tool call is allowed, refused or asked about before it runs. Lessons only, not live runs. | 20 | `lesson10.ts`, `scene/gate.ts`, `scene/Gate.tsx`, `scene/Icons.tsx`, `scene/Tool.tsx`, `SceneView.tsx`, `lessons/types.ts`, `sceneAt.ts`, `validate.ts`, `theme/shapes.ts`, `theme/sizes.ts` |
 
 ## Contents
 
@@ -69,6 +70,7 @@ list).
 17. How a run opens
 18. Errors
 19. The session report
+20. The gate (lesson 10)
 
 ## 1. What the feature does
 
@@ -1406,3 +1408,35 @@ languages; both tests hold the same examples, and halves round up in both.
 While a dialog is open, `useLessonKeys` leaves the keyboard alone.
 
 **Tests.** `live/report.test.ts`; `test_server.py`; `labkit/tests/test_report.py`; `live/live.test.ts` for the quiet line.
+
+## 20. The gate (lesson 10)
+
+This is a lesson form. Live runs do not use it: the bridge records that a call
+was refused, but not which rule decided or that a person was asked.
+
+**Data.** `HarnessLayout.gate?: string` names the gate and draws it.
+`tool_call.gate?: 'allowed' | 'asked' | 'refused'` says what it decided.
+`validateScript` insists on both or neither, and `asked` needs a caller of the
+kind `person`. Without a gate, everything is drawn as before.
+
+**Where it stands.** Two thin rings `sizes.gate.band` apart at height
+`sizes.gate.y`, between the agents and the tool ring. The radius is
+`(ring radius + spoke) x gate.y / harness.tools`, so a call from an agent at
+the centre of the harness crosses exactly on the ring (`gateCrossing`).
+
+**What a call does.** `gatedCall(outcome, progress, gate)` is pure and returns
+where everything is. Its times are shares in `shapes.gate`.
+
+- Allowed: the normal round trip, and the gate lights as the call passes.
+- Refused: the call stops at the gate under a no-entry sign, then a red block
+  takes the reason to the agent. The tool never runs and never bursts. `tokens`
+  is what the reason adds to the agent's context.
+- Asked: the call waits under a question mark while a question goes by way of
+  the screen to the person and a check mark comes back; then it carries on.
+
+`sceneAt` gives asked and refused calls plain time, not eased time, so the
+waits keep their written length. In reduced motion nothing travels: the beam,
+the lit part of the gate and the sign carry the meaning.
+
+**Tests.** `scene/gate.test.ts`; the lesson 10 part of `lessons.test.ts`; the
+gate part of `validate.test.ts`.

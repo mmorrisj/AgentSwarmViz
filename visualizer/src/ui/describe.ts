@@ -1,5 +1,6 @@
 /** Plain-language tooltip text for anything in the scene. Pure, so the wording can be tested. */
 import { ringLevel } from '../scene/ringLevel';
+import type { GateOutcome } from '../lessons/types';
 import { MEMORY } from '../timeline/sceneAt';
 import type { AgentView, MemoryView, PacketView } from '../timeline/sceneState';
 
@@ -54,9 +55,16 @@ export const describeHarness = (label: string): Description => ({
 
 export const describeBaton = (holder: string): Description => ({ title: 'Baton', detail: `${holder} is in charge now.` });
 
-export const describeToolCall = (agent: string, tool: string): Description => ({
-  title: 'Tool call',
-  detail: `${agent} is using the tool "${tool}".`,
+export const describeToolCall = (agent: string, tool: string, gate?: GateOutcome): Description =>
+  gate === 'refused'
+    ? { title: 'Tool call, refused', detail: `${agent} asked to use the tool "${tool}". The gate refused, so it never runs.` }
+    : gate === 'asked'
+    ? { title: 'Tool call, asked first', detail: `${agent} asked to use the tool "${tool}". It runs only if the person says yes.` }
+    : { title: 'Tool call', detail: `${agent} is using the tool "${tool}".` };
+
+export const describeGate = (label: string): Description => ({
+  title: 'Gate',
+  detail: `The harness checks every tool call here before it runs: ${label}.`,
 });
 
 export const describeTether = (parent: string, child: string): Description => ({

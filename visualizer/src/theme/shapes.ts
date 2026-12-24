@@ -45,6 +45,26 @@ export const shapes = {
    */
   toolRound: { up: 0.38, run: 0.24, resultScale: 0.7, callScale: 0.75, runGlow: 1.6, /** The spot on the machine where a running tool does its work, as a share of a tool's size. */ machineGlow: 0.8 },
   /**
+   * A tool call at the gate. An allowed call is a normal round trip, and the gate lights for `lit` of
+   * its time as it passes. The other times are shares of the whole call at which each part ends.
+   * Asked: the call reaches the `gate`, the question reaches the person (`asked`), they make up their
+   * mind (`decided`), the answer is back (`answered`), the call goes on to the `tool`, which has `run`,
+   * and the result returns. Its tool bursts over `ripple` of the time, and the sign turns to a check
+   * mark for `lit` after the answer. Refused: the call reaches the `gate`, is held there until `held`,
+   * and the reason goes back to the agent. `arc` is the lit part of the ring, in degrees.
+   */
+  gate: {
+    arc: 40,
+    arcSegments: 24,
+    lit: 0.16,
+    ask: { gate: 0.1, asked: 0.24, decided: 0.46, answered: 0.58, tool: 0.68, run: 0.8, lit: 0.1, ripple: 0.2 },
+    refuse: { gate: 0.22, held: 0.6 },
+    /** The question mark: its hook's radius and thickness, stem and dot, as shares of the sign. */
+    question: { hook: 0.3, thick: 0.13, hookY: 0.2, stemY: -0.2, stem: 0.2, dotY: -0.55, dot: 0.1 },
+    /** The no-entry bar, as shares of the sign. */
+    bar: { width: 1.3, height: 0.36 },
+  },
+  /**
    * A pulse along a line (runs at real speed): the lit segment sweeps from sender to receiver over
    * the first `sweep` share of the time and is `length` of the line long; from `land` on, the
    * packet's own shape shows at the receiver and fades, so the kind is never told by colour alone.

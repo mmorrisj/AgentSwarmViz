@@ -40,6 +40,7 @@ note below.
 | Lesson 7: Shared memory | ✓ | fixed [c] | ✓ | [h] | ✓ | ✓ | ✓ | ✓ |
 | Lesson 8: Failure and verification | ✓ | ✓ | ✓ | [h] | ✓ | ✓ | ✓ | ✓ |
 | Lesson 9: Cost, and when not to | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Lesson 10: Rules and the gate | ✓ | ✓ | ✓ | [n] | ✓ | ✓ | ✓ | n/a |
 | Lab 1: Overflow | ✓ | ✓ | ✓ | ✓ | [d] | [e] | ✓ | ✓ |
 | Lab 2: Write the brief | ✓ | ✓ | ✓ | ✓ | [d] | ✓ | ✓ | ✓ |
 | Lab 3: Return the summary | ✓ | ✓ | ✓ | ✓ | [d] | [e] | ✓ | ✓ |
@@ -167,6 +168,12 @@ lap, and a script that writes its own turns keeps them. Lab runs get the same
 laps from the same events (their layout sets `actionLaps` too), so the labs
 show the same pictures as the lessons.
 
+**[n] Lesson 10 adds three forms (principle 4).** The gate, "asked first" and
+"refused" are the parts of one idea: the harness decides on each call. Added
+after milestone 11. Each outcome has its own sign as well as its own colour,
+but the lesson was not part of the colour-blindness simulation. It has no lab
+yet.
+
 ## Modes
 
 - **Low-effects mode.** Every screenshot in this audit was taken in it, on
@@ -175,7 +182,7 @@ show the same pictures as the lessons.
 - **Reduced motion.** Follows the system setting, or `?motion=reduce` in the
   address. Packets fade from one end of their path to the other, the baton
   and new agents simply appear in place, and the camera holds one view with
-  every agent in it. A test checks, across all eleven lessons, that nothing is
+  every agent in it. A test checks, across all twelve lessons, that nothing is
   ever drawn part of the way through a move and that nothing which carries
   meaning (who exists, what each holds, the cost) changes. Viewed in lessons
   2, 4, 6 and 7.

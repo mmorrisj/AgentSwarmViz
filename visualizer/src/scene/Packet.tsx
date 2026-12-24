@@ -51,14 +51,14 @@ export function BriefPacket({ position, from, opacity = 1 }: TravelProps) {
 }
 
 /** Result or summary: a block travelling back up. Bigger block, more returned. */
-export function ResultPacket({ position, from, radius = sizes.packet.resultRadius, ghost = false, opacity = 1 }: TravelProps & { radius?: number; ghost?: boolean }) {
+export function ResultPacket({ position, from, radius = sizes.packet.resultRadius, ghost = false, opacity = 1, colour = palette.result }: TravelProps & { radius?: number; ghost?: boolean; colour?: string }) {
   const side = radius * shapes.result.sideFactor;
   return (
     <>
-      {from && <Trail at={position} from={from} colour={palette.result} />}
+      {from && <Trail at={position} from={from} colour={colour} />}
       <mesh position={[...position]} rotation={[...shapes.result.tilt]}>
         <boxGeometry args={[side, side, side]} />
-        <Glow colour={palette.result} strength={look.glow.packet} opacity={ghost ? look.opacity.ghost : opacity} />
+        <Glow colour={colour} strength={look.glow.packet} opacity={ghost ? look.opacity.ghost : opacity} />
       </mesh>
     </>
   );

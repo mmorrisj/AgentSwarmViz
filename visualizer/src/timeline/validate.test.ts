@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { everyEvent } from '../lessons/everyEvent';
 import { intro } from '../lessons/intro';
+import { lesson10 } from '../lessons/lesson10';
 import type { LessonScript, TimelineEvent } from '../lessons/types';
 import { validateScript } from './validate';
 
@@ -140,5 +141,23 @@ describe('validateScript', () => {
       const odd = { ...intro.layout, agents: intro.layout.agents.map((a) => (a.id === 'w1' ? { ...a, tools: ['run tests'] } : a)) };
       expect(validateScript({ ...intro, layout: odd }).join('\n')).toContain('may use "run tests"');
     });
+  });
+});
+
+describe('the gate', () => {
+  const gated = (change: (e: TimelineEvent) => TimelineEvent, layout = lesson10.layout) =>
+    validateScript({ ...lesson10, layout, events: lesson10.events.map((e) => (e.type === 'tool_call' ? change(e) : e)) }).join('\n');
+  const without = (part: 'gate' | 'caller') => ({ ...lesson10.layout, harnesses: lesson10.layout.harnesses!.map((h) => ({ ...h, [part]: undefined })) });
+
+  it('must say what happens to every call when the harness has a gate', () => {
+    expect(gated((e) => ({ ...e, gate: undefined }) as TimelineEvent)).toContain('has a gate');
+  });
+
+  it('cannot decide on a call when the harness has no gate', () => {
+    expect(gated((e) => e, without('gate'))).toContain('has no gate');
+  });
+
+  it('can only ask when there is a person to ask', () => {
+    expect(gated((e) => e, without('caller'))).toContain('no person');
   });
 });

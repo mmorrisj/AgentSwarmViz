@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FORMS, formsSeen, type FormId } from '../timeline/forms';
+import { gatedCall } from '../scene/gate';
 import { sceneAt } from '../timeline/sceneAt';
 import { validateScript } from '../timeline/validate';
 import { lessons } from './index';
@@ -12,10 +13,10 @@ const byId = (id: string) => {
 const allForms = (id: string) => formsSeen(byId(id).events, Infinity);
 
 describe('the lesson list', () => {
-  it('holds lesson 0, the introduction, then lessons 1 to 9, each with its own id', () => {
+  it('holds lesson 0, the introduction, then lessons 1 to 10, each with its own id', () => {
     expect(lessons.map((l) => l.id)).toEqual([
       'reading-the-picture', 'orchestrators-and-subagents', 'why-subagents', 'the-brief', 'context-isolation', 'fan-out-fan-in', 'pipeline-vs-orchestrator', 'peer-swarms',
-      'shared-memory', 'failure-and-verification', 'cost',
+      'shared-memory', 'failure-and-verification', 'cost', 'the-gate',
     ]);
     const numbered = lessons.filter((l) => !l.title.startsWith('Introduction'));
     numbered.forEach((l, i) => expect(l.title.startsWith(`Lesson ${i}: `), l.title).toBe(true));
@@ -278,5 +279,46 @@ describe('lessons 7 to 9', () => {
     const text = lesson.steps.map((s) => `${s.caption} ${s.notice ?? ''}`).join(' ');
     expect(text).toContain(`${solo} tokens`);
     expect(text).toContain(`${all - solo} tokens`);
+  });
+});
+
+describe('lesson 10: the gate', () => {
+  const lesson = byId('the-gate');
+  const calls = lesson.events.filter((e) => e.type === 'tool_call');
+
+  it('adds the gate and its outcomes, on top of forms the earlier lessons used', () => {
+    const before = lessons.filter((l) => l !== lesson).flatMap((l) => allForms(l.id));
+    expect(allForms('the-gate').filter((f) => !before.includes(f))).toEqual(['gate', 'asked', 'refused']);
+  });
+
+  it('shows allowed, refused and asked, then one open door, and ends with the job done a safer way', () => {
+    expect(calls.map((c) => c.gate)).toEqual(['allowed', 'refused', 'asked', 'allowed']);
+    const [, refused, asked] = calls;
+    expect(asked.tool).not.toBe(refused.tool);
+    expect(sceneAt(lesson, lesson.duration).agents[0].status).toBe('done');
+  });
+
+  it('puts the reason for the refusal into the agent\'s context window', () => {
+    const refused = calls[1];
+    const used = (t: number) => sceneAt(lesson, t).agents[0].contextUsed;
+    expect(refused.tokens).toBeGreaterThan(0);
+    expect(used(refused.t + refused.duration! + 1) - used(refused.t)).toBe(refused.tokens);
+  });
+
+  it('shows the agent waiting for exactly as long as the person is being asked', () => {
+    const asked = calls[2];
+    for (let t = asked.t; t < asked.t + asked.duration!; t += 0.1) {
+      const scene = sceneAt(lesson, t);
+      const { mark } = gatedCall('asked', scene.toolCalls[0].progress, 0.5);
+      // Within a tenth of a second, which is as finely as the script writes its times.
+      const near = [0.1, -0.1].map((d) => gatedCall('asked', (t + d - asked.t) / asked.duration!, 0.5).mark);
+      if (near.every((m) => m === mark)) expect(scene.agents[0].status, `${t}`).toBe(mark === 'waiting' ? 'waiting' : 'working');
+    }
+  });
+
+  it('says what a gate does not do: it is not the only protection', () => {
+    const text = lesson.steps.map((s) => `${s.caption} ${s.notice ?? ''}`).join(' ');
+    expect(text).toMatch(/sandbox/);
+    expect(text).toMatch(/account/);
   });
 });
