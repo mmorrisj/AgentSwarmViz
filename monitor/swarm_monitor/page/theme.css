@@ -1,0 +1,37 @@
+/* Every colour and size on the page. The dark ground is the viewer's own. */
+:root {
+  color-scheme: dark;
+  --ground: #070b14;
+  --surface: #0c1220;
+  --edge: rgba(143, 163, 196, 0.28);
+  --grid: #1c2537;
+  --baseline: #3c4a66;
+  --text: #f2f5fa;
+  --text-quiet: #9aa7bd;
+  --hover: rgba(143, 163, 196, 0.1);
+  --focus: #f0e442;
+
+  /* The models, in this order. Checked for colour-blind readers against --surface: keep the order. */
+  --model-1: #338ced;
+  --model-2: #e76624;
+  --model-3: #00a888;
+  --model-4: #d28e05;
+  --model-5: #e24d8b;
+  --model-6: #0aac23;
+  --model-other: #7c8799;
+
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Liberation Sans', Arial, sans-serif;
+  --text-s: 13px;
+  --text-m: 15px;
+  --text-l: 18px;
+  --text-xl: 28px;
+  --space-s: 6px;
+  --space-m: 12px;
+  --space-l: 20px;
+  --space-xl: 32px;
+  --radius: 7px;
+  --page-width: 1160px;
+  --measure: 68ch;
+  --plot-height: 220px;
+  --refresh-fade: 0.5;
+}

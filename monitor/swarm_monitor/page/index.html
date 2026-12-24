@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Only this service's own files run here, and the page can talk to nothing else. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <title>Swarm monitor</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="theme.css" />
+    <link rel="stylesheet" href="page.css" />
+    <script type="module" src="page.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Swarm monitor</h1>
+      <p>How Claude Code's models and tools did, across all the sessions sent to this service.</p>
+    </header>
+
+    <form id="controls">
+      <fieldset>
+        <legend>Show</legend>
+        <label><input type="radio" name="days" value="1" /><span>Last 24 hours</span></label>
+        <label><input type="radio" name="days" value="7" checked /><span>Last 7 days</span></label>
+        <label><input type="radio" name="days" value="30" /><span>Last 30 days</span></label>
+      </fieldset>
+    </form>
+    <p id="message" role="status"></p>
+
+    <main id="results" hidden>
+      <dl id="totals"></dl>
+      <ul id="legend" aria-label="The colour of each model, in every chart"></ul>
+
+      <section class="card wide">
+        <h2>Response time</h2>
+        <p>The typical (median) time a model took to answer. Longer answers take longer, so compare models on similar work.</p>
+        <div id="times"></div>
+      </section>
+      <section class="card">
+        <h2>Failed requests</h2>
+        <p>Requests Claude Code gave up on after its own retries.</p>
+        <div id="failures"></div>
+      </section>
+      <section class="card">
+        <h2>Estimated cost</h2>
+        <p>Claude Code's own estimate, not a bill.</p>
+        <div id="costs"></div>
+      </section>
+      <section class="card wide">
+        <h2>Models side by side</h2>
+        <div id="models" class="scroll" tabindex="0" role="region" aria-label="Models side by side"></div>
+        <p>
+          <b>Broken off</b>: the answer stopped part way, and Claude Code tried again. <b>Refused</b>: the model declined.
+          <b>Slow</b>: 95 in 100 were faster. <b>From cache</b>: how much of the text sent did not have to be read afresh.
+        </p>
+      </section>
+      <section class="card">
+        <h2>Tools</h2>
+        <div id="tools" class="scroll" tabindex="0" role="region" aria-label="Tools"></div>
+        <p>A web page that answers with an error such as 404 is not counted as failed.</p>
+      </section>
+      <section class="card">
+        <h2>Why requests failed</h2>
+        <div id="errors" class="scroll" tabindex="0" role="region" aria-label="Why requests failed"></div>
+      </section>
+    </main>
+    <div id="tooltip" role="status" hidden></div>
+  </body>
+</html>

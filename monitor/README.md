@@ -5,8 +5,6 @@ sessions: which model was slow or failed, what it cost, and which tools went
 wrong. The viewer and `swarm report` look at one session; this looks at all of
 them. It is for a development machine, and is not part of the lab kit.
 
-So far it has an API and no charts.
-
 ## Run it
 
 You need [uv](https://docs.astral.sh/uv/) and Postgres 16. With Docker:
@@ -41,14 +39,22 @@ This works together with `--settings ~/swarm-hooks.json`, so a session can be
 watched live and measured at the same time. If your organisation manages Claude
 Code's telemetry settings, those win.
 
-Ask what the last 24 hours add up to:
+Then open `http://127.0.0.1:4318` for the charts: response time, failures and
+cost over time, with the models side by side. The page loads nothing from other
+sites, so it also works offline. It refreshes every minute, except while you
+are reading a chart or a table.
+
+![The charts page, with made-up data](../docs/screenshots/monitor-charts.png)
+
+The same numbers as JSON, for the last 24 hours:
 
 ```bash
 curl -s http://127.0.0.1:4318/api/summary | python3 -m json.tool
 ```
 
 Add `?since=2027-01-01T00:00:00Z&until=2027-01-08T00:00:00Z` for another
-stretch of time. The address `http://127.0.0.1:4318/docs` lists everything the
+stretch of time. `/api/trends` gives them step by step, with `step_hours=1` or
+`step_hours=24`. The address `http://127.0.0.1:4318/docs` lists everything the
 API can do.
 
 ## What the numbers mean
@@ -97,6 +103,10 @@ export MONITOR_TEST_DATABASE_URL=postgresql+psycopg://monitor:monitor@127.0.0.1/
 
 ```bash
 uv run pytest
+```
+
+```bash
+node --test tests/*.test.js
 ```
 
 ```bash
