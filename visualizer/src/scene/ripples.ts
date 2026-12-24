@@ -32,7 +32,7 @@ export function ripplesAt(scene: SceneState, layout: Layout): Ripple[] {
   const h = sizes.harness;
   for (const call of scene.toolCalls) {
     // A refused call never reaches its tool.
-    if (call.calm || call.gate === 'refused') continue;
+    if (call.calm || call.gate === 'refused' || call.gate === 'held') continue;
     const harness = scene.harnesses.find((x) => x.around.includes(call.agent));
     const at = harness && shelfToolFor(layout, call.agent, call.tool);
     if (!harness || !at) continue;

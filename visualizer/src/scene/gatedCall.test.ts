@@ -4,8 +4,9 @@ import type { GateOutcome } from '../lessons/types';
 import { shapes, sizes } from '../theme';
 import { calmScene } from '../timeline/reducedMotion';
 import { sceneAt } from '../timeline/sceneAt';
-import { gateCrossing, gatedCall, gateRing } from './gatedCall';
-import { frameOf, ringOf, shelfToolFor } from './harnessFrame';
+import { gatedCall, gatePoint } from './gatedCall';
+import { along } from './geometry';
+import { frameOf, gateRing, ringOf, shelfToolFor } from './harnessFrame';
 import { ripplesAt } from './ripples';
 
 const { layout } = lesson10;
@@ -22,11 +23,13 @@ describe('where the gate is', () => {
     expect(ring.radius).toBeLessThan(ringOf(frame).radius);
   });
 
-  it('is crossed by the line to every tool, on the ring itself, when the agent stands at its centre', () => {
-    const ring = gateRing(frameOf(layout, 'assistant')!);
+  it('is crossed by the straight line to every tool, on the ring itself, when the agent stands at its centre', () => {
+    const frame = frameOf(layout, 'assistant')!;
+    const ring = gateRing(frame);
     for (const item of layout.harnesses![0].shelf!) {
-      const at = gateCrossing(main.position, shelfToolFor(layout, 'main', item.name)!);
-      expect(at[1]).toBeCloseTo(ring.y);
+      const tool = shelfToolFor(layout, 'main', item.name)!;
+      const at = along(main.position, tool, ring.y / tool[1]);
+      gatePoint(frame, tool).forEach((v, i) => expect(v, item.name).toBeCloseTo(at[i]));
       expect(Math.hypot(at[0] - ring.centre[0], at[2] - ring.centre[1]), item.name).toBeCloseTo(ring.radius);
     }
   });

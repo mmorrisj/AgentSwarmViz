@@ -47,7 +47,8 @@ list).
 | 46 | Web pages that answer with an error, such as 404, count as a failed WebFetch. | 18 | `bridge.py`, `runEvents.ts`, `captions.ts` |
 | 47 | `swarm report`: failures, tool times and working time per agent, in the terminal. | 19 | `report.py`, `cli.py`, `bridge.py`, `runEvents.ts`, `stream.ts` |
 | 48 | The same report in the viewer, behind a Report button. | 19 | `ReportButton.tsx`, `report.ts`, `server.py`, `sample/*/report.json` |
-| 51 | Lesson 10 and the gate: each tool call is allowed, refused or asked about before it runs. Lessons only, not live runs. | 20 | `lesson10.ts`, `scene/gatedCall.ts`, `scene/Gate.tsx`, `scene/Icons.tsx`, `scene/Tool.tsx`, `SceneView.tsx`, `lessons/types.ts`, `sceneAt.ts`, `validate.ts`, `theme/shapes.ts`, `theme/sizes.ts` |
+| 51 | Lesson 10 and the gate: each tool call is allowed, refused or asked about before it runs. Lessons only; PR 52 adds live runs. | 20 | `lesson10.ts`, `scene/gatedCall.ts`, `scene/Gate.tsx`, `scene/Icons.tsx`, `scene/Tool.tsx`, `SceneView.tsx`, `lessons/types.ts`, `sceneAt.ts`, `validate.ts`, `theme/shapes.ts`, `theme/sizes.ts` |
+| 52 | The gate in live sessions: a call that was not allowed stops at the gate instead of breaking at its tool. | 18, 20 | `live/runScript.ts` (`refusedCalls`), `live/layout.ts`, `sceneAt.ts`, `forms.ts`, `scene/gatedCall.ts` (`gatePoint`), `scene/Gate.tsx`, `scene/Tool.tsx`, `SceneView.tsx`, `sceneLabels.ts`, `ripples.ts`, `lessons/types.ts` |
 
 ## Contents
 
@@ -1342,7 +1343,8 @@ out, because an older Claude Code warns about a hook name it does not know.
 
 **Picture.** Red pieces burst from the tool (`shapes.toolFailure`,
 `timings.travel.tool_failed` 1.8 s). In reduced motion they stand still and
-fade. A tool off the ring keeps its name tag meanwhile. A failed turn uses the
+fade. A tool off the ring keeps its name tag meanwhile. `denied` is drawn at the
+gate instead (section 20). A failed turn uses the
 existing failure and error drawings.
 
 **Panels.** The caption says what went wrong in plain words. The step list shows
@@ -1409,10 +1411,10 @@ While a dialog is open, `useLessonKeys` leaves the keyboard alone.
 
 **Tests.** `live/report.test.ts`; `test_server.py`; `labkit/tests/test_report.py`; `live/live.test.ts` for the quiet line.
 
-## 20. The gate (lesson 10)
+## 20. The gate
 
-This is a lesson form. Live runs do not use it: the bridge records that a call
-was refused, but not which rule decided or that a person was asked.
+Lesson 10 introduces it. Live sessions show the part of it that the bridge
+records; see "Live sessions" below.
 
 **Data.** `HarnessLayout.gate?: string` names the gate and draws it.
 `tool_call.gate?: 'allowed' | 'asked' | 'refused'` says what it decided.
@@ -1422,7 +1424,9 @@ kind `person`. Without a gate, everything is drawn as before.
 **Where it stands.** Two thin rings `sizes.gate.band` apart at height
 `sizes.gate.y`, between the agents and the tool ring. The radius is
 `(ring radius + spoke) x gate.y / harness.tools`, so a call from an agent at
-the centre of the harness crosses exactly on the ring (`gateCrossing`).
+the centre of the harness crosses exactly on the ring in a straight line. Any
+other agent's call turns at the ring, at the point in the direction of its tool
+(`gatePoint`), so every call visibly goes through the gate.
 
 **What a call does.** `gatedCall(outcome, progress, gate)` is pure and returns
 where everything is. Its times are shares in `shapes.gate`.
@@ -1438,5 +1442,34 @@ where everything is. Its times are shares in `shapes.gate`.
 waits keep their written length. In reduced motion nothing travels: the beam,
 the lit part of the gate and the sign carry the meaning.
 
-**Tests.** `scene/gatedCall.test.ts`; the lesson 10 part of `lessons.test.ts`; the
+**Live sessions.** `runHarness` gives a run that names its harness the gate
+"your permissions". Lab runs have no harness, so nothing changes there. The
+bridge and the run format do not change.
+
+- A call is recorded before it is checked, and a refusal comes later as
+  `tool_failed` with `why: "denied"`. `refusedCalls` pairs them: the refused
+  call is the agent's latest call to that tool with no failure yet.
+- `scriptFromRun` marks that call `gate: 'held'`, with a `duration` up to the
+  refusal: it goes up to the gate, waits there and never reaches its tool. It
+  marks the refusal `atGate`, which `sceneAt` draws as the second half of a
+  refused call. Times, captions and counts already shown do not change.
+- Any other call passes through the gate without lighting it. The bridge never
+  records that a call was allowed, so the picture does not say so.
+
+Known limits of the live gate:
+
+- **Refusals by automatic mode only.** Claude Code sends no `PermissionDenied`
+  when a `deny` rule, a hook or the person says no. Such a call looks like any
+  other.
+- **No waiting for a person.** `PermissionRequest` has no call id, so it cannot
+  be matched to a call for certain. It is not recorded.
+- **No rule or reason.** The hook does give a reason, but it can quote commands
+  and paths, so it is not kept.
+- **Watching live, the call may be drawn before its refusal arrives.** It then
+  goes to its tool as usual and the refusal follows at the gate. A replay
+  always shows it held.
+- **Two calls to one tool at once** by one agent are told apart by order only,
+  so the refusal may be drawn on the wrong one of the two.
+
+**Tests.** `live/gate.test.ts`; `scene/gatedCall.test.ts`; the lesson 10 part of `lessons.test.ts`; the
 gate part of `validate.test.ts`.

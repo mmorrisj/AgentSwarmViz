@@ -7,6 +7,7 @@ import { agentRadius } from './agentSize';
 import { along, arcPoint, raise, trimSegment, type Vec3 } from './geometry';
 import type { LabelObstacle, SceneLabel } from './labels/types';
 import { callerAt, frameLabelAnchor, frameOf, gateLabelAnchor, machineLabelAnchor, screenCentre, shelfSpots, shelfToolFor, stationAt, toolLayerLabelAnchor } from './harnessFrame';
+import { gatePoint } from './gatedCall';
 import { parseStation } from '../timeline/stations';
 import { memoryPoint, toolPosition } from './sceneLayout';
 
@@ -128,7 +129,10 @@ export function sceneLabels(scene: SceneState, layout: Layout, emphasis: (agent:
   for (const call of [...scene.toolCalls, ...failing]) {
     const agent = scene.agents.find((a) => a.id === call.agent);
     if (!agent || !scene.harnesses.some((h) => h.around.includes(agent.id)) || shelfToolFor(layout, agent.id, call.tool)) continue;
-    const at = toolPosition(layout, agent.position, scene.tools.indexOf(call.tool));
+    const frame = frameOf(layout, scene.harnesses.find((h) => h.around.includes(agent.id))!.id);
+    const beside = toolPosition(layout, agent.position, scene.tools.indexOf(call.tool));
+    // A call stopped at the gate never reaches its tool, so its name sits where it stopped.
+    const at = 'gate' in call && call.gate && frame ? gatePoint(frame, beside) : beside;
     labels.push({ id: `tool-${call.id}`, kind: 'shelf', anchor: at, text: toolTag(call.tool), dim: emphasis(agent.id), offset: sizes.shelf.labelOffset });
   }
   for (const a of scene.agents) {

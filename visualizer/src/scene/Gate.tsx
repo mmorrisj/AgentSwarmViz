@@ -1,7 +1,7 @@
 import { Line } from '@react-three/drei';
 import type { GateOutcome } from '../lessons/types';
 import { look, palette, shapes, sizes } from '../theme';
-import { gateCrossing, gatedCall, type GatedCall } from './gatedCall';
+import { gatedCall, gatePoint, type GatedCall } from './gatedCall';
 import { along, distance, raise, trimSegment, type Vec3 } from './geometry';
 import { callerAt, gateRing, onRing, screenCentre, type Frame } from './harnessFrame';
 import { CheckIcon, NoEntryIcon, QuestionIcon } from './Icons';
@@ -84,14 +84,17 @@ interface GatedRoundProps {
  */
 export function GatedRound({ gate, position, from, fromRadius, frame, progress, calm = false, machine }: GatedRoundProps) {
   const k = shapes.toolRound;
-  const crossing = gateCrossing(from, position);
-  const [a, b] = trimSegment(from, position, fromRadius, sizes.tool.size);
-  const now = gatedCall(gate, progress, distance(a, crossing) / distance(a, b));
+  const crossing = gatePoint(frame, position);
+  // By way of the gate. From an agent at the centre of the harness this is one straight line.
+  const [a] = trimSegment(from, crossing, fromRadius, 0);
+  const [, b] = trimSegment(crossing, position, 0, sizes.tool.size);
+  const up = [a, crossing, b];
+  const now = gatedCall(gate, progress, distance(a, crossing) / (distance(a, crossing) + distance(crossing, b)));
   const toPerson = [crossing, screenCentre(frame), callerAt(frame)];
   const beam = { color: palette.toolBeam, lineWidth: sizes.tool.beamWidth, transparent: true, opacity: look.opacity.toolBeam };
   return (
     <>
-      <Line points={asPoints([a, now.reach === 'gate' ? crossing : b])} {...beam} />
+      <Line points={asPoints(now.reach === 'gate' ? [a, crossing] : up)} {...beam} />
       {now.mark && <LitArc frame={frame} at={crossing} colour={MARK_COLOUR[now.mark]} />}
       <Mark mark={now.mark} at={crossing} />
       {now.running && <RunningTool position={position} machine={machine} />}
@@ -100,8 +103,8 @@ export function GatedRound({ gate, position, from, fromRadius, frame, progress, 
       {!calm && now.question !== null && <QuestionIcon position={alongRoute(toPerson, now.question)} size={sizes.gate.question} />}
       {!calm && now.answer !== null && <CheckIcon position={alongRoute(toPerson, 1 - now.answer)} size={sizes.gate.question} />}
 
-      {!calm && now.call !== null && <CallPacket position={along(a, b, now.call)} />}
-      {!calm && now.result !== null && <ResultPacket position={along(b, a, now.result)} from={b} radius={sizes.packet.resultRadius * k.resultScale} />}
+      {!calm && now.call !== null && <CallPacket position={alongRoute(up, now.call)} />}
+      {!calm && now.result !== null && <ResultPacket position={alongRoute(up, 1 - now.result)} from={now.result > shapes.trail.routeBack ? alongRoute(up, 1 - now.result + shapes.trail.routeBack) : b} radius={sizes.packet.resultRadius * k.resultScale} />}
       {!calm && now.reason !== null && <ResultPacket position={along(crossing, a, now.reason)} from={crossing} radius={sizes.packet.resultRadius * k.resultScale} colour={palette.error} />}
     </>
   );

@@ -394,6 +394,12 @@ nothing, check that Claude Code was started with `--settings` (also when
 resuming), and on Windows that Claude Code runs inside WSL, not as the Windows
 build.
 
+The double ring is the gate from lesson 10. When Claude Code's automatic mode
+refuses a call, the call stops there under a no-entry sign. That is the only
+refusal the viewer hears about: if you say no yourself, or a deny rule or a
+hook blocks the call, it looks like any other call. The gate also does not
+show Claude Code waiting for your answer, or which rule decided.
+
 A good prompt asks for two subagents in parallel on a small folder. Ask the
 class to predict the picture first: which agent calls the Agent tool, where
 the subagents appear, which tools they use, and whether the person ever

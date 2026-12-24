@@ -58,6 +58,8 @@ export const describeBaton = (holder: string): Description => ({ title: 'Baton',
 export const describeToolCall = (agent: string, tool: string, gate?: GateOutcome): Description =>
   gate === 'refused'
     ? { title: 'Tool call, refused', detail: `${agent} asked to use the tool "${tool}". The gate refused, so it never runs.` }
+    : gate === 'held'
+    ? { title: 'Tool call, at the gate', detail: `${agent} asked to use the tool "${tool}". The harness checks the call before it runs.` }
     : gate === 'asked'
     ? { title: 'Tool call, asked first', detail: `${agent} asked to use the tool "${tool}". It runs only if the person says yes.` }
     : { title: 'Tool call', detail: `${agent} is using the tool "${tool}".` };

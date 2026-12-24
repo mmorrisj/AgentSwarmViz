@@ -10,6 +10,7 @@ import { FailureShatter } from './FailureShatter';
 import { describeAgent, describeBaton, describeEffect, describeGate, describeHarness, describeMemory, describePacket, describeTether, describeToolCall } from '../ui/describe';
 import { along, arcPoint, arcPoints, raise, trimSegment, type Vec3 } from './geometry';
 import { Gate, GatedRound } from './Gate';
+import { gatePoint } from './gatedCall';
 import { Harness } from './Harness';
 import { callerAt, frameOf, machineUnder, screenCentre, shelfItemAt, shelfToolFor } from './harnessFrame';
 import { allowedFor } from '../timeline/stations';
@@ -248,10 +249,10 @@ export function SceneView({ scene, layout, emphasis = () => 1 }: SceneViewProps)
         const frame = harness && frameOf(layout, harness.id);
         return (
           <Hover key={call.id} info={describeToolCall(agent.name, call.tool, call.gate)}>
-            {onShelf && call.gate && frame && harness ? (
+            {call.gate && frame ? (
               <GatedRound
                 gate={call.gate}
-                position={onShelf}
+                position={onShelf ?? toolPosition(layout, agent.position, slot)}
                 from={agent.position}
                 fromRadius={agentRadius(agent.orchestrator)}
                 frame={frame}
@@ -260,7 +261,7 @@ export function SceneView({ scene, layout, emphasis = () => 1 }: SceneViewProps)
                 machine={machine}
               />
             ) : onShelf ? (
-              <ToolRound position={onShelf} from={agent.position} fromRadius={agentRadius(agent.orchestrator)} progress={call.progress} calm={call.calm} machine={machine} />
+              <ToolRound position={onShelf} from={agent.position} fromRadius={agentRadius(agent.orchestrator)} progress={call.progress} calm={call.calm} machine={machine} via={harness?.gate && frame ? gatePoint(frame, onShelf) : undefined} />
             ) : (
               <Tool position={toolPosition(layout, agent.position, slot)} from={agent.position} fromRadius={agentRadius(agent.orchestrator)} />
             )}
