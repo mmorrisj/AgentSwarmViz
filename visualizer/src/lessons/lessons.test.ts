@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FORMS, formsSeen, type FormId } from '../timeline/forms';
-import { gatedCall } from '../scene/gate';
+import { gatedCall } from '../scene/gatedCall';
 import { sceneAt } from '../timeline/sceneAt';
 import { validateScript } from '../timeline/validate';
 import { lessons } from './index';

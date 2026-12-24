@@ -47,7 +47,7 @@ list).
 | 46 | Web pages that answer with an error, such as 404, count as a failed WebFetch. | 18 | `bridge.py`, `runEvents.ts`, `captions.ts` |
 | 47 | `swarm report`: failures, tool times and working time per agent, in the terminal. | 19 | `report.py`, `cli.py`, `bridge.py`, `runEvents.ts`, `stream.ts` |
 | 48 | The same report in the viewer, behind a Report button. | 19 | `ReportButton.tsx`, `report.ts`, `server.py`, `sample/*/report.json` |
-| 51 | Lesson 10 and the gate: each tool call is allowed, refused or asked about before it runs. Lessons only, not live runs. | 20 | `lesson10.ts`, `scene/gate.ts`, `scene/Gate.tsx`, `scene/Icons.tsx`, `scene/Tool.tsx`, `SceneView.tsx`, `lessons/types.ts`, `sceneAt.ts`, `validate.ts`, `theme/shapes.ts`, `theme/sizes.ts` |
+| 51 | Lesson 10 and the gate: each tool call is allowed, refused or asked about before it runs. Lessons only, not live runs. | 20 | `lesson10.ts`, `scene/gatedCall.ts`, `scene/Gate.tsx`, `scene/Icons.tsx`, `scene/Tool.tsx`, `SceneView.tsx`, `lessons/types.ts`, `sceneAt.ts`, `validate.ts`, `theme/shapes.ts`, `theme/sizes.ts` |
 
 ## Contents
 
@@ -1438,5 +1438,5 @@ where everything is. Its times are shares in `shapes.gate`.
 waits keep their written length. In reduced motion nothing travels: the beam,
 the lit part of the gate and the sign carry the meaning.
 
-**Tests.** `scene/gate.test.ts`; the lesson 10 part of `lessons.test.ts`; the
+**Tests.** `scene/gatedCall.test.ts`; the lesson 10 part of `lessons.test.ts`; the
 gate part of `validate.test.ts`.

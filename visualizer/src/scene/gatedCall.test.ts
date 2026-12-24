@@ -4,7 +4,7 @@ import type { GateOutcome } from '../lessons/types';
 import { shapes, sizes } from '../theme';
 import { calmScene } from '../timeline/reducedMotion';
 import { sceneAt } from '../timeline/sceneAt';
-import { gateCrossing, gatedCall, gateRing } from './gate';
+import { gateCrossing, gatedCall, gateRing } from './gatedCall';
 import { frameOf, ringOf, shelfToolFor } from './harnessFrame';
 import { ripplesAt } from './ripples';
 

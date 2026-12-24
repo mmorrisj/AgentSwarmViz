@@ -1,7 +1,7 @@
 import { Line } from '@react-three/drei';
 import type { GateOutcome } from '../lessons/types';
 import { look, palette, shapes, sizes } from '../theme';
-import { gateCrossing, gatedCall, type GatedCall } from './gate';
+import { gateCrossing, gatedCall, type GatedCall } from './gatedCall';
 import { along, distance, raise, trimSegment, type Vec3 } from './geometry';
 import { callerAt, gateRing, onRing, screenCentre, type Frame } from './harnessFrame';
 import { CheckIcon, NoEntryIcon, QuestionIcon } from './Icons';
