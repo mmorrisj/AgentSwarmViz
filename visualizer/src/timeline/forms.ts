@@ -28,7 +28,7 @@ function formsOf(e: TimelineEvent): FormId[] {
       return ['handoff'];
     case 'tool_call':
       if (!e.gate) return ['tool'];
-      return e.gate === 'allowed' ? ['tool', 'gate'] : ['tool', 'gate', e.gate];
+      return e.gate === 'allowed' || e.gate === 'held' ? ['tool', 'gate'] : ['tool', 'gate', e.gate];
     case 'memory_write':
     case 'memory_read':
       return ['memory'];
@@ -37,7 +37,7 @@ function formsOf(e: TimelineEvent): FormId[] {
     case 'failure':
       return ['failure', 'error'];
     case 'tool_failed':
-      return ['failure'];
+      return e.atGate ? ['gate', 'refused'] : ['failure'];
     case 'retry':
       return ['retry', 'brief'];
     case 'harness_started':

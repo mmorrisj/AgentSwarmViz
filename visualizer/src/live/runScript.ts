@@ -7,7 +7,7 @@ import { frameAgents, layoutRun } from './layout';
 import { paceRun, type Pace } from './pace';
 import { runPhases } from './runPhases';
 import { runSteps, type RunStep } from './runSteps';
-import type { RunEvent } from './runEvents';
+import type { EventBody, RunEvent } from './runEvents';
 
 /** Stand-in text of `words` words, at most `max` characters, for the screen to draw as bars. */
 export function blurred(words: number, max: number): string {
@@ -60,6 +60,29 @@ function received(e: TimelineEvent): { agent: string; tokens: number } | null {
 }
 
 /**
+ * Which call each refusal belongs to: from the index of a tool call to the index of the event that says
+ * it was not allowed. A call is recorded before it is checked, so its refusal comes later. It is the
+ * agent's latest call to that tool that is not yet matched. A refusal with no call maps from itself.
+ */
+export function refusedCalls(bodies: readonly EventBody[]): Map<number, number> {
+  const out = new Map<number, number>();
+  const open = new Map<string, number[]>();
+  bodies.forEach((body, i) => {
+    if (body.type !== 'tool_call' && body.type !== 'tool_failed') return;
+    const key = JSON.stringify([body.agent, body.tool]);
+    const calls = open.get(key) ?? [];
+    open.set(key, calls);
+    if (body.type === 'tool_call') calls.push(i);
+    // Any failure ends a call, so a later refusal is never matched to one that is already over.
+    else {
+      const call = calls.pop();
+      if (body.why === 'denied') out.set(call ?? i, i);
+    }
+  });
+  return out;
+}
+
+/**
  * Turns the events of a run into a script. Pure, and steady as a run grows:
  * adding events to the end never changes the layout, times or captions of the
  * events already there.
@@ -81,13 +104,17 @@ export function scriptFromRun(run: readonly RunEvent[], pace: Pace = 'watch'): R
   // At real speed, briefs, results and messages fire along their line, quickly enough to keep up.
   const layout = pace === 'real' ? { ...layoutRun(usable), pulses: true } : layoutRun(usable);
   const times = paceRun(usable, pace);
+  const refusals = layout.harnesses?.some((h) => h.gate) ? refusedCalls(usable.map((e) => e.body)) : new Map<number, number>();
+  const refused = new Set(refusals.values());
   const events = usable.map((event, i) => {
     const pulsed = pace === 'real' && PULSED.has(event.body.type);
     // The screen shows a request or answer as bars of the right length: a run keeps no words.
     const screen = event.body.type === 'request_received' || event.body.type === 'answer_sent'
       ? { text: blurred(event.body.tokens, event.body.type === 'request_received' ? sizes.live.requestChars : sizes.live.answerChars) }
       : {};
-    return ({ ...event.body, t: times[i], ...screen, ...(pulsed ? { duration: timings.pulse.travel } : {}) }) as TimelineEvent;
+    const no = refusals.get(i);
+    const gate = refused.has(i) ? { atGate: true } : no !== undefined ? { gate: 'held', duration: times[no] - times[i] } : {};
+    return ({ ...event.body, t: times[i], ...screen, ...gate, ...(pulsed ? { duration: timings.pulse.travel } : {}) }) as TimelineEvent;
   });
   // With a harness, the camera rises and stands back far enough to show the whole stack.
   const frame = layout.harnesses?.length

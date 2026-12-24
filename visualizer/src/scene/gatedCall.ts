@@ -1,13 +1,17 @@
 /** The gate: where a tool call meets it, and what the call is doing at each moment. Pure, so it can be tested. */
 import type { GateOutcome } from '../lessons/types';
-import { shapes, sizes } from '../theme';
-import { along, type Vec3 } from './geometry';
+import { shapes } from '../theme';
+import type { Vec3 } from './geometry';
+import { gateRing, onRing, type Frame } from './harnessFrame';
 
-export { gateRing } from './harnessFrame';
-
-/** Where the line from an agent up to a tool passes through the gate. */
-export function gateCrossing(agent: Vec3, tool: Vec3): Vec3 {
-  return along(agent, tool, (sizes.gate.y - agent[1]) / (tool[1] - agent[1]));
+/**
+ * Where a call to a tool passes the gate: on its ring, in the direction of the tool. From an agent at
+ * the centre of the harness that lies on the straight line to the tool; from any other agent the call
+ * turns there, so every call visibly goes through the gate.
+ */
+export function gatePoint(frame: Frame, tool: Vec3): Vec3 {
+  const { centre, radius, y } = gateRing(frame);
+  return onRing(frame, Math.atan2(tool[2] - centre[1], tool[0] - centre[0]), radius, y);
 }
 
 export interface GatedCall {
@@ -45,6 +49,7 @@ export function gatedCall(outcome: GateOutcome, progress: number, gate: number):
     if (progress < up + run) return { ...NOTHING, running: true, mark };
     return { ...NOTHING, result: share(progress, up + run, 1), mark };
   }
+  if (outcome === 'held') return { ...NOTHING, reach: 'gate', call: progress * gate };
   if (outcome === 'refused') {
     const k = shapes.gate.refuse;
     const stopped: GatedCall = { ...NOTHING, reach: 'gate' };

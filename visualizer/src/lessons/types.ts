@@ -25,8 +25,12 @@ export interface ShelfItem {
 }
 
 /** A harness: the program that runs some agents. Drawn as a frame round them. */
-/** What the harness decides about one tool call at its gate: let it through, refuse it, or ask the person first (who says yes). */
-export type GateOutcome = 'allowed' | 'asked' | 'refused';
+/**
+ * What the harness decides about one tool call at its gate: let it through, refuse it, or ask the
+ * person first (who says yes). Runs only: `held` is a call that waits at the gate until a later
+ * tool_failed event says it was refused.
+ */
+export type GateOutcome = 'allowed' | 'asked' | 'refused' | 'held';
 
 export interface HarnessLayout {
   id: string;
@@ -94,14 +98,14 @@ export type TimelineEvent = At &
     | ({ type: 'result_returned'; from: string; to: string; tokens: number; /** Size before summarising. */ rawTokens?: number } & Travels)
     | ({ type: 'message_sent'; from: string; to: string; tokens: number } & Travels)
     | ({ type: 'handoff'; /** Omit for the first baton, which simply appears. */ from?: string; to: string } & Travels)
-    | ({ type: 'tool_call'; agent: string; tool: string; /** Tokens the tool's answer adds to the agent's context. For a refused call, what the reason adds. */ tokens?: number; /** What the gate decided. Only, and always, for a harness that has a gate. */ gate?: GateOutcome } & Travels)
+    | ({ type: 'tool_call'; agent: string; tool: string; /** Tokens the tool's answer adds to the agent's context. For a refused call, what the reason adds. */ tokens?: number; /** What the gate decided. In a lesson: only, and always, for a harness that has a gate. In a run: only for a call that was refused. */ gate?: GateOutcome } & Travels)
     | { type: 'context_changed'; agent: string; /** Tokens added (or removed, if negative) by the agent's own work. */ delta: number; /** What a real harness reports the agent's context holds now, in real tokens. */ measured?: number; /** The harness compacted the conversation: summed up its history to free space, by itself (auto) or when asked (manual). */ compacted?: 'auto' | 'manual' }
     | ({ type: 'memory_write'; agent: string; key: string } & Travels)
     | ({ type: 'memory_read'; agent: string; key: string; tokens?: number } & Travels)
     | ({ type: 'conflict'; agents: readonly [string, string]; key: string } & Travels)
     | ({ type: 'failure'; agent: string; /** For a turn a real harness could not finish: the kind of API error, such as "rate_limit". */ error?: string } & Travels)
     /** A tool call did not work (error), was cut short (interrupted) or was not allowed to run (denied). The agent carries on. */
-    | ({ type: 'tool_failed'; agent: string; tool: string; why: ToolFailure; /** A command's exit code. */ code?: number; /** The status a web page answered with, such as 404. */ http?: number } & Travels)
+    | ({ type: 'tool_failed'; agent: string; tool: string; why: ToolFailure; /** A command's exit code. */ code?: number; /** The status a web page answered with, such as 404. */ http?: number; /** Runs only: the call was refused at the harness's gate, so that is where it is drawn. */ atGate?: true } & Travels)
     | ({ type: 'retry'; agent: string; attempt: number; tokens?: number } & Travels)
     | { type: 'agent_finished'; agent: string; ok?: boolean }
     | { type: 'harness_started'; harness: string }

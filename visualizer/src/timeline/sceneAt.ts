@@ -1,6 +1,6 @@
-import type { AgentStatus, Layout, TimelineEvent } from '../lessons/types';
+import type { AgentStatus, GateOutcome, Layout, TimelineEvent } from '../lessons/types';
 import { playedEvents } from './laps';
-import { timings } from '../theme';
+import { shapes, timings } from '../theme';
 import { easeInOut, progressAt } from './easing';
 import type { AgentView, BatonView, EffectView, GrantView, HarnessView, PacketKind, PacketView, SceneState, ScreenLine, ToolCallView, TurnView } from './sceneState';
 import { allowedFor, harnessOf, inPort, outPort, shelfSpot } from './stations';
@@ -211,6 +211,15 @@ const PACKET_KIND: Partial<Record<TimelineEvent['type'], PacketKind>> = {
   skill_loaded: 'skill',
 };
 
+/**
+ * How far a tool call has come. A call that stops at the gate keeps plain time instead of one long
+ * ease. A held call goes up in the usual time of a call, then stays where it is.
+ */
+function gateProgress(gate: GateOutcome | undefined, eased: number, since: number, duration: number): number {
+  if (gate === 'held') return progressAt(since, 0, timings.travel.tool_call);
+  return gate === 'asked' || gate === 'refused' ? progressAt(since, 0, duration) : eased;
+}
+
 /** The packet an event shows while it is in flight, if it shows one. */
 function packetFor(id: string, e: TimelineEvent, p: number, parentOf: (agent: string) => string | null, layout: Layout): PacketView | null {
   const kind = PACKET_KIND[e.type];
@@ -325,8 +334,9 @@ export function sceneAt(script: { layout: Layout; events: readonly TimelineEvent
       const strength = Math.min(1, 4 * p, 4 * (1 - p));
       if (harness) grants.push({ id, agent: e.agent, harness: harness.id, allowed: allowedFor(layout, e.agent), strength });
     }
-    // A call held at the gate stops and starts on its way, so its parts keep plain time instead of one long ease.
-    else if (e.type === 'tool_call') toolCalls.push({ id, agent: e.agent, tool: e.tool, progress: e.gate === 'asked' || e.gate === 'refused' ? progressAt(t, e.t, duration) : p, ...(e.gate && { gate: e.gate }) });
+    else if (e.type === 'tool_call') toolCalls.push({ id, agent: e.agent, tool: e.tool, progress: gateProgress(e.gate, p, t - e.t, duration), ...(e.gate && { gate: e.gate }) });
+    // Refused at the gate, where the call is already waiting: the sign, then the reason going back.
+    else if (e.type === 'tool_failed' && e.atGate) toolCalls.push({ id, agent: e.agent, tool: e.tool, gate: 'refused', progress: shapes.gate.refuse.gate + (1 - shapes.gate.refuse.gate) * progressAt(t, e.t, duration) });
     else if (e.type === 'failure') effects.push({ id, kind: 'failure', agent: e.agent, toward: parentOf(e.agent), progress: p });
     else if (e.type === 'tool_failed') effects.push({ id, kind: 'tool_failed', agent: e.agent, tool: e.tool, why: e.why, progress: p });
     else if (e.type === 'conflict') effects.push({ id, kind: 'conflict', agents: e.agents, key: e.key, progress: p });

@@ -27,7 +27,7 @@ export const FORM_TEXT: Record<FormId, { name: string; cue: string }> = {
   skill: { name: 'Skill', cue: 'a card of instructions loaded from the shelf' },
   loop: { name: 'Agent loop', cue: 'one lap: think, act, see what happened' },
   access: { name: 'Allowed tools', cue: 'dashed links up to the tools one agent may use' },
-  gate: { name: 'Gate', cue: 'a double ring every tool call must pass; it lights where a call goes through' },
+  gate: { name: 'Gate', cue: 'a double ring where the harness checks every tool call; it lights to show what was decided' },
   asked: { name: 'Asked first', cue: 'a question mark: the call waits at the gate until a person answers' },
   refused: { name: 'Refused', cue: 'a no-entry sign: the call stops at the gate and a red block takes the reason back' },
   memory: { name: 'Shared memory', cue: 'a disc below the agents' },

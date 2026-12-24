@@ -98,6 +98,7 @@ export function validateScript(script: LessonScript): string[] {
     if (event.type === 'tool_call') {
       const h = harnessOf(script.layout, event.agent);
       if (h?.gate && !event.gate) out.push(`${label}: the harness "${h.id}" has a gate, so say what it decides about this call: gate: 'allowed', 'asked' or 'refused'.`);
+      if (event.gate === 'held') out.push(`${label}: gate: 'held' is only for recorded runs. Use 'refused', which shows the whole refusal.`);
       if (event.gate && !h?.gate) out.push(`${label}: the harness that runs "${event.agent}" has no gate to decide on this call. Add gate to it in the layout.`);
       if (event.gate === 'asked' && h?.caller?.kind !== 'person') out.push(`${label}: the gate asks first, but the harness has no person to ask. Give it a caller of the kind "person".`);
     }
