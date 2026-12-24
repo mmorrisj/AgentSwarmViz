@@ -36,6 +36,9 @@ watched live in the viewer.
 - `docs/` holds the instructor guide, the learner setup guide and the design
   audit. `docs/screenshots/` holds pictures from each milestone.
 - `docs/superpowers/` holds the design note and plan for each milestone.
+- `monitor/` collects Claude Code's telemetry in Postgres, to compare models,
+  tools and errors across sessions (FastAPI, SQLAlchemy). It is separate from
+  the lab kit and runs on a development machine. See `monitor/README.md`.
 - `tools/txt_transfer.py` converts the whole repository to `.txt` files and
   back, for transfer routes that only accept `.txt` (see below).
 

@@ -1,0 +1,3169 @@
+{
+ "resourceLogs": [
+  {
+   "resource": {
+    "attributes": [
+     {
+      "key": "service.name",
+      "value": {
+       "stringValue": "claude-code"
+      }
+     },
+     {
+      "key": "service.version",
+      "value": {
+       "stringValue": "2.1.358"
+      }
+     }
+    ],
+    "droppedAttributesCount": 0
+   },
+   "scopeLogs": [
+    {
+     "scope": {
+      "name": "com.anthropic.claude_code.events"
+     },
+     "logRecords": [
+      {
+       "timeUnixNano": "1798119525436000000",
+       "observedTimeUnixNano": "1798119525436000000",
+       "body": {
+        "stringValue": "claude_code.hook_execution_start"
+       },
+       "attributes": [
+        {
+         "key": "user.id",
+         "value": {
+          "stringValue": "fake-user-id"
+         }
+        },
+        {
+         "key": "session.id",
+         "value": {
+          "stringValue": "11111111-1111-1111-1111-111111111111"
+         }
+        },
+        {
+         "key": "ccr.session.id",
+         "value": {
+          "stringValue": "cse_fake"
+         }
+        },
+        {
+         "key": "organization.id",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000bb"
+         }
+        },
+        {
+         "key": "user.email",
+         "value": {
+          "stringValue": "learner@example.com"
+         }
+        },
+        {
+         "key": "user.account_uuid",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000aa"
+         }
+        },
+        {
+         "key": "user.account_id",
+         "value": {
+          "stringValue": "user_fake"
+         }
+        },
+        {
+         "key": "anthropic.provider",
+         "value": {
+          "stringValue": "firstParty"
+         }
+        },
+        {
+         "key": "anthropic.custom_base_url",
+         "value": {
+          "boolValue": false
+         }
+        },
+        {
+         "key": "terminal.type",
+         "value": {
+          "stringValue": "linux"
+         }
+        },
+        {
+         "key": "event.name",
+         "value": {
+          "stringValue": "hook_execution_start"
+         }
+        },
+        {
+         "key": "event.timestamp",
+         "value": {
+          "stringValue": "2026-12-24T13:38:45.436Z"
+         }
+        },
+        {
+         "key": "event.sequence",
+         "value": {
+          "intValue": 1
+         }
+        },
+        {
+         "key": "hook_event",
+         "value": {
+          "stringValue": "SessionStart"
+         }
+        },
+        {
+         "key": "hook_name",
+         "value": {
+          "stringValue": "SessionStart:startup"
+         }
+        },
+        {
+         "key": "num_hooks",
+         "value": {
+          "stringValue": "1"
+         }
+        },
+        {
+         "key": "managed_only",
+         "value": {
+          "stringValue": "false"
+         }
+        },
+        {
+         "key": "hook_source",
+         "value": {
+          "stringValue": "merged"
+         }
+        },
+        {
+         "key": "safe_mode",
+         "value": {
+          "stringValue": "false"
+         }
+        }
+       ],
+       "droppedAttributesCount": 0,
+       "flags": 0
+      },
+      {
+       "timeUnixNano": "1798119525819000000",
+       "observedTimeUnixNano": "1798119525819000000",
+       "body": {
+        "stringValue": "claude_code.user_prompt"
+       },
+       "attributes": [
+        {
+         "key": "user.id",
+         "value": {
+          "stringValue": "fake-user-id"
+         }
+        },
+        {
+         "key": "session.id",
+         "value": {
+          "stringValue": "11111111-1111-1111-1111-111111111111"
+         }
+        },
+        {
+         "key": "ccr.session.id",
+         "value": {
+          "stringValue": "cse_fake"
+         }
+        },
+        {
+         "key": "organization.id",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000bb"
+         }
+        },
+        {
+         "key": "user.email",
+         "value": {
+          "stringValue": "learner@example.com"
+         }
+        },
+        {
+         "key": "user.account_uuid",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000aa"
+         }
+        },
+        {
+         "key": "user.account_id",
+         "value": {
+          "stringValue": "user_fake"
+         }
+        },
+        {
+         "key": "anthropic.provider",
+         "value": {
+          "stringValue": "firstParty"
+         }
+        },
+        {
+         "key": "anthropic.custom_base_url",
+         "value": {
+          "boolValue": false
+         }
+        },
+        {
+         "key": "terminal.type",
+         "value": {
+          "stringValue": "linux"
+         }
+        },
+        {
+         "key": "event.name",
+         "value": {
+          "stringValue": "user_prompt"
+         }
+        },
+        {
+         "key": "event.timestamp",
+         "value": {
+          "stringValue": "2026-12-24T13:38:45.819Z"
+         }
+        },
+        {
+         "key": "event.sequence",
+         "value": {
+          "intValue": 24
+         }
+        },
+        {
+         "key": "prompt.id",
+         "value": {
+          "stringValue": "fake1"
+         }
+        },
+        {
+         "key": "prompt_length",
+         "value": {
+          "stringValue": "160"
+         }
+        },
+        {
+         "key": "prompt",
+         "value": {
+          "stringValue": "<REDACTED>"
+         }
+        },
+        {
+         "key": "prompt_text",
+         "value": {
+          "stringValue": "<REDACTED>"
+         }
+        },
+        {
+         "key": "message.uuid",
+         "value": {
+          "stringValue": "fake2"
+         }
+        }
+       ],
+       "droppedAttributesCount": 0,
+       "flags": 0
+      },
+      {
+       "timeUnixNano": "1798119527016000000",
+       "observedTimeUnixNano": "1798119527016000000",
+       "body": {
+        "stringValue": "claude_code.tool_decision"
+       },
+       "attributes": [
+        {
+         "key": "user.id",
+         "value": {
+          "stringValue": "fake-user-id"
+         }
+        },
+        {
+         "key": "session.id",
+         "value": {
+          "stringValue": "11111111-1111-1111-1111-111111111111"
+         }
+        },
+        {
+         "key": "ccr.session.id",
+         "value": {
+          "stringValue": "cse_fake"
+         }
+        },
+        {
+         "key": "organization.id",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000bb"
+         }
+        },
+        {
+         "key": "user.email",
+         "value": {
+          "stringValue": "learner@example.com"
+         }
+        },
+        {
+         "key": "user.account_uuid",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000aa"
+         }
+        },
+        {
+         "key": "user.account_id",
+         "value": {
+          "stringValue": "user_fake"
+         }
+        },
+        {
+         "key": "anthropic.provider",
+         "value": {
+          "stringValue": "firstParty"
+         }
+        },
+        {
+         "key": "anthropic.custom_base_url",
+         "value": {
+          "boolValue": false
+         }
+        },
+        {
+         "key": "terminal.type",
+         "value": {
+          "stringValue": "linux"
+         }
+        },
+        {
+         "key": "event.name",
+         "value": {
+          "stringValue": "tool_decision"
+         }
+        },
+        {
+         "key": "event.timestamp",
+         "value": {
+          "stringValue": "2026-12-24T13:38:47.016Z"
+         }
+        },
+        {
+         "key": "event.sequence",
+         "value": {
+          "intValue": 25
+         }
+        },
+        {
+         "key": "prompt.id",
+         "value": {
+          "stringValue": "fake1"
+         }
+        },
+        {
+         "key": "decision",
+         "value": {
+          "stringValue": "accept"
+         }
+        },
+        {
+         "key": "source",
+         "value": {
+          "stringValue": "config"
+         }
+        },
+        {
+         "key": "tool_name",
+         "value": {
+          "stringValue": "Bash"
+         }
+        },
+        {
+         "key": "tool_use_id",
+         "value": {
+          "stringValue": "toolu_fake3"
+         }
+        },
+        {
+         "key": "tool_source",
+         "value": {
+          "stringValue": "builtin"
+         }
+        },
+        {
+         "key": "permission_mode",
+         "value": {
+          "stringValue": "default"
+         }
+        },
+        {
+         "key": "request_id",
+         "value": {
+          "stringValue": "req_fake4"
+         }
+        },
+        {
+         "key": "model",
+         "value": {
+          "stringValue": "claude-opus-5-6"
+         }
+        },
+        {
+         "key": "canonical_model",
+         "value": {
+          "stringValue": "claude-opus-5-6"
+         }
+        }
+       ],
+       "droppedAttributesCount": 0,
+       "flags": 0
+      },
+      {
+       "timeUnixNano": "1798119527023000000",
+       "observedTimeUnixNano": "1798119527023000000",
+       "body": {
+        "stringValue": "claude_code.api_request"
+       },
+       "attributes": [
+        {
+         "key": "user.id",
+         "value": {
+          "stringValue": "fake-user-id"
+         }
+        },
+        {
+         "key": "session.id",
+         "value": {
+          "stringValue": "11111111-1111-1111-1111-111111111111"
+         }
+        },
+        {
+         "key": "ccr.session.id",
+         "value": {
+          "stringValue": "cse_fake"
+         }
+        },
+        {
+         "key": "organization.id",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000bb"
+         }
+        },
+        {
+         "key": "user.email",
+         "value": {
+          "stringValue": "learner@example.com"
+         }
+        },
+        {
+         "key": "user.account_uuid",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000aa"
+         }
+        },
+        {
+         "key": "user.account_id",
+         "value": {
+          "stringValue": "user_fake"
+         }
+        },
+        {
+         "key": "anthropic.provider",
+         "value": {
+          "stringValue": "firstParty"
+         }
+        },
+        {
+         "key": "anthropic.custom_base_url",
+         "value": {
+          "boolValue": false
+         }
+        },
+        {
+         "key": "terminal.type",
+         "value": {
+          "stringValue": "linux"
+         }
+        },
+        {
+         "key": "event.name",
+         "value": {
+          "stringValue": "api_request"
+         }
+        },
+        {
+         "key": "event.timestamp",
+         "value": {
+          "stringValue": "2026-12-24T13:38:47.023Z"
+         }
+        },
+        {
+         "key": "event.sequence",
+         "value": {
+          "intValue": 26
+         }
+        },
+        {
+         "key": "prompt.id",
+         "value": {
+          "stringValue": "fake1"
+         }
+        },
+        {
+         "key": "model",
+         "value": {
+          "stringValue": "claude-opus-5-6"
+         }
+        },
+        {
+         "key": "input_tokens",
+         "value": {
+          "intValue": 2
+         }
+        },
+        {
+         "key": "output_tokens",
+         "value": {
+          "intValue": 74
+         }
+        },
+        {
+         "key": "cache_read_tokens",
+         "value": {
+          "intValue": 13890
+         }
+        },
+        {
+         "key": "cache_creation_tokens",
+         "value": {
+          "intValue": 16243
+         }
+        },
+        {
+         "key": "cache_creation_5m_tokens",
+         "value": {
+          "intValue": 0
+         }
+        },
+        {
+         "key": "cache_creation_1h_tokens",
+         "value": {
+          "intValue": 16243
+         }
+        },
+        {
+         "key": "cost_usd",
+         "value": {
+          "doubleValue": 0.13421
+         }
+        },
+        {
+         "key": "cost_usd_micros",
+         "value": {
+          "intValue": 134210
+         }
+        },
+        {
+         "key": "duration_ms",
+         "value": {
+          "intValue": 1170
+         }
+        },
+        {
+         "key": "ttft_ms",
+         "value": {
+          "intValue": 777
+         }
+        },
+        {
+         "key": "request_id",
+         "value": {
+          "stringValue": "req_fake4"
+         }
+        },
+        {
+         "key": "client_request_id",
+         "value": {
+          "stringValue": "fake5"
+         }
+        },
+        {
+         "key": "context_window_size",
+         "value": {
+          "intValue": 1000000
+         }
+        },
+        {
+         "key": "speed",
+         "value": {
+          "stringValue": "normal"
+         }
+        },
+        {
+         "key": "query_source",
+         "value": {
+          "stringValue": "sdk"
+         }
+        },
+        {
+         "key": "effort",
+         "value": {
+          "stringValue": "medium"
+         }
+        },
+        {
+         "key": "cache_outcome",
+         "value": {
+          "stringValue": "cold"
+         }
+        },
+        {
+         "key": "cache_ttl",
+         "value": {
+          "stringValue": "1h"
+         }
+        },
+        {
+         "key": "canonical_model",
+         "value": {
+          "stringValue": "claude-opus-5-6"
+         }
+        }
+       ],
+       "droppedAttributesCount": 0,
+       "flags": 0
+      },
+      {
+       "timeUnixNano": "1798119527056000000",
+       "observedTimeUnixNano": "1798119527056000000",
+       "body": {
+        "stringValue": "claude_code.tool_result"
+       },
+       "attributes": [
+        {
+         "key": "user.id",
+         "value": {
+          "stringValue": "fake-user-id"
+         }
+        },
+        {
+         "key": "session.id",
+         "value": {
+          "stringValue": "11111111-1111-1111-1111-111111111111"
+         }
+        },
+        {
+         "key": "ccr.session.id",
+         "value": {
+          "stringValue": "cse_fake"
+         }
+        },
+        {
+         "key": "organization.id",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000bb"
+         }
+        },
+        {
+         "key": "user.email",
+         "value": {
+          "stringValue": "learner@example.com"
+         }
+        },
+        {
+         "key": "user.account_uuid",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000aa"
+         }
+        },
+        {
+         "key": "user.account_id",
+         "value": {
+          "stringValue": "user_fake"
+         }
+        },
+        {
+         "key": "anthropic.provider",
+         "value": {
+          "stringValue": "firstParty"
+         }
+        },
+        {
+         "key": "anthropic.custom_base_url",
+         "value": {
+          "boolValue": false
+         }
+        },
+        {
+         "key": "terminal.type",
+         "value": {
+          "stringValue": "linux"
+         }
+        },
+        {
+         "key": "event.name",
+         "value": {
+          "stringValue": "tool_result"
+         }
+        },
+        {
+         "key": "event.timestamp",
+         "value": {
+          "stringValue": "2026-12-24T13:38:47.056Z"
+         }
+        },
+        {
+         "key": "event.sequence",
+         "value": {
+          "intValue": 27
+         }
+        },
+        {
+         "key": "prompt.id",
+         "value": {
+          "stringValue": "fake1"
+         }
+        },
+        {
+         "key": "tool_name",
+         "value": {
+          "stringValue": "Bash"
+         }
+        },
+        {
+         "key": "tool_use_id",
+         "value": {
+          "stringValue": "toolu_fake3"
+         }
+        },
+        {
+         "key": "success",
+         "value": {
+          "stringValue": "true"
+         }
+        },
+        {
+         "key": "duration_ms",
+         "value": {
+          "stringValue": "39"
+         }
+        },
+        {
+         "key": "tool_input_size_bytes",
+         "value": {
+          "stringValue": "64"
+         }
+        },
+        {
+         "key": "tool_result_size_bytes",
+         "value": {
+          "stringValue": "5"
+         }
+        },
+        {
+         "key": "request_id",
+         "value": {
+          "stringValue": "req_fake4"
+         }
+        }
+       ],
+       "droppedAttributesCount": 0,
+       "flags": 0
+      },
+      {
+       "timeUnixNano": "1798119528102000000",
+       "observedTimeUnixNano": "1798119528102000000",
+       "body": {
+        "stringValue": "claude_code.tool_decision"
+       },
+       "attributes": [
+        {
+         "key": "user.id",
+         "value": {
+          "stringValue": "fake-user-id"
+         }
+        },
+        {
+         "key": "session.id",
+         "value": {
+          "stringValue": "11111111-1111-1111-1111-111111111111"
+         }
+        },
+        {
+         "key": "ccr.session.id",
+         "value": {
+          "stringValue": "cse_fake"
+         }
+        },
+        {
+         "key": "organization.id",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000bb"
+         }
+        },
+        {
+         "key": "user.email",
+         "value": {
+          "stringValue": "learner@example.com"
+         }
+        },
+        {
+         "key": "user.account_uuid",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000aa"
+         }
+        },
+        {
+         "key": "user.account_id",
+         "value": {
+          "stringValue": "user_fake"
+         }
+        },
+        {
+         "key": "anthropic.provider",
+         "value": {
+          "stringValue": "firstParty"
+         }
+        },
+        {
+         "key": "anthropic.custom_base_url",
+         "value": {
+          "boolValue": false
+         }
+        },
+        {
+         "key": "terminal.type",
+         "value": {
+          "stringValue": "linux"
+         }
+        },
+        {
+         "key": "event.name",
+         "value": {
+          "stringValue": "tool_decision"
+         }
+        },
+        {
+         "key": "event.timestamp",
+         "value": {
+          "stringValue": "2026-12-24T13:38:48.102Z"
+         }
+        },
+        {
+         "key": "event.sequence",
+         "value": {
+          "intValue": 28
+         }
+        },
+        {
+         "key": "prompt.id",
+         "value": {
+          "stringValue": "fake1"
+         }
+        },
+        {
+         "key": "decision",
+         "value": {
+          "stringValue": "accept"
+         }
+        },
+        {
+         "key": "source",
+         "value": {
+          "stringValue": "config"
+         }
+        },
+        {
+         "key": "tool_name",
+         "value": {
+          "stringValue": "Bash"
+         }
+        },
+        {
+         "key": "tool_use_id",
+         "value": {
+          "stringValue": "toolu_fake6"
+         }
+        },
+        {
+         "key": "tool_source",
+         "value": {
+          "stringValue": "builtin"
+         }
+        },
+        {
+         "key": "permission_mode",
+         "value": {
+          "stringValue": "default"
+         }
+        },
+        {
+         "key": "request_id",
+         "value": {
+          "stringValue": "req_fake7"
+         }
+        },
+        {
+         "key": "model",
+         "value": {
+          "stringValue": "claude-opus-5-6"
+         }
+        },
+        {
+         "key": "canonical_model",
+         "value": {
+          "stringValue": "claude-opus-5-6"
+         }
+        }
+       ],
+       "droppedAttributesCount": 0,
+       "flags": 0
+      },
+      {
+       "timeUnixNano": "1798119528109000000",
+       "observedTimeUnixNano": "1798119528109000000",
+       "body": {
+        "stringValue": "claude_code.api_request"
+       },
+       "attributes": [
+        {
+         "key": "user.id",
+         "value": {
+          "stringValue": "fake-user-id"
+         }
+        },
+        {
+         "key": "session.id",
+         "value": {
+          "stringValue": "11111111-1111-1111-1111-111111111111"
+         }
+        },
+        {
+         "key": "ccr.session.id",
+         "value": {
+          "stringValue": "cse_fake"
+         }
+        },
+        {
+         "key": "organization.id",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000bb"
+         }
+        },
+        {
+         "key": "user.email",
+         "value": {
+          "stringValue": "learner@example.com"
+         }
+        },
+        {
+         "key": "user.account_uuid",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000aa"
+         }
+        },
+        {
+         "key": "user.account_id",
+         "value": {
+          "stringValue": "user_fake"
+         }
+        },
+        {
+         "key": "anthropic.provider",
+         "value": {
+          "stringValue": "firstParty"
+         }
+        },
+        {
+         "key": "anthropic.custom_base_url",
+         "value": {
+          "boolValue": false
+         }
+        },
+        {
+         "key": "terminal.type",
+         "value": {
+          "stringValue": "linux"
+         }
+        },
+        {
+         "key": "event.name",
+         "value": {
+          "stringValue": "api_request"
+         }
+        },
+        {
+         "key": "event.timestamp",
+         "value": {
+          "stringValue": "2026-12-24T13:38:48.109Z"
+         }
+        },
+        {
+         "key": "event.sequence",
+         "value": {
+          "intValue": 29
+         }
+        },
+        {
+         "key": "prompt.id",
+         "value": {
+          "stringValue": "fake1"
+         }
+        },
+        {
+         "key": "model",
+         "value": {
+          "stringValue": "claude-opus-5-6"
+         }
+        },
+        {
+         "key": "input_tokens",
+         "value": {
+          "intValue": 2
+         }
+        },
+        {
+         "key": "output_tokens",
+         "value": {
+          "intValue": 76
+         }
+        },
+        {
+         "key": "cache_read_tokens",
+         "value": {
+          "intValue": 30133
+         }
+        },
+        {
+         "key": "cache_creation_tokens",
+         "value": {
+          "intValue": 83
+         }
+        },
+        {
+         "key": "cache_creation_5m_tokens",
+         "value": {
+          "intValue": 0
+         }
+        },
+        {
+         "key": "cache_creation_1h_tokens",
+         "value": {
+          "intValue": 83
+         }
+        },
+        {
+         "key": "cost_usd",
+         "value": {
+          "doubleValue": 0.0082186
+         }
+        },
+        {
+         "key": "cost_usd_micros",
+         "value": {
+          "intValue": 8219
+         }
+        },
+        {
+         "key": "duration_ms",
+         "value": {
+          "intValue": 1042
+         }
+        },
+        {
+         "key": "ttft_ms",
+         "value": {
+          "intValue": 689
+         }
+        },
+        {
+         "key": "request_id",
+         "value": {
+          "stringValue": "req_fake7"
+         }
+        },
+        {
+         "key": "client_request_id",
+         "value": {
+          "stringValue": "fake8"
+         }
+        },
+        {
+         "key": "context_window_size",
+         "value": {
+          "intValue": 1000000
+         }
+        },
+        {
+         "key": "speed",
+         "value": {
+          "stringValue": "normal"
+         }
+        },
+        {
+         "key": "query_source",
+         "value": {
+          "stringValue": "sdk"
+         }
+        },
+        {
+         "key": "effort",
+         "value": {
+          "stringValue": "medium"
+         }
+        },
+        {
+         "key": "cache_outcome",
+         "value": {
+          "stringValue": "hit"
+         }
+        },
+        {
+         "key": "cache_ttl",
+         "value": {
+          "stringValue": "1h"
+         }
+        },
+        {
+         "key": "canonical_model",
+         "value": {
+          "stringValue": "claude-opus-5-6"
+         }
+        }
+       ],
+       "droppedAttributesCount": 0,
+       "flags": 0
+      },
+      {
+       "timeUnixNano": "1798119528115000000",
+       "observedTimeUnixNano": "1798119528115000000",
+       "body": {
+        "stringValue": "claude_code.tool_result"
+       },
+       "attributes": [
+        {
+         "key": "user.id",
+         "value": {
+          "stringValue": "fake-user-id"
+         }
+        },
+        {
+         "key": "session.id",
+         "value": {
+          "stringValue": "11111111-1111-1111-1111-111111111111"
+         }
+        },
+        {
+         "key": "ccr.session.id",
+         "value": {
+          "stringValue": "cse_fake"
+         }
+        },
+        {
+         "key": "organization.id",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000bb"
+         }
+        },
+        {
+         "key": "user.email",
+         "value": {
+          "stringValue": "learner@example.com"
+         }
+        },
+        {
+         "key": "user.account_uuid",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000aa"
+         }
+        },
+        {
+         "key": "user.account_id",
+         "value": {
+          "stringValue": "user_fake"
+         }
+        },
+        {
+         "key": "anthropic.provider",
+         "value": {
+          "stringValue": "firstParty"
+         }
+        },
+        {
+         "key": "anthropic.custom_base_url",
+         "value": {
+          "boolValue": false
+         }
+        },
+        {
+         "key": "terminal.type",
+         "value": {
+          "stringValue": "linux"
+         }
+        },
+        {
+         "key": "event.name",
+         "value": {
+          "stringValue": "tool_result"
+         }
+        },
+        {
+         "key": "event.timestamp",
+         "value": {
+          "stringValue": "2026-12-24T13:38:48.115Z"
+         }
+        },
+        {
+         "key": "event.sequence",
+         "value": {
+          "intValue": 30
+         }
+        },
+        {
+         "key": "prompt.id",
+         "value": {
+          "stringValue": "fake1"
+         }
+        },
+        {
+         "key": "tool_name",
+         "value": {
+          "stringValue": "Bash"
+         }
+        },
+        {
+         "key": "tool_use_id",
+         "value": {
+          "stringValue": "toolu_fake6"
+         }
+        },
+        {
+         "key": "success",
+         "value": {
+          "stringValue": "false"
+         }
+        },
+        {
+         "key": "duration_ms",
+         "value": {
+          "stringValue": "11"
+         }
+        },
+        {
+         "key": "error_type",
+         "value": {
+          "stringValue": "ShellError"
+         }
+        },
+        {
+         "key": "tool_input_size_bytes",
+         "value": {
+          "stringValue": "62"
+         }
+        },
+        {
+         "key": "request_id",
+         "value": {
+          "stringValue": "req_fake7"
+         }
+        }
+       ],
+       "droppedAttributesCount": 0,
+       "flags": 0
+      },
+      {
+       "timeUnixNano": "1798119529830000000",
+       "observedTimeUnixNano": "1798119529830000000",
+       "body": {
+        "stringValue": "claude_code.tool_decision"
+       },
+       "attributes": [
+        {
+         "key": "user.id",
+         "value": {
+          "stringValue": "fake-user-id"
+         }
+        },
+        {
+         "key": "session.id",
+         "value": {
+          "stringValue": "11111111-1111-1111-1111-111111111111"
+         }
+        },
+        {
+         "key": "ccr.session.id",
+         "value": {
+          "stringValue": "cse_fake"
+         }
+        },
+        {
+         "key": "organization.id",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000bb"
+         }
+        },
+        {
+         "key": "user.email",
+         "value": {
+          "stringValue": "learner@example.com"
+         }
+        },
+        {
+         "key": "user.account_uuid",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000aa"
+         }
+        },
+        {
+         "key": "user.account_id",
+         "value": {
+          "stringValue": "user_fake"
+         }
+        },
+        {
+         "key": "anthropic.provider",
+         "value": {
+          "stringValue": "firstParty"
+         }
+        },
+        {
+         "key": "anthropic.custom_base_url",
+         "value": {
+          "boolValue": false
+         }
+        },
+        {
+         "key": "terminal.type",
+         "value": {
+          "stringValue": "linux"
+         }
+        },
+        {
+         "key": "event.name",
+         "value": {
+          "stringValue": "tool_decision"
+         }
+        },
+        {
+         "key": "event.timestamp",
+         "value": {
+          "stringValue": "2026-12-24T13:38:49.830Z"
+         }
+        },
+        {
+         "key": "event.sequence",
+         "value": {
+          "intValue": 31
+         }
+        },
+        {
+         "key": "prompt.id",
+         "value": {
+          "stringValue": "fake1"
+         }
+        },
+        {
+         "key": "decision",
+         "value": {
+          "stringValue": "accept"
+         }
+        },
+        {
+         "key": "source",
+         "value": {
+          "stringValue": "config"
+         }
+        },
+        {
+         "key": "tool_name",
+         "value": {
+          "stringValue": "Agent"
+         }
+        },
+        {
+         "key": "tool_use_id",
+         "value": {
+          "stringValue": "toolu_fake9"
+         }
+        },
+        {
+         "key": "tool_source",
+         "value": {
+          "stringValue": "builtin"
+         }
+        },
+        {
+         "key": "permission_mode",
+         "value": {
+          "stringValue": "default"
+         }
+        },
+        {
+         "key": "request_id",
+         "value": {
+          "stringValue": "req_fake10"
+         }
+        },
+        {
+         "key": "model",
+         "value": {
+          "stringValue": "claude-opus-5-6"
+         }
+        },
+        {
+         "key": "canonical_model",
+         "value": {
+          "stringValue": "claude-opus-5-6"
+         }
+        }
+       ],
+       "droppedAttributesCount": 0,
+       "flags": 0
+      },
+      {
+       "timeUnixNano": "1798119529853000000",
+       "observedTimeUnixNano": "1798119529853000000",
+       "body": {
+        "stringValue": "claude_code.api_request"
+       },
+       "attributes": [
+        {
+         "key": "user.id",
+         "value": {
+          "stringValue": "fake-user-id"
+         }
+        },
+        {
+         "key": "session.id",
+         "value": {
+          "stringValue": "11111111-1111-1111-1111-111111111111"
+         }
+        },
+        {
+         "key": "ccr.session.id",
+         "value": {
+          "stringValue": "cse_fake"
+         }
+        },
+        {
+         "key": "organization.id",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000bb"
+         }
+        },
+        {
+         "key": "user.email",
+         "value": {
+          "stringValue": "learner@example.com"
+         }
+        },
+        {
+         "key": "user.account_uuid",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000aa"
+         }
+        },
+        {
+         "key": "user.account_id",
+         "value": {
+          "stringValue": "user_fake"
+         }
+        },
+        {
+         "key": "anthropic.provider",
+         "value": {
+          "stringValue": "firstParty"
+         }
+        },
+        {
+         "key": "anthropic.custom_base_url",
+         "value": {
+          "boolValue": false
+         }
+        },
+        {
+         "key": "terminal.type",
+         "value": {
+          "stringValue": "linux"
+         }
+        },
+        {
+         "key": "event.name",
+         "value": {
+          "stringValue": "api_request"
+         }
+        },
+        {
+         "key": "event.timestamp",
+         "value": {
+          "stringValue": "2026-12-24T13:38:49.853Z"
+         }
+        },
+        {
+         "key": "event.sequence",
+         "value": {
+          "intValue": 32
+         }
+        },
+        {
+         "key": "prompt.id",
+         "value": {
+          "stringValue": "fake1"
+         }
+        },
+        {
+         "key": "model",
+         "value": {
+          "stringValue": "claude-opus-5-6"
+         }
+        },
+        {
+         "key": "input_tokens",
+         "value": {
+          "intValue": 2
+         }
+        },
+        {
+         "key": "output_tokens",
+         "value": {
+          "intValue": 196
+         }
+        },
+        {
+         "key": "cache_read_tokens",
+         "value": {
+          "intValue": 30216
+         }
+        },
+        {
+         "key": "cache_creation_tokens",
+         "value": {
+          "intValue": 112
+         }
+        },
+        {
+         "key": "cache_creation_5m_tokens",
+         "value": {
+          "intValue": 0
+         }
+        },
+        {
+         "key": "cache_creation_1h_tokens",
+         "value": {
+          "intValue": 112
+         }
+        },
+        {
+         "key": "cost_usd",
+         "value": {
+          "doubleValue": 0.010867199999999999
+         }
+        },
+        {
+         "key": "cost_usd_micros",
+         "value": {
+          "intValue": 10867
+         }
+        },
+        {
+         "key": "duration_ms",
+         "value": {
+          "intValue": 1729
+         }
+        },
+        {
+         "key": "ttft_ms",
+         "value": {
+          "intValue": 621
+         }
+        },
+        {
+         "key": "request_id",
+         "value": {
+          "stringValue": "req_fake10"
+         }
+        },
+        {
+         "key": "client_request_id",
+         "value": {
+          "stringValue": "fake11"
+         }
+        },
+        {
+         "key": "context_window_size",
+         "value": {
+          "intValue": 1000000
+         }
+        },
+        {
+         "key": "speed",
+         "value": {
+          "stringValue": "normal"
+         }
+        },
+        {
+         "key": "query_source",
+         "value": {
+          "stringValue": "sdk"
+         }
+        },
+        {
+         "key": "effort",
+         "value": {
+          "stringValue": "medium"
+         }
+        },
+        {
+         "key": "cache_outcome",
+         "value": {
+          "stringValue": "hit"
+         }
+        },
+        {
+         "key": "cache_ttl",
+         "value": {
+          "stringValue": "1h"
+         }
+        },
+        {
+         "key": "canonical_model",
+         "value": {
+          "stringValue": "claude-opus-5-6"
+         }
+        }
+       ],
+       "droppedAttributesCount": 0,
+       "flags": 0
+      },
+      {
+       "timeUnixNano": "1798119531261000000",
+       "observedTimeUnixNano": "1798119531261000000",
+       "body": {
+        "stringValue": "claude_code.tool_decision"
+       },
+       "attributes": [
+        {
+         "key": "user.id",
+         "value": {
+          "stringValue": "fake-user-id"
+         }
+        },
+        {
+         "key": "session.id",
+         "value": {
+          "stringValue": "11111111-1111-1111-1111-111111111111"
+         }
+        },
+        {
+         "key": "ccr.session.id",
+         "value": {
+          "stringValue": "cse_fake"
+         }
+        },
+        {
+         "key": "organization.id",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000bb"
+         }
+        },
+        {
+         "key": "user.email",
+         "value": {
+          "stringValue": "learner@example.com"
+         }
+        },
+        {
+         "key": "user.account_uuid",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000aa"
+         }
+        },
+        {
+         "key": "user.account_id",
+         "value": {
+          "stringValue": "user_fake"
+         }
+        },
+        {
+         "key": "anthropic.provider",
+         "value": {
+          "stringValue": "firstParty"
+         }
+        },
+        {
+         "key": "anthropic.custom_base_url",
+         "value": {
+          "boolValue": false
+         }
+        },
+        {
+         "key": "terminal.type",
+         "value": {
+          "stringValue": "linux"
+         }
+        },
+        {
+         "key": "event.name",
+         "value": {
+          "stringValue": "tool_decision"
+         }
+        },
+        {
+         "key": "event.timestamp",
+         "value": {
+          "stringValue": "2026-12-24T13:38:51.261Z"
+         }
+        },
+        {
+         "key": "event.sequence",
+         "value": {
+          "intValue": 37
+         }
+        },
+        {
+         "key": "prompt.id",
+         "value": {
+          "stringValue": "fake1"
+         }
+        },
+        {
+         "key": "decision",
+         "value": {
+          "stringValue": "accept"
+         }
+        },
+        {
+         "key": "source",
+         "value": {
+          "stringValue": "config"
+         }
+        },
+        {
+         "key": "tool_name",
+         "value": {
+          "stringValue": "Read"
+         }
+        },
+        {
+         "key": "tool_use_id",
+         "value": {
+          "stringValue": "toolu_fake12"
+         }
+        },
+        {
+         "key": "tool_source",
+         "value": {
+          "stringValue": "builtin"
+         }
+        },
+        {
+         "key": "permission_mode",
+         "value": {
+          "stringValue": "default"
+         }
+        },
+        {
+         "key": "request_id",
+         "value": {
+          "stringValue": "req_fake13"
+         }
+        },
+        {
+         "key": "model",
+         "value": {
+          "stringValue": "claude-opus-5-6"
+         }
+        },
+        {
+         "key": "agent_id",
+         "value": {
+          "stringValue": "fake14"
+         }
+        },
+        {
+         "key": "canonical_model",
+         "value": {
+          "stringValue": "claude-opus-5-6"
+         }
+        }
+       ],
+       "droppedAttributesCount": 0,
+       "flags": 0
+      },
+      {
+       "timeUnixNano": "1798119531268000000",
+       "observedTimeUnixNano": "1798119531268000000",
+       "body": {
+        "stringValue": "claude_code.tool_result"
+       },
+       "attributes": [
+        {
+         "key": "user.id",
+         "value": {
+          "stringValue": "fake-user-id"
+         }
+        },
+        {
+         "key": "session.id",
+         "value": {
+          "stringValue": "11111111-1111-1111-1111-111111111111"
+         }
+        },
+        {
+         "key": "ccr.session.id",
+         "value": {
+          "stringValue": "cse_fake"
+         }
+        },
+        {
+         "key": "organization.id",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000bb"
+         }
+        },
+        {
+         "key": "user.email",
+         "value": {
+          "stringValue": "learner@example.com"
+         }
+        },
+        {
+         "key": "user.account_uuid",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000aa"
+         }
+        },
+        {
+         "key": "user.account_id",
+         "value": {
+          "stringValue": "user_fake"
+         }
+        },
+        {
+         "key": "anthropic.provider",
+         "value": {
+          "stringValue": "firstParty"
+         }
+        },
+        {
+         "key": "anthropic.custom_base_url",
+         "value": {
+          "boolValue": false
+         }
+        },
+        {
+         "key": "terminal.type",
+         "value": {
+          "stringValue": "linux"
+         }
+        },
+        {
+         "key": "event.name",
+         "value": {
+          "stringValue": "tool_result"
+         }
+        },
+        {
+         "key": "event.timestamp",
+         "value": {
+          "stringValue": "2026-12-24T13:38:51.268Z"
+         }
+        },
+        {
+         "key": "event.sequence",
+         "value": {
+          "intValue": 38
+         }
+        },
+        {
+         "key": "prompt.id",
+         "value": {
+          "stringValue": "fake1"
+         }
+        },
+        {
+         "key": "tool_name",
+         "value": {
+          "stringValue": "Read"
+         }
+        },
+        {
+         "key": "tool_use_id",
+         "value": {
+          "stringValue": "toolu_fake12"
+         }
+        },
+        {
+         "key": "success",
+         "value": {
+          "stringValue": "true"
+         }
+        },
+        {
+         "key": "duration_ms",
+         "value": {
+          "stringValue": "6"
+         }
+        },
+        {
+         "key": "tool_input_size_bytes",
+         "value": {
+          "stringValue": "71"
+         }
+        },
+        {
+         "key": "tool_result_size_bytes",
+         "value": {
+          "stringValue": "14"
+         }
+        },
+        {
+         "key": "request_id",
+         "value": {
+          "stringValue": "req_fake13"
+         }
+        },
+        {
+         "key": "agent_id",
+         "value": {
+          "stringValue": "fake14"
+         }
+        }
+       ],
+       "droppedAttributesCount": 0,
+       "flags": 0
+      },
+      {
+       "timeUnixNano": "1798119531272000000",
+       "observedTimeUnixNano": "1798119531272000000",
+       "body": {
+        "stringValue": "claude_code.api_request"
+       },
+       "attributes": [
+        {
+         "key": "user.id",
+         "value": {
+          "stringValue": "fake-user-id"
+         }
+        },
+        {
+         "key": "session.id",
+         "value": {
+          "stringValue": "11111111-1111-1111-1111-111111111111"
+         }
+        },
+        {
+         "key": "ccr.session.id",
+         "value": {
+          "stringValue": "cse_fake"
+         }
+        },
+        {
+         "key": "organization.id",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000bb"
+         }
+        },
+        {
+         "key": "user.email",
+         "value": {
+          "stringValue": "learner@example.com"
+         }
+        },
+        {
+         "key": "user.account_uuid",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000aa"
+         }
+        },
+        {
+         "key": "user.account_id",
+         "value": {
+          "stringValue": "user_fake"
+         }
+        },
+        {
+         "key": "anthropic.provider",
+         "value": {
+          "stringValue": "firstParty"
+         }
+        },
+        {
+         "key": "anthropic.custom_base_url",
+         "value": {
+          "boolValue": false
+         }
+        },
+        {
+         "key": "terminal.type",
+         "value": {
+          "stringValue": "linux"
+         }
+        },
+        {
+         "key": "event.name",
+         "value": {
+          "stringValue": "api_request"
+         }
+        },
+        {
+         "key": "event.timestamp",
+         "value": {
+          "stringValue": "2026-12-24T13:38:51.272Z"
+         }
+        },
+        {
+         "key": "event.sequence",
+         "value": {
+          "intValue": 39
+         }
+        },
+        {
+         "key": "prompt.id",
+         "value": {
+          "stringValue": "fake1"
+         }
+        },
+        {
+         "key": "model",
+         "value": {
+          "stringValue": "claude-opus-5-6"
+         }
+        },
+        {
+         "key": "input_tokens",
+         "value": {
+          "intValue": 2
+         }
+        },
+        {
+         "key": "output_tokens",
+         "value": {
+          "intValue": 80
+         }
+        },
+        {
+         "key": "cache_read_tokens",
+         "value": {
+          "intValue": 0
+         }
+        },
+        {
+         "key": "cache_creation_tokens",
+         "value": {
+          "intValue": 19307
+         }
+        },
+        {
+         "key": "cache_creation_5m_tokens",
+         "value": {
+          "intValue": 19307
+         }
+        },
+        {
+         "key": "cache_creation_1h_tokens",
+         "value": {
+          "intValue": 0
+         }
+        },
+        {
+         "key": "cost_usd",
+         "value": {
+          "doubleValue": 0.09814300000000001
+         }
+        },
+        {
+         "key": "cost_usd_micros",
+         "value": {
+          "intValue": 98143
+         }
+        },
+        {
+         "key": "duration_ms",
+         "value": {
+          "intValue": 1417
+         }
+        },
+        {
+         "key": "ttft_ms",
+         "value": {
+          "intValue": 1015
+         }
+        },
+        {
+         "key": "request_id",
+         "value": {
+          "stringValue": "req_fake13"
+         }
+        },
+        {
+         "key": "client_request_id",
+         "value": {
+          "stringValue": "fake15"
+         }
+        },
+        {
+         "key": "context_window_size",
+         "value": {
+          "intValue": 1000000
+         }
+        },
+        {
+         "key": "speed",
+         "value": {
+          "stringValue": "normal"
+         }
+        },
+        {
+         "key": "query_source",
+         "value": {
+          "stringValue": "agent:builtin:general-purpose"
+         }
+        },
+        {
+         "key": "effort",
+         "value": {
+          "stringValue": "medium"
+         }
+        },
+        {
+         "key": "agent.name",
+         "value": {
+          "stringValue": "general-purpose"
+         }
+        },
+        {
+         "key": "canonical_model",
+         "value": {
+          "stringValue": "claude-opus-5-6"
+         }
+        },
+        {
+         "key": "agent_id",
+         "value": {
+          "stringValue": "fake14"
+         }
+        }
+       ],
+       "droppedAttributesCount": 0,
+       "flags": 0
+      },
+      {
+       "timeUnixNano": "1798119533319000000",
+       "observedTimeUnixNano": "1798119533319000000",
+       "body": {
+        "stringValue": "claude_code.api_request"
+       },
+       "attributes": [
+        {
+         "key": "user.id",
+         "value": {
+          "stringValue": "fake-user-id"
+         }
+        },
+        {
+         "key": "session.id",
+         "value": {
+          "stringValue": "11111111-1111-1111-1111-111111111111"
+         }
+        },
+        {
+         "key": "ccr.session.id",
+         "value": {
+          "stringValue": "cse_fake"
+         }
+        },
+        {
+         "key": "organization.id",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000bb"
+         }
+        },
+        {
+         "key": "user.email",
+         "value": {
+          "stringValue": "learner@example.com"
+         }
+        },
+        {
+         "key": "user.account_uuid",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000aa"
+         }
+        },
+        {
+         "key": "user.account_id",
+         "value": {
+          "stringValue": "user_fake"
+         }
+        },
+        {
+         "key": "anthropic.provider",
+         "value": {
+          "stringValue": "firstParty"
+         }
+        },
+        {
+         "key": "anthropic.custom_base_url",
+         "value": {
+          "boolValue": false
+         }
+        },
+        {
+         "key": "terminal.type",
+         "value": {
+          "stringValue": "linux"
+         }
+        },
+        {
+         "key": "event.name",
+         "value": {
+          "stringValue": "api_request"
+         }
+        },
+        {
+         "key": "event.timestamp",
+         "value": {
+          "stringValue": "2026-12-24T13:38:53.319Z"
+         }
+        },
+        {
+         "key": "event.sequence",
+         "value": {
+          "intValue": 47
+         }
+        },
+        {
+         "key": "prompt.id",
+         "value": {
+          "stringValue": "fake1"
+         }
+        },
+        {
+         "key": "model",
+         "value": {
+          "stringValue": "claude-opus-5-6"
+         }
+        },
+        {
+         "key": "input_tokens",
+         "value": {
+          "intValue": 2
+         }
+        },
+        {
+         "key": "output_tokens",
+         "value": {
+          "intValue": 138
+         }
+        },
+        {
+         "key": "cache_read_tokens",
+         "value": {
+          "intValue": 19307
+         }
+        },
+        {
+         "key": "cache_creation_tokens",
+         "value": {
+          "intValue": 1334
+         }
+        },
+        {
+         "key": "cache_creation_5m_tokens",
+         "value": {
+          "intValue": 1334
+         }
+        },
+        {
+         "key": "cache_creation_1h_tokens",
+         "value": {
+          "intValue": 0
+         }
+        },
+        {
+         "key": "cost_usd",
+         "value": {
+          "doubleValue": 0.0132994
+         }
+        },
+        {
+         "key": "cost_usd_micros",
+         "value": {
+          "intValue": 13299
+         }
+        },
+        {
+         "key": "duration_ms",
+         "value": {
+          "intValue": 2036
+         }
+        },
+        {
+         "key": "ttft_ms",
+         "value": {
+          "intValue": 2022
+         }
+        },
+        {
+         "key": "request_id",
+         "value": {
+          "stringValue": "req_fake16"
+         }
+        },
+        {
+         "key": "client_request_id",
+         "value": {
+          "stringValue": "fake17"
+         }
+        },
+        {
+         "key": "context_window_size",
+         "value": {
+          "intValue": 1000000
+         }
+        },
+        {
+         "key": "speed",
+         "value": {
+          "stringValue": "normal"
+         }
+        },
+        {
+         "key": "query_source",
+         "value": {
+          "stringValue": "agent:builtin:general-purpose"
+         }
+        },
+        {
+         "key": "effort",
+         "value": {
+          "stringValue": "medium"
+         }
+        },
+        {
+         "key": "agent.name",
+         "value": {
+          "stringValue": "general-purpose"
+         }
+        },
+        {
+         "key": "canonical_model",
+         "value": {
+          "stringValue": "claude-opus-5-6"
+         }
+        },
+        {
+         "key": "agent_id",
+         "value": {
+          "stringValue": "fake14"
+         }
+        }
+       ],
+       "droppedAttributesCount": 0,
+       "flags": 0
+      },
+      {
+       "timeUnixNano": "1798119533320000000",
+       "observedTimeUnixNano": "1798119533320000000",
+       "body": {
+        "stringValue": "claude_code.assistant_response"
+       },
+       "attributes": [
+        {
+         "key": "user.id",
+         "value": {
+          "stringValue": "fake-user-id"
+         }
+        },
+        {
+         "key": "session.id",
+         "value": {
+          "stringValue": "11111111-1111-1111-1111-111111111111"
+         }
+        },
+        {
+         "key": "ccr.session.id",
+         "value": {
+          "stringValue": "cse_fake"
+         }
+        },
+        {
+         "key": "organization.id",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000bb"
+         }
+        },
+        {
+         "key": "user.email",
+         "value": {
+          "stringValue": "learner@example.com"
+         }
+        },
+        {
+         "key": "user.account_uuid",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000aa"
+         }
+        },
+        {
+         "key": "user.account_id",
+         "value": {
+          "stringValue": "user_fake"
+         }
+        },
+        {
+         "key": "anthropic.provider",
+         "value": {
+          "stringValue": "firstParty"
+         }
+        },
+        {
+         "key": "anthropic.custom_base_url",
+         "value": {
+          "boolValue": false
+         }
+        },
+        {
+         "key": "terminal.type",
+         "value": {
+          "stringValue": "linux"
+         }
+        },
+        {
+         "key": "event.name",
+         "value": {
+          "stringValue": "assistant_response"
+         }
+        },
+        {
+         "key": "event.timestamp",
+         "value": {
+          "stringValue": "2026-12-24T13:38:53.320Z"
+         }
+        },
+        {
+         "key": "event.sequence",
+         "value": {
+          "intValue": 48
+         }
+        },
+        {
+         "key": "prompt.id",
+         "value": {
+          "stringValue": "fake1"
+         }
+        },
+        {
+         "key": "response_length",
+         "value": {
+          "intValue": 341
+         }
+        },
+        {
+         "key": "response",
+         "value": {
+          "stringValue": "<REDACTED>"
+         }
+        },
+        {
+         "key": "request_id",
+         "value": {
+          "stringValue": "req_fake16"
+         }
+        },
+        {
+         "key": "message.uuid",
+         "value": {
+          "stringValue": "fake18"
+         }
+        },
+        {
+         "key": "model",
+         "value": {
+          "stringValue": "claude-opus-5-6"
+         }
+        },
+        {
+         "key": "query_source",
+         "value": {
+          "stringValue": "agent:builtin:general-purpose"
+         }
+        },
+        {
+         "key": "agent_id",
+         "value": {
+          "stringValue": "fake14"
+         }
+        },
+        {
+         "key": "canonical_model",
+         "value": {
+          "stringValue": "claude-opus-5-6"
+         }
+        }
+       ],
+       "droppedAttributesCount": 0,
+       "flags": 0
+      },
+      {
+       "timeUnixNano": "1798119533326000000",
+       "observedTimeUnixNano": "1798119533326000000",
+       "body": {
+        "stringValue": "claude_code.subagent_completed"
+       },
+       "attributes": [
+        {
+         "key": "user.id",
+         "value": {
+          "stringValue": "fake-user-id"
+         }
+        },
+        {
+         "key": "session.id",
+         "value": {
+          "stringValue": "11111111-1111-1111-1111-111111111111"
+         }
+        },
+        {
+         "key": "ccr.session.id",
+         "value": {
+          "stringValue": "cse_fake"
+         }
+        },
+        {
+         "key": "organization.id",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000bb"
+         }
+        },
+        {
+         "key": "user.email",
+         "value": {
+          "stringValue": "learner@example.com"
+         }
+        },
+        {
+         "key": "user.account_uuid",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000aa"
+         }
+        },
+        {
+         "key": "user.account_id",
+         "value": {
+          "stringValue": "user_fake"
+         }
+        },
+        {
+         "key": "anthropic.provider",
+         "value": {
+          "stringValue": "firstParty"
+         }
+        },
+        {
+         "key": "anthropic.custom_base_url",
+         "value": {
+          "boolValue": false
+         }
+        },
+        {
+         "key": "terminal.type",
+         "value": {
+          "stringValue": "linux"
+         }
+        },
+        {
+         "key": "event.name",
+         "value": {
+          "stringValue": "subagent_completed"
+         }
+        },
+        {
+         "key": "event.timestamp",
+         "value": {
+          "stringValue": "2026-12-24T13:38:53.326Z"
+         }
+        },
+        {
+         "key": "event.sequence",
+         "value": {
+          "intValue": 49
+         }
+        },
+        {
+         "key": "prompt.id",
+         "value": {
+          "stringValue": "fake1"
+         }
+        },
+        {
+         "key": "agent_type",
+         "value": {
+          "stringValue": "general-purpose"
+         }
+        },
+        {
+         "key": "agent.source",
+         "value": {
+          "stringValue": "built-in"
+         }
+        },
+        {
+         "key": "is_built_in",
+         "value": {
+          "boolValue": true
+         }
+        },
+        {
+         "key": "is_async",
+         "value": {
+          "boolValue": false
+         }
+        },
+        {
+         "key": "total_tokens",
+         "value": {
+          "intValue": 20781
+         }
+        },
+        {
+         "key": "total_tool_uses",
+         "value": {
+          "intValue": 1
+         }
+        },
+        {
+         "key": "duration_ms",
+         "value": {
+          "intValue": 3495
+         }
+        },
+        {
+         "key": "model",
+         "value": {
+          "stringValue": "claude-opus-5-6"
+         }
+        },
+        {
+         "key": "final_model",
+         "value": {
+          "stringValue": "claude-opus-5-6"
+         }
+        },
+        {
+         "key": "model_swapped",
+         "value": {
+          "boolValue": false
+         }
+        },
+        {
+         "key": "agent_id",
+         "value": {
+          "stringValue": "fake14"
+         }
+        },
+        {
+         "key": "canonical_model",
+         "value": {
+          "stringValue": "claude-opus-5-6"
+         }
+        }
+       ],
+       "droppedAttributesCount": 0,
+       "flags": 0
+      },
+      {
+       "timeUnixNano": "1798119533351000000",
+       "observedTimeUnixNano": "1798119533351000000",
+       "body": {
+        "stringValue": "claude_code.tool_result"
+       },
+       "attributes": [
+        {
+         "key": "user.id",
+         "value": {
+          "stringValue": "fake-user-id"
+         }
+        },
+        {
+         "key": "session.id",
+         "value": {
+          "stringValue": "11111111-1111-1111-1111-111111111111"
+         }
+        },
+        {
+         "key": "ccr.session.id",
+         "value": {
+          "stringValue": "cse_fake"
+         }
+        },
+        {
+         "key": "organization.id",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000bb"
+         }
+        },
+        {
+         "key": "user.email",
+         "value": {
+          "stringValue": "learner@example.com"
+         }
+        },
+        {
+         "key": "user.account_uuid",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000aa"
+         }
+        },
+        {
+         "key": "user.account_id",
+         "value": {
+          "stringValue": "user_fake"
+         }
+        },
+        {
+         "key": "anthropic.provider",
+         "value": {
+          "stringValue": "firstParty"
+         }
+        },
+        {
+         "key": "anthropic.custom_base_url",
+         "value": {
+          "boolValue": false
+         }
+        },
+        {
+         "key": "terminal.type",
+         "value": {
+          "stringValue": "linux"
+         }
+        },
+        {
+         "key": "event.name",
+         "value": {
+          "stringValue": "tool_result"
+         }
+        },
+        {
+         "key": "event.timestamp",
+         "value": {
+          "stringValue": "2026-12-24T13:38:53.351Z"
+         }
+        },
+        {
+         "key": "event.sequence",
+         "value": {
+          "intValue": 50
+         }
+        },
+        {
+         "key": "prompt.id",
+         "value": {
+          "stringValue": "fake1"
+         }
+        },
+        {
+         "key": "tool_name",
+         "value": {
+          "stringValue": "Agent"
+         }
+        },
+        {
+         "key": "tool_use_id",
+         "value": {
+          "stringValue": "toolu_fake9"
+         }
+        },
+        {
+         "key": "success",
+         "value": {
+          "stringValue": "true"
+         }
+        },
+        {
+         "key": "duration_ms",
+         "value": {
+          "stringValue": "3521"
+         }
+        },
+        {
+         "key": "tool_input_size_bytes",
+         "value": {
+          "stringValue": "267"
+         }
+        },
+        {
+         "key": "tool_result_size_bytes",
+         "value": {
+          "stringValue": "1125"
+         }
+        },
+        {
+         "key": "request_id",
+         "value": {
+          "stringValue": "req_fake10"
+         }
+        }
+       ],
+       "droppedAttributesCount": 0,
+       "flags": 0
+      },
+      {
+       "timeUnixNano": "1798119534627000000",
+       "observedTimeUnixNano": "1798119534627000000",
+       "body": {
+        "stringValue": "claude_code.api_request"
+       },
+       "attributes": [
+        {
+         "key": "user.id",
+         "value": {
+          "stringValue": "fake-user-id"
+         }
+        },
+        {
+         "key": "session.id",
+         "value": {
+          "stringValue": "11111111-1111-1111-1111-111111111111"
+         }
+        },
+        {
+         "key": "ccr.session.id",
+         "value": {
+          "stringValue": "cse_fake"
+         }
+        },
+        {
+         "key": "organization.id",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000bb"
+         }
+        },
+        {
+         "key": "user.email",
+         "value": {
+          "stringValue": "learner@example.com"
+         }
+        },
+        {
+         "key": "user.account_uuid",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000aa"
+         }
+        },
+        {
+         "key": "user.account_id",
+         "value": {
+          "stringValue": "user_fake"
+         }
+        },
+        {
+         "key": "anthropic.provider",
+         "value": {
+          "stringValue": "firstParty"
+         }
+        },
+        {
+         "key": "anthropic.custom_base_url",
+         "value": {
+          "boolValue": false
+         }
+        },
+        {
+         "key": "terminal.type",
+         "value": {
+          "stringValue": "linux"
+         }
+        },
+        {
+         "key": "event.name",
+         "value": {
+          "stringValue": "api_request"
+         }
+        },
+        {
+         "key": "event.timestamp",
+         "value": {
+          "stringValue": "2026-12-24T13:38:54.627Z"
+         }
+        },
+        {
+         "key": "event.sequence",
+         "value": {
+          "intValue": 51
+         }
+        },
+        {
+         "key": "prompt.id",
+         "value": {
+          "stringValue": "fake1"
+         }
+        },
+        {
+         "key": "model",
+         "value": {
+          "stringValue": "claude-opus-5-6"
+         }
+        },
+        {
+         "key": "input_tokens",
+         "value": {
+          "intValue": 2
+         }
+        },
+        {
+         "key": "output_tokens",
+         "value": {
+          "intValue": 115
+         }
+        },
+        {
+         "key": "cache_read_tokens",
+         "value": {
+          "intValue": 30328
+         }
+        },
+        {
+         "key": "cache_creation_tokens",
+         "value": {
+          "intValue": 609
+         }
+        },
+        {
+         "key": "cache_creation_5m_tokens",
+         "value": {
+          "intValue": 0
+         }
+        },
+        {
+         "key": "cache_creation_1h_tokens",
+         "value": {
+          "intValue": 609
+         }
+        },
+        {
+         "key": "cost_usd",
+         "value": {
+          "doubleValue": 0.013245600000000001
+         }
+        },
+        {
+         "key": "cost_usd_micros",
+         "value": {
+          "intValue": 13246
+         }
+        },
+        {
+         "key": "duration_ms",
+         "value": {
+          "intValue": 1266
+         }
+        },
+        {
+         "key": "ttft_ms",
+         "value": {
+          "intValue": 1256
+         }
+        },
+        {
+         "key": "request_id",
+         "value": {
+          "stringValue": "req_fake19"
+         }
+        },
+        {
+         "key": "client_request_id",
+         "value": {
+          "stringValue": "fake20"
+         }
+        },
+        {
+         "key": "context_window_size",
+         "value": {
+          "intValue": 1000000
+         }
+        },
+        {
+         "key": "speed",
+         "value": {
+          "stringValue": "normal"
+         }
+        },
+        {
+         "key": "query_source",
+         "value": {
+          "stringValue": "sdk"
+         }
+        },
+        {
+         "key": "effort",
+         "value": {
+          "stringValue": "medium"
+         }
+        },
+        {
+         "key": "cache_outcome",
+         "value": {
+          "stringValue": "hit"
+         }
+        },
+        {
+         "key": "cache_ttl",
+         "value": {
+          "stringValue": "1h"
+         }
+        },
+        {
+         "key": "canonical_model",
+         "value": {
+          "stringValue": "claude-opus-5-6"
+         }
+        }
+       ],
+       "droppedAttributesCount": 0,
+       "flags": 0
+      },
+      {
+       "timeUnixNano": "1798119534628000000",
+       "observedTimeUnixNano": "1798119534628000000",
+       "body": {
+        "stringValue": "claude_code.assistant_response"
+       },
+       "attributes": [
+        {
+         "key": "user.id",
+         "value": {
+          "stringValue": "fake-user-id"
+         }
+        },
+        {
+         "key": "session.id",
+         "value": {
+          "stringValue": "11111111-1111-1111-1111-111111111111"
+         }
+        },
+        {
+         "key": "ccr.session.id",
+         "value": {
+          "stringValue": "cse_fake"
+         }
+        },
+        {
+         "key": "organization.id",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000bb"
+         }
+        },
+        {
+         "key": "user.email",
+         "value": {
+          "stringValue": "learner@example.com"
+         }
+        },
+        {
+         "key": "user.account_uuid",
+         "value": {
+          "stringValue": "00000000-0000-0000-0000-0000000000aa"
+         }
+        },
+        {
+         "key": "user.account_id",
+         "value": {
+          "stringValue": "user_fake"
+         }
+        },
+        {
+         "key": "anthropic.provider",
+         "value": {
+          "stringValue": "firstParty"
+         }
+        },
+        {
+         "key": "anthropic.custom_base_url",
+         "value": {
+          "boolValue": false
+         }
+        },
+        {
+         "key": "terminal.type",
+         "value": {
+          "stringValue": "linux"
+         }
+        },
+        {
+         "key": "event.name",
+         "value": {
+          "stringValue": "assistant_response"
+         }
+        },
+        {
+         "key": "event.timestamp",
+         "value": {
+          "stringValue": "2026-12-24T13:38:54.628Z"
+         }
+        },
+        {
+         "key": "event.sequence",
+         "value": {
+          "intValue": 52
+         }
+        },
+        {
+         "key": "prompt.id",
+         "value": {
+          "stringValue": "fake1"
+         }
+        },
+        {
+         "key": "response_length",
+         "value": {
+          "intValue": 277
+         }
+        },
+        {
+         "key": "response",
+         "value": {
+          "stringValue": "<REDACTED>"
+         }
+        },
+        {
+         "key": "request_id",
+         "value": {
+          "stringValue": "req_fake19"
+         }
+        },
+        {
+         "key": "message.uuid",
+         "value": {
+          "stringValue": "fake21"
+         }
+        },
+        {
+         "key": "model",
+         "value": {
+          "stringValue": "claude-opus-5-6"
+         }
+        },
+        {
+         "key": "query_source",
+         "value": {
+          "stringValue": "sdk"
+         }
+        },
+        {
+         "key": "canonical_model",
+         "value": {
+          "stringValue": "claude-opus-5-6"
+         }
+        }
+       ],
+       "droppedAttributesCount": 0,
+       "flags": 0
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
