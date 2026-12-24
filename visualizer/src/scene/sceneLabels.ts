@@ -6,7 +6,7 @@ import type { PacketView, SceneState } from '../timeline/sceneState';
 import { agentRadius } from './agentSize';
 import { along, arcPoint, raise, trimSegment, type Vec3 } from './geometry';
 import type { LabelObstacle, SceneLabel } from './labels/types';
-import { callerAt, frameLabelAnchor, frameOf, machineLabelAnchor, screenCentre, shelfSpots, shelfToolFor, stationAt, toolLayerLabelAnchor } from './harnessFrame';
+import { callerAt, frameLabelAnchor, frameOf, gateLabelAnchor, machineLabelAnchor, screenCentre, shelfSpots, shelfToolFor, stationAt, toolLayerLabelAnchor } from './harnessFrame';
 import { parseStation } from '../timeline/stations';
 import { memoryPoint, toolPosition } from './sceneLayout';
 
@@ -103,6 +103,9 @@ export function sceneLabels(scene: SceneState, layout: Layout, emphasis: (agent:
     if (h.shelf.length > 0) {
       // Names the tool ring, at its front.
       labels.push({ id: `layer-${h.id}`, kind: 'frame', anchor: toolLayerLabelAnchor(frame), text: 'Tools and skills', dim });
+    }
+    if (h.gate) {
+      labels.push({ id: `gate-${h.id}`, kind: 'frame', anchor: gateLabelAnchor(frame), text: `Gate: ${h.gate}`, dim });
     }
     if (h.machine) {
       labels.push({ id: `machine-${h.id}`, kind: 'frame', anchor: machineLabelAnchor(frame), text: `Machine: ${h.machine}`, dim });

@@ -26,6 +26,38 @@ export function ToolOrbit({ centre, radius }: { centre: Vec3; radius: number }) 
   return <Line points={points} color={palette.tool} lineWidth={sizes.tool.orbitWidth} transparent opacity={look.opacity.orbit} />;
 }
 
+/** A tool while it runs: it swells and glows, and reaches down to the machine, which does the work. */
+export function RunningTool({ position, machine }: { position: Vec3; machine?: Vec3 }) {
+  const k = shapes.toolRound;
+  return (
+    <>
+      <mesh position={[...position]} scale={k.runGlow}>
+        <octahedronGeometry args={[sizes.tool.size, 0]} />
+        <Glow colour={palette.tool} strength={look.glow.active} />
+      </mesh>
+      {machine && (
+        <>
+          <Line points={[[...position], [...machine]]} color={palette.toolBeam} lineWidth={sizes.tool.beamWidth} transparent opacity={look.opacity.toolBeam} />
+          <mesh position={[...machine]} scale={k.machineGlow}>
+            <sphereGeometry args={[sizes.tool.size, 12, 8]} />
+            <Glow colour={palette.toolBeam} strength={look.glow.active} />
+          </mesh>
+        </>
+      )}
+    </>
+  );
+}
+
+/** The call itself, on its way up to a tool. */
+export function CallPacket({ position }: { position: Vec3 }) {
+  return (
+    <mesh position={[...position]} scale={shapes.toolRound.callScale}>
+      <octahedronGeometry args={[sizes.tool.size, 0]} />
+      <Glow colour={palette.toolBeam} strength={look.glow.packet} />
+    </mesh>
+  );
+}
+
 /**
  * A call to a tool on a harness's tool ring, as a round trip: a call goes up
  * from the agent to the tool, the tool runs (it swells and glows), and the
@@ -40,27 +72,9 @@ export function ToolRound({ position, from, fromRadius, progress, calm = false, 
   return (
     <>
       <Line points={[[...a], [...b]]} color={palette.toolBeam} lineWidth={sizes.tool.beamWidth} transparent opacity={look.opacity.toolBeam} />
-      {(running || calm) && (
-        <mesh position={[...position]} scale={k.runGlow}>
-          <octahedronGeometry args={[sizes.tool.size, 0]} />
-          <Glow colour={palette.tool} strength={look.glow.active} />
-        </mesh>
-      )}
-      {/* While it runs, the tool reaches down to the machine, which does the work. */}
-      {(running || calm) && machine && (
-        <>
-          <Line points={[[...position], [...machine]]} color={palette.toolBeam} lineWidth={sizes.tool.beamWidth} transparent opacity={look.opacity.toolBeam} />
-          <mesh position={[...machine]} scale={k.machineGlow}>
-            <sphereGeometry args={[sizes.tool.size, 12, 8]} />
-            <Glow colour={palette.toolBeam} strength={look.glow.active} />
-          </mesh>
-        </>
-      )}
+      {(running || calm) && <RunningTool position={position} machine={machine} />}
       {!calm && progress < k.up && (
-        <mesh position={[...along(a, b, progress / k.up)]} scale={k.callScale}>
-          <octahedronGeometry args={[sizes.tool.size, 0]} />
-          <Glow colour={palette.toolBeam} strength={look.glow.packet} />
-        </mesh>
+        <CallPacket position={along(a, b, progress / k.up)} />
       )}
       {!calm && coming && (
         <ResultPacket position={along(b, a, (progress - k.up - k.run) / (1 - k.up - k.run))} from={b} radius={sizes.packet.resultRadius * k.resultScale} />

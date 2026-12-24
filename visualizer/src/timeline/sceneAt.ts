@@ -325,7 +325,8 @@ export function sceneAt(script: { layout: Layout; events: readonly TimelineEvent
       const strength = Math.min(1, 4 * p, 4 * (1 - p));
       if (harness) grants.push({ id, agent: e.agent, harness: harness.id, allowed: allowedFor(layout, e.agent), strength });
     }
-    else if (e.type === 'tool_call') toolCalls.push({ id, agent: e.agent, tool: e.tool, progress: p });
+    // A call held at the gate stops and starts on its way, so its parts keep plain time instead of one long ease.
+    else if (e.type === 'tool_call') toolCalls.push({ id, agent: e.agent, tool: e.tool, progress: e.gate === 'asked' || e.gate === 'refused' ? progressAt(t, e.t, duration) : p, ...(e.gate && { gate: e.gate }) });
     else if (e.type === 'failure') effects.push({ id, kind: 'failure', agent: e.agent, toward: parentOf(e.agent), progress: p });
     else if (e.type === 'tool_failed') effects.push({ id, kind: 'tool_failed', agent: e.agent, tool: e.tool, why: e.why, progress: p });
     else if (e.type === 'conflict') effects.push({ id, kind: 'conflict', agents: e.agents, key: e.key, progress: p });
@@ -365,7 +366,7 @@ export function sceneAt(script: { layout: Layout; events: readonly TimelineEvent
     const coming = easeInOut(progressAt(t, run.started, timings.harnessFade));
     const going = (at: number | null) => (at === null ? 0 : easeInOut(progressAt(t, at, timings.harnessFade)));
     const show = Math.min(coming, 1 - going(run.stopped), 1 - going(run.folded));
-    if (show > 0) harnesses.push({ id: h.id, label: h.label, around: h.around, shelf: h.shelf ?? [], ports: h.ports ?? false, caller: h.caller, machine: h.machine, screen: screenAt(events, h.id, t), show });
+    if (show > 0) harnesses.push({ id: h.id, label: h.label, around: h.around, shelf: h.shelf ?? [], ports: h.ports ?? false, caller: h.caller, machine: h.machine, gate: h.gate, screen: screenAt(events, h.id, t), show });
   }
 
   return {

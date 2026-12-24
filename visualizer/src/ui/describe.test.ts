@@ -42,5 +42,7 @@ describe('tooltips', () => {
     expect(describeMemory(scene(19).memory).detail).toBe('1 thing stored. 1 was damaged by a conflict.');
     expect(describeBaton('peer-a')).toEqual({ title: 'Baton', detail: 'peer-a is in charge now.' });
     expect(describeToolCall('worker-1', 'search')).toEqual({ title: 'Tool call', detail: 'worker-1 is using the tool "search".' });
+    expect(describeToolCall('main agent', 'delete folder', 'refused').detail).toContain('never runs');
+    expect(describeToolCall('main agent', 'delete folder', 'asked').detail).toContain('only if the person says yes');
   });
 });

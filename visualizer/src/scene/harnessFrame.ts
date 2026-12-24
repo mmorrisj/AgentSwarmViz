@@ -102,6 +102,17 @@ export function machineUnder(point: Vec3): Vec3 {
   return [point[0], sizes.harness.machine, point[2]];
 }
 
+/** The gate's ring, half way out to the tools: a call from the middle of the harness to any tool passes through it. */
+export function gateRing(frame: Frame): { centre: readonly [number, number]; radius: number; y: number } {
+  const { centre, radius } = ringOf(frame);
+  return { centre, radius: ((radius + sizes.harness.spoke) * sizes.gate.y) / sizes.harness.tools, y: sizes.gate.y };
+}
+
+/** Where the gate's name sits: outside its ring, at the same angle as the other rings' names. */
+export function gateLabelAnchor(frame: Frame): Vec3 {
+  return onRing(frame, (sizes.harness.labelAngle * Math.PI) / 180, gateRing(frame).radius + sizes.harness.labelOut, sizes.gate.y);
+}
+
 /** Where the machine's name sits: outside its ring, at the same angle as the other rings' names. */
 export function machineLabelAnchor(frame: Frame): Vec3 {
   return onRing(frame, (sizes.harness.labelAngle * Math.PI) / 180, machineRadius(frame) + sizes.harness.labelOut, sizes.harness.machine);

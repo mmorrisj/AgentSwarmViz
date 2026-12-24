@@ -7,8 +7,9 @@ import { Baton } from './Baton';
 import { Conflict } from './Conflict';
 import { ContextRing } from './ContextRing';
 import { FailureShatter } from './FailureShatter';
-import { describeAgent, describeBaton, describeEffect, describeHarness, describeMemory, describePacket, describeTether, describeToolCall } from '../ui/describe';
+import { describeAgent, describeBaton, describeEffect, describeGate, describeHarness, describeMemory, describePacket, describeTether, describeToolCall } from '../ui/describe';
 import { along, arcPoint, arcPoints, raise, trimSegment, type Vec3 } from './geometry';
+import { Gate, GatedRound } from './Gate';
 import { Harness } from './Harness';
 import { callerAt, frameOf, machineUnder, screenCentre, shelfItemAt, shelfToolFor } from './harnessFrame';
 import { allowedFor } from '../timeline/stations';
@@ -187,6 +188,15 @@ export function SceneView({ scene, layout, emphasis = () => 1 }: SceneViewProps)
           }),
       )}
 
+      {scene.harnesses.map((h) => {
+        const frame = frameOf(layout, h.id);
+        return frame && h.gate ? (
+          <Hover key={`gate-${h.id}`} info={describeGate(h.gate)}>
+            <Gate frame={frame} show={h.show * harnessFocus(scene, h.around, emphasis)} />
+          </Hover>
+        ) : null;
+      })}
+
       {scene.turns.map((turn) => {
         const agent = agents.get(turn.agent);
         if (!agent) return null;
@@ -233,10 +243,23 @@ export function SceneView({ scene, layout, emphasis = () => 1 }: SceneViewProps)
         // and the call is shown as a round trip: up to the tool, the tool runs, the result comes back down.
         const onShelf = shelfToolFor(layout, agent.id, call.tool);
         // Where the harness runs it: on the machine straight below, if the lesson draws one.
-        const machine = onShelf && scene.harnesses.some((h) => h.machine !== undefined && h.around.includes(agent.id)) ? machineUnder(onShelf) : undefined;
+        const harness = scene.harnesses.find((h) => h.around.includes(agent.id));
+        const machine = onShelf && harness?.machine !== undefined ? machineUnder(onShelf) : undefined;
+        const frame = harness && frameOf(layout, harness.id);
         return (
-          <Hover key={call.id} info={describeToolCall(agent.name, call.tool)}>
-            {onShelf ? (
+          <Hover key={call.id} info={describeToolCall(agent.name, call.tool, call.gate)}>
+            {onShelf && call.gate && frame && harness ? (
+              <GatedRound
+                gate={call.gate}
+                position={onShelf}
+                from={agent.position}
+                fromRadius={agentRadius(agent.orchestrator)}
+                frame={frame}
+                progress={call.progress}
+                calm={call.calm}
+                machine={machine}
+              />
+            ) : onShelf ? (
               <ToolRound position={onShelf} from={agent.position} fromRadius={agentRadius(agent.orchestrator)} progress={call.progress} calm={call.calm} machine={machine} />
             ) : (
               <Tool position={toolPosition(layout, agent.position, slot)} from={agent.position} fromRadius={agentRadius(agent.orchestrator)} />

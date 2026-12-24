@@ -4,8 +4,8 @@ This guide is for the person teaching the module. It covers how to prepare,
 how long each part takes, the answer to every predict question, and the
 mistakes learners most often make.
 
-The module has eleven short lessons (lesson 0, an introduction, then lessons
-1 to 9), nine labs and a capstone. Each
+The module has twelve short lessons (lesson 0, an introduction, then lessons
+1 to 10), nine labs and a capstone. Each
 lesson is a narrated 3D animation in the viewer. Each lab is done in the
 terminal and watched live in the same viewer, drawn with the same pictures.
 
@@ -57,11 +57,12 @@ point.
 | 7. Shared memory | 8 min | 25 min | |
 | 8. Failure and verification | 10 min | 40 min | The longest lab: a loop written by hand. |
 | 9. Cost, and when not to | 8 min | 20 min | |
+| 10. Rules and the gate | 10 min | none | Has no lab yet. Show it before or after the capstone. |
 | Capstone | | 50 min | Plus two minutes per learner if they present. |
 
-In total, about an hour and three quarters of lessons and four and a half hours of
+In total, about two hours of lessons and four and a half hours of
 labs. It fits two half days: lesson 0, the introduction and lessons 1 to 4
-with their labs, then 5 to 9 and the capstone.
+with their labs, then 5 to 10 and the capstone.
 
 ## How to run a lesson
 
@@ -150,6 +151,38 @@ Questions to ask after it:
 - "If nobody is watching a triggered run, how would you know it went wrong?"
   This sets up lesson 8.
 - "Which of the three does your own work use today?"
+
+## Teaching lesson 10: the gate
+
+The lesson opens one sphere back up into the stack from the introduction and
+adds one thing: a double ring between the agent and its tools. Every tool call
+has to pass it.
+
+The one idea: **the model only asks for a tool call, and the harness decides.**
+One small job (the disk is full) meets each thing a rule can do:
+
+| The rule says | In the lesson | What you see |
+|---|---|---|
+| Allow | List the files | The gate lights white and the call carries on. |
+| Refuse | Delete the logs folder | A no-entry sign. The tool never runs, and a red block takes the reason back to the agent. |
+| Ask first | Compress the old logs | A question mark. The call waits while the question goes to the person, and a check mark comes back. |
+
+Points worth drawing out:
+
+- **A refusal is information, not a crash.** The reason goes into the agent's
+  context window like any result, and the agent finds a safer way.
+- **A prompt asks and a gate enforces.** Ask the class where they would put
+  "never delete folders", and why. Both is a good answer: the prompt saves a
+  wasted try, and the gate makes sure.
+- **The person can also say no.** The lesson shows only a yes. A no works like
+  a refusal: the call stops at the gate and the agent is told.
+- **The gate is not enough alone.** In step 7 a rule allows any shell command,
+  so the gate would let a harmful one through too. A sandbox and an account
+  with few rights limit the damage when a rule is too loose.
+
+If learners ask how this differs from the "allowed tools" in the introduction:
+that list says which tools an agent has at all. The gate checks each call it
+makes with them.
 
 ## How every lab works
 

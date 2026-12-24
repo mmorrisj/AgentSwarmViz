@@ -25,6 +25,9 @@ export interface ShelfItem {
 }
 
 /** A harness: the program that runs some agents. Drawn as a frame round them. */
+/** What the harness decides about one tool call at its gate: let it through, refuse it, or ask the person first (who says yes). */
+export type GateOutcome = 'allowed' | 'asked' | 'refused';
+
 export interface HarnessLayout {
   id: string;
   /** What the program is, in a few words, such as "a coding assistant". */
@@ -42,6 +45,11 @@ export interface HarnessLayout {
    * Drawn as a dashed ring under the agents, which the tools reach down to when the harness runs them.
    */
   machine?: string;
+  /**
+   * The gate: the point where the harness checks each tool call against its rules, in a few words.
+   * Drawn as a ring between the agents and their tools. Every tool call then says what the gate decided.
+   */
+  gate?: string;
   /** The frame's corners on the floor, [x, z], when it should be larger than its agents need (to make room for a shelf). */
   extent?: { min: readonly [number, number]; max: readonly [number, number] };
   /** Draw the faint links from each agent up to the tools it may use (default true). Runs turn them off: what a real agent may use is not recorded. */
@@ -86,7 +94,7 @@ export type TimelineEvent = At &
     | ({ type: 'result_returned'; from: string; to: string; tokens: number; /** Size before summarising. */ rawTokens?: number } & Travels)
     | ({ type: 'message_sent'; from: string; to: string; tokens: number } & Travels)
     | ({ type: 'handoff'; /** Omit for the first baton, which simply appears. */ from?: string; to: string } & Travels)
-    | ({ type: 'tool_call'; agent: string; tool: string; /** Tokens the tool's answer adds to the agent's context. */ tokens?: number } & Travels)
+    | ({ type: 'tool_call'; agent: string; tool: string; /** Tokens the tool's answer adds to the agent's context. For a refused call, what the reason adds. */ tokens?: number; /** What the gate decided. Only, and always, for a harness that has a gate. */ gate?: GateOutcome } & Travels)
     | { type: 'context_changed'; agent: string; /** Tokens added (or removed, if negative) by the agent's own work. */ delta: number; /** What a real harness reports the agent's context holds now, in real tokens. */ measured?: number; /** The harness compacted the conversation: summed up its history to free space, by itself (auto) or when asked (manual). */ compacted?: 'auto' | 'manual' }
     | ({ type: 'memory_write'; agent: string; key: string } & Travels)
     | ({ type: 'memory_read'; agent: string; key: string; tokens?: number } & Travels)

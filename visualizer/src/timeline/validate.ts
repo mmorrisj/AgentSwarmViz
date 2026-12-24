@@ -95,6 +95,12 @@ export function validateScript(script: LessonScript): string[] {
       if (!item || item.kind !== 'tool') out.push(`${label}: there is no tool called "${event.tool}" on the shelf of the harness that runs "${event.agent}".`);
       else if (!allowed.includes(event.tool)) out.push(`${label}: "${event.agent}" is not allowed to use the tool "${event.tool}".`);
     }
+    if (event.type === 'tool_call') {
+      const h = harnessOf(script.layout, event.agent);
+      if (h?.gate && !event.gate) out.push(`${label}: the harness "${h.id}" has a gate, so say what it decides about this call: gate: 'allowed', 'asked' or 'refused'.`);
+      if (event.gate && !h?.gate) out.push(`${label}: the harness that runs "${event.agent}" has no gate to decide on this call. Add gate to it in the layout.`);
+      if (event.gate === 'asked' && h?.caller?.kind !== 'person') out.push(`${label}: the gate asks first, but the harness has no person to ask. Give it a caller of the kind "person".`);
+    }
     if (event.type === 'tools_granted' && !shelf) out.push(`${label}: "${event.agent}" has no harness with a shelf, so there are no tools to light up.`);
 
     if (event.type === 'agent_spawned') {
