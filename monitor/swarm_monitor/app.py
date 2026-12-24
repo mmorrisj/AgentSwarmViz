@@ -1,15 +1,18 @@
-"""The service: Claude Code sends its telemetry to /v1/logs, and /api/summary says what it adds up to."""
+"""The service: Claude Code sends its telemetry to /v1/logs, and the page at / charts what it adds up to."""
 
 import json
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from typing import Annotated
 
 import uvicorn
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import AwareDatetime
 from sqlalchemy import Engine, text
 from sqlalchemy.exc import OperationalError
@@ -17,9 +20,23 @@ from sqlalchemy.exc import OperationalError
 from .db import make_engine, migrate, store
 from .events import events_in
 from .summary import Summary, summarise
+from .trends import MOST_STEPS, StepHours, Trends, trends
 
 HOST, PORT = "127.0.0.1", 4318  # 4318 is the usual port for this kind of telemetry.
 LARGEST_BATCH = 16 * 1024 * 1024
+
+
+PAGE = Path(__file__).parent / "page"
+
+Period = tuple[datetime, datetime]
+
+
+def period(since: AwareDatetime | None = None, until: AwareDatetime | None = None) -> Period:
+    until = until or datetime.now(UTC)
+    since = since or until - timedelta(days=1)
+    if since >= until:
+        raise HTTPException(422, "`since` must be earlier than `until`.")
+    return since, until
 
 
 def create_app(engine: Engine | None = None) -> FastAPI:
@@ -59,13 +76,17 @@ def create_app(engine: Engine | None = None) -> FastAPI:
         return {}
 
     @app.get("/api/summary")
-    def get_summary(since: AwareDatetime | None = None, until: AwareDatetime | None = None) -> Summary:
+    def get_summary(period: Annotated[Period, Depends(period)]) -> Summary:
         """What happened from `since` until `until`: the last 24 hours, unless you say otherwise."""
-        until = until or datetime.now(UTC)
-        since = since or until - timedelta(days=1)
-        if since >= until:
-            raise HTTPException(422, "`since` must be earlier than `until`.")
-        return summarise(engine, since, until)
+        return summarise(engine, *period)
+
+    @app.get("/api/trends")
+    def get_trends(period: Annotated[Period, Depends(period)], step_hours: StepHours = 1) -> Trends:
+        """How each model did in each step of that time. Steps are counted from `since`."""
+        since, until = period
+        if (until - since) / timedelta(hours=step_hours) > MOST_STEPS:
+            raise HTTPException(422, f"That is more than {MOST_STEPS} steps. Ask for longer steps or less time.")
+        return trends(engine, since, until, step_hours)
 
     @app.get("/health")
     def get_health() -> dict[str, str]:
@@ -73,6 +94,8 @@ def create_app(engine: Engine | None = None) -> FastAPI:
             db.execute(text("SELECT 1"))
         return {"status": "ok"}
 
+    # Last, because it answers for every address that nothing above does.
+    app.mount("/", StaticFiles(directory=PAGE, html=True))
     return app
 
 

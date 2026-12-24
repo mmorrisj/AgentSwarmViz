@@ -8,6 +8,31 @@ from sqlalchemy import Engine, and_, case, distinct, func, or_, select
 from .db import Event
 
 
+# What each kind of event means. `c` is the events table, or a query with the same columns.
+def is_request(c):
+    return c.name == "api_request"
+
+
+def is_error(c):
+    return c.name == "api_error"
+
+
+def is_completed(c):
+    return and_(is_request(c), c.request_status.is_(None))
+
+
+def named_model(c):
+    return func.coalesce(c.model, "unknown")
+
+
+def count(condition):
+    return func.count(case((condition, 1)))
+
+
+def percentile(share, column, condition):
+    return func.percentile_cont(share).within_group(column).filter(condition)
+
+
 class ModelSummary(BaseModel):
     model: str
     requests: int
@@ -58,19 +83,12 @@ class Summary(BaseModel):
 def summarise(engine: Engine, since: datetime, until: datetime) -> Summary:
     """The events from `since` up to, but not including, `until`."""
     period = and_(Event.at >= since, Event.at < until)
-    request, error = Event.name == "api_request", Event.name == "api_error"
-    completed = and_(request, Event.request_status.is_(None))
+    request, error, completed = is_request(Event), is_error(Event), is_completed(Event)
     result, denied = Event.name == "tool_result", and_(Event.name == "tool_decision", Event.decision == "reject")
-    model, tool = func.coalesce(Event.model, "unknown"), func.coalesce(Event.tool, "unknown")
-
-    def count(condition):
-        return func.count(case((condition, 1)))
+    model, tool = named_model(Event), func.coalesce(Event.tool, "unknown")
 
     def total(column):
         return func.coalesce(func.sum(column).filter(request), 0)
-
-    def percentile(share, column, condition):
-        return func.percentile_cont(share).within_group(column).filter(condition)
 
     sent = total(Event.input_tokens) + total(Event.cache_read_tokens) + total(Event.cache_creation_tokens)
     models = (
