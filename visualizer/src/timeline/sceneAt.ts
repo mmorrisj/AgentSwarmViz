@@ -15,7 +15,8 @@ export function durationOf(event: TimelineEvent): number {
   const travelling = event as Travelling;
   // The first baton has nowhere to travel from: it simply appears.
   if (travelling.type === 'handoff' && travelling.from === undefined) return 0;
-  return Math.max(0, travelling.duration ?? timings.travel[travelling.type]);
+  const usual = travelling.type === 'tool_call' && travelling.gate === 'allowed' ? timings.allowedCall : timings.travel[travelling.type];
+  return Math.max(0, travelling.duration ?? usual);
 }
 
 /** The working copy of the scene while events are applied to it. */

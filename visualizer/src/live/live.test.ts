@@ -200,11 +200,12 @@ describe('scriptFromRun', () => {
   it('draws every kind of event the lab kit can record', () => {
     const script = scriptFromRun(whole);
     expect(script.dropped).toBe(0);
-    expect(validateScript({ ...script, id: 'run', title: 'Run', principle: 'p.', takeaway: 't.' })).toEqual([]);
+    // A lesson says what its gate decides about every call. A run says only what was recorded (see gate.test.ts).
+    expect(validateScript({ ...script, id: 'run', title: 'Run', principle: 'p.', takeaway: 't.' }).filter((problem) => !/so say what it decides|only for recorded runs/.test(problem))).toEqual([]);
     const end = sceneAt(script, script.duration);
     expect(end.baton?.holder).toBe('peer');
     expect(end.memory).toEqual({ visible: true, entries: [{ key: 'findings', writer: 'w1', conflicted: true }] });
-    expect(end.tools).toEqual(['search']);
+    expect(end.tools).toEqual(['search', 'delete']);
     expect(end.agents.find((a) => a.id === 'w1')?.retries).toBe(2);
     expect(script.steps.map((step) => step.caption)).toContain('w1 and peer both write the note findings at the same moment, and their writes collide.');
   });

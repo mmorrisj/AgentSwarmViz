@@ -120,6 +120,26 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("tool", help="the tool's name")
     p.add_argument("file", nargs="?", help="what the tool gave back, or - to read it from a pipe")
 
+    p.add_argument("--allowed", action="store_true", help="a gate checked the call and let it through")
+
+    p = sub.add_parser("refuse", help="the harness's gate refuses an agent's call to a tool")
+    p.add_argument("agent")
+    p.add_argument("tool", help="the tool's name")
+
+    p = sub.add_parser("harness", help="the program round the agents starts, with its tools")
+    p.add_argument("label", help="what to call it")
+    p.add_argument("--tool", dest="tools", action="append", default=[], metavar="TOOL", help="a tool it can run (repeat for each tool)")
+    p.add_argument("--machine", help="what its tools work on")
+    p.add_argument("--gate", help="what its gate checks calls against")
+
+    p = sub.add_parser("request", help="you ask an agent for something, through the harness")
+    p.add_argument("agent")
+    p.add_argument("file", help="the request's text, or - to read it from a pipe")
+
+    p = sub.add_parser("answer", help="an agent answers you, through the harness")
+    p.add_argument("agent")
+    p.add_argument("file", help="the answer's text, or - to read it from a pipe")
+
     sub.add_parser("runs", help="list your runs")
 
     p = sub.add_parser("show", help="what a run adds up to: each agent and the tokens it holds")
@@ -214,7 +234,15 @@ def _run(args: argparse.Namespace) -> int:
     elif command == "retry":
         runs.retry(runs.current_run(), args.agent, args.attempt, _optional_text(args.file))
     elif command == "tool":
-        runs.tool(runs.current_run(), args.agent, args.tool, _optional_text(args.file))
+        runs.tool(runs.current_run(), args.agent, args.tool, _optional_text(args.file), args.allowed)
+    elif command == "refuse":
+        runs.refuse(runs.current_run(), args.agent, args.tool)
+    elif command == "harness":
+        runs.harness(runs.current_run(), args.label, args.tools, args.machine, args.gate)
+    elif command == "request":
+        runs.request(runs.current_run(), args.agent, _text(args.file))
+    elif command == "answer":
+        runs.answer(runs.current_run(), args.agent, _text(args.file))
     elif command == "runs":
         found = runs.list_runs()
         if not found:

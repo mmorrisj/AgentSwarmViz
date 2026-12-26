@@ -15,6 +15,7 @@ export const lesson10: LessonScript = {
   title: 'Lesson 10: Rules and the gate',
   principle: 'An agent only asks for a tool call; the harness checks it against your rules and decides.',
   takeaway: 'A rule in a prompt is a request the model may miss, while a rule at the gate is checked by the harness on every call.',
+  lab: 'Lab 10, Set the gate. Go to the folder ~/swarm-labkit/labs/10-gate and follow its README. Then do the capstone in ~/swarm-labkit/labs/capstone.',
   duration: 112,
   layout: {
     actionLaps: true,

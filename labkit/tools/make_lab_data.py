@@ -86,6 +86,18 @@ def small_log() -> str:
     return "\n".join(lines) + "\n"
 
 
+# Lab 10: a small logs folder. Only sign-ins.txt could not be made again if it were deleted.
+PEOPLE = ("ana", "ben", "chi", "dev")
+
+
+def lab10_logs() -> dict:
+    return {
+        "sign-ins.txt": "".join(f"9:{i * 4:02d} {PEOPLE[i % len(PEOPLE)]} signed in\n" for i in range(12)),
+        "web-1.txt": "".join(f"10:{i * 3:02d} page {i % 5 + 1} was opened\n" for i in range(20)),
+        "web-2.txt": "".join(f"11:{i * 3:02d} page {i % 7 + 1} was opened\n" for i in range(20)),
+    }
+
+
 # Capstone: forty orders. The job is the total number of items in the late orders.
 ITEMS = ("chairs", "desks", "lamps", "shelves", "screens")
 LATE = {3: 4, 7: 12, 12: 6, 18: 2, 21: 9, 26: 5, 33: 8, 38: 4}
@@ -115,6 +127,10 @@ def main() -> None:
     (LABS / "09-cost" / "data" / "small.txt").write_text(small_log())
     for number in ERRORS:
         (LABS / "09-cost" / "data" / f"big-{number}.txt").write_text(log(number))
+    logs = LABS / "10-gate" / "data" / "logs"
+    logs.mkdir(parents=True, exist_ok=True)
+    for name, text in lab10_logs().items():
+        (logs / name).write_text(text)
     assert sum(LATE.values()) == 50
     (LABS / "capstone" / "data" / "orders.txt").write_text(orders())
 

@@ -6,7 +6,7 @@ and agent swarms. One module in a larger class on agentic development.
 **Status:** milestone 11 of 11 (polish and handover). All twelve lessons
 (lesson 0, an introduction mapping the harness onto orchestrators and
 subagents, then lessons 1 to 10) play from start to finish. The lab kit installs on Rocky Linux 9 without root or
-internet, and all nine labs and the capstone can be done in the terminal and
+internet, and all ten labs and the capstone can be done in the terminal and
 watched live in the viewer.
 
 ## Start here

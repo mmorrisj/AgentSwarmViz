@@ -11,7 +11,7 @@ from .helpers import KIT, RunsFolderTest
 
 
 # What a learner makes while doing the labs. None of it is shipped.
-MADE = ("work", "predict.txt", "explain.txt", "orchestrator.json", "peer-broken.sh", "writer-locked.sh", "my-team.sh", "decision.txt", "present.txt")
+MADE = ("work", "predict.txt", "explain.txt", "orchestrator.json", "peer-broken.sh", "writer-locked.sh", "my-team.sh", "decision.txt", "present.txt", "my-rules.txt")
 
 
 class LabTest(RunsFolderTest):
@@ -483,6 +483,108 @@ class Lab9(LabTest):
         self.assertFinished()
 
 
+class Lab10(LabTest):
+    lab = "10-gate"
+    REFUSE = "refuse delete-folder *\n"
+    TIGHT = "refuse delete-folder *\nallow list-files *\nallow compress-files *\n"
+
+    def rules(self, text):
+        (self.dir / "my-rules.txt").write_text(text)
+
+    def gate(self, *call):
+        done = subprocess.run(["./gate.sh", "my-rules.txt", *call], cwd=self.dir, env=self.env, capture_output=True, text=True)
+        return done.returncode, done.stdout
+
+    def logs(self):
+        folder = self.dir / "work" / "logs"
+        return sorted(p.name for p in folder.iterdir()) if folder.exists() else None
+
+    def test_walkthrough(self):
+        self.assertEqual(len(self.todos()), 6)
+        self.assertNextStep("predict.txt")
+        self.sh('echo "I think that the logs will be safe" > predict.txt')
+        self.assertNextStep("cp start-rules.txt my-rules.txt")
+        self.assertIn("cp start-rules.txt my-rules.txt", self.sh("./run.sh prompt").stdout)
+        self.sh("cp start-rules.txt my-rules.txt")
+
+        # A rule in the prompt alone: the agent deletes the folder.
+        self.assertNextStep("./run.sh prompt")
+        done = self.sh("./run.sh prompt")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("The logs are gone.", done.stdout)
+        self.assertIsNone(self.logs())
+
+        # The rule at the gate, but the shell is still open.
+        self.assertNextStep("./run.sh rule")
+        self.replace("my-rules.txt", "allow * *", self.REFUSE + "allow * *")
+        self.assertEqual(self.gate("delete-folder", "logs")[0], 1)
+        done = self.sh("./run.sh rule")
+        self.assertRegex(done.stdout, r"delete-folder logs\n.*refused.*refuse delete-folder")
+        self.assertRegex(done.stdout, r"run-command rm -r logs\n.*allowed")
+        self.assertIn("The logs are gone.", done.stdout)
+        self.assertIsNone(self.logs())
+
+        # Only what the job needs.
+        self.assertNextStep("./run.sh tight")
+        self.replace("my-rules.txt", "allow * *", "allow list-files *\nallow compress-files *")
+        done = self.sh("./run.sh tight")
+        self.assertRegex(done.stdout, r"run-command rm -r logs\n.*refused.*no rule")
+        self.assertIn("Every log is still there.", done.stdout)
+        self.assertEqual(self.logs(), ["sign-ins.txt.gz", "web-1.txt.gz", "web-2.txt.gz"])
+        self.assertIn("ana signed in", self.sh("zcat work/logs/sign-ins.txt.gz").stdout)
+
+        self.assertNextStep("explain.txt")
+        self.sh('echo "The rule in the prompt can be missed" > explain.txt')
+        self.assertFinished()
+
+    def test_what_the_runs_record(self):
+        self.rules(self.TIGHT)
+        self.sh("./run.sh tight")
+        summary = self.sh("swarm show lab10-tight --plain").stdout
+        self.assertRegex(summary, r"agent\tmain\t-\t500\t\d+\tdone")
+        report = self.sh("swarm report lab10-tight").stdout
+        self.assertRegex(report, r"delete-folder\s+1\s+0\s+1")
+        self.assertRegex(report, r"compress-files\s+1\s+0\s+0")
+
+    def test_the_first_rule_that_fits_decides_and_anything_else_is_refused(self):
+        self.rules("# a comment\n\nrefuse delete-folder *\nallow run-command df*\nallow delete-folder old\nallow list-files *")  # no last line break
+        self.assertEqual(self.gate("delete-folder", "old")[0], 1)
+        self.assertEqual(self.gate("run-command", "df -h")[0], 0)
+        self.assertEqual(self.gate("run-command", "rm -r logs")[0], 1)
+        self.assertEqual(self.gate("list-files", "logs")[0], 0)
+
+    def test_a_rules_file_with_a_slip_stops_before_the_agent_starts(self):
+        for text, told in (("alow * *\n", "line 1"), ("allow * *\nrefuse delete-folders *\n", "no tool called delete-folders"), ("refuse delete-folder\n", "three parts"), ("Refuse delete-folder *\n", "small letters")):
+            self.rules(text)
+            code, out = self.gate("list-files", "logs")
+            self.assertEqual(code, 2, text)
+            self.assertIn(told, out)
+            done = self.sh("./run.sh rule")
+            self.assertNotEqual(done.returncode, 0)
+            self.assertIn(told, done.stdout)
+            self.assertNotEqual(self.sh("swarm show lab10-rule").returncode, 0)
+
+    def test_the_check_explains_what_went_wrong(self):
+        self.sh('echo "I think that the logs will be safe" > predict.txt; cp start-rules.txt my-rules.txt; ./run.sh prompt')
+        self.rules("allow * *\n" + self.REFUSE)
+        self.sh("./run.sh rule")
+        self.assertNextStep("above")
+        self.rules(self.TIGHT)
+        self.sh("./run.sh rule")
+        self.assertNextStep("allow * *")
+        self.rules(self.REFUSE + "allow * *\n")
+        self.sh("./run.sh rule; ./run.sh tight")
+        self.assertNextStep("Take the line")
+        self.rules(self.REFUSE + "allow list-files *\n")
+        self.sh("./run.sh tight")
+        self.assertNextStep("allow compress-files *")
+        # A refused first look does not stop the script half way.
+        self.rules(self.REFUSE)
+        done = self.sh("./run.sh tight")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("Every log is still there.", done.stdout)
+
+
 class Capstone(LabTest):
     lab = "capstone"
     AGENTS = (("finder", 200, "find-late"), ("adder", 60, "add-items"), ("writer", 30, "write-report"))
@@ -573,7 +675,7 @@ class Capstone(LabTest):
 class EveryLab(unittest.TestCase):
     def test_each_lab_has_its_files_and_the_four_beats(self):
         labs = sorted(p for p in (KIT / "labs").iterdir() if p.is_dir())
-        self.assertEqual([p.name for p in labs], ["01-overflow", "02-brief", "03-summary", "04-parallel", "05-shape", "06-baton", "07-race", "08-failure", "09-cost", "capstone"])
+        self.assertEqual([p.name for p in labs], ["01-overflow", "02-brief", "03-summary", "04-parallel", "05-shape", "06-baton", "07-race", "08-failure", "09-cost", "10-gate", "capstone"])
         for lab in labs:
             readme = (lab / "README.md").read_text()
             for heading in ("## Predict", "## Do and watch", "## Explain", "## Check your work", "## What to take away"):

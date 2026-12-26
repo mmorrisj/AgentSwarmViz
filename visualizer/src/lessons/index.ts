@@ -14,7 +14,6 @@ import type { LessonScript } from './types';
 
 /**
  * Every lesson, in the order learners take them. The introduction has no
- * number, so lessons 1 to 9 keep the numbers their labs use. Lesson 10 has
- * no lab yet.
+ * number, so lessons 1 to 10 keep the numbers their labs use.
  */
 export const lessons: readonly LessonScript[] = [lesson0, intro, lesson1, lesson2, lesson3, lesson4, lesson5, lesson6, lesson7, lesson8, lesson9, lesson10];

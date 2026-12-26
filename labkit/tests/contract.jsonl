@@ -19,3 +19,9 @@
 {"ts":101.8,"type":"retry","agent":"w1","attempt":2}
 {"ts":101.9,"type":"tool_call","agent":"peer","tool":"search","tokens":2}
 {"ts":102.0,"type":"tool_call","agent":"peer","tool":"search"}
+{"ts":102.1,"type":"harness_started","harness":"lab","label":"Lab assistant","caller":"you","tools":["search","delete"],"machine":"the work folder","gate":"my-rules.txt"}
+{"ts":102.2,"type":"request_received","harness":"lab","agent":"peer","tokens":3}
+{"ts":102.3,"type":"tool_call","agent":"peer","tool":"search","tokens":2,"gate":"allowed"}
+{"ts":102.4,"type":"tool_call","agent":"peer","tool":"delete"}
+{"ts":102.5,"type":"tool_failed","agent":"peer","tool":"delete","why":"denied"}
+{"ts":102.6,"type":"answer_sent","harness":"lab","agent":"peer","tokens":1}

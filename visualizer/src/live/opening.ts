@@ -1,7 +1,7 @@
 import { timings } from '../theme';
 import { backlog } from './catchUp';
 import type { Pace } from './pace';
-import type { RunEvent } from './runEvents';
+import { fromClaudeCode, type RunEvent } from './runEvents';
 
 /**
  * How a run opens. A Claude Code session that is still going opens in real time at its newest event,
@@ -9,9 +9,9 @@ import type { RunEvent } from './runEvents';
  * start: a lab script is over in a moment, and a finished session is there to be studied.
  */
 
-/** Whether this is a session recorded from a real harness that has not ended. A resumed session is going again. */
+/** Whether this is a session recorded from Claude Code that has not ended. A resumed session is going again. */
 export function stillGoing(events: readonly RunEvent[]): boolean {
-  if (!events.some((e) => e.body.type === 'harness_started')) return false;
+  if (!fromClaudeCode(events)) return false;
   let main: string | undefined;
   let going = true;
   for (const { body } of events) {

@@ -39,6 +39,8 @@ export const timings = {
     agent_turn: 4,
     tools_granted: 3.5,
   },
+  /** A tool call that a gate says it allowed: longer than a plain call, so the gate can be seen to light as it passes. */
+  allowedCall: 3,
   /** How long an agent takes to grow in when it is spawned. */
   spawn: 0.5,
   /** The harness's screen: how fast a request is typed and an answer streams in, in characters per second. */

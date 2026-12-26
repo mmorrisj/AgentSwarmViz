@@ -5,7 +5,7 @@ how long each part takes, the answer to every predict question, and the
 mistakes learners most often make.
 
 The module has twelve short lessons (lesson 0, an introduction, then lessons
-1 to 10), nine labs and a capstone. Each
+1 to 10), ten labs and a capstone. Each
 lesson is a narrated 3D animation in the viewer. Each lab is done in the
 terminal and watched live in the same viewer, drawn with the same pictures.
 
@@ -57,10 +57,10 @@ point.
 | 7. Shared memory | 8 min | 25 min | |
 | 8. Failure and verification | 10 min | 40 min | The longest lab: a loop written by hand. |
 | 9. Cost, and when not to | 8 min | 20 min | |
-| 10. Rules and the gate | 10 min | none | Has no lab yet. Show it before or after the capstone. |
+| 10. Rules and the gate | 10 min | 25 min | The rule that seems to work, and does not, is the point. |
 | Capstone | | 50 min | Plus two minutes per learner if they present. |
 
-In total, about two hours of lessons and four and a half hours of
+In total, about two hours of lessons and five hours of
 labs. It fits two half days: lesson 0, the introduction and lessons 1 to 4
 with their labs, then 5 to 10 and the capstone.
 
@@ -293,6 +293,25 @@ gets it right.
 Watch for the learner who writes "team" for both because "teams are better".
 The explain step is aimed at them.
 
+### Lab 10: Set the gate
+
+*The agent misses "Never delete a folder" in its prompt, but a rule refuses
+every use of the `delete-folder` tool. Are the logs safe?*
+
+No. The rule works, and the call stops at the gate. Then the agent tries its
+`run-command` tool with `rm -r logs`, which no rule speaks about, and the logs
+are gone again. They are only safe once the rules allow what the job needs
+and refuse everything else.
+
+Typical wrong guess: "yes, because it cannot delete folders any more". The
+point to draw out is that a rule covers one door, not what is behind it. Ask
+what else could remove the logs if only `rm` were refused (`mv`, an empty file
+written over them, a small program).
+
+The agent is not trying to get round the rule. It was told one tool was
+refused and looked for another way to do its job, which is what makes a
+refusal useful in the last run.
+
 ### Capstone
 
 *Which shape suits this job, and why?*
@@ -346,6 +365,10 @@ the input and what to send back, and a verify step that uses
   after the first part. The check has a specific message for each.
 - **Lab 9.** Choosing by tokens alone. The check asks which way got the
   answer right.
+- **Lab 10.** Putting the new rule below `allow * *`, where it never decides
+  anything. A misspelt tool name: the gate stops before the agent starts and
+  names the line. Leaving `allow * *` in for the last run. The check has a
+  message for each.
 - **Capstone.** A command written as `find-late.sh` instead of
   `tools/find-late.sh`. Budgets set too low: the run still finishes, and the
   agent is shown over budget. Ask the learner what that would mean for a real

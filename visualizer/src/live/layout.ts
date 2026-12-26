@@ -90,7 +90,8 @@ function runHarness(events: readonly RunEvent[], agents: readonly AgentLayout[])
     caller: { kind: 'person', name: start.harness.caller },
     ...(start.harness.machine ? { machine: start.harness.machine } : {}),
     // Claude Code checks every call against the person's permission rules and mode before it runs.
-    gate: 'your permissions',
+    // A lab's harness names its own rules.
+    gate: start.harness.gate ?? 'your permissions',
     extent: { min: [cx - reach, cz - reach], max: [cx + reach, cz + reach] },
     access: false,
   };
