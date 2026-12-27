@@ -12,6 +12,8 @@ export interface RunHarness {
   /** Who calls it, such as "you". */
   caller: string;
   machine?: string;
+  /** What its gate checks each call against, such as a rules file. */
+  gate?: string;
   /** The tools on its tool ring, in order. Fixed for the run, so none ever moves. */
   tools: string[];
 }
@@ -23,6 +25,12 @@ type LabEventType = LabEvent['type'];
 
 /** A timeline event before the viewer has decided when to show it. */
 export type EventBody = LabEvent extends infer E ? (E extends { t: number } ? Omit<E, 't' | 'duration'> : never) : never;
+
+/**
+ * Whether a run was recorded from Claude Code. A lab can draw a harness of its own (lab 10 does), and
+ * names it "lab" where the bridge writes "claude".
+ */
+export const fromClaudeCode = (events: readonly RunEvent[]): boolean => events.some((e) => e.body.type === 'harness_started' && e.body.harness === 'claude');
 
 /** One line of a run file: what happened, and the clock time when it was recorded. */
 export interface RunEvent {
@@ -47,7 +55,7 @@ export const REPORT_ONLY = ['tool_finished'] as const;
 
 export type Parsed = { ok: true; event: RunEvent } | { ok: false; problem: string; /** Left out on purpose, so not a problem to tell the learner about. */ quiet?: true };
 
-type Kind = 'agent' | 'agent?' | 'count' | 'count?' | 'number' | 'text' | 'status' | 'flag?' | 'pair' | 'trigger?' | 'text?' | 'why';
+type Kind = 'agent' | 'agent?' | 'count' | 'count?' | 'number' | 'text' | 'status' | 'flag?' | 'pair' | 'trigger?' | 'text?' | 'why' | 'allowed?';
 
 /** The fields each event type carries. The lab kit writes exactly these names. */
 const FIELDS: Record<LabEventType, Record<string, Kind>> = {
@@ -57,7 +65,7 @@ const FIELDS: Record<LabEventType, Record<string, Kind>> = {
   result_returned: { from: 'agent', to: 'agent', tokens: 'count', rawTokens: 'count?' },
   message_sent: { from: 'agent', to: 'agent', tokens: 'count' },
   handoff: { from: 'agent?', to: 'agent' },
-  tool_call: { agent: 'agent', tool: 'text', tokens: 'count?' },
+  tool_call: { agent: 'agent', tool: 'text', tokens: 'count?', gate: 'allowed?' },
   context_changed: { agent: 'agent', delta: 'number', measured: 'count?', compacted: 'trigger?' },
   memory_write: { agent: 'agent', key: 'text' },
   memory_read: { agent: 'agent', key: 'text', tokens: 'count?' },
@@ -87,6 +95,8 @@ const CHECKS: Record<Kind, (v: unknown) => boolean> = {
   pair: (v) => Array.isArray(v) && v.length === 2 && v.every(isText),
   'text?': (v) => v === undefined || isText(v),
   why: (v) => v === 'error' || v === 'interrupted' || v === 'denied',
+  // A refusal comes as a tool_failed line of its own, so this is the only thing a call can say of its gate.
+  'allowed?': (v) => v === undefined || v === 'allowed',
   'trigger?': (v) => v === undefined || v === 'auto' || v === 'manual',
 };
 
@@ -119,7 +129,7 @@ export function parseRunLine(line: string): Parsed {
   if (type === 'harness_started') {
     const tools = Array.isArray(record.tools) ? record.tools.filter(isText) : [];
     if (isText(record.label) && isText(record.caller) && tools.length > 0) {
-      event.harness = { label: record.label, caller: record.caller, tools, ...(isText(record.machine) ? { machine: record.machine } : {}) };
+      event.harness = { label: record.label, caller: record.caller, tools, ...(isText(record.machine) ? { machine: record.machine } : {}), ...(isText(record.gate) ? { gate: record.gate } : {}) };
     }
   }
   return { ok: true, event };

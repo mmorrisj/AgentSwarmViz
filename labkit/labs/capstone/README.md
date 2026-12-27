@@ -1,6 +1,6 @@
 # Capstone: Design a swarm
 
-This lab comes after all nine lessons. In the other labs the team was given
+This lab comes after all ten lessons. In the other labs the team was given
 to you. Here you design it.
 
 **The job.** A shop has 40 orders, listed in `data/orders.txt`. Some are

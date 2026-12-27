@@ -21,7 +21,7 @@ mkdir -p "$kit/notebooks"
 cp "$here"/notebooks/*.ipynb "$here/notebooks/swarmlab.py" "$here/notebooks/README.md" "$here/notebooks/requirements.txt" "$kit/notebooks/"
 find "$kit" -name '__pycache__' -prune -exec rm -rf {} +
 # Leave out anything a developer made while trying the labs.
-made=(work predict.txt explain.txt orchestrator.json peer-broken.sh writer-locked.sh my-team.sh decision.txt present.txt)
+made=(work predict.txt explain.txt orchestrator.json peer-broken.sh writer-locked.sh my-team.sh decision.txt present.txt my-rules.txt)
 for name in "${made[@]}"; do
   find "$kit/labs" -name "$name" -prune -exec rm -rf {} +
 done

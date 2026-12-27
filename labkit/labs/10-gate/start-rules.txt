@@ -1,0 +1,5 @@
+# The gate reads this file from the top. The first rule that fits decides.
+# If no rule fits, the call is refused.
+#
+# what to do   tool   what it is used on   (* means anything)
+allow * *

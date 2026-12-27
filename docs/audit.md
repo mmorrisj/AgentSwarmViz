@@ -50,6 +50,7 @@ note below.
 | Lab 7: The race | [j] | fixed [b] | ✓ | ✓ | [d] | ✓ | ✓ | ✓ |
 | Lab 8: Break it, then fix it | ✓ | ✓ | ✓ | ✓ | [d] | ✓ | ✓ | ✓ |
 | Lab 9: Count the cost | ✓ | ✓ | ✓ | ✓ | [d] | ✓ | ✓ | [k] |
+| Lab 10: Set the gate | ✓ | ✓ | ✓ | ✓ | [d] | ✓ | ✓ | ✓ |
 | Capstone | ✓ | [l] | ✓ | ✓ | [d] | ✓ | ✓ | ✓ |
 
 ## Found and fixed in this milestone
@@ -171,8 +172,8 @@ show the same pictures as the lessons.
 **[n] Lesson 10 adds three forms (principle 4).** The gate, "asked first" and
 "refused" are the parts of one idea: the harness decides on each call. Added
 after milestone 11. Each outcome has its own sign as well as its own colour,
-but the lesson was not part of the colour-blindness simulation. It has no lab
-yet.
+but the lesson was not part of the colour-blindness simulation. Lab 10 uses
+the gate and "refused", but not "asked first".
 
 ## Modes
 

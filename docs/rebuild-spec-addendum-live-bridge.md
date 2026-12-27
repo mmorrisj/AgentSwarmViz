@@ -49,6 +49,7 @@ list).
 | 48 | The same report in the viewer, behind a Report button. | 19 | `ReportButton.tsx`, `report.ts`, `server.py`, `sample/*/report.json` |
 | 51 | Lesson 10 and the gate: each tool call is allowed, refused or asked about before it runs. Lessons only; PR 52 adds live runs. | 20 | `lesson10.ts`, `scene/gatedCall.ts`, `scene/Gate.tsx`, `scene/Icons.tsx`, `scene/Tool.tsx`, `SceneView.tsx`, `lessons/types.ts`, `sceneAt.ts`, `validate.ts`, `theme/shapes.ts`, `theme/sizes.ts` |
 | 52 | The gate in live sessions: a call that was not allowed stops at the gate instead of breaking at its tool. | 18, 20 | `live/runScript.ts` (`refusedCalls`), `live/layout.ts`, `sceneAt.ts`, `forms.ts`, `scene/gatedCall.ts` (`gatePoint`), `scene/Gate.tsx`, `scene/Tool.tsx`, `SceneView.tsx`, `sceneLabels.ts`, `ripples.ts`, `lessons/types.ts` |
+| 53 | Lab 10, Set the gate: learners write rules for a gate and watch it refuse calls. A lab run can now have a harness. | 21 | `labs/10-gate/`, `swarmkit/runs.py`, `swarmkit/cli.py`, `tests/contract.jsonl`, `tools/make_lab_data.py`, `live/runEvents.ts`, `live/about.ts`, `live/opening.ts`, `live/layout.ts`, `live/captions.ts`, `sceneAt.ts`, `theme/timings.ts` |
 
 ## Contents
 
@@ -1443,7 +1444,7 @@ waits keep their written length. In reduced motion nothing travels: the beam,
 the lit part of the gate and the sign carry the meaning.
 
 **Live sessions.** `runHarness` gives a run that names its harness the gate
-"your permissions". Lab runs have no harness, so nothing changes there. The
+"your permissions". A lab run with no harness looks as before. The
 bridge and the run format do not change.
 
 - A call is recorded before it is checked, and a refusal comes later as
@@ -1473,3 +1474,45 @@ Known limits of the live gate:
 
 **Tests.** `live/gate.test.ts`; `scene/gatedCall.test.ts`; the lesson 10 part of `lessons.test.ts`; the
 gate part of `validate.test.ts`.
+
+## 21. Lab 10: Set the gate
+
+**The lab** (`labs/10-gate`). A scripted agent is asked to make space on a full
+disk. Its prompt says never to delete a folder, and it misses that every time.
+`run.sh NAME` records the run `lab10-NAME`. The learner edits `my-rules.txt`, a
+copy of `start-rules.txt`, between three runs:
+
+| Run | Rules | What happens |
+|---|---|---|
+| `prompt` | `allow * *` | `delete-folder` is allowed. The logs are gone. |
+| `rule` | `refuse delete-folder *` above `allow * *` | `delete-folder` is refused, then `run-command rm -r logs` is allowed. The logs are gone. |
+| `tight` | `refuse delete-folder *`, `allow list-files *`, `allow compress-files *` | Both ways to delete are refused. The agent compresses the logs. |
+
+The agent only ever works on `work/logs`, a fresh copy made for each run.
+
+**The gate** (`gate.sh RULES [TOOL WHAT]`). A rule is `allow` or `refuse`, a tool
+and a pattern (`*` is anything). The first rule that fits decides, and a call no
+rule fits is refused. Exit code 0 is allowed, 1 refused and 2 a rules file that
+cannot be read, which includes a tool name that does not exist. `run.sh` checks
+the file before the agent starts.
+
+**New commands.** `swarm harness LABEL --tool T… [--machine M] [--gate G]`,
+`swarm request AGENT FILE`, `swarm answer AGENT FILE`, `swarm refuse AGENT TOOL`
+and `swarm tool … --allowed`. They write events the viewer already knew, with
+two additions:
+
+- `harness_started.gate` names what the gate checks. Without it the label is
+  "your permissions".
+- `tool_call.gate` may be `"allowed"`, and nothing else. The lab's own gate
+  decides, so it can say so. The bridge still never writes it.
+
+**Viewer.** A lab's harness is called `lab` and the bridge's `claude`.
+`fromClaudeCode` tells them apart, so a lab run opens slowed down and is
+described as the learner's own. An allowed call lasts `timings.allowedCall`
+(3 s), so the gate can be seen to light.
+
+**Not covered.** "Ask a person first" is in lesson 10 but not in the lab, and
+the lab has no notebook yet.
+
+**Tests.** `Lab10` in `tests/test_labs.py`; `tests/test_runs.py` and
+`live/labGate.test.ts`, which share `tests/contract.jsonl`.

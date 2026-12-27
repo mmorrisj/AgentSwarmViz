@@ -71,6 +71,12 @@ class RecordingTest(RunsFolderTest):
         runs.retry("r", "w1", 2)
         runs.tool("r", "peer", "search", "two words")
         runs.tool("r", "peer", "search")
+        runs.harness("r", "Lab assistant", ["search", "delete"], machine="the work folder", gate="my-rules.txt")
+        runs.request("r", "peer", "make some space")
+        runs.tool("r", "peer", "search", "two words", allowed=True)
+        runs.tool("r", "peer", "delete")
+        runs.refuse("r", "peer", "delete")
+        runs.answer("r", "peer", "done")
         events = runs.read_events("r")
         for event in events:
             self.assertIsInstance(event.pop("ts"), float)
@@ -121,6 +127,22 @@ class RecordingTest(RunsFolderTest):
             with self.assertRaises(runs.SwarmError):
                 call()
         self.assertEqual(len(runs.read_events("r")), 2)
+
+    def test_mistakes_with_a_harness_are_explained(self):
+        runs.new_run("r")
+        runs.spawn("r", "main", None, False, 500)
+        for record in (runs.request, runs.answer):
+            with self.assertRaisesRegex(runs.SwarmError, "no harness"):
+                record("r", "main", "hello")
+        with self.assertRaisesRegex(runs.SwarmError, "at least one tool"):
+            runs.harness("r", "helper", [])
+        with self.assertRaisesRegex(runs.SwarmError, "named twice"):
+            runs.harness("r", "helper", ["read", "read"])
+        runs.harness("r", "helper", ["read"])
+        with self.assertRaisesRegex(runs.SwarmError, "already has a harness"):
+            runs.harness("r", "helper", ["read"])
+        with self.assertRaisesRegex(runs.SwarmError, "No agent called 'ghost'"):
+            runs.refuse("r", "ghost", "read")
 
     def test_a_hand_edited_line_does_not_stop_recording(self):
         runs.new_run("r")

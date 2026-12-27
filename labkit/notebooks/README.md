@@ -5,7 +5,7 @@ does, written as Python you can read, run and change, and shows your run in
 the viewer inside the notebook.
 
 They are an extra. The labs in `~/swarm-labkit/labs` need nothing but the
-terminal. The notebooks also need Jupyter.
+terminal. The notebooks also need Jupyter. Lab 10 has no notebook yet.
 
 | Notebook | Goes with |
 |---|---|

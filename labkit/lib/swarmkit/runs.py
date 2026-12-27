@@ -244,13 +244,66 @@ def retry(run: str, agent: str, attempt: int, text: Optional[str] = None) -> dic
     return append(run, event)
 
 
-def tool(run: str, agent: str, name: str, text: Optional[str] = None) -> dict:
+def tool(run: str, agent: str, name: str, text: Optional[str] = None, allowed: bool = False) -> dict:
+    """An agent asks for a tool. `allowed` says that a gate checked the call and let it through."""
     need_agent(agents_in(read_events(run)), agent, run)
     check_key(name)
     event = {"type": "tool_call", "agent": agent, "tool": name}
     if text is not None:
         event["tokens"] = count_words(text)
+    if allowed:
+        event["gate"] = "allowed"
     return append(run, event)
+
+
+def refuse(run: str, agent: str, name: str) -> dict:
+    """The harness's gate refuses the agent's last call to this tool, so the tool never runs."""
+    need_agent(agents_in(read_events(run)), agent, run)
+    check_key(name)
+    return append(run, {"type": "tool_failed", "agent": agent, "tool": name, "why": "denied"})
+
+
+# The harness of a lab run. The bridge calls its own "claude", which is how the viewer tells them apart.
+LAB_HARNESS = "lab"
+
+
+def _has_harness(run: str) -> bool:
+    return any(e.get("type") == "harness_started" for e in read_events(run))
+
+
+def harness(run: str, label: str, tools: List[str], machine: Optional[str] = None, gate: Optional[str] = None) -> dict:
+    """The program round the agents starts, so the viewer draws its tools, its gate and the person who calls it."""
+    if _has_harness(run):
+        raise SwarmError(f"Run '{run}' already has a harness. A run can have only one.")
+    if not tools:
+        raise SwarmError("A harness needs at least one tool, for example: --tool list-files")
+    for name in tools:
+        check_key(name)
+        if tools.count(name) > 1:
+            raise SwarmError(f"The tool '{name}' is named twice. Name each tool once.")
+    event = {"type": "harness_started", "harness": LAB_HARNESS, "label": label, "caller": "you", "tools": list(tools)}
+    if machine is not None:
+        event["machine"] = machine
+    if gate is not None:
+        event["gate"] = gate
+    return append(run, event)
+
+
+def _through_harness(run: str, kind: str, agent: str, text: str) -> dict:
+    need_agent(agents_in(read_events(run)), agent, run)
+    if not _has_harness(run):
+        raise SwarmError(f"Run '{run}' has no harness yet. Start one first: swarm harness my-harness --tool list-files")
+    return append(run, {"type": kind, "harness": LAB_HARNESS, "agent": agent, "tokens": count_words(text)})
+
+
+def request(run: str, agent: str, text: str) -> dict:
+    """The person asks for something, and the harness passes it to the agent."""
+    return _through_harness(run, "request_received", agent, text)
+
+
+def answer(run: str, agent: str, text: str) -> dict:
+    """The agent answers the person, through the harness."""
+    return _through_harness(run, "answer_sent", agent, text)
 
 
 def list_runs() -> List[dict]:

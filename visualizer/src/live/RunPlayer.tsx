@@ -14,6 +14,7 @@ import { ReportButton } from './ReportButton';
 import { StepList } from './StepList';
 import { joinAt, openingPace } from './opening';
 import { ToolTally } from './ToolTally';
+import { aboutRun } from './about';
 import type { Pace } from './pace';
 import { scriptFromRun } from './runScript';
 import type { RunEvent } from './runEvents';
@@ -45,15 +46,6 @@ function statusLine(stream: RunStream, shown: number): string {
  * Lab view: the learner's own run, drawn with the same pictures as the
  * lessons. It plays events as they arrive and can be replayed afterwards.
  */
-/** What the run is and what its numbers count: words in a lab run, real tokens where a harness reported them. */
-function aboutRun(events: readonly RunEvent[]): string {
-  if (events.some((e) => e.body.type === 'context_changed' && e.body.measured !== undefined)) {
-    return 'Drawn from Claude Code as it works. The context rings show the real tokens Claude Code reports; requests, briefs, results and answers are counted in words.';
-  }
-  if (events.some((e) => e.body.type === 'harness_started')) return 'Drawn from a Claude Code session. Sizes are counted in words, one token per word.';
-  return 'This is your own run, drawn from what your scripts recorded. In the labs, one token is one word.';
-}
-
 export function RunPlayer({ name, pace: askedPace, recorded }: { name: string; /** The timing it opens with. Left out, a session still going opens in real time and anything else slowed down. The learner can switch. */ pace?: Pace; /** A run built into the page, played without the lab kit. */ recorded?: Recorded }) {
   const [chosenPace, setPace] = useState(askedPace);
   // When the timing changes, the step to land on in the new timing, so the learner keeps their place.

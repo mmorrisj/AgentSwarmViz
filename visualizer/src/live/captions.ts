@@ -46,7 +46,7 @@ export function captionFor(body: EventBody, orchestrator = false): string {
         ? `${body.to} holds the baton, so it is in charge.`
         : `${body.from} hands the baton to ${body.to}, which is now in charge.`;
     case 'tool_call':
-      return `${body.agent} uses the tool ${body.tool}.`;
+      return body.gate === 'allowed' ? `The gate allows this call, so ${body.agent} uses the tool ${body.tool}.` : `${body.agent} uses the tool ${body.tool}.`;
     case 'context_changed':
       if (body.compacted) {
         const why = body.compacted === 'auto' ? 'by itself, as the context window filled up' : 'because it was asked to (/compact)';
