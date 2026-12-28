@@ -4,7 +4,7 @@ import { look, palette, shapes, sizes } from '../theme';
 import type { PacketView } from '../timeline/sceneState';
 import { Glow } from './Glow';
 import { BriefPacket, PeerPacket, ResultPacket } from './Packet';
-import { pulseAt } from './pulse';
+import { pulseAt } from './pulseAt';
 import { alongRoute } from './sceneLabels';
 
 const COLOUR = { brief: palette.brief, result: palette.result, message: palette.peer } as const;

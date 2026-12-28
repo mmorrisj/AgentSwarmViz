@@ -50,7 +50,7 @@ export const lesson0: LessonScript = {
       id: 'context',
       at: 18,
       caption: "The ring is the agent's context window: everything it can keep in mind at once. It fills clockwise as the agent reads and writes.",
-      notice: 'The small mark on the ring shows where "nearly full" begins. Size is counted in tokens, and a token is about one word.',
+      notice: 'The small mark means "nearly full". Size is in tokens: a token is a piece of text, usually a little shorter than a word.',
       camera: close,
     },
     {

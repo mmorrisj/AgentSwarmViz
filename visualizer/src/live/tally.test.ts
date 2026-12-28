@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { TimelineEvent } from '../lessons/types';
 import { timings } from '../theme';
-import { toolTally } from './toolTally';
+import { toolTally } from './tally';
 
 const call = (t: number, agent: string, tool: string): TimelineEvent => ({ t, type: 'tool_call', agent, tool });
 

@@ -3594,7 +3594,7 @@ Named views: `close = view(0, 0, 7.5)`, `pair = view(1.9, 1, 9.5)`.
 **Step 3: `context` (at 18 s, runs to 34 s)**
 
 - Caption: The ring is the agent's context window: everything it can keep in mind at once. It fills clockwise as the agent reads and writes.
-- Notice: The small mark on the ring shows where "nearly full" begins. Size is counted in tokens, and a token is about one word.
+- Notice: The small mark means "nearly full". Size is in tokens: a token is a piece of text, usually a little shorter than a word.
 - Highlight: — (none; nothing dimmed)
 - Tags: — (none)
 - Camera: `close` = `view(0, 0, 7.5)` → position [0, 4.4, 7.5], target [0, 0.5, 0]
@@ -3850,7 +3850,7 @@ Source comment: "Position carries meaning: the agent working alone is on the lef
 | title | Lesson 1: Why subagents |
 | principle | Subagents split a big job so that no single context window has to hold all of it. |
 | takeaway | Subagents split a big job so that no single context window has to hold all of it. |
-| duration | 84.5 s |
+| duration | 88.5 s |
 | lab | Lab 1, Overflow. Go to the folder ~/swarm-labkit/labs/01-overflow and follow its README. |
 | layout.actionLaps | true |
 | layout.memory | — (not set) |
@@ -3875,7 +3875,7 @@ Agents:
 
 #### Events
 
-Source comments: "Alone" (events 1–6), "With subagents" (7 onward). Note the written order of events 13–15 (briefs at 42, 43.2, 44.4) precedes events 16–19 (status changes at 44.2, 45.4, 46.6, 46.6); playback sorts by `t`.
+Source comments: "Alone" (events 1–6), "With subagents" (7 onward). Note the written order of events 13–15 (briefs at 46, 47.2, 48.4) precedes events 16–19 (status changes at 48.2, 49.4, 50.6, 50.6); playback sorts by `t`.
 
 | # | t | type | fields | duration (explicit / default) |
 |---|---|---|---|---|
@@ -3888,28 +3888,28 @@ Source comments: "Alone" (events 1–6), "With subagents" (7 onward). Note the w
 | 7 | 33.5 | agent_spawned | agent="lead" | — |
 | 8 | 34.5 | agent_status_changed | agent="lead", status="working" | — |
 | 9 | 35 | context_changed | agent="lead", delta=80 | — |
-| 10 | 36.5 | agent_spawned | agent="r1", parent="lead" | — |
-| 11 | 37.5 | agent_spawned | agent="r2", parent="lead" | — |
-| 12 | 38.5 | agent_spawned | agent="r3", parent="lead" | — |
-| 13 | 42 | brief_sent | from="lead", to="r1", tokens=40 | 2 |
-| 14 | 43.2 | brief_sent | from="lead", to="r2", tokens=40 | 2 |
-| 15 | 44.4 | brief_sent | from="lead", to="r3", tokens=40 | 2 |
-| 16 | 44.2 | agent_status_changed | agent="r1", status="working" | — |
-| 17 | 45.4 | agent_status_changed | agent="r2", status="working" | — |
-| 18 | 46.6 | agent_status_changed | agent="r3", status="working" | — |
-| 19 | 46.6 | agent_status_changed | agent="lead", status="waiting" | — |
-| 20 | 50 | context_changed | agent="r1", delta=400 | — |
-| 21 | 51.5 | context_changed | agent="r2", delta=420 | — |
-| 22 | 53 | context_changed | agent="r3", delta=400 | — |
-| 23 | 60 | result_returned | from="r1", to="lead", tokens=40 | 2.2 |
-| 24 | 62.4 | agent_finished | agent="r1" | — |
-| 25 | 63 | result_returned | from="r2", to="lead", tokens=40 | 2.2 |
-| 26 | 65.4 | agent_finished | agent="r2" | — |
-| 27 | 66 | result_returned | from="r3", to="lead", tokens=40 | 2.2 |
-| 28 | 68.4 | agent_finished | agent="r3" | — |
-| 29 | 68.8 | agent_status_changed | agent="lead", status="working" | — |
-| 30 | 73.5 | context_changed | agent="lead", delta=60 | — |
-| 31 | 77 | agent_finished | agent="lead" | — |
+| 10 | 37 | agent_spawned | agent="r1", parent="lead" | — |
+| 11 | 39.5 | agent_spawned | agent="r2", parent="lead" | — |
+| 12 | 42 | agent_spawned | agent="r3", parent="lead" | — |
+| 13 | 46 | brief_sent | from="lead", to="r1", tokens=40 | 2 |
+| 14 | 47.2 | brief_sent | from="lead", to="r2", tokens=40 | 2 |
+| 15 | 48.4 | brief_sent | from="lead", to="r3", tokens=40 | 2 |
+| 16 | 48.2 | agent_status_changed | agent="r1", status="working" | — |
+| 17 | 49.4 | agent_status_changed | agent="r2", status="working" | — |
+| 18 | 50.6 | agent_status_changed | agent="r3", status="working" | — |
+| 19 | 50.6 | agent_status_changed | agent="lead", status="waiting" | — |
+| 20 | 54 | context_changed | agent="r1", delta=400 | — |
+| 21 | 55.5 | context_changed | agent="r2", delta=420 | — |
+| 22 | 57 | context_changed | agent="r3", delta=400 | — |
+| 23 | 64 | result_returned | from="r1", to="lead", tokens=40 | 2.2 |
+| 24 | 66.4 | agent_finished | agent="r1" | — |
+| 25 | 67 | result_returned | from="r2", to="lead", tokens=40 | 2.2 |
+| 26 | 69.4 | agent_finished | agent="r2" | — |
+| 27 | 70 | result_returned | from="r3", to="lead", tokens=40 | 2.2 |
+| 28 | 72.4 | agent_finished | agent="r3" | — |
+| 29 | 72.8 | agent_status_changed | agent="lead", status="working" | — |
+| 30 | 77.5 | context_changed | agent="lead", delta=60 | — |
+| 31 | 81 | agent_finished | agent="lead" | — |
 
 #### Steps
 
@@ -3939,15 +3939,15 @@ Named views: `alone = view(-5.8, 0.5, 6.5)`, `both = view(0.3, 1, 13.5)`.
 - Tags: — (none)
 - Camera: `alone` = `view(-5.8, 0.5, 6.5)` → position [-5.8, 3.88, 7], target [-5.8, 0.5, 0.5]
 
-**Step 4: `team` (at 32 s, runs to 41 s)**
+**Step 4: `team` (at 32 s, runs to 45 s)**
 
 - Caption: Now the same job with help. An orchestrator starts three subagents, one for each report.
-- Notice: — (none)
+- Notice: Many programs also try compaction: when a ring is nearly full, they sum up the conversation to make space. But details are lost.
 - Highlight: `lead`, `r1`, `r2`, `r3`
 - Tags: — (none)
 - Camera: `both` = `view(0.3, 1, 13.5)` → position [0.3, 7.52, 14.5], target [0.3, 0.5, 1]
 
-**Step 5: `briefs` (at 41 s, runs to 49 s)**
+**Step 5: `briefs` (at 45 s, runs to 53 s)**
 
 - Caption: The orchestrator sends each subagent a brief that says which report to read. Then it waits.
 - Notice: — (none)
@@ -3955,7 +3955,7 @@ Named views: `alone = view(-5.8, 0.5, 6.5)`, `both = view(0.3, 1, 13.5)`.
 - Tags: — (none)
 - Camera: `both` = `view(0.3, 1, 13.5)` → position [0.3, 7.52, 14.5], target [0.3, 0.5, 1]
 
-**Step 6: `reading` (at 49 s, runs to 59 s)**
+**Step 6: `reading` (at 53 s, runs to 63 s)**
 
 - Caption: Each subagent reads one report in its own context window. Their rings fill, but none comes close to overflowing.
 - Notice: The orchestrator's ring is not moving. The reports never reach it.
@@ -3963,7 +3963,7 @@ Named views: `alone = view(-5.8, 0.5, 6.5)`, `both = view(0.3, 1, 13.5)`.
 - Tags: — (none)
 - Camera: `both` = `view(0.3, 1, 13.5)` → position [0.3, 7.52, 14.5], target [0.3, 0.5, 1]
 
-**Step 7: `results` (at 59 s, runs to 72 s)**
+**Step 7: `results` (at 63 s, runs to 76 s)**
 
 - Caption: Each subagent sends back a short result. The orchestrator's ring grows only a little each time.
 - Notice: — (none)
@@ -3971,7 +3971,7 @@ Named views: `alone = view(-5.8, 0.5, 6.5)`, `both = view(0.3, 1, 13.5)`.
 - Tags: — (none)
 - Camera: `both` = `view(0.3, 1, 13.5)` → position [0.3, 7.52, 14.5], target [0.3, 0.5, 1]
 
-**Step 8: `compare` (at 72 s, runs to 84.5 s)**
+**Step 8: `compare` (at 76 s, runs to 88.5 s)**
 
 - Caption: The same job, two outcomes. Alone, the context window overflowed; with subagents, the orchestrator finishes with room to spare.
 - Notice: The team used more tokens in total than the agent working alone. Splitting a job is not free.
@@ -4974,7 +4974,7 @@ Source comment: "As in lesson 1: the agent working alone is on the left, the tea
 | title | Lesson 9: Cost, and when not to |
 | principle | Every extra agent costs tokens, so a team is only worth it when the job needs one. |
 | takeaway | Every extra agent costs tokens, so use subagents only when a job is too big, splits cleanly, or needs a separate check. |
-| duration | 90 s |
+| duration | 99.5 s |
 | lab | Lab 9, Count the cost. Go to the folder ~/swarm-labkit/labs/09-cost and follow its README. Then do the capstone in ~/swarm-labkit/labs/capstone. |
 | layout.actionLaps | true |
 | layout.memory | — (not set) |
@@ -5093,10 +5093,10 @@ Named views: `alone = view(-5.8, 0.5, 6.5)`, `both = view(0, 1, 13)`.
 - Tags: — (none)
 - Camera: `both` = `view(0, 1, 13)` → position [0, 7.26, 14], target [0, 0.5, 1]
 
-**Step 8: `rule` (at 79.5 s, runs to 90 s)**
+**Step 8: `rule` (at 79.5 s, runs to 99.5 s)**
 
 - Caption: Use subagents when a job is too big for one context window, splits into separate parts, or needs an independent check. For a small job, one agent is cheaper and simpler.
-- Notice: — (none)
+- Notice: The meter counts each token once. A real agent reads its whole context window again on every lap of its loop, so long jobs cost more still.
 - Highlight: — (none; nothing dimmed)
 - Tags: — (none)
 - Camera: `both` = `view(0, 1, 13)` → position [0, 7.26, 14], target [0, 0.5, 1]

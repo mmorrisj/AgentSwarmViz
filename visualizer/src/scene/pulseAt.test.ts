@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { shapes } from '../theme';
 import { PULSE_TEXT } from '../ui/formText';
-import { pulseAt } from './pulse';
+import { pulseAt } from './pulseAt';
 
 describe('a pulse along a line', () => {
   it('starts at the sender with nothing lit and nothing landed', () => {

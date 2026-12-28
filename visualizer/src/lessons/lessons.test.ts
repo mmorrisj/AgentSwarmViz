@@ -80,6 +80,25 @@ describe.each(lessons.map((l) => [l.id, l] as const))('lesson %s', (_, lesson) =
   });
 });
 
+describe('what the lessons say about tokens and context windows', () => {
+  const textOf = (id: string, step: string) => {
+    const { caption, notice } = byId(id).steps.find((s) => s.id === step)!;
+    return `${caption} ${notice ?? ''}`;
+  };
+
+  it('lesson 0 says a token is a little shorter than a word', () => {
+    expect(textOf('reading-the-picture', 'context')).toContain('a token is a piece of text, usually a little shorter than a word');
+  });
+
+  it('lesson 1 names compaction, and what it loses', () => {
+    expect(textOf('why-subagents', 'team')).toMatch(/compaction.*details are lost/);
+  });
+
+  it('lesson 9 says the meter counts each token once, but a real agent reads its context window again and again', () => {
+    expect(textOf('cost', 'rule')).toMatch(/counts each token once.*reads its whole context window again/);
+  });
+});
+
 describe('one new idea per lesson', () => {
   const core: FormId[] = ['agent', 'working', 'waiting', 'done', 'context', 'delegation', 'brief', 'result', 'cost'];
   const newIn = (id: string, before: FormId[]) => allForms(id).filter((f) => !before.includes(f));

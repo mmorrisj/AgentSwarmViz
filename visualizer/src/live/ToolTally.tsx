@@ -1,7 +1,7 @@
 import type { TimelineEvent } from '../lessons/types';
 import { toolTag } from '../scene/sceneLabels';
 import { sizes } from '../theme';
-import { toolTally, type TallyRow } from './toolTally';
+import { toolTally, type TallyRow } from './tally';
 
 const plural = (n: number, word: string) => `${n.toLocaleString('en-US')} ${word}${n === 1 ? '' : 's'}`;
 
