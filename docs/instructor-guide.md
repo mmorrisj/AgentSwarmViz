@@ -383,6 +383,16 @@ the input and what to send back, and a verify step that uses
   a machine has one.
 - **"Why are tokens words here?"** A token is a piece of text a little
   shorter than a word. Counting words keeps the sums easy to check with `wc`.
+- **"Is the meter what I would really pay?"** No, it is simpler. It counts each
+  token once, when it enters a context window. A real agent sends its whole
+  context window to the model again on every lap of its loop. Many services
+  charge less for the part that has not changed, but a long session still costs
+  much more than its new tokens alone.
+- **"Does a real agent just overflow, as in lesson 1?"** Often not. Many
+  programs use compaction: when the context window is nearly full, they replace
+  the conversation with a short summary. The agent can carry on, but anything
+  the summary leaves out is gone. A subagent avoids the problem by keeping the
+  reading out of the orchestrator's context window in the first place.
 - **"Why did my neighbour's lab 7 look different?"** See lab 7 above.
 - **"The picture in my run goes by faster than the lesson."** Runs show one
   event per step. Pause with the space bar and use the arrow keys, or pick a

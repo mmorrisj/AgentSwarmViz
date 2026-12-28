@@ -29,7 +29,7 @@ list).
 
 | PR | What it added | Sections | Key files |
 |---|---|---|---|
-| 27 | The bridge: record, convert and show Claude Code hook events; live drawing with `--run`; firing lines at real speed; the harness stack in runs; ring ripples; instant captions. | 4, 5, 6, 7, 8.4 | `bridge.py`, `cli.py`, `server.py`, `pace.ts`, `layout.ts`, `pulse.ts`, `Pulse.tsx`, `ripples.ts`, `Harness.tsx` |
+| 27 | The bridge: record, convert and show Claude Code hook events; live drawing with `--run`; firing lines at real speed; the harness stack in runs; ring ripples; instant captions. | 4, 5, 6, 7, 8.4 | `bridge.py`, `cli.py`, `server.py`, `pace.ts`, `layout.ts`, `pulseAt.ts`, `Pulse.tsx`, `ripples.ts`, `Harness.tsx` |
 | 28 | The recorded session built into the site: `?view=claude-session` and its landing card. | 8.1 | `recordedSession.ts`, `useRun.ts`, `App.tsx`, `LandingPage.tsx`, `vite.config.ts` |
 | 29 | Stronger firing lines and ring ripples. | 7.1, 7.2 | `Pulse.tsx`, `Harness.tsx`, `theme/effects.ts`, `theme/shapes.ts`, `theme/sizes.ts`, `theme/timings.ts` |
 | 30 | The step list at the right edge. | 8.2 | `runSteps.ts`, `StepList.tsx`, `runScript.ts`, `PlayerFrame.tsx`, `styles.css` |
@@ -39,11 +39,11 @@ list).
 | 34 | The task above the caption, the approach (phase) of each step, and the fan-out recorded session. | 8.1, 8.4, 9.2 | `runPhases.ts`, `CaptionPanel.tsx`, `recordedSession.ts`, `sample/claude-fanout/*` |
 | 35 | Real tokens in the context rings, resumed sessions, Resume and Waiting phases, WebSearch on the ring, labels for tools off the ring. | 13 | `bridge.py`, `runs.py`, `runEvents.ts`, `layout.ts`, `captions.ts`, `runPhases.ts`, `sceneLabels.ts` |
 | 36 | The compaction picture: the ring squeezes and drains to the new size. | 14 | `bridge.py`, `runEvents.ts`, `sceneAt.ts`, `sceneState.ts`, `ContextRing.tsx`, `forms.ts`, `LegendIcon.tsx` |
-| 37 | The "Tools used" tally panel. | 15 | `toolTally.ts`, `ToolTally.tsx`, `RunPlayer.tsx`, `styles.css` |
+| 37 | The "Tools used" tally panel. | 15 | `tally.ts`, `ToolTally.tsx`, `RunPlayer.tsx`, `styles.css` |
 | 38 | Keeping up with a live run: skip quiet time, catch up after bursts. | 16 | `catchUp.ts`, `playback.ts`, `RunPlayer.tsx`, `theme/timings.ts` |
 | 41 | Ring pulses and tool bursts stay visible in Low-effects mode: solid tubes with a soft halo stand in for the glow. | 7.2 | `scene/Harness.tsx`, `theme/shapes.ts` |
 | 44 | A session still going opens in Real time at its newest event, also after a reconnection. | 17 | `opening.ts`, `RunPlayer.tsx`, `App.tsx`, `theme/timings.ts` |
-| 45 | Errors: failed, interrupted and refused tool calls, and turns ended by an API error, are recorded, drawn and counted. | 18 | `bridge.py`, `runEvents.ts`, `captions.ts`, `runSteps.ts`, `toolTally.ts`, `sceneAt.ts`, `SceneView.tsx`, `theme/shapes.ts` |
+| 45 | Errors: failed, interrupted and refused tool calls, and turns ended by an API error, are recorded, drawn and counted. | 18 | `bridge.py`, `runEvents.ts`, `captions.ts`, `runSteps.ts`, `tally.ts`, `sceneAt.ts`, `SceneView.tsx`, `theme/shapes.ts` |
 | 46 | Web pages that answer with an error, such as 404, count as a failed WebFetch. | 18 | `bridge.py`, `runEvents.ts`, `captions.ts` |
 | 47 | `swarm report`: failures, tool times and working time per agent, in the terminal. | 19 | `report.py`, `cli.py`, `bridge.py`, `runEvents.ts`, `stream.ts` |
 | 48 | The same report in the viewer, behind a Report button. | 19 | `ReportButton.tsx`, `report.ts`, `server.py`, `sample/*/report.json` |
@@ -51,6 +51,7 @@ list).
 | 52 | The gate in live sessions: a call that was not allowed stops at the gate instead of breaking at its tool. | 18, 20 | `live/runScript.ts` (`refusedCalls`), `live/layout.ts`, `sceneAt.ts`, `forms.ts`, `scene/gatedCall.ts` (`gatePoint`), `scene/Gate.tsx`, `scene/Tool.tsx`, `SceneView.tsx`, `sceneLabels.ts`, `ripples.ts`, `lessons/types.ts` |
 | 53 | Lab 10, Set the gate: learners write rules for a gate and watch it refuse calls. A lab run can now have a harness. | 21 | `labs/10-gate/`, `swarmkit/runs.py`, `swarmkit/cli.py`, `tests/contract.jsonl`, `tools/make_lab_data.py`, `live/runEvents.ts`, `live/about.ts`, `live/opening.ts`, `live/layout.ts`, `live/captions.ts`, `sceneAt.ts`, `theme/timings.ts` |
 | 54 | Lab 10's notebook. The capstone's notebook is now `11-capstone`. | 21 | `notebooks/src/10_gate.py`, `notebooks/src/11_capstone.py`, `tests/test_notebooks.py` |
+| 55 | `pulse.ts` is now `pulseAt.ts` and `toolTally.ts` is now `tally.ts`, so no two files differ only by capitals. Lessons 0, 1 and 9 say what a token is, what compaction is, and that context is read again on every lap. Lessons 1 and 9 are longer, to leave time to read it. | 7.1, 15 | `scene/pulseAt.ts`, `live/tally.ts`, `src/fileNames.test.ts`, `lesson0.ts`, `lesson1.ts`, `lesson9.ts` |
 
 ## Contents
 
@@ -465,7 +466,7 @@ pulses?: boolean;
 
 ## 7. Viewer: pictures
 
-### 7.1 Firing lines (`scene/pulse.ts`, `scene/Pulse.tsx`)
+### 7.1 Firing lines (`scene/pulseAt.ts`, `scene/Pulse.tsx`)
 
 Only when `layout.pulses` is set, for packets of kind `brief`, `result` and
 `message`.
@@ -859,7 +860,7 @@ In a kit unpacked from the tarball, the 2 notebook tests fail because
   check-beta, check-gamma, check-delta`. Every recorded session has a task
   and an address of `?view=<name>`.
 
-**`pulse.test.ts`**
+**`pulseAt.test.ts`**
 - `pulseAt(0)` is all zeros.
 - The front and back of the segment, the run-off at `sweep * (1 + length)`,
   and `mark` peaking at about 1 midway between `land` and 1.
@@ -905,7 +906,7 @@ These are described in sections 13 to 16. Here they are by file.
   before and after; squeezes the ring while it drains, slowly enough to see;
   keeps still in reduced motion.
 - `sceneLabels.test.ts`: `toolTag` names, and labels for tools off the ring.
-- `toolTally.test.ts` (5): section 15.
+- `tally.test.ts` (5): section 15.
 - `catchUp.test.ts` (6): section 16.
 - `opening.test.ts` (6): section 17.
 - `playback.test.ts` (1 new): the boost multiplies the chosen speed, and a
@@ -1029,11 +1030,11 @@ behaviour, and each is a self-contained module with its own tests.
 | `recordedSession.ts` | new | 28, 34 | The two built-in sessions, with title, blurb and task. | 8.1 |
 | `RunPlayer.tsx` | | 27, 28, 30, 31, 34, 35, 37, 38 | Timing choice, blurb, step list, tool tally, idle skip and catch-up. | 8, 13, 15, 16 |
 | `useRun.ts` | | 28 | Follows a run that doesn't exist yet. | 6 |
-| `toolTally.ts` | new | 37 | The pure tally. | 15 |
+| `tally.ts` | new | 37 | The pure tally. | 15 |
 | `ToolTally.tsx` | new | 37 | The "Tools used" panel. | 15 |
 | `catchUp.ts` | new | 38 | `idleSkip`, `backlog`, `chasing`. | 16 |
 | `live.test.ts` | | 27, 28, 30, 34 to 36 | 60 tests. | 9.2, 9.3 |
-| `toolTally.test.ts` | new | 37 | 5 tests. | 15 |
+| `tally.test.ts` | new | 37 | 5 tests. | 15 |
 | `catchUp.test.ts` | new | 38 | 6 tests. | 16 |
 | `opening.ts` | new | 44 | `stillGoing`, `openingPace`, `joinAt`. | 17 |
 | `opening.test.ts` | new | 44 | 6 tests. | 17 |
@@ -1042,7 +1043,7 @@ behaviour, and each is a self-contained module with its own tests.
 
 | File | New? | PRs | What changed | Sections |
 |---|---|---|---|---|
-| `scene/pulse.ts`, `pulse.test.ts` | new | 27 | `pulseAt`: the firing segment. | 7.1 |
+| `scene/pulseAt.ts`, `pulseAt.test.ts` | new | 27 | `pulseAt`: the firing segment. | 7.1 |
 | `scene/Pulse.tsx` | new | 27, 29 | Draws a pulse. | 7.1 |
 | `scene/ripples.ts`, `ripples.test.ts` | new | 27, 33 | Ring pulses and tool bursts. | 7.2 |
 | `scene/Harness.tsx` | | 27, 29, 33 | `RingPulse`, `ToolBurst`, `ripples` prop. | 7.2 |
@@ -1210,7 +1211,7 @@ compacting refunds nothing already spent.
 A panel in the right column of a run, between the token meter and the step
 list, counts the tool calls made so far. Viewer only: the bridge is unchanged.
 
-**Data.** `toolTally(events, t)` in `live/toolTally.ts` is pure. It counts the
+**Data.** `toolTally(events, t)` in `live/tally.ts` is pure. It counts the
 `tool_call` events with `t <= time` and returns `{ total, rows }`, one row per
 tool: `{ tool, count, byAgent, lit }`. Rows are sorted by count, most first; a
 tie goes to the tool used first. `byAgent` lists each caller in first-use
@@ -1230,7 +1231,7 @@ transition under `.calm` (reduced motion). The panel is hidden for runs with
 no tool calls, and shows "No tools yet." before the first one. Lessons do not
 show it.
 
-**Tests.** `live/toolTally.test.ts`: counts only past calls, sort order and
+**Tests.** `live/tally.test.ts`: counts only past calls, sort order and
 ties, the per-agent split, lit timing, and lower counts after going back.
 
 ## 16. Keeping up with a live run

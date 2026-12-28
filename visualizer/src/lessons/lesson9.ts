@@ -12,7 +12,7 @@ export const lesson9: LessonScript = {
   principle: 'Every extra agent costs tokens, so a team is only worth it when the job needs one.',
   takeaway: 'Every extra agent costs tokens, so use subagents only when a job is too big, splits cleanly, or needs a separate check.',
   lab: 'Lab 9, Count the cost. Go to the folder ~/swarm-labkit/labs/09-cost and follow its README.',
-  duration: 90,
+  duration: 99.5,
   layout: {
     actionLaps: true,
     agents: [
@@ -110,6 +110,7 @@ export const lesson9: LessonScript = {
       id: 'rule',
       at: 79.5,
       caption: 'Use subagents when a job is too big for one context window, splits into separate parts, or needs an independent check. For a small job, one agent is cheaper and simpler.',
+      notice: 'The meter counts each token once. A real agent reads its whole context window again on every lap of its loop, so long jobs cost more still.',
       camera: both,
     },
   ],
