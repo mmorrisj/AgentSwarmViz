@@ -85,8 +85,8 @@ the lab. Every lab has its own folder with a `README.md` to follow, and a
 | 10. Set the gate | `~/swarm-labkit/labs/10-gate` | Lesson 10: Rules and the gate |
 | Capstone: Design a swarm | `~/swarm-labkit/labs/capstone` | All ten lessons |
 
-Every lab except lab 10 also has a coded version, a Jupyter notebook, for
-learners who want to see the same thing as Python. They are an extra and need Jupyter: see
+Every lab also has a coded version, a Jupyter notebook, for learners who want
+to see the same thing as Python. They are an extra and need Jupyter: see
 `~/swarm-labkit/notebooks/README.md`.
 
 To start a lab, go to its folder and read its README:

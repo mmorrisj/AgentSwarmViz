@@ -50,6 +50,7 @@ list).
 | 51 | Lesson 10 and the gate: each tool call is allowed, refused or asked about before it runs. Lessons only; PR 52 adds live runs. | 20 | `lesson10.ts`, `scene/gatedCall.ts`, `scene/Gate.tsx`, `scene/Icons.tsx`, `scene/Tool.tsx`, `SceneView.tsx`, `lessons/types.ts`, `sceneAt.ts`, `validate.ts`, `theme/shapes.ts`, `theme/sizes.ts` |
 | 52 | The gate in live sessions: a call that was not allowed stops at the gate instead of breaking at its tool. | 18, 20 | `live/runScript.ts` (`refusedCalls`), `live/layout.ts`, `sceneAt.ts`, `forms.ts`, `scene/gatedCall.ts` (`gatePoint`), `scene/Gate.tsx`, `scene/Tool.tsx`, `SceneView.tsx`, `sceneLabels.ts`, `ripples.ts`, `lessons/types.ts` |
 | 53 | Lab 10, Set the gate: learners write rules for a gate and watch it refuse calls. A lab run can now have a harness. | 21 | `labs/10-gate/`, `swarmkit/runs.py`, `swarmkit/cli.py`, `tests/contract.jsonl`, `tools/make_lab_data.py`, `live/runEvents.ts`, `live/about.ts`, `live/opening.ts`, `live/layout.ts`, `live/captions.ts`, `sceneAt.ts`, `theme/timings.ts` |
+| 54 | Lab 10's notebook. The capstone's notebook is now `11-capstone`. | 21 | `notebooks/src/10_gate.py`, `notebooks/src/11_capstone.py`, `tests/test_notebooks.py` |
 
 ## Contents
 
@@ -1511,8 +1512,15 @@ two additions:
 described as the learner's own. An allowed call lasts `timings.allowedCall`
 (3 s), so the gate can be seen to light.
 
-**Not covered.** "Ask a person first" is in lesson 10 but not in the lab, and
-the lab has no notebook yet.
+**The notebook** (`notebooks/src/10_gate.py`, PR 54) is the same lab with the
+tools, the gate and the agent as Python functions. Rules are a list of
+three-part tuples matched with `fnmatchcase`. Its runs are `nb10-prompt`,
+`nb10-rule` and `nb10-tight`, and record the same events as the shell lab. The
+capstone's notebook moved from `10-capstone` to `11-capstone`, so the notebooks
+keep the order of the labs.
+
+**Not covered.** "Ask a person first" is in lesson 10 but not in the lab. The
+notebook suggests it as an exercise.
 
 **Tests.** `Lab10` in `tests/test_labs.py`; `tests/test_runs.py` and
 `live/labGate.test.ts`, which share `tests/contract.jsonl`.

@@ -5,7 +5,7 @@ does, written as Python you can read, run and change, and shows your run in
 the viewer inside the notebook.
 
 They are an extra. The labs in `~/swarm-labkit/labs` need nothing but the
-terminal. The notebooks also need Jupyter. Lab 10 has no notebook yet.
+terminal. The notebooks also need Jupyter.
 
 | Notebook | Goes with |
 |---|---|
@@ -18,7 +18,8 @@ terminal. The notebooks also need Jupyter. Lab 10 has no notebook yet.
 | `07-race.ipynb` | Lab 7: The race |
 | `08-failure.ipynb` | Lab 8: Break it, then fix it |
 | `09-cost.ipynb` | Lab 9: Count the cost |
-| `10-capstone.ipynb` | Capstone: Design a swarm |
+| `10-gate.ipynb` | Lab 10: Set the gate |
+| `11-capstone.ipynb` | Capstone: Design a swarm |
 
 Do a lab in the terminal first if you can, then its notebook. Each notebook
 makes its own runs, named `nb1-solo`, `nb5-pipeline` and so on, so it never

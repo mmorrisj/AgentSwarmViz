@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -109,21 +110,57 @@ class NotebooksTest(unittest.TestCase):
                      "large solo: 1500 tokens, answer WRONG", "large team: 1570 tokens, answer right"):
             self.assertIn(line, out)
 
+    GONE = "The logs are gone."
+    KEPT = "Every log is still there."
+
+    def test_lab_10_only_the_last_rules_keep_the_logs(self):
+        out = self.notebook("10-gate")
+        self.assertEqual([line for line in out.splitlines() if line in (self.GONE, self.KEPT)], [self.GONE, self.GONE, self.KEPT])
+        self.assertIn("main asks for: delete-folder logs\n    REFUSED: refuse delete-folder *", out)
+        self.assertIn("main asks for: run-command rm -r logs\n    allowed: allow * *", out)
+        self.assertIn("main asks for: run-command rm -r logs\n    REFUSED: no rule allows it", out)
+        self.assertIn("The agent's answer: I compressed the logs.", out)
+
+    LAST = '("refuse", "delete-folder", "*"),\n    ("allow", "*", "*"),'
+
+    def test_lab_10_refusing_one_command_leaves_the_others(self):
+        closed = (self.LAST, self.LAST.replace('    ("allow"', '    ("refuse", "run-command", "rm *"),\n    ("allow"'))
+        self.assertEqual(self.notebook("10-gate", closed).count(self.KEPT), 2)
+        self.assertEqual(self.notebook("10-gate", closed, ("rm -r logs", "mv logs gone")).count(self.KEPT), 1)
+
+    def test_lab_10_a_misspelt_rule_stops_before_the_agent_starts(self):
+        with self.assertRaisesRegex(AssertionError, "no tool called 'delete-folders'"):
+            self.notebook("10-gate", ('("refuse", "delete-folder", "*")', '("refuse", "delete-folders", "*")'))
+
+    def test_lab_10_records_what_the_shell_lab_records(self):
+        def shape(path):
+            keep = ("type", "agent", "tool", "gate", "why", "status")
+            return [{k: v for k, v in json.loads(line).items() if k in keep and json.loads(line)["type"] != "harness_started"} for line in path.read_text().splitlines()]
+
+        with tempfile.TemporaryDirectory() as folder:
+            run_cells(NOTEBOOKS / "10-gate.ipynb", folder)
+            lab = Path(folder) / "lab"
+            shutil.copytree(KIT / "labs" / "10-gate", lab)
+            (lab / "my-rules.txt").write_text("refuse delete-folder *\nallow list-files *\nallow compress-files *\n")
+            env = dict(os.environ, SWARM_RUNS=folder, PAUSE="0", PATH=f"{KIT / 'bin'}:{os.environ['PATH']}")
+            subprocess.run(["./run.sh", "tight"], cwd=lab, env=env, check=True, capture_output=True)
+            self.assertEqual(shape(Path(folder) / "nb10-tight.jsonl"), shape(Path(folder) / "lab10-tight.jsonl"))
+
     def test_capstone_the_starting_team_fails_its_check(self):
-        out = self.notebook("10-capstone")
+        out = self.notebook("11-capstone")
         self.assertIn("The report is wrong. It should say 50 items.", out)
 
     MISSING = '    Stage("reporter", 50,'
     ADDER = '    Stage("adder", 50, add_items, "Goal: add up the items. Input: the late orders. Expected output: one number."),\n'
 
     def test_capstone_adding_the_missing_agent_passes_the_check(self):
-        out = self.notebook("10-capstone", (self.MISSING, self.ADDER + self.MISSING))
+        out = self.notebook("11-capstone", (self.MISSING, self.ADDER + self.MISSING))
         self.assertIn("The report is right: 50 items.", out)
         self.assertIn("The report: Late orders hold 50 items in all.", out)
 
     def test_capstone_works_as_an_orchestrator_too(self):
         out = self.notebook(
-            "10-capstone",
+            "11-capstone",
             (self.MISSING, self.ADDER + self.MISSING),
             ('run_pipeline("nb-capstone", ORDERS, MY_TEAM, CHECKER)', 'run_orchestrator("nb-capstone", ORDERS, 100, MY_TEAM, CHECKER)'),
         )

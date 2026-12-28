@@ -2,7 +2,7 @@
 # # Capstone in code: Design a swarm
 #
 # This notebook is the coded version of the **capstone**. It uses everything
-# from the nine lessons.
+# from the ten lessons.
 #
 # **The job:** a list of orders, some of them late. Work out how many items
 # the late orders hold, and write a one-line report. A separate checker must
