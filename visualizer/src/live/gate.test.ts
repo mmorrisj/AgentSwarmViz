@@ -7,7 +7,7 @@ import { formsSeen } from '../timeline/forms';
 import { sceneAt } from '../timeline/sceneAt';
 import { parseRunLine } from './runEvents';
 import { scriptFromRun } from './runScript';
-import { toolTally } from './toolTally';
+import { toolTally } from './tally';
 
 const line = (ts: number, body: object) => {
   const parsed = parseRunLine(JSON.stringify({ ts, ...body }));
