@@ -52,6 +52,7 @@ list).
 | 53 | Lab 10, Set the gate: learners write rules for a gate and watch it refuse calls. A lab run can now have a harness. | 21 | `labs/10-gate/`, `swarmkit/runs.py`, `swarmkit/cli.py`, `tests/contract.jsonl`, `tools/make_lab_data.py`, `live/runEvents.ts`, `live/about.ts`, `live/opening.ts`, `live/layout.ts`, `live/captions.ts`, `sceneAt.ts`, `theme/timings.ts` |
 | 54 | Lab 10's notebook. The capstone's notebook is now `11-capstone`. | 21 | `notebooks/src/10_gate.py`, `notebooks/src/11_capstone.py`, `tests/test_notebooks.py` |
 | 55 | `pulse.ts` is now `pulseAt.ts` and `toolTally.ts` is now `tally.ts`, so no two files differ only by capitals. Lessons 0, 1 and 9 say what a token is, what compaction is, and that context is read again on every lap. Lessons 1 and 9 are longer, to leave time to read it. | 7.1, 15 | `scene/pulseAt.ts`, `live/tally.ts`, `src/fileNames.test.ts`, `lesson0.ts`, `lesson1.ts`, `lesson9.ts` |
+| 56 | An observation sheet for trying the course with a beginner. Docs only. | | `docs/beginner-trial-sheet.html`, `docs/beginner-trial-sheet.pdf`, `docs/instructor-guide.md` |
 
 ## Contents
 
