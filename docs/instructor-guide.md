@@ -440,6 +440,21 @@ talks to a subagent (no: every reply comes from `main`). At real speed,
 briefs and results fire along their lines instead of travelling, because a
 real session moves faster than the lesson pictures; the legend says so.
 
+## Trying the course with a beginner
+
+Before a real class, watch two or three beginners work through a short version,
+one at a time: lesson 0, the introduction, lesson 1 with lab 1, then lesson 10
+with lab 10. Allow about 1 hour 40 minutes each, including setup.
+
+Print [beginner-trial-sheet.pdf](beginner-trial-sheet.pdf), one for each
+learner. It says when to help and has room for times, for what they said, and
+for four questions at the end. This short version skips lab 2, where learners
+meet `vi`, so give them the table of keys in
+[learner-setup.md](learner-setup.md) before lab 10.
+
+To change the sheet, edit `beginner-trial-sheet.html` and print it to PDF
+again.
+
 ## Known limits
 
 These are listed in full in [audit.md](audit.md). The ones that matter in
