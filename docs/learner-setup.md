@@ -162,20 +162,24 @@ word does not put it in the file.
 | Move around | The arrow keys. The mouse does not work in vi. |
 | Start typing at the end of the line | `A` (capital A). The bottom line says `-- INSERT --`. |
 | Start typing just before the cursor | `i` |
+| Delete the letter before the cursor, while typing | `Backspace` |
+| Delete a whole line | `Esc`, then `dd` |
 | Stop typing | `Esc` |
 | Save and leave | `Esc`, then type `:wq` and press `Enter` |
 | Leave without saving | `Esc`, then type `:q!` and press `Enter` |
 | Undo the last change | `Esc`, then `u` |
 
 If vi opens with a message about a *swap file*, a copy was left behind when vi
-last closed without saving. Press `e` to edit the file anyway.
+last closed without saving. Press `e` to edit the file anyway. The message comes
+back each time until the copy is gone. If vi offers `(D)elete it`, and the file
+is not open in another terminal, press `d` instead.
 
 ## If something goes wrong
 
 | What you see | What to do |
 |---|---|
 | `swarm: command not found` | Do the two "one more step" lines in step 1 again. |
-| `Address already in use` when you start the viewer | The viewer is already running in another terminal. Use that one. If you cannot find it, run `swarm serve --port 8001` and use 8001 in place of 8000 in the address. |
+| `Port 8000 is already in use` when you start the viewer | The viewer is already running in another terminal. Use that one. If you cannot find it, run `swarm serve --port 8001` and use 8001 in place of 8000 in the address. |
 | The browser says it cannot connect | Check that the terminal running `swarm serve` is still open. If your browser is on your own computer, check that your `ssh -L` connection is still open. |
 | The viewer shows no run | Choose **Watch your current run live** under **My runs**, then run the lab step again. |
 | Typing in vi does strange things, or nothing appears | You are not in insert mode. Press `Esc`, then `i`, and type again. If the file is in a mess, press `Esc`, type `:q!` and press `Enter` to leave without saving. |

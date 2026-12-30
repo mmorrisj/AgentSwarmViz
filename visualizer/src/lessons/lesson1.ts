@@ -113,7 +113,7 @@ export const lesson1: LessonScript = {
       id: 'compare',
       at: 76,
       caption: 'The same job, two outcomes. Alone, the context window overflowed; with subagents, the orchestrator finishes with room to spare.',
-      notice: 'The team used more tokens in total than the agent working alone. Splitting a job is not free.',
+      notice: 'The team used 1,600 tokens and the agent alone used 1,220. Splitting a job is not free.',
       highlight: ['solo', 'lead'],
       camera: both,
     },

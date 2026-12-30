@@ -14,9 +14,8 @@ const close = view(-5.8, 2.4, 13);
 const FIRST_TEAM = ['main', 'searcher', 'tester'];
 
 /**
- * The introduction, between lesson 0 and lesson 1. Learners already know the
- * agent loop and the harness, so this maps those ideas onto orchestrators and
- * subagents: a subagent runs the same loop in the same harness, its caller is
+ * The introduction, between lesson 0 and lesson 1. It shows the harness and
+ * the agent loop, then maps them onto orchestrators and subagents: a subagent runs the same loop in the same harness, its caller is
  * the orchestrator, its request is the brief and its answer is the result,
  * and it uses the same tools (or fewer) with a context window of its own.
  */
@@ -141,15 +140,15 @@ export const intro: LessonScript = {
     {
       id: 'recap',
       at: 0,
-      caption: 'You know this stack. A person calls the harness, the harness runs the agent loop, and its tools and skills reach down to the machine.',
-      notice: "The screen shows the person's request, typed out.",
+      caption: "A person calls the harness, the program round the agent. It runs the agent's loop, and its tools and skills reach the machine.",
+      notice: "The top ring is the screen, showing the person's request.",
       highlight: ['main'],
       camera: wide,
     },
     {
       id: 'loop',
       at: 11,
-      caption: 'The loop, once more: the agent decides and calls a tool, the harness runs it, and the result comes back into its context window. Then it decides again.',
+      caption: "The agent's loop: the agent decides and calls a tool, the harness runs it, and the result comes back into its context window. Then it decides again.",
       notice: 'Watch the call go up and the result come back.',
       highlight: ['main'],
       camera: loopCam,
@@ -193,13 +192,14 @@ export const intro: LessonScript = {
         { agent: 'searcher', text: 'its answer: a result' },
         { agent: 'tester', text: 'its answer: a result' },
       ],
-      camera: pairCam,
+      // The notice is about the screen, so this view has it in sight.
+      camera: wide,
     },
     {
       id: 'answer',
       at: 68,
-      caption: 'The orchestrator loads its review skill, checks the results, and answers the person. The person never talks to a subagent.',
-      notice: "The answer streams onto the person's screen as it arrives.",
+      caption: 'The orchestrator loads a skill, instructions for reviewing, and then answers the person. The person never talks to a subagent.',
+      notice: "The answer appears on the top ring, the person's screen.",
       highlight: ['main'],
       camera: wide,
     },
@@ -207,7 +207,7 @@ export const intro: LessonScript = {
       id: 'own-program',
       at: 78,
       caption: "The same mapping holds in a program you write and trigger. The schedule is the orchestrator's caller, and the orchestrator is each worker's caller.",
-      notice: 'The lab scripts, such as team.sh in lab 1, are small programs like this.',
+      notice: 'The lab scripts, such as team.sh in lab 1, are small programs like this. The meter adds this job to the first one.',
       highlight: ['lead', 'w1', 'w2'],
       hide: FIRST_TEAM,
       tags: [{ agent: 'lead', text: "the workers' caller" }],

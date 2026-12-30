@@ -53,6 +53,7 @@ list).
 | 54 | Lab 10's notebook. The capstone's notebook is now `11-capstone`. | 21 | `notebooks/src/10_gate.py`, `notebooks/src/11_capstone.py`, `tests/test_notebooks.py` |
 | 55 | `pulse.ts` is now `pulseAt.ts` and `toolTally.ts` is now `tally.ts`, so no two files differ only by capitals. Lessons 0, 1 and 9 say what a token is, what compaction is, and that context is read again on every lap. Lessons 1 and 9 are longer, to leave time to read it. | 7.1, 15 | `scene/pulseAt.ts`, `live/tally.ts`, `src/fileNames.test.ts`, `lesson0.ts`, `lesson1.ts`, `lesson9.ts` |
 | 56 | An observation sheet for trying the course with a beginner. Docs only. | | `docs/beginner-trial-sheet.html`, `docs/beginner-trial-sheet.pdf`, `docs/instructor-guide.md` |
+| 57 | Fixes from a student test: an unfinished lab 10 run is not counted, refused calls are "asked for" and not "used", runs are framed clear of the right-hand panels, and the introduction no longer assumes an earlier course. | 22 | `labs/10-gate/check.sh`, `labs/10-gate/run.sh`, `labs/check-lib.sh`, `live/captions.ts`, `live/runPhases.ts`, `live/runSteps.ts`, `live/runScript.ts`, `scene/freeArea.ts`, `Stage.tsx`, `useCovered.ts`, `PlayerFrame.tsx`, `Legend.tsx`, `intro.ts`, `lesson1.ts` |
 
 ## Contents
 
@@ -727,8 +728,8 @@ Otherwise, in order:
 - 1 active gives **Delegated**: "A subagent works on its part of the job."
 - Some started but none active gives **Combine**: "Every subagent has
   reported back, so the results can be combined."
-- A `tool_call` with no subagents yet gives **Working alone**: "AGENT uses a
-  tool itself, with no subagents."
+- A `tool_call` with no subagents yet gives **Working alone**: "AGENT works by
+  itself, with no subagents."
 - Anything else gives **Planning**: "The agent works out how to do the job."
 
 Plurals: "1 subagent", "2 subagents". `AGENT_TOOLS = ['Agent', 'Task']` is
@@ -1479,6 +1480,7 @@ Known limits of the live gate:
 gate part of `validate.test.ts`.
 
 ## 21. Lab 10: Set the gate
+22. Fixes from the student test
 
 **The lab** (`labs/10-gate`). A scripted agent is asked to make space on a full
 disk. Its prompt says never to delete a folder, and it misses that every time.
@@ -1526,3 +1528,45 @@ notebook suggests it as an exercise.
 
 **Tests.** `Lab10` in `tests/test_labs.py`; `tests/test_runs.py` and
 `live/labGate.test.ts`, which share `tests/contract.jsonl`.
+
+## 22. Fixes from the student test
+
+An agent worked through setup, four lessons and labs 1 and 10 as a student.
+These changes come from what it found. They replace the matching text in the
+rebuild specification and in the sections above.
+
+**Lab kit.**
+
+- `labs/10-gate/check.sh` first asks whether `main` reached the status `done`.
+  If not, it says "The run lab10-NAME looks unfinished. Run it again:
+  ./run.sh NAME", and judges nothing else about that run.
+- `labs/10-gate/run.sh` accepts only `prompt`, `rule` and `tight`.
+- `has_dots` in `labs/check-lib.sh` looks for `...` standing alone, as in every
+  example line. Dots at the end of a learner's own word are allowed.
+
+**Captions of runs.**
+
+- In a run with a harness, a `tool_call` without `"gate":"allowed"` reads
+  "AGENT asks to use the tool TOOL." A call is recorded before it is checked,
+  so this stays true when a refusal arrives later, and the caption never
+  changes. Runs with no harness still say "uses".
+- The sentence for a phase is empty where it would repeat the caption: the
+  first agent starting, and the main agent finishing.
+- A `context_changed` straight after the same agent's refusal is headed
+  **Not allowed**: "The reason for the refusal goes back to AGENT, which decides
+  what to try next."
+
+**Layout.** `freeArea` in `scene/freeArea.ts` works out the space the panels
+leave. For runs it now leaves out the right-hand column too. Lessons have only
+the small meter there, so their framing is unchanged.
+
+**Legend.** When it shows names only, it says "Point at a name to see what it
+means."
+
+**Lesson text.** The introduction says what a harness and a skill are, says that
+the top ring is the screen, and shows the whole stack in step 6. Lesson 1 gives
+the two token totals in its last step, and a test compares them with the meter.
+The scripts in `lessons/` hold the exact words.
+
+**Not changed.** Next and the arrow keys still stop at the first moment of a
+step, before its picture has played.

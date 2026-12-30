@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Lab 10: an agent is asked to make space on a full disk.
 #
-#   ./run.sh NAME      NAME is what to call the run, for example: ./run.sh prompt
+#   ./run.sh NAME      NAME is what to call the run: prompt, rule or tight
 #
 # The agent never runs a tool itself. It asks, and gate.sh checks the call
 # against my-rules.txt first. The agent works on a copy of the logs, in work/logs,
@@ -13,6 +13,13 @@ if [ -z "${1:-}" ]; then
   echo "Give the run a name, for example:  ./run.sh prompt"
   exit 1
 fi
+case "$1" in
+  prompt | rule | tight) ;;
+  *)
+    echo "There is no run called $1. Use one of these: prompt, rule or tight."
+    exit 1
+    ;;
+esac
 if [ ! -f my-rules.txt ]; then
   echo "There is no my-rules.txt yet. Make it with: cp start-rules.txt my-rules.txt"
   exit 1

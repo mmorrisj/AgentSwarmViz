@@ -342,7 +342,7 @@ describe('a recorded real Claude Code session', () => {
   it('says on every step when it really happened', () => {
     const steps = scriptFromRun(run, 'real').steps;
     expect(steps[0].notice).toBe('The harness starts and waits for a request. Recorded at +0.000 s.');
-    expect(steps.every((step) => / Recorded at \+\d+\.\d{3} s\.$/.test(step.notice ?? ''))).toBe(true);
+    expect(steps.every((step) => /(^| )Recorded at \+\d+\.\d{3} s\.$/.test(step.notice ?? ''))).toBe(true);
     expect(scriptFromRun(run).steps.some((step) => step.notice?.includes('Recorded at'))).toBe(false);
   });
 

@@ -335,7 +335,7 @@ the input and what to send back, and a verify step that uses
 |---|---|---|
 | `swarm: command not found` | The learner skipped the "one more step" that `install.sh` printed, or opened a new terminal before doing it. | Run the two lines again; they are in the learner setup guide. |
 | The viewer shows nothing for the run | The page is not on **Watch your current run live**, or `swarm serve` was stopped. | Check the first terminal is still running `swarm serve`, then choose the run under **My runs**. |
-| `Address already in use` | `swarm serve` is already running in another terminal. | Use that one, or `swarm serve --port 8001`. |
+| `Port 8000 is already in use` | `swarm serve` is already running in another terminal. | Use that one, or `swarm serve --port 8001`. |
 | The check says a prediction "still has the ... from the example" | The example line was copied without filling it in. | Write the guess in their own words. |
 | `Permission denied` running a script | The learner typed `script.sh` instead of `./script.sh`, or is in the wrong folder. | `pwd`, then `ls`. |
 | Typing in vi does odd things, or nothing appears | The learner is not in insert mode, so their keys are vi commands. | `Esc`, then `i`, then type. If the file is now a mess, `Esc`, `:q!`, `Enter` leaves without saving. |

@@ -2,6 +2,7 @@
 
 import os
 import shutil
+import signal
 import subprocess
 import tempfile
 import unittest
@@ -61,6 +62,13 @@ class LabTest(RunsFolderTest):
 
 class Lab1(LabTest):
     lab = "01-overflow"
+
+    def test_your_own_words_may_trail_off_in_dots(self):
+        self.sh('echo "I think it will forget some of the files..." > predict.txt')
+        self.assertNextStep("./solo.sh")
+        for example in ("I think that ...", "One after another: ... seconds", "... is what I think happens"):
+            self.sh(f'echo "{example}" > predict.txt')
+            self.assertNextStep("still has the ... from the example")
 
     def test_walkthrough(self):
         self.assertEqual(len(self.todos()), 4)
@@ -583,6 +591,37 @@ class Lab10(LabTest):
         done = self.sh("./run.sh tight")
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertIn("Every log is still there.", done.stdout)
+
+    def stop_early(self, name, seen):
+        """Start a run and stop it the way Ctrl and C does, once it has printed `seen`."""
+        env = {**self.env, "PAUSE": "2"}
+        run = subprocess.Popen(["./run.sh", name], cwd=self.dir, env=env, stdout=subprocess.PIPE, text=True, start_new_session=True)
+        for line in run.stdout:
+            if seen in line:
+                break
+        os.killpg(run.pid, signal.SIGTERM)
+        run.stdout.close()
+        run.wait()
+
+    def test_a_run_stopped_half_way_is_never_counted_or_blamed_on_the_rules(self):
+        self.sh('echo "I think that the logs will be safe" > predict.txt; cp start-rules.txt my-rules.txt')
+        self.stop_early("prompt", "main asks for: list-files")
+        self.assertNextStep("The run lab10-prompt looks unfinished. Run it again: ./run.sh prompt")
+        self.sh("./run.sh prompt")
+        self.rules(self.REFUSE + "allow * *\n")
+        self.stop_early("rule", "main asks for: list-files")
+        self.assertNextStep("The run lab10-rule looks unfinished. Run it again: ./run.sh rule")
+        self.sh("./run.sh rule")
+        self.rules(self.TIGHT)
+        self.stop_early("tight", "main asks for: list-files")
+        self.assertNextStep("The run lab10-tight looks unfinished. Run it again: ./run.sh tight")
+
+    def test_only_the_three_run_names_are_accepted(self):
+        self.rules(self.TIGHT)
+        done = self.sh("./run.sh tihgt")
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn("There is no run called tihgt. Use one of these: prompt, rule or tight.", done.stdout)
+        self.assertNotEqual(self.sh("swarm show lab10-tihgt").returncode, 0)
 
 
 class Capstone(LabTest):

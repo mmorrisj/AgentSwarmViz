@@ -341,3 +341,12 @@ describe('lesson 10: the gate', () => {
     expect(text).toMatch(/account/);
   });
 });
+
+describe('lesson 1', () => {
+  it('quotes the token totals that its meter shows', () => {
+    const lesson = byId('why-subagents');
+    const { solo, ...team } = sceneAt(lesson, lesson.duration).tokens.byAgent;
+    const total = Object.values(team).reduce((n, t) => n + t, 0);
+    expect(lesson.steps[lesson.steps.length - 1].notice).toContain(`The team used ${total.toLocaleString('en-US')} tokens and the agent alone used ${solo.toLocaleString('en-US')}.`);
+  });
+});

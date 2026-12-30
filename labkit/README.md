@@ -250,5 +250,5 @@ next to the plan:
 swarm run plan.json
 ```
 
-Labs 5 and the capstone use plan files. The sample has a smaller plan with no
+Lab 5 and the capstone use plan files. The sample has a smaller plan with no
 shape, which lists a team without running it.

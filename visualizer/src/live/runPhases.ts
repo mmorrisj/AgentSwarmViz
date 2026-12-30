@@ -1,7 +1,7 @@
 import { AGENT_TOOLS } from './runEvents';
 import type { EventBody } from './runEvents';
 
-/** The approach a run is taking at one moment: a short name, and one plain sentence about it. */
+/** The approach a run is taking at one moment: a short name, and one plain sentence about it. The sentence is empty where it would only repeat the caption. */
 export interface Phase {
   label: string;
   explain: string;
@@ -22,7 +22,7 @@ export function runPhases(bodies: readonly EventBody[]): Phase[] {
   let finished = new Set<string>();
   let roots = 0;
   let results = 0;
-  return bodies.map((body) => {
+  return bodies.map((body, i) => {
     if (body.type === 'request_received') {
       spawned = new Set([...spawned].filter((a) => !finished.has(a)));
       finished = new Set();
@@ -52,6 +52,12 @@ export function runPhases(bodies: readonly EventBody[]): Phase[] {
         return { label: 'Fan-in', explain: `Results come back to ${body.to} as each subagent finishes (${results} of ${plural(started, 'subagent')}).` };
       case 'context_changed':
         if (body.compacted) return { label: 'Compact', explain: `The conversation is summed up to free space in ${body.agent}'s context window. Older detail is replaced by a summary.` };
+        {
+          const before = bodies[i - 1];
+          if (before?.type === 'tool_failed' && before.why === 'denied' && before.agent === body.agent && body.delta > 0 && body.measured === undefined) {
+            return { label: 'Not allowed', explain: `The reason for the refusal goes back to ${body.agent}, which decides what to try next.` };
+          }
+        }
         break;
       case 'agent_status_changed':
         if (body.resumed) return { label: 'Resume', explain: `The session is resumed, so ${body.agent} carries on from where it was.` };
@@ -61,9 +67,9 @@ export function runPhases(bodies: readonly EventBody[]): Phase[] {
         break;
       case 'agent_finished':
         if (parentOf.has(body.agent)) return { label: 'Fan-in', explain: `${body.agent} is done. ${active === 0 ? 'Every subagent has now reported back.' : `${plural(active, 'subagent')} still working.`}` };
-        return { label: 'Done', explain: `${body.agent} has finished the job.` };
+        return { label: 'Done', explain: '' };
       case 'agent_spawned':
-        if (body.parent === undefined) return roots > 1 ? { label: 'Start', explain: `${body.agent} starts as another agent of its own.` } : { label: 'Start', explain: `${body.agent} starts.` };
+        if (body.parent === undefined) return roots > 1 ? { label: 'Start', explain: `${body.agent} starts as another agent of its own.` } : { label: 'Start', explain: '' };
         return { label: 'Fan-out', explain: `${body.parent} hands part of the job to a subagent (${plural(started, 'subagent')} so far).` };
       case 'brief_sent':
         return { label: 'Fan-out', explain: `${body.from} tells ${body.to} what to do in a brief.` };
@@ -83,7 +89,7 @@ export function runPhases(bodies: readonly EventBody[]): Phase[] {
     if (active >= 2) return { label: 'In parallel', explain: `${plural(active, 'subagent')} work at the same time, each with its own context window.` };
     if (active === 1) return { label: 'Delegated', explain: 'A subagent works on its part of the job.' };
     if (started > 0) return { label: 'Combine', explain: 'Every subagent has reported back, so the results can be combined.' };
-    if (body.type === 'tool_call') return { label: 'Working alone', explain: `${body.agent} uses a tool itself, with no subagents.` };
+    if (body.type === 'tool_call') return { label: 'Working alone', explain: `${body.agent} works by itself, with no subagents.` };
     return { label: 'Planning', explain: 'The agent works out how to do the job.' };
   });
 }
