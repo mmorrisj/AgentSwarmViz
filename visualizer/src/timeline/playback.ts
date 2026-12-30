@@ -12,6 +12,10 @@ export interface Playback {
   boost: number;
   stepIndex: number;
   duration: number;
+  /** Where Next will stop, while it plays one step. Null when Play is running or nothing is. */
+  stopAt: number | null;
+  /** True if Next would do something. */
+  hasNext: () => boolean;
 
   play: () => void;
   pause: () => void;
@@ -23,6 +27,7 @@ export interface Playback {
   setSpeed: (speed: number) => void;
   setBoost: (boost: number) => void;
   restart: () => void;
+  /** In a lesson, play one step and stop at its end. Otherwise move to the start of the next step. */
   nextStep: () => void;
   previousStep: () => void;
   /** Swap in a longer version of the same script, keeping the place. Used while a lab run is still growing. */
@@ -33,8 +38,11 @@ export interface Playback {
  * Playback for one script. It holds only a clock and a few switches. The
  * scene itself is never stored: it is worked out from `time`, so there is
  * nothing here that could drift out of step with it.
+ *
+ * With `playSteps`, as in a lesson, Next plays a step and stops at its end, so a caption is never left
+ * over a picture that has not happened yet. A lab run leaves it off: new events can arrive at any time.
  */
-export function createPlayback(script: Pick<LessonScript, 'duration' | 'steps'>): StoreApi<Playback> {
+export function createPlayback(script: Pick<LessonScript, 'duration' | 'steps'>, { playSteps = false }: { playSteps?: boolean } = {}): StoreApi<Playback> {
   let { duration, steps } = script;
   const speeds: readonly number[] = timings.speeds;
 
@@ -44,6 +52,17 @@ export function createPlayback(script: Pick<LessonScript, 'duration' | 'steps'>)
       set({ time: clamped, stepIndex: stepIndexAt(steps, clamped) });
     };
 
+    /** The last moment of a step. The final step runs to the end of the script. */
+    const endOf = (index: number) => {
+      const next = steps[index + 1];
+      return next ? next.at - timings.stepEnd : duration;
+    };
+    /** Play the step at `index` from its start, and stop at its end. */
+    const playStep = (index: number) => {
+      goTo(steps[index].at);
+      set({ playing: true, stopAt: endOf(index) });
+    };
+
     return {
       time: 0,
       playing: false,
@@ -51,20 +70,26 @@ export function createPlayback(script: Pick<LessonScript, 'duration' | 'steps'>)
       boost: 1,
       stepIndex: 0,
       duration,
+      stopAt: null,
+      hasNext: () => (playSteps ? get().time < duration : get().stepIndex < steps.length - 1),
 
       play: () => {
         // Pressing play at the end starts again, rather than doing nothing.
         if (get().time >= duration) goTo(0);
-        set({ playing: true });
+        set({ playing: true, stopAt: null });
       },
-      pause: () => set({ playing: false }),
+      pause: () => set({ playing: false, stopAt: null }),
       toggle: () => (get().playing ? get().pause() : get().play()),
-      seek: goTo,
+      seek: (time) => {
+        set({ stopAt: null });
+        goTo(time);
+      },
       tick: (seconds) => {
-        const { playing, time, speed, boost } = get();
+        const { playing, time, speed, boost, stopAt } = get();
         if (!playing || !(seconds > 0)) return;
-        goTo(time + seconds * speed * boost);
-        if (get().time >= duration) set({ playing: false });
+        const end = stopAt ?? duration;
+        goTo(Math.min(end, time + seconds * speed * boost));
+        if (get().time >= end) set({ playing: false, stopAt: null });
       },
       setSpeed: (speed) => {
         if (speeds.includes(speed)) set({ speed });
@@ -72,10 +97,24 @@ export function createPlayback(script: Pick<LessonScript, 'duration' | 'steps'>)
       setBoost: (boost) => {
         if (boost >= 1 && boost !== get().boost) set({ boost });
       },
-      restart: () => goTo(0),
+      restart: () => {
+        set({ stopAt: null });
+        goTo(0);
+      },
       nextStep: () => {
-        const next = steps[get().stepIndex + 1];
-        if (next) goTo(next.at);
+        const { stepIndex, time, playing, stopAt } = get();
+        const next = steps[stepIndex + 1];
+        // Moving between steps, or skipping ahead while Play is running, which then carries on.
+        if (!playSteps || (playing && stopAt === null)) {
+          if (next) goTo(next.at);
+          return;
+        }
+        if (steps.length === 0) return;
+        // Waiting at the start of a step that has not played yet: play that one.
+        if (!playing && time === steps[stepIndex].at) return playStep(stepIndex);
+        if (next) return playStep(stepIndex + 1);
+        goTo(duration);
+        set({ playing: false, stopAt: null });
       },
       extend: (longer) => {
         ({ duration, steps } = longer);
@@ -83,12 +122,13 @@ export function createPlayback(script: Pick<LessonScript, 'duration' | 'steps'>)
         goTo(get().time);
       },
       previousStep: () => {
-        const { stepIndex, time } = get();
+        const { stepIndex, time, stopAt } = get();
         const current = steps[stepIndex];
         if (!current) return goTo(0);
         // Part-way through a step, go back to its start. Already there, go to the one before.
-        if (time > current.at) return goTo(current.at);
-        goTo(steps[Math.max(0, stepIndex - 1)].at);
+        const target = time > current.at ? stepIndex : Math.max(0, stepIndex - 1);
+        goTo(steps[target].at);
+        if (stopAt !== null) set({ stopAt: endOf(target) });
       },
     };
   });

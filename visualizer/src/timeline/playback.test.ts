@@ -201,3 +201,75 @@ describe('playback controls', () => {
     expect(p.getState().time).toBe(0);
   });
 });
+
+describe('Next in a lesson', () => {
+  const lesson = () => createPlayback(everyEvent, { playSteps: true });
+  const { steps, duration } = everyEvent;
+  const long = duration + 5;
+
+  it('plays the step it opens on, and stops at its end with its caption still showing', () => {
+    const p = lesson();
+    p.getState().nextStep();
+    expect(p.getState()).toMatchObject({ time: 0, stepIndex: 0, playing: true });
+    run(p, long);
+    expect(p.getState()).toMatchObject({ stepIndex: 0, playing: false });
+    expect(steps[1].at - p.getState().time).toBeGreaterThan(0);
+    expect(steps[1].at - p.getState().time).toBeLessThan(0.05);
+  });
+
+  it('then plays each step in turn, and the last one to the end of the lesson', () => {
+    const p = lesson();
+    steps.forEach((step, i) => {
+      p.getState().nextStep();
+      expect(p.getState(), step.id).toMatchObject({ time: step.at, stepIndex: i, playing: true });
+      run(p, long);
+      expect(p.getState(), step.id).toMatchObject({ stepIndex: i, playing: false });
+    });
+    expect(p.getState().time).toBe(duration);
+  });
+
+  it('skips to the next step when pressed again before the step has finished', () => {
+    const p = lesson();
+    p.getState().nextStep();
+    run(p, 1);
+    p.getState().nextStep();
+    expect(p.getState()).toMatchObject({ time: steps[1].at, playing: true });
+    run(p, long);
+    expect(p.getState()).toMatchObject({ stepIndex: 1, playing: false });
+  });
+
+  it('goes to the end when pressed during the last step', () => {
+    const p = lesson();
+    p.getState().seek(steps[steps.length - 1].at + 0.5);
+    p.getState().nextStep();
+    expect(p.getState()).toMatchObject({ time: duration, playing: false });
+  });
+
+  it('does not stop a lesson that is playing with Play', () => {
+    const p = lesson();
+    p.getState().play();
+    run(p, 1);
+    p.getState().nextStep();
+    run(p, long);
+    expect(p.getState()).toMatchObject({ time: duration, playing: false });
+  });
+
+  it('hands over to Play, which carries on past the end of the step', () => {
+    const p = lesson();
+    p.getState().nextStep();
+    run(p, long);
+    p.getState().play();
+    run(p, long);
+    expect(p.getState().time).toBe(duration);
+  });
+
+  it('plays the earlier step to its end after Previous', () => {
+    const p = lesson();
+    p.getState().seek(steps[2].at);
+    p.getState().nextStep();
+    p.getState().previousStep();
+    expect(p.getState().stepIndex).toBe(1);
+    run(p, long);
+    expect(p.getState()).toMatchObject({ stepIndex: 1, playing: false });
+  });
+});

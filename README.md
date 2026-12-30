@@ -65,8 +65,8 @@ on by hand and `?motion=full` turns it off. While a lesson is paused the
 viewer draws only when something changes, so it does not keep the machine
 busy.
 
-In a lesson, the space bar plays and pauses, and the left and right arrow keys
-move between steps. Drag the scene to look around; **Recentre view** returns
+In a lesson, the space bar plays and pauses. The right arrow key plays one step
+and stops at its end, and the left arrow key goes back a step. Drag the scene to look around; **Recentre view** returns
 to the lesson's own view.
 
 ## Preview on the web

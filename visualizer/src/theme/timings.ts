@@ -88,6 +88,8 @@ export const timings = {
   },
   /** The scrubber moves in steps of this many seconds. */
   scrubStep: 0.02,
+  /** Next in a lesson stops this long before the next step begins, so the caption that just played still shows, in seconds. */
+  stepEnd: 0.01,
   /** Playback speeds offered to the learner. The second is the default. */
   speeds: [0.5, 1, 1.5, 2],
   defaultSpeed: 1,
