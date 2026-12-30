@@ -177,6 +177,12 @@ const two = (n) => String(n).padStart(2, '0');
       let ended = false;
       for (let n = 1; n <= 240 / every && !ended; n++) {
         await page.waitForTimeout(every * 1000);
+        // Some lessons stop to ask what will happen next. Keep a picture, then choose the first answer.
+        const answers = page.locator('.predict button');
+        if (await answers.count()) {
+          await save(`${id}-question`);
+          await answers.first().click();
+        }
         ended = (await page.locator('.takeaway').count()) > 0;
         await save(ended ? `${id}-end` : `${id}-${two(n)}`);
       }
@@ -251,7 +257,9 @@ step. `look.cjs press` does both. Check that:
 - nothing is cut off, overlapping or too small to read;
 - numbers in the text match the meter and the rings;
 - every new word is explained, and the legend covers the shapes on screen;
-- the last card says what to do next, and that is right.
+- the last card says what to do next, and that is right;
+- if the lesson stops to ask what will happen, the question can be answered from what
+  it has shown so far, and the next step shows which answer is right.
 
 Then write the lesson's main idea in one sentence, using only what it told you.
 

@@ -1,5 +1,5 @@
 import { createStore, type StoreApi } from 'zustand/vanilla';
-import type { LessonScript } from '../lessons/types';
+import type { LessonScript, Prediction, Step } from '../lessons/types';
 import { timings } from '../theme';
 import { stepIndexAt } from './steps';
 
@@ -14,6 +14,12 @@ export interface Playback {
   duration: number;
   /** Where Next will stop, while it plays one step. Null when Play is running or nothing is. */
   stopAt: number | null;
+  /** What the learner predicted, by step: the number of the option they chose. Kept until the lesson starts over, and nowhere else. */
+  guesses: Readonly<Record<number, number>>;
+  /** Play was running when a question stopped the lesson, so a guess carries on playing. */
+  carryOn: boolean;
+  /** Answer the question being asked, and play on to see what happens. */
+  guess: (option: number) => void;
   /** True if Next would do something. */
   hasNext: () => boolean;
 
@@ -34,6 +40,15 @@ export interface Playback {
   extend: (script: Pick<LessonScript, 'duration' | 'steps'>) => void;
 }
 
+/** The last moment of a step, just before the next one begins. The final step runs to the end of the script. */
+const endOfStep = (steps: readonly Step[], index: number, duration: number) => (steps[index + 1] ? steps[index + 1].at - timings.stepEnd : duration);
+
+/** The question being asked now, if any: the lesson has stopped at the end of a step that has one, and it has not been answered. */
+export function questionNow(steps: readonly Step[], { time, playing, stepIndex, guesses, duration }: Pick<Playback, 'time' | 'playing' | 'stepIndex' | 'guesses' | 'duration'>): Prediction | undefined {
+  const predict = steps[stepIndex]?.predict;
+  return predict && !playing && guesses[stepIndex] === undefined && time >= endOfStep(steps, stepIndex, duration) ? predict : undefined;
+}
+
 /**
  * Playback for one script. It holds only a clock and a few switches. The
  * scene itself is never stored: it is worked out from `time`, so there is
@@ -52,10 +67,13 @@ export function createPlayback(script: Pick<LessonScript, 'duration' | 'steps'>,
       set({ time: clamped, stepIndex: stepIndexAt(steps, clamped) });
     };
 
-    /** The last moment of a step. The final step runs to the end of the script. */
-    const endOf = (index: number) => {
-      const next = steps[index + 1];
-      return next ? next.at - timings.stepEnd : duration;
+    const endOf = (index: number) => endOfStep(steps, index, duration);
+    /** When the next question comes up. One already answered, or passed over at this moment, does not stop the lesson. */
+    const nextQuestion = () => {
+      if (!playSteps) return Infinity;
+      const { time, guesses } = get();
+      const index = steps.findIndex((s, i) => s.predict && guesses[i] === undefined && endOf(i) > time);
+      return index < 0 ? Infinity : endOf(index);
     };
     /** Play the step at `index` from its start, and stop at its end. */
     const playStep = (index: number) => {
@@ -71,25 +89,37 @@ export function createPlayback(script: Pick<LessonScript, 'duration' | 'steps'>,
       stepIndex: 0,
       duration,
       stopAt: null,
+      guesses: {},
+      carryOn: false,
+      guess: (option) => {
+        const { stepIndex, guesses, carryOn } = get();
+        if (!playSteps || !questionNow(steps, get())?.options[option]) return;
+        set({ guesses: { ...guesses, [stepIndex]: option } });
+        playStep(stepIndex + 1);
+        if (carryOn) set({ stopAt: null });
+      },
       hasNext: () => (playSteps ? get().time < duration : get().stepIndex < steps.length - 1),
 
       play: () => {
         // Pressing play at the end starts again, rather than doing nothing.
-        if (get().time >= duration) goTo(0);
+        if (get().time >= duration) {
+          goTo(0);
+          set({ guesses: {} });
+        }
         set({ playing: true, stopAt: null });
       },
       pause: () => set({ playing: false, stopAt: null }),
       toggle: () => (get().playing ? get().pause() : get().play()),
       seek: (time) => {
-        set({ stopAt: null });
+        set({ stopAt: null, carryOn: false });
         goTo(time);
       },
       tick: (seconds) => {
         const { playing, time, speed, boost, stopAt } = get();
         if (!playing || !(seconds > 0)) return;
-        const end = stopAt ?? duration;
+        const end = Math.min(stopAt ?? duration, nextQuestion());
         goTo(Math.min(end, time + seconds * speed * boost));
-        if (get().time >= end) set({ playing: false, stopAt: null });
+        if (get().time >= end) set({ playing: false, stopAt: null, carryOn: stopAt === null });
       },
       setSpeed: (speed) => {
         if (speeds.includes(speed)) set({ speed });
@@ -98,7 +128,7 @@ export function createPlayback(script: Pick<LessonScript, 'duration' | 'steps'>,
         if (boost >= 1 && boost !== get().boost) set({ boost });
       },
       restart: () => {
-        set({ stopAt: null });
+        set({ stopAt: null, guesses: {} });
         goTo(0);
       },
       nextStep: () => {

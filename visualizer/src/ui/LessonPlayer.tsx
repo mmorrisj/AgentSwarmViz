@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from 'react';
 import { useStore } from 'zustand';
 import type { LessonScript } from '../lessons/types';
-import { createPlayback } from '../timeline/playback';
+import { createPlayback, questionNow } from '../timeline/playback';
 import { usePlaybackClock } from '../timeline/usePlaybackClock';
 import { CaptionPanel } from './CaptionPanel';
 import { PlayerFrame } from './PlayerFrame';
@@ -39,6 +39,11 @@ export function LessonPlayer({
   const finished = useStore(playback, (s) => s.time >= script.duration);
   const stepIndex = useStore(playback, (s) => s.stepIndex);
   const { steps } = script;
+  const question = useStore(playback, (s) => questionNow(steps, s));
+  // While the next step shows what happens, say whether that was the prediction.
+  const guessed = useStore(playback, (s) => s.guesses[stepIndex - 1]);
+  const before = steps[stepIndex - 1]?.predict;
+  const verdict = before && guessed !== undefined ? (guessed === before.answer ? 'As you predicted' : 'Not what you predicted') : undefined;
 
   return (
     <PlayerFrame
@@ -55,7 +60,7 @@ export function LessonPlayer({
         finished ? (
           <TakeawayCard takeaway={script.takeaway} lab={script.lab} next={next} onReplay={() => playback.getState().play()} />
         ) : (
-          <CaptionPanel step={steps[stepIndex]} index={stepIndex} count={steps.length} />
+          <CaptionPanel step={steps[stepIndex]} index={stepIndex} count={steps.length} phase={verdict} question={question} onGuess={(option) => playback.getState().guess(option)} />
         )
       }
     />

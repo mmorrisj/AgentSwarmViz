@@ -70,6 +70,11 @@ export const lesson1: LessonScript = {
       at: 8.5,
       caption: 'Everything the agent reads stays in its context window. After two reports the ring is nearly full.',
       notice: 'The ring has passed the small mark, so it turns amber. That means nearly full.',
+      predict: {
+        question: 'One long report is still to come. What do you think will happen?',
+        options: ['It fits, and the agent finishes the job', 'The ring overflows, and the job goes wrong', 'The agent stops and asks for help'],
+        answer: 1,
+      },
       camera: alone,
     },
     {

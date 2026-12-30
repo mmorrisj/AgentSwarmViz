@@ -1,4 +1,4 @@
-import type { Step } from '../lessons/types';
+import type { Prediction, Step } from '../lessons/types';
 import { wholeWords } from './wholeWords';
 
 /** Text in which a name with a hyphen is never split over two lines. */
@@ -7,7 +7,7 @@ function Words({ text }: { text: string }) {
 }
 
 /** The caption for the current step, and what to notice in it. Screen readers hear each new caption. */
-export function CaptionPanel({ step, index, count, noun = 'Step', instant = false, task, phase }: {
+export function CaptionPanel({ step, index, count, noun = 'Step', instant = false, task, phase, question, onGuess }: {
   step: Step | undefined;
   index: number;
   count: number;
@@ -19,6 +19,9 @@ export function CaptionPanel({ step, index, count, noun = 'Step', instant = fals
   task?: string;
   /** The approach at this step, such as Fan-out or In parallel, named beside the step number. */
   phase?: string;
+  /** What the learner is asked now that this step has played, in place of its caption. */
+  question?: Prediction;
+  onGuess?: (option: number) => void;
 }) {
   if (!step) return null;
   return (
@@ -32,7 +35,20 @@ export function CaptionPanel({ step, index, count, noun = 'Step', instant = fals
         {noun} {index + 1} of {count}
         {phase && <span className="caption-phase"> · {phase}</span>}
       </div>
-      {/* A new key for each step, so each caption arrives with its own short title-style entrance. */}
+      {question ? (
+        <div className="caption-body" key={`${index}-question`}>
+          <p className="caption-text"><Words text={question.question} /></p>
+          <div className="predict" role="group" aria-label="Your prediction">
+            {question.options.map((option, i) => (
+              <button key={option} type="button" className="toggle" onClick={() => onGuess?.(i)}>
+                {option}
+              </button>
+            ))}
+          </div>
+          <p className="caption-notice"><strong>Choose one</strong> to see what happens, or press Play or Next to go on without choosing.</p>
+        </div>
+      ) : (
+      /* A new key for each step, so each caption arrives with its own short title-style entrance. */
       <div className={instant ? "caption-body caption-instant" : "caption-body"} key={index}>
         <p className="caption-text"><Words text={step.caption} /></p>
         {step.notice && (
@@ -41,6 +57,7 @@ export function CaptionPanel({ step, index, count, noun = 'Step', instant = fals
           </p>
         )}
       </div>
+      )}
     </section>
   );
 }

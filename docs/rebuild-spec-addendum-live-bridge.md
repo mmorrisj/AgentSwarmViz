@@ -58,6 +58,7 @@ list).
 | 59 | Lab kit and guide fixes from the full student test: Ctrl and C stops the agents too, clearer advice for plan mistakes, and the gate checks the question it is asked. | 24 | `labs/04-parallel/serial.sh`, `labs/04-parallel/parallel.sh`, `labs/06-baton/run.sh`, `labs/06-baton/peer.sh`, `labs/07-race/run.sh`, `labs/09-cost/run.sh`, `labs/10-gate/gate.sh`, `lib/swarmkit/plan.py`, `notebooks/swarmlab.py`, lab READMEs, `docs/learner-setup.md` |
 | 60 | Viewer and lesson fixes from the full student test: approach names that fit lab runs, step numbers that match the events, and Next and Previous while playing. | 25 | `live/runPhases.ts`, `live/runScript.ts`, `live/runSteps.ts`, `StepList.tsx`, `ReportButton.tsx`, `timeline/playback.ts`, `theme/timings.ts`, `ui/wholeWords.ts`, `CaptionPanel.tsx`, `ui/formText.ts`, `styles.css`, `lesson1.ts`, `lesson3.ts`, `lesson5.ts`, `lesson7.ts` |
 | 61 | Instructions for an agent that tests the course as a student. Docs only. | | `docs/student-test-agent.md`, `docs/instructor-guide.md`, `README.md` |
+| 62 | Lesson 1 stops to ask what will happen next. | 26 | `lessons/types.ts`, `lesson1.ts`, `timeline/playback.ts`, `CaptionPanel.tsx`, `LessonPlayer.tsx`, `styles.css`, `docs/student-test-agent.md` |
 
 ## Contents
 
@@ -1634,3 +1635,20 @@ before, because new events can arrive at any time.
 - **Labels** stay hidden until they have been placed.
 - **Tried and left out:** keeping tool labels off the harness's screen. They
   moved down onto the tools' own markers, which was worse.
+
+## 26. A question before the answer
+
+A step can have `predict`: a question, two to four options, and which one comes
+true. It is asked once the step has played, and the next step shows the answer.
+Only lesson 1 has one so far, at the end of step 2.
+
+- **Stopping.** With `playSteps`, `tick` never plays past the end of a step whose
+  question has not been answered. `questionNow` says what is being asked. It is
+  worked out from the time and the guesses, not stored.
+- **Choosing** plays on: to the end if Play was running (`carryOn`), or for one
+  step if Next was used. The words beside the step number then say "As you
+  predicted" or "Not what you predicted". The caption already explains why.
+- **Going on without choosing:** Play or Next.
+- **Guesses** are kept in the page only, until the lesson starts over. Nothing
+  is scored, saved or sent.
+- Lab runs never stop for a question.
