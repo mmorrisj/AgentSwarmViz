@@ -371,3 +371,18 @@ describe('what the lessons say about the rings', () => {
     expect(lead).toBeLessThan(sizes.ring.warnAt);
   });
 });
+
+describe('questions in lessons', () => {
+  it('offer two to four different answers, and are followed by the step that shows which is right', () => {
+    const asked = lessons.flatMap((l) => l.steps.map((step, i) => ({ step, last: i === l.steps.length - 1, id: `${l.id}/${step.id}` }))).filter((a) => a.step.predict);
+    expect(asked.map((a) => a.id)).toEqual(['why-subagents/filling']);
+    for (const { step, last, id } of asked) {
+      const { options, answer } = step.predict!;
+      expect(last, id).toBe(false);
+      expect(options.length, id).toBeGreaterThanOrEqual(2);
+      expect(options.length, id).toBeLessThanOrEqual(4);
+      expect(new Set(options).size, id).toBe(options.length);
+      expect(options[answer], id).toBeDefined();
+    }
+  });
+});

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { everyEvent } from '../lessons/everyEvent';
-import { createPlayback } from './playback';
+import { createPlayback, questionNow } from './playback';
 import { sceneAt } from './sceneAt';
 
 const TARGET = 13.25; // mid-retry: a packet is in flight and a ring has filled
@@ -288,5 +288,85 @@ describe('Next in a lesson', () => {
     expect(p.getState().stepIndex).toBe(1);
     run(p, long);
     expect(p.getState()).toMatchObject({ stepIndex: 1, playing: false });
+  });
+});
+
+describe('a question at the end of a step', () => {
+  const { steps, duration } = everyEvent;
+  const asked = steps.map((s, i) => (i === 1 ? { ...s, predict: { question: 'What next?', options: ['one', 'two'], answer: 1 } } : s));
+  const lesson = () => createPlayback({ duration, steps: asked }, { playSteps: true });
+  const question = (p: ReturnType<typeof lesson>) => questionNow(asked, p.getState());
+  const long = duration + 5;
+
+  it('stops Play once the step has played, and not before', () => {
+    const p = lesson();
+    p.getState().play();
+    run(p, steps[2].at - 1);
+    expect(p.getState().playing).toBe(true);
+    expect(question(p)).toBeUndefined();
+    run(p, long);
+    expect(p.getState()).toMatchObject({ playing: false, stepIndex: 1 });
+    expect(question(p)?.question).toBe('What next?');
+  });
+
+  it('plays on to the end after a guess, if Play was running', () => {
+    const p = lesson();
+    p.getState().play();
+    run(p, long);
+    p.getState().guess(0);
+    expect(p.getState()).toMatchObject({ time: steps[2].at, playing: true, guesses: { 1: 0 } });
+    run(p, long);
+    expect(p.getState().time).toBe(duration);
+  });
+
+  it('plays only the next step after a guess, if Next was used', () => {
+    const p = lesson();
+    p.getState().nextStep();
+    run(p, long);
+    p.getState().nextStep();
+    run(p, long);
+    expect(question(p)).toBeDefined();
+    p.getState().guess(1);
+    run(p, long);
+    expect(p.getState()).toMatchObject({ stepIndex: 2, playing: false });
+  });
+
+  it('can be passed over with Play or Next, without a guess', () => {
+    for (const skip of ['play', 'nextStep'] as const) {
+      const p = lesson();
+      p.getState().play();
+      run(p, long);
+      p.getState()[skip]();
+      run(p, 1);
+      expect(p.getState(), skip).toMatchObject({ stepIndex: 2, playing: true, guesses: {} });
+    }
+  });
+
+  it('is asked once, and again after the lesson starts over', () => {
+    const p = lesson();
+    p.getState().play();
+    run(p, long);
+    p.getState().guess(0);
+    p.getState().seek(steps[1].at);
+    p.getState().play();
+    run(p, long);
+    expect(p.getState().time).toBe(duration);
+    p.getState().play();
+    expect(p.getState().guesses).toEqual({});
+    run(p, long);
+    expect(question(p)).toBeDefined();
+    p.getState().guess(0);
+    p.getState().restart();
+    expect(p.getState().guesses).toEqual({});
+  });
+
+  it('ignores a guess when nothing is being asked, and never stops a lab run', () => {
+    const p = lesson();
+    p.getState().guess(1);
+    expect(p.getState()).toMatchObject({ time: 0, playing: false, guesses: {} });
+    const lab = createPlayback({ duration, steps: asked });
+    lab.getState().play();
+    run(lab, long);
+    expect(lab.getState().time).toBe(duration);
   });
 });

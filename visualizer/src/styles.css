@@ -269,6 +269,10 @@ body {
 .caption-step { color: var(--c-textMuted); font-size: var(--text-s); text-transform: uppercase; letter-spacing: 0.08em; }
 .caption-text, .takeaway-text { margin: var(--space-xs) 0 0; font-size: var(--text-caption); line-height: 1.4; }
 .takeaway-text { font-weight: 650; }
+/* A question's answers, side by side while there is room. */
+.predict { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-s); margin-top: var(--space-m); }
+.predict .toggle { border-color: var(--c-text); font-size: var(--text-m); font-weight: 650; }
+.predict .toggle:hover, .predict .toggle:focus-visible { background: var(--c-ringTrack); }
 .caption-notice { margin: var(--space-s) 0 0; padding-left: var(--space-m); border-left: var(--bar) solid var(--c-baton); color: var(--c-text); }
 .takeaway-actions { display: flex; gap: var(--space-s); margin-top: var(--space-s); }
 .takeaway-actions a { text-decoration: none; }

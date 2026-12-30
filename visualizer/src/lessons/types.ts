@@ -126,6 +126,14 @@ export type TimelineEvent = At &
 
 export type EventType = TimelineEvent['type'];
 
+/** A question asked once a step has played. The lesson waits, and the next step shows the answer. */
+export interface Prediction {
+  question: string;
+  options: readonly string[];
+  /** Which option comes true, counting from 0. */
+  answer: number;
+}
+
 export interface Step {
   id: string;
   /** When this step begins, in seconds. */
@@ -142,6 +150,8 @@ export interface Step {
   notice?: string;
   /** The words before the notice, when it is not about the picture. Otherwise "What to notice". */
   noticeLabel?: string;
+  /** Lessons only: ask what will happen next, at the end of this step. */
+  predict?: Prediction;
   /** Short tags pinned to agents while this step shows, naming the part an agent plays, such as "searcher's caller". */
   tags?: readonly { agent: string; text: string }[];
 }
