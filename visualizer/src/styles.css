@@ -18,7 +18,9 @@ body {
 .leader-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
 .leader-layer line { stroke: var(--c-textMuted); stroke-width: var(--line); opacity: 0.6; }
 .leader-layer circle { fill: var(--c-text); }
-.label { position: absolute; top: 0; left: 0; white-space: nowrap; will-change: transform; }
+/* Hidden until LabelProjector has placed it, or a new label would show in the corner for one frame. */
+.label { position: absolute; top: 0; left: 0; visibility: hidden; white-space: nowrap; will-change: transform; }
+.whole-word { white-space: nowrap; }
 .label-name {
   padding: 1px var(--space-s);
   border-radius: var(--radius-pill);

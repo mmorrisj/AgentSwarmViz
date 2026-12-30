@@ -48,7 +48,7 @@ export const lesson5: LessonScript = {
     // The orchestrator
     { t: 38.5, type: 'agent_spawned', agent: 'lead' },
     { t: 39.5, type: 'agent_status_changed', agent: 'lead', status: 'working' },
-    { t: 40.5, type: 'context_changed', agent: 'lead', delta: 150 },
+    { t: 40.5, type: 'context_changed', agent: 'lead', delta: 300 },
     { t: 42.5, type: 'agent_spawned', agent: 'w1', parent: 'lead' },
     { t: 44, type: 'brief_sent', from: 'lead', to: 'w1', tokens: 60, duration: 2.4 },
     { t: 46.5, type: 'agent_status_changed', agent: 'lead', status: 'waiting' },
@@ -57,7 +57,7 @@ export const lesson5: LessonScript = {
     { t: 51, type: 'result_returned', from: 'w1', to: 'lead', tokens: 120, duration: 2.4 },
     { t: 53.5, type: 'agent_finished', agent: 'w1' },
     { t: 53.7, type: 'agent_status_changed', agent: 'lead', status: 'working' },
-    { t: 55, type: 'context_changed', agent: 'lead', delta: 80 },
+    { t: 55, type: 'context_changed', agent: 'lead', delta: 130 },
     // It decides it needs a second subagent only after reading the first result.
     { t: 62.5, type: 'agent_spawned', agent: 'w2', parent: 'lead' },
     { t: 64, type: 'brief_sent', from: 'lead', to: 'w2', tokens: 60, duration: 2.4 },

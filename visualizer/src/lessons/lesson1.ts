@@ -84,6 +84,7 @@ export const lesson1: LessonScript = {
       at: 32,
       caption: 'Now the same job with help. An orchestrator starts three subagents, one for each report.',
       notice: 'Many programs also try compaction: when a ring is nearly full, they sum up the conversation to make space. But details are lost.',
+      noticeLabel: 'Good to know',
       highlight: ['lead', 'r1', 'r2', 'r3'],
       camera: both,
     },
@@ -97,7 +98,7 @@ export const lesson1: LessonScript = {
     {
       id: 'reading',
       at: 53,
-      caption: 'Each subagent reads one report in its own context window. Their rings fill, but none comes close to overflowing.',
+      caption: 'Each subagent reads one report in its own context window. Their rings fill, but none overflows.',
       notice: "The orchestrator's ring is not moving. The reports never reach it.",
       highlight: ['r1', 'r2', 'r3'],
       camera: both,

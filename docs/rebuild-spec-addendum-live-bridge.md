@@ -56,6 +56,7 @@ list).
 | 57 | Fixes from a student test: an unfinished lab 10 run is not counted, refused calls are "asked for" and not "used", runs are framed clear of the right-hand panels, and the introduction no longer assumes an earlier course. | 22 | `labs/10-gate/check.sh`, `labs/10-gate/run.sh`, `labs/check-lib.sh`, `live/captions.ts`, `live/runPhases.ts`, `live/runSteps.ts`, `live/runScript.ts`, `scene/freeArea.ts`, `Stage.tsx`, `useCovered.ts`, `PlayerFrame.tsx`, `Legend.tsx`, `intro.ts`, `lesson1.ts` |
 | 58 | Next in a lesson plays the step and stops at its end. | 23 | `timeline/playback.ts`, `theme/timings.ts`, `LessonPlayer.tsx`, `Transport.tsx` |
 | 59 | Lab kit and guide fixes from the full student test: Ctrl and C stops the agents too, clearer advice for plan mistakes, and the gate checks the question it is asked. | 24 | `labs/04-parallel/serial.sh`, `labs/04-parallel/parallel.sh`, `labs/06-baton/run.sh`, `labs/06-baton/peer.sh`, `labs/07-race/run.sh`, `labs/09-cost/run.sh`, `labs/10-gate/gate.sh`, `lib/swarmkit/plan.py`, `notebooks/swarmlab.py`, lab READMEs, `docs/learner-setup.md` |
+| 60 | Viewer and lesson fixes from the full student test: approach names that fit lab runs, step numbers that match the events, and Next and Previous while playing. | 25 | `live/runPhases.ts`, `live/runScript.ts`, `live/runSteps.ts`, `StepList.tsx`, `ReportButton.tsx`, `timeline/playback.ts`, `theme/timings.ts`, `ui/wholeWords.ts`, `CaptionPanel.tsx`, `ui/formText.ts`, `styles.css`, `lesson1.ts`, `lesson3.ts`, `lesson5.ts`, `lesson7.ts` |
 
 ## Contents
 
@@ -1586,7 +1587,8 @@ caption described something that had not happened yet.
   the takeaway card appears.
 - **Pressed again before the step ends:** it skips to the next step. In the
   last step it goes to the end.
-- **While Play is running:** it skips ahead and the lesson carries on.
+- **While Play is running:** the same. It goes to the next step, plays it and
+  stops. (Until section 25 it skipped ahead and the lesson carried on.)
 - Play, Pause, Restart and moving the scrubber end the stop. Previous plays the
   earlier step to its end if Next was playing.
 
@@ -1608,3 +1610,26 @@ before, because new events can arrive at any time.
   no target and no arguments at all. Before, `allow * *` allowed a misspelt tool.
 - **The baton.** `peer.sh` records the handoff before it moves the file, so the
   next peer cannot be recorded as working first.
+
+## 25. Viewer and lesson fixes from the full student test
+
+- **Approach names in lab runs.** A run with no harness has no sentence to
+  explain them, so Planning, Waiting, Working alone, Delegated and Combine are
+  left out. In parallel needs two subagents that are working, not just started.
+  Done needs every agent to have finished, the last without an error. A result
+  passed along a pipeline is not Fan-in.
+- **Step list.** Each line carries the numbers of the events it covers, such as
+  `7-8`, so it agrees with "Event 7 of 12".
+- **Next while playing.** It plays the next step and stops at its end, as it does
+  from a paused lesson. Press Play to carry on without stopping.
+- **Previous while playing.** A step that began less than
+  `timings.previousGrace` (2 s) ago counts as its start, so Previous goes to the
+  step before. When paused, nothing changes.
+- **Report.** For a lab run it says that waiting is left out of working time.
+- **Captions.** `noticeLabel` replaces "What to notice" when a notice is not
+  about the picture. `wholeWords` keeps a name such as subagent-2 on one line.
+- **Legend.** A result is "a block of finished work; bigger means more", because in
+  a pipeline it goes forward.
+- **Labels** stay hidden until they have been placed.
+- **Tried and left out:** keeping tool labels off the harness's screen. They
+  moved down onto the tools' own markers, which was worse.

@@ -129,6 +129,22 @@ describe('playback controls', () => {
     expect(p.getState().time).toBe(0);
   });
 
+  it('goes back one more step each time it is pressed while playing, though each step has just begun to play', () => {
+    const p = fresh();
+    p.getState().seek(17);
+    const third = p.getState().stepIndex;
+    p.getState().play();
+    p.getState().previousStep();
+    expect(p.getState().stepIndex).toBe(third);
+    run(p, 1);
+    p.getState().previousStep();
+    expect(p.getState()).toMatchObject({ stepIndex: third - 1, time: everyEvent.steps[third - 1].at, playing: true });
+    // Well into a step, it still goes back to the start of that step first.
+    run(p, 4);
+    p.getState().previousStep();
+    expect(p.getState().time).toBe(everyEvent.steps[third - 1].at);
+  });
+
   it('restart goes to the beginning and keeps playing or paused as it was', () => {
     const p = fresh();
     p.getState().seek(12);
@@ -245,13 +261,14 @@ describe('Next in a lesson', () => {
     expect(p.getState()).toMatchObject({ time: duration, playing: false });
   });
 
-  it('does not stop a lesson that is playing with Play', () => {
+  it('stops at the end of the step it goes to, even when the lesson was playing with Play', () => {
     const p = lesson();
     p.getState().play();
-    run(p, 1);
+    run(p, 3);
     p.getState().nextStep();
-    run(p, long);
-    expect(p.getState()).toMatchObject({ time: duration, playing: false });
+    expect(p.getState()).toMatchObject({ time: steps[1].at, stepIndex: 1, playing: true });
+    run(p, duration);
+    expect(p.getState()).toMatchObject({ stepIndex: 1, playing: false });
   });
 
   it('hands over to Play, which carries on past the end of the step', () => {

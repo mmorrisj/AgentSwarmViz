@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { RunStep } from './runSteps';
 
 /**
- * The run so far as numbered steps, in a narrow panel at the right edge. It shows only the steps
+ * The run so far, numbered like the events in the caption, in a narrow panel at the right edge. It shows only the steps
  * that have happened, so it can be read at any speed without giving away what comes next. The
  * current step is marked and kept in view; choosing a step goes back to it.
  */
@@ -29,9 +29,9 @@ export function StepList({ steps, time, calm, onSeek }: { steps: readonly RunSte
       <h2>Steps</h2>
       <ol ref={box}>
         {shown.map((step, i) => (
-          <li key={step.n}>
+          <li key={step.first}>
             <button type="button" className={[i === current && 'step-now', step.wrong && 'step-wrong'].filter(Boolean).join(' ') || undefined} aria-current={i === current ? 'step' : undefined} onClick={() => onSeek(step.at)}>
-              <span className="step-n">{step.wrong ? '✕' : `${step.n}.`}</span>
+              <span className="step-n">{step.wrong ? '✕' : step.first === step.last ? `${step.first}.` : `${step.first}–${step.last}.`}</span>
               <span className="step-text">{step.text}</span>
               <span className="step-time">+{step.recorded.toFixed(2)} s</span>
             </button>
