@@ -15,6 +15,7 @@ watched live in the viewer.
 |---|---|
 | Teaching the module | [docs/instructor-guide.md](docs/instructor-guide.md): preparation, timings, answers to every predict question, common mistakes. |
 | Trying the course with a beginner | [docs/beginner-trial-sheet.pdf](docs/beginner-trial-sheet.pdf): a one-page observation sheet to print, one per learner. |
+| Testing the course with an AI agent | [docs/student-test-agent.md](docs/student-test-agent.md): instructions to give an agent that works through the course as a student and reports problems. |
 | A learner | [docs/learner-setup.md](docs/learner-setup.md): install the kit and open the viewer. |
 | Reviewing the design | [docs/audit.md](docs/audit.md): every design principle checked against every lesson and lab, with what is still imperfect. |
 | Rebuilding the app elsewhere | [docs/rebuild-spec.md](docs/rebuild-spec.md): a full development and design specification, detailed enough to rebuild the viewer and lab kit without the source. |
