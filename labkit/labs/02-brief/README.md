@@ -49,6 +49,9 @@ cd ~/swarm-labkit/labs/02-brief
    read, what to count, and what the answer should look like. Find its three
    guesses.
 
+   In the viewer the worker has a check mark, because it did finish its job.
+   The warning sign is on the lead, which did not get what it needed.
+
 5. Look at what is in the `data` folder, so you know the exact name of the
    file the lead cares about:
 
@@ -82,14 +85,16 @@ cd ~/swarm-labkit/labs/02-brief
    > 2. Press `A` (capital A) to start typing at the end of that line. This
    >    is *insert mode*, and the bottom line says `-- INSERT --`.
    >    (Lower-case `i` starts typing just before the cursor instead.)
-   > 3. Type your text. `Backspace` deletes.
+   > 3. Type your text. `Backspace` deletes, and `Enter` starts a new
+   >    line.
    > 4. Press `Esc` to stop typing. To change the next line, go back to step 1.
    > 5. Type `:wq` and press `Enter` to save and leave (`w` is write,
    >    `q` is quit).
    >
    > If something goes wrong, press `Esc`, type `:q!` and press `Enter`. That
    > leaves without saving, so you can open the file and try again. While not
-   > typing, `u` undoes the last change.
+   > typing, `u` undoes the last change, `dd` deletes a line, and `yy` then `p`
+   > copies a line and pastes it below.
 
    Save the file and leave vi: press `Esc`, then type `:wq` and press `Enter`.
 

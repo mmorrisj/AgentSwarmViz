@@ -1,4 +1,5 @@
 import json
+import re
 import shutil
 import tempfile
 import unittest
@@ -68,6 +69,24 @@ class PlanTest(unittest.TestCase):
         self.assertEqual(len(problems), 1)
         self.assertTrue(problems[0].startswith("Line 5:"))
         self.assertIn("comma", problems[0])
+
+    def test_a_quote_mistake_is_not_called_a_missing_comma(self):
+        for old, new in (('"name": "lead"', '"name": "lead'), ('"parent": "lead"', '"parent": ""lead"')):
+            self.assertIn(old, GOOD)
+            problems = self.problems(GOOD.replace(old, new, 1))
+            self.assertEqual(len(problems), 1)
+            self.assertIn("double quote", problems[0])
+            self.assertNotIn("line above", problems[0])
+
+    def test_a_list_that_is_never_closed_is_explained(self):
+        longer = GOOD.replace("  ]\n", '  ],\n  "verify": {"name": "checker", "budget": 5, "command": "true"}\n')
+        self.assertEqual(self.problems(longer), [])
+        for left in ("  ,", " "):
+            text = re.sub(r"\n\s*\],", "\n" + left, longer)
+            problems = self.problems(text)
+            self.assertEqual(len(problems), 1)
+            self.assertIn("The list above was never closed", problems[0])
+            self.assertIn("]", problems[0])
 
     def test_an_extra_comma_is_explained(self):
         problems = self.problems(GOOD.replace('"brief": "brief.txt"', '"brief": "brief.txt",'))

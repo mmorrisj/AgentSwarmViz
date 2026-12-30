@@ -6,6 +6,9 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
+# If you press Ctrl and C, stop the workers too. Programs started with & carry on otherwise.
+trap 'kill $(jobs -p) 2> /dev/null; exit 130' INT TERM HUP
+
 case "${1:-}" in
   race)   script=./writer.sh ;;
   locked) script=./writer-locked.sh ;;

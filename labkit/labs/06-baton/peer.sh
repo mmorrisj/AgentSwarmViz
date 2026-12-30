@@ -23,8 +23,8 @@ for turn in 1 2; do
   swarm status "$name" idle
 
   # Tell the next peer, then hand it the baton.
-  # mv moves the file, so after this line I no longer hold the baton.
   echo "Step $step is done. It is your turn." | swarm message "$name" "$next" -
-  mv "work/baton/$name" "work/baton/$next"
   swarm handoff "$next" --from "$name"
+  # mv moves the file, so after this line I no longer hold the baton.
+  mv "work/baton/$name" "work/baton/$next"
 done

@@ -100,7 +100,8 @@ cd ~/swarm-labkit/labs/06-baton
 8. Read what the script printed, and compare it with step 4. Which steps were
    done twice, and which were never done?
 
-9. Count the batons that are left. Every copy made one more:
+9. Count the batons that are left. Each peer kept its own when it passed one
+   on, so now every peer has one:
 
    ```bash
    ls work/baton

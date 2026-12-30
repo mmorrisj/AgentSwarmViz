@@ -9,6 +9,9 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 kit="$(cd ../.. && pwd)"
 
+# If you press Ctrl and C, stop the workers too. Programs started with & carry on otherwise.
+trap 'kill $(jobs -p) 2> /dev/null; exit 130' INT TERM HUP
+
 job="${1:-}" who="${2:-}"
 case "$job $who" in
   "small solo" | "small team" | "large solo" | "large team") ;;

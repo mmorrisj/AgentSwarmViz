@@ -4,6 +4,9 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 kit="$(cd ../.. && pwd)"
 
+# If you press Ctrl and C, stop the workers too. Programs started with & carry on otherwise.
+trap 'kill $(jobs -p) 2> /dev/null; exit 130' INT TERM HUP
+
 # The run is named after this script: lab4-serial or lab4-parallel.
 run="lab4-$(basename "$0" .sh)"
 swarm new "$run" --replace

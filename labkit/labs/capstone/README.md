@@ -83,8 +83,9 @@ cd ~/swarm-labkit/labs/capstone
 
    - `shape` is `pipeline` or `orchestrator`.
    - `agents` needs one line for each agent, in the order they work. Copy the
-     line that is there to make more. Every line except the last ends with a
-     comma.
+     line that is there to make more: move to it, press `Esc`, then `yy` to
+     copy it and `p` to paste the copy below. Every line except the last ends
+     with a comma.
    - `command` is the tool the agent runs, for example `tools/find-late.sh`.
    - `brief` is the file that holds the agent's brief. You will write those
      in the next step.
