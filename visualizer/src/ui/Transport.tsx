@@ -6,7 +6,7 @@ import type { Playback } from '../timeline/playback';
 
 /** Lesson controls: previous, play or pause, next, step dots, speed and restart, with a scrubber above. */
 export function Transport({ playback, steps, noun = 'step' }: { playback: StoreApi<Playback>; steps: readonly Step[]; /** What one step is called: a lab run has events. */ noun?: string }) {
-  const { time, playing, speed, duration, stepIndex, toggle, seek, setSpeed, restart, nextStep, previousStep } = useStore(playback);
+  const { time, playing, speed, duration, stepIndex, toggle, seek, setSpeed, restart, nextStep, previousStep, hasNext } = useStore(playback);
   return (
     <div className="panel transport" role="group" aria-label="Lesson controls">
       <input
@@ -26,7 +26,7 @@ export function Transport({ playback, steps, noun = 'step' }: { playback: StoreA
         <button type="button" className="toggle toggle-main" onClick={toggle} title="Space bar">
           {playing ? 'Pause' : time >= duration ? 'Play again' : 'Play'}
         </button>
-        <button type="button" className="toggle" onClick={nextStep} disabled={stepIndex >= steps.length - 1} title="Right arrow key">
+        <button type="button" className="toggle" onClick={nextStep} disabled={!hasNext()} title="Right arrow key">
           Next
         </button>
         {steps.length > sizes.live.maxDots ? (

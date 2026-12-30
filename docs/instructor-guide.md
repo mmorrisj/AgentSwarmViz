@@ -66,9 +66,10 @@ with their labs, then 5 to 10 and the capstone.
 
 ## How to run a lesson
 
-- Open the lesson from the landing page. Press the right arrow key to move one
-  step at a time, and read the caption aloud, or let it play with the space
-  bar.
+- Open the lesson from the landing page. Press the right arrow key to play one
+  step. It stops at the end of the step, which leaves time to read the caption
+  aloud and talk. Press it again for the next step, or press the space bar to
+  let the lesson play on.
 - Each step dims everything it is not about. If learners look lost, point at
   what is still bright.
 - The **legend** in the corner lists only the forms shown so far. Use it as

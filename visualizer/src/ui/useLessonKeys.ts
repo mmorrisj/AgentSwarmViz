@@ -5,7 +5,7 @@ import type { Playback } from '../timeline/playback';
 /** Controls where the arrow keys already mean something, so the lesson must not take them over. */
 const USES_ARROWS = new Set(['INPUT', 'SELECT', 'TEXTAREA']);
 
-/** Space plays or pauses. Left and right arrows move between steps. */
+/** Space plays or pauses. The right arrow is Next and the left arrow is Previous. */
 export function useLessonKeys(playback: StoreApi<Playback>): void {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

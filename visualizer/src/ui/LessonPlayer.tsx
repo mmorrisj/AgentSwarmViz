@@ -29,7 +29,7 @@ export function LessonPlayer({
   next?: { title: string; href: string };
 }) {
   const playback = useMemo(() => {
-    const store = createPlayback(script);
+    const store = createPlayback(script, { playSteps: true });
     startFromAddress(store);
     return store;
   }, [script]);

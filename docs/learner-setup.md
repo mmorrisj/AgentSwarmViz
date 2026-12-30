@@ -113,7 +113,9 @@ If you saw that, you are set up.
 |---|---|
 | See what is happening now | Read the caption at the top of the page. |
 | Play or pause | Press the space bar, or use the button at the bottom. |
-| Go to the next or previous step | Press the right or left arrow key. |
+| Play one step of a lesson and stop | Press the right arrow key, or **Next**. Press it again for the next step. |
+| Go back a step | Press the left arrow key, or **Previous**. |
+| Move through your own run | The same keys move to the next or previous event. |
 | Look around | Drag the picture. Scroll to move closer or further away. |
 | Get the normal view back | Choose **Recentre view**. |
 | See what a shape means | Look at the legend in the corner, or hold the pointer over an agent. |

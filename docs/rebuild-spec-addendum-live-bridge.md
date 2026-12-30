@@ -54,6 +54,7 @@ list).
 | 55 | `pulse.ts` is now `pulseAt.ts` and `toolTally.ts` is now `tally.ts`, so no two files differ only by capitals. Lessons 0, 1 and 9 say what a token is, what compaction is, and that context is read again on every lap. Lessons 1 and 9 are longer, to leave time to read it. | 7.1, 15 | `scene/pulseAt.ts`, `live/tally.ts`, `src/fileNames.test.ts`, `lesson0.ts`, `lesson1.ts`, `lesson9.ts` |
 | 56 | An observation sheet for trying the course with a beginner. Docs only. | | `docs/beginner-trial-sheet.html`, `docs/beginner-trial-sheet.pdf`, `docs/instructor-guide.md` |
 | 57 | Fixes from a student test: an unfinished lab 10 run is not counted, refused calls are "asked for" and not "used", runs are framed clear of the right-hand panels, and the introduction no longer assumes an earlier course. | 22 | `labs/10-gate/check.sh`, `labs/10-gate/run.sh`, `labs/check-lib.sh`, `live/captions.ts`, `live/runPhases.ts`, `live/runSteps.ts`, `live/runScript.ts`, `scene/freeArea.ts`, `Stage.tsx`, `useCovered.ts`, `PlayerFrame.tsx`, `Legend.tsx`, `intro.ts`, `lesson1.ts` |
+| 58 | Next in a lesson plays the step and stops at its end. | 23 | `timeline/playback.ts`, `theme/timings.ts`, `LessonPlayer.tsx`, `Transport.tsx` |
 
 ## Contents
 
@@ -1481,6 +1482,7 @@ gate part of `validate.test.ts`.
 
 ## 21. Lab 10: Set the gate
 22. Fixes from the student test
+23. Next plays a step
 
 **The lab** (`labs/10-gate`). A scripted agent is asked to make space on a full
 disk. Its prompt says never to delete a folder, and it misses that every time.
@@ -1568,5 +1570,25 @@ the top ring is the screen, and shows the whole stack in step 6. Lesson 1 gives
 the two token totals in its last step, and a test compares them with the meter.
 The scripts in `lessons/` hold the exact words.
 
-**Not changed.** Next and the arrow keys still stop at the first moment of a
-step, before its picture has played.
+## 23. Next plays a step
+
+The student test found that Next stopped at the first moment of a step, so its
+caption described something that had not happened yet.
+
+`createPlayback(script, { playSteps: true })`, used by `LessonPlayer` only:
+
+- **Paused at the start of a step:** Next plays that step. A lesson opens this
+  way, so the first press plays step 1.
+- **Paused anywhere else:** Next goes to the following step and plays it.
+- It stops `timings.stepEnd` (0.01 s) before the next step begins, so the
+  caption that just played still shows. The last step plays to the end, and
+  the takeaway card appears.
+- **Pressed again before the step ends:** it skips to the next step. In the
+  last step it goes to the end.
+- **While Play is running:** it skips ahead and the lesson carries on.
+- Play, Pause, Restart and moving the scrubber end the stop. Previous plays the
+  earlier step to its end if Next was playing.
+
+`stopAt` holds where Next will stop, and `hasNext()` says whether the button is
+enabled. Lab runs do not use `playSteps`: Next moves to the next event, as
+before, because new events can arrive at any time.
