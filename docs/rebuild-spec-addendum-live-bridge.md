@@ -57,6 +57,7 @@ list).
 | 58 | Next in a lesson plays the step and stops at its end. | 23 | `timeline/playback.ts`, `theme/timings.ts`, `LessonPlayer.tsx`, `Transport.tsx` |
 | 59 | Lab kit and guide fixes from the full student test: Ctrl and C stops the agents too, clearer advice for plan mistakes, and the gate checks the question it is asked. | 24 | `labs/04-parallel/serial.sh`, `labs/04-parallel/parallel.sh`, `labs/06-baton/run.sh`, `labs/06-baton/peer.sh`, `labs/07-race/run.sh`, `labs/09-cost/run.sh`, `labs/10-gate/gate.sh`, `lib/swarmkit/plan.py`, `notebooks/swarmlab.py`, lab READMEs, `docs/learner-setup.md` |
 | 60 | Viewer and lesson fixes from the full student test: approach names that fit lab runs, step numbers that match the events, and Next and Previous while playing. | 25 | `live/runPhases.ts`, `live/runScript.ts`, `live/runSteps.ts`, `StepList.tsx`, `ReportButton.tsx`, `timeline/playback.ts`, `theme/timings.ts`, `ui/wholeWords.ts`, `CaptionPanel.tsx`, `ui/formText.ts`, `styles.css`, `lesson1.ts`, `lesson3.ts`, `lesson5.ts`, `lesson7.ts` |
+| 61 | Instructions for an agent that tests the course as a student. Docs only. | | `docs/student-test-agent.md`, `docs/instructor-guide.md`, `README.md` |
 
 ## Contents
 

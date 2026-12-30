@@ -456,6 +456,18 @@ meet `vi`, so give them the table of keys in
 To change the sheet, edit `beginner-trial-sheet.html` and print it to PDF
 again.
 
+## Testing the course with an AI agent
+
+Before a release, you can also give
+[student-test-agent.md](student-test-agent.md) to an agent that can run
+commands and open a browser. It works through the lessons and labs as a student
+and reports what does not work or does not match. Ask for the short test after
+a small change, and the full test after a large one. Check each finding before
+you fix it.
+
+This does not replace watching a beginner: an agent cannot tell you what is
+confusing, dull or too long.
+
 ## Known limits
 
 These are listed in full in [audit.md](audit.md). The ones that matter in
