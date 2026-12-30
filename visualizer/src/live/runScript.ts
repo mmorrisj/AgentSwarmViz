@@ -104,7 +104,8 @@ export function scriptFromRun(run: readonly RunEvent[], pace: Pace = 'watch'): R
   // At real speed, briefs, results and messages fire along their line, quickly enough to keep up.
   const layout = pace === 'real' ? { ...layoutRun(usable), pulses: true } : layoutRun(usable);
   const times = paceRun(usable, pace);
-  const refusals = layout.harnesses?.some((h) => h.gate) ? refusedCalls(usable.map((e) => e.body)) : new Map<number, number>();
+  const gated = layout.harnesses?.some((h) => h.gate) ?? false;
+  const refusals = gated ? refusedCalls(usable.map((e) => e.body)) : new Map<number, number>();
   const refused = new Set(refusals.values());
   const events = usable.map((event, i) => {
     const pulsed = pace === 'real' && PULSED.has(event.body.type);
@@ -130,7 +131,7 @@ export function scriptFromRun(run: readonly RunEvent[], pace: Pace = 'watch'): R
     const step: Step = {
       id: `e${i}`,
       at: i === 0 ? 0 : event.t,
-      caption: captionFor(usable[i].body, usable[i].orchestrator),
+      caption: captionFor(usable[i].body, usable[i].orchestrator, gated),
       // The camera steps back as the team grows, and only then.
       camera: frameAgents(layout.agents.slice(0, shown), frame),
     };

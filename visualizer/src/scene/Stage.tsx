@@ -8,6 +8,7 @@ import type { CameraPose } from '../timeline/camera';
 import { startWatch, watchFrame } from '../ui/frameRate';
 import { useEffectsSettings, useSettings } from '../ui/settingsStore';
 import { useTooltip } from '../ui/tooltipStore';
+import { freeArea, NOTHING_COVERED, type Covered } from './freeArea';
 
 const toRadians = (deg: number) => (deg * Math.PI) / 180;
 const toDegrees = (rad: number) => (rad * 180) / Math.PI;
@@ -19,15 +20,6 @@ export function fovForAspect(aspect: number): number {
   return toDegrees(2 * Math.atan((Math.tan(toRadians(fov) / 2) * referenceAspect) / aspect));
 }
 
-/** How much of the window is covered by panels, in pixels. The scene is framed in what is left. */
-export interface Covered {
-  left: number;
-  top: number;
-  bottom: number;
-}
-
-const NOTHING_COVERED: Covered = { left: 0, top: 0, bottom: 0 };
-
 /**
  * Frames the authored view in the part of the window that panels do not
  * cover, so a lesson author can aim the camera at a subject and trust that it
@@ -37,13 +29,12 @@ function FitCameraToWindow({ covered }: { covered: Covered }) {
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
   const { width, height } = useThree((s) => s.size);
   useLayoutEffect(() => {
-    const freeWidth = Math.max(width - covered.left, 1);
-    const freeHeight = Math.max(height - covered.top - covered.bottom, 1);
-    camera.aspect = freeWidth / freeHeight;
+    const free = freeArea(width, height, covered);
+    camera.aspect = free.width / free.height;
     camera.fov = fovForAspect(camera.aspect);
-    camera.setViewOffset(freeWidth, freeHeight, -covered.left, -covered.top, width, height);
+    camera.setViewOffset(free.width, free.height, -covered.left, -covered.top, width, height);
     camera.updateProjectionMatrix();
-  }, [camera, width, height, covered.left, covered.top, covered.bottom]);
+  }, [camera, width, height, covered]);
   return null;
 }
 

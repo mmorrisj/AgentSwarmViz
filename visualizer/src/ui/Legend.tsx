@@ -31,6 +31,7 @@ export function Legend({ forms, pulses = false }: { forms: readonly FormId[]; pu
   return (
     <aside ref={panel} className={compact ? 'panel legend legend-compact' : 'panel legend'} aria-label="Legend">
       <h2>Legend</h2>
+      {compact && <p className="legend-hint">Point at a name to see what it means.</p>}
       <ul>
         {forms.map((form) => (
           <li key={form} title={compact ? text(form).cue : undefined}>

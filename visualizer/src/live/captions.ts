@@ -24,8 +24,12 @@ function pageError(status: number): string {
   return status >= 500 ? 'the site had a problem of its own' : 'the site answered with an error';
 }
 
-/** One plain sentence saying what an event of a run was. Shown as the caption while it plays. */
-export function captionFor(body: EventBody, orchestrator = false): string {
+/**
+ * One plain sentence saying what an event of a run was. Shown as the caption while it plays.
+ * With a gate (`gated`), a call is recorded before it is checked and may still be refused, so it is only
+ * asked for unless the run says that it was allowed. The caption then stays true when a refusal arrives.
+ */
+export function captionFor(body: EventBody, orchestrator = false, gated = false): string {
   switch (body.type) {
     case 'agent_spawned':
       if (orchestrator) return `${body.agent} starts. It is an orchestrator, an agent that hands out work to others.`;
@@ -46,7 +50,8 @@ export function captionFor(body: EventBody, orchestrator = false): string {
         ? `${body.to} holds the baton, so it is in charge.`
         : `${body.from} hands the baton to ${body.to}, which is now in charge.`;
     case 'tool_call':
-      return body.gate === 'allowed' ? `The gate allows this call, so ${body.agent} uses the tool ${body.tool}.` : `${body.agent} uses the tool ${body.tool}.`;
+      if (body.gate === 'allowed') return `The gate allows this call, so ${body.agent} uses the tool ${body.tool}.`;
+      return gated ? `${body.agent} asks to use the tool ${body.tool}.` : `${body.agent} uses the tool ${body.tool}.`;
     case 'context_changed':
       if (body.compacted) {
         const why = body.compacted === 'auto' ? 'by itself, as the context window filled up' : 'because it was asked to (/compact)';

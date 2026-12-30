@@ -74,7 +74,9 @@ export function PlayerFrame({
   const side = useRef<HTMLDivElement>(null);
   const head = useRef<HTMLDivElement>(null);
   const dock = useRef<HTMLDivElement>(null);
-  const covered = useCovered(side, head, dock);
+  // Only a run fills the right edge from top to bottom. A lesson has just the small meter in the corner.
+  const edge = useRef<HTMLDivElement>(null);
+  const covered = useCovered(side, head, dock, edge);
   const overlay = useRef<HTMLDivElement>(null);
   // The loops that show a state (swirl, pulse, flicker) run on this clock. In reduced motion it stands still.
   const clock = useRef(time);
@@ -98,7 +100,7 @@ export function PlayerFrame({
         <Legend forms={forms} pulses={layout.pulses} />
       </div>
       {/* The right edge: the meter, which appears with the first tokens like any other form, and anything else the page adds. */}
-      <div className="right">
+      <div className="right" ref={aside ? edge : undefined}>
         {forms.includes('cost') && <TokenMeter agents={meter} />}
         {aside}
       </div>

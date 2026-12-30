@@ -18,8 +18,9 @@ wrote() {
   [ -f "$file" ] && [ "$(wc -w < "$file")" -ge "$words" ]
 }
 
-# True if the file still has the "..." from the example in the README.
-has_dots() { [ -f "$1" ] && grep -q '\.\.\.' "$1"; }
+# True if the file still has the "..." from the example in the README. There it stands
+# alone, like a word. Dots at the end of a word are the learner's own.
+has_dots() { [ -f "$1" ] && grep -Eq '(^|[[:space:]])\.\.\.([[:space:]]|$)' "$1"; }
 
 # Check a file the learner writes in their own words.
 check_note() {
