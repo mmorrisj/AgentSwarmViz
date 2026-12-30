@@ -448,8 +448,8 @@ one at a time: lesson 0, the introduction, lesson 1 with lab 1, then lesson 10
 with lab 10. Allow about 1 hour 40 minutes each, including setup.
 
 Print [beginner-trial-sheet.pdf](beginner-trial-sheet.pdf), one for each
-learner. It says when to help and has room for times, for what they said, and
-for four questions at the end. This short version skips lab 2, where learners
+learner. It says when to help and has room for times, for what they said, for
+how they answered the question in lesson 1, and for four questions at the end. This short version skips lab 2, where learners
 meet `vi`, so give them the table of keys in
 [learner-setup.md](learner-setup.md) before lab 10.
 

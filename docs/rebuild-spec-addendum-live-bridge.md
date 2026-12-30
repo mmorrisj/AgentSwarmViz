@@ -59,6 +59,7 @@ list).
 | 60 | Viewer and lesson fixes from the full student test: approach names that fit lab runs, step numbers that match the events, and Next and Previous while playing. | 25 | `live/runPhases.ts`, `live/runScript.ts`, `live/runSteps.ts`, `StepList.tsx`, `ReportButton.tsx`, `timeline/playback.ts`, `theme/timings.ts`, `ui/wholeWords.ts`, `CaptionPanel.tsx`, `ui/formText.ts`, `styles.css`, `lesson1.ts`, `lesson3.ts`, `lesson5.ts`, `lesson7.ts` |
 | 61 | Instructions for an agent that tests the course as a student. Docs only. | | `docs/student-test-agent.md`, `docs/instructor-guide.md`, `README.md` |
 | 62 | Lesson 1 stops to ask what will happen next. | 26 | `lessons/types.ts`, `lesson1.ts`, `timeline/playback.ts`, `CaptionPanel.tsx`, `LessonPlayer.tsx`, `styles.css`, `docs/student-test-agent.md` |
+| 63 | The beginner trial sheet records how the learner answered lesson 1's question. Docs only. | | `docs/beginner-trial-sheet.html`, `docs/beginner-trial-sheet.pdf`, `docs/instructor-guide.md` |
 
 ## Contents
 

@@ -2,16 +2,16 @@
 <!-- The source of beginner-trial-sheet.pdf. To change the sheet, edit this file, open it in Chrome,
      print it to PDF on US Letter paper, and check that it still fits on one page. -->
 <html lang="en"><head><meta charset="utf-8"><title>Beginner trial: observation sheet</title><style>
-@page{size:Letter;margin:0.4in 0.5in}
+@page{size:Letter;margin:0.3in 0.5in}
 *{box-sizing:border-box}body{margin:0;font:9.6pt/1.3 Arial,"Liberation Sans",sans-serif;color:#111}
-h1{font-size:15pt;margin:0 0 5pt}h2{font-size:10.8pt;margin:7pt 0 2.5pt}
+h1{font-size:15pt;margin:0 0 5pt}h2{font-size:10.8pt;margin:5.5pt 0 2pt}
 p,ul{margin:0}ul{padding-left:13pt}li{margin:1pt 0}
 .top{display:flex;gap:14pt;margin-bottom:2pt}.top span{flex:1;border-bottom:.7pt solid #555;padding-bottom:1pt}
 table{width:100%;border-collapse:collapse}th,td{border:.7pt solid #777;padding:2.5pt 4pt;text-align:left;vertical-align:top}
-th{background:#e9edf2;font-size:8.8pt}.t td{height:30pt}.t .l td{height:44pt}.q td{height:28pt}
+th{background:#e9edf2;font-size:8.8pt}.t td{height:24pt}.t .l td{height:38pt}.q td{height:27pt}
 small{font-size:8.6pt;color:#333}.box{display:inline-block;width:8pt;height:8pt;border:.8pt solid #333;margin-right:4pt;vertical-align:-1pt}
-code{font:8.8pt "Liberation Mono",monospace}.line{border-bottom:.7pt solid #777;height:14.5pt;padding-top:2.5pt}
-.moments div{padding:1.6pt 0}
+code{font:8.8pt "Liberation Mono",monospace}.line{border-bottom:.7pt solid #777;height:14pt;padding-top:2pt}
+.moments div{padding:.8pt 0}.ask .say{height:30pt}
 </style></head><body>
 <h1>Beginner trial: observation sheet</h1>
 <div class="top"><span>Learner number (no names):</span><span>Date:</span><span>Observer:</span></div>
@@ -23,7 +23,7 @@ code{font:8.8pt "Liberation Mono",monospace}.line{border-bottom:.7pt solid #777;
 <li>Before lab 10, give them the table of <code>vi</code> keys from the learner setup guide. This trial skips lab 2, which introduces <code>vi</code>.</li>
 </ul>
 <h2>Time and trouble</h2>
-<table class="t"><tr><th style="width:17%">Part</th><th style="width:9%">Estimate</th><th style="width:8%">Start</th><th style="width:8%">End</th><th>Where they stopped or misread something, and what they said. Mark H if you helped.</th></tr>
+<table class="t"><tr><th style="width:17%">Part</th><th style="width:9%">Estimate</th><th style="width:8%">Start</th><th style="width:8%">End</th><th>Where they stopped or misread, and what they said. H if you helped.</th></tr>
 <tr><td>Setup</td><td>15 min</td><td></td><td></td><td></td></tr>
 <tr><td>Lesson 0</td><td>10 min</td><td></td><td></td><td></td></tr>
 <tr><td>Introduction</td><td>12 min</td><td></td><td></td><td></td></tr>
@@ -31,6 +31,10 @@ code{font:8.8pt "Liberation Mono",monospace}.line{border-bottom:.7pt solid #777;
 <tr class="l"><td>Lab 1</td><td>20 min</td><td></td><td></td><td></td></tr>
 <tr><td>Lesson 10</td><td>10 min</td><td></td><td></td><td></td></tr>
 <tr class="l"><td>Lab 10</td><td>25 min</td><td></td><td></td><td></td></tr></table>
+<h2>Lesson 1 asks “What do you think will happen?”</h2>
+<table class="ask"><tr><td style="width:21%"><b>What they did</b></td><td><span class="box"></span>Stopped to think</td><td><span class="box"></span>Chose at once</td><td><span class="box"></span>Went on without choosing</td></tr>
+<tr><td><b>What they chose</b></td><td><span class="box"></span>It fits</td><td><span class="box"></span>The ring overflows</td><td><span class="box"></span>It asks for help</td></tr>
+<tr><td colspan="4" class="say"><b>When the lesson ends, ask:</b> “Why did you choose that? What happened?”</td></tr></table>
 <h2>Tick if you see it happen without help</h2>
 <div class="moments">
 <div><span class="box"></span><b>Setup:</b> they find their live run in the viewer.</div>
