@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FORMS, formsSeen, type FormId } from '../timeline/forms';
 import { gatedCall } from '../scene/gatedCall';
 import { sceneAt } from '../timeline/sceneAt';
+import { sizes } from '../theme';
 import { validateScript } from '../timeline/validate';
 import { lessons } from './index';
 
@@ -348,5 +349,25 @@ describe('lesson 1', () => {
     const { solo, ...team } = sceneAt(lesson, lesson.duration).tokens.byAgent;
     const total = Object.values(team).reduce((n, t) => n + t, 0);
     expect(lesson.steps[lesson.steps.length - 1].notice).toContain(`The team used ${total.toLocaleString('en-US')} tokens and the agent alone used ${solo.toLocaleString('en-US')}.`);
+  });
+});
+
+describe('lesson 7', () => {
+  it('says that the note which two agents clash over is a new one', () => {
+    const lesson = byId('shared-memory');
+    const clash = lesson.events.find((e) => e.type === 'conflict')!;
+    const before = lesson.events.filter((e) => e.type === 'memory_write' && e.t < clash.t).map((e) => (e as { key: string }).key);
+    expect(before).not.toContain((clash as { key: string }).key);
+    expect(lesson.steps.find((s) => s.id === 'conflict')!.caption).toContain('a new note');
+  });
+});
+
+describe('what the lessons say about the rings', () => {
+  it("lesson 5: the orchestrator's ring is plainly the fullest when the caption says so", () => {
+    const lesson = byId('pipeline-vs-orchestrator');
+    const fill = sceneAt(lesson, lesson.duration).agents.map((a) => ({ id: a.id, share: a.fill }));
+    const lead = fill.find((a) => a.id === 'lead')!.share;
+    for (const a of fill.filter((f) => f.id !== 'lead')) expect(lead - a.share).toBeGreaterThan(0.15);
+    expect(lead).toBeLessThan(sizes.ring.warnAt);
   });
 });

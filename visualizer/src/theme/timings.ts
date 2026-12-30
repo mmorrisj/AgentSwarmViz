@@ -90,6 +90,8 @@ export const timings = {
   scrubStep: 0.02,
   /** Next in a lesson stops this long before the next step begins, so the caption that just played still shows, in seconds. */
   stepEnd: 0.01,
+  /** While playing, Previous goes to the step before if this one began less than this many seconds ago. Otherwise it could never get past it. */
+  previousGrace: 2,
   /** Playback speeds offered to the learner. The second is the default. */
   speeds: [0.5, 1, 1.5, 2],
   defaultSpeed: 1,

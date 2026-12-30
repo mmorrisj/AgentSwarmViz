@@ -87,7 +87,7 @@ export const lesson7: LessonScript = {
     {
       id: 'conflict',
       at: 35.5,
-      caption: 'Now both subagents try to change the same note at the same moment. Their writes collide, and one of them is lost.',
+      caption: 'Now both subagents write a new note with the same name at the same moment. The writes collide, and one is lost.',
       notice: 'The clash marks a conflict. The note can no longer be trusted.',
       highlight: ['w1', 'w2'],
       camera: all,

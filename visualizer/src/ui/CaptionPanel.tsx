@@ -1,4 +1,10 @@
 import type { Step } from '../lessons/types';
+import { wholeWords } from './wholeWords';
+
+/** Text in which a name with a hyphen is never split over two lines. */
+function Words({ text }: { text: string }) {
+  return wholeWords(text).map((part, i) => (part.whole ? <span key={i} className="whole-word">{part.text}</span> : part.text));
+}
 
 /** The caption for the current step, and what to notice in it. Screen readers hear each new caption. */
 export function CaptionPanel({ step, index, count, noun = 'Step', instant = false, task, phase }: {
@@ -28,10 +34,10 @@ export function CaptionPanel({ step, index, count, noun = 'Step', instant = fals
       </div>
       {/* A new key for each step, so each caption arrives with its own short title-style entrance. */}
       <div className={instant ? "caption-body caption-instant" : "caption-body"} key={index}>
-        <p className="caption-text">{step.caption}</p>
+        <p className="caption-text"><Words text={step.caption} /></p>
         {step.notice && (
           <p className="caption-notice">
-            <strong>What to notice:</strong> {step.notice}
+            <strong>{step.noticeLabel ?? 'What to notice'}:</strong> <Words text={step.notice} />
           </p>
         )}
       </div>

@@ -122,11 +122,12 @@ export function createPlayback(script: Pick<LessonScript, 'duration' | 'steps'>,
         goTo(get().time);
       },
       previousStep: () => {
-        const { stepIndex, time, stopAt } = get();
+        const { stepIndex, time, stopAt, playing, speed, boost } = get();
         const current = steps[stepIndex];
         if (!current) return goTo(0);
-        // Part-way through a step, go back to its start. Already there, go to the one before.
-        const target = time > current.at ? stepIndex : Math.max(0, stepIndex - 1);
+        // Part-way through a step, go back to its start. Already there, or only just past it while playing, go to the one before.
+        const grace = playing ? timings.previousGrace * speed * boost : 0;
+        const target = time > current.at + grace ? stepIndex : Math.max(0, stepIndex - 1);
         goTo(steps[target].at);
         if (stopAt !== null) set({ stopAt: endOf(target) });
       },

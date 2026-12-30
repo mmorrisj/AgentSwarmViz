@@ -140,6 +140,8 @@ export interface Step {
   hide?: readonly string[];
   /** Optional "what to notice" callout. */
   notice?: string;
+  /** The words before the notice, when it is not about the picture. Otherwise "What to notice". */
+  noticeLabel?: string;
   /** Short tags pinned to agents while this step shows, naming the part an agent plays, such as "searcher's caller". */
   tags?: readonly { agent: string; text: string }[];
 }

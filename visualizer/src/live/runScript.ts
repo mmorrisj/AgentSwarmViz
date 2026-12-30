@@ -23,6 +23,9 @@ export function blurred(words: number, max: number): string {
   return out.join(' ');
 }
 
+/** Approaches named only where a sentence beside them explains the name, which a run with no harness does not have. */
+const NEEDS_EXPLAINING = new Set(['Planning', 'Waiting', 'Working alone', 'Delegated', 'Combine']);
+
 /** The events drawn as a pulse along their line in a run at real speed. */
 const PULSED = new Set(['brief_sent', 'result_returned', 'message_sent', 'request_received', 'answer_sent']);
 
@@ -160,5 +163,5 @@ export function scriptFromRun(run: readonly RunEvent[], pace: Pace = 'watch'): R
   });
 
   const last = events[events.length - 1];
-  return { layout, events, steps, duration: last ? last.t + timings.live.maxGap : 0, dropped: run.length - usable.length, list: runSteps(usable, times), phases: phases.map((p) => p.label) };
+  return { layout, events, steps, duration: last ? last.t + timings.live.maxGap : 0, dropped: run.length - usable.length, list: runSteps(usable, times), phases: phases.map((p) => (layout.harnesses?.length || !NEEDS_EXPLAINING.has(p.label) ? p.label : '')) };
 }

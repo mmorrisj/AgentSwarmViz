@@ -129,6 +129,22 @@ describe('playback controls', () => {
     expect(p.getState().time).toBe(0);
   });
 
+  it('goes back one more step each time it is pressed while playing, though each step has just begun to play', () => {
+    const p = fresh();
+    p.getState().seek(17);
+    const third = p.getState().stepIndex;
+    p.getState().play();
+    p.getState().previousStep();
+    expect(p.getState().stepIndex).toBe(third);
+    run(p, 1);
+    p.getState().previousStep();
+    expect(p.getState()).toMatchObject({ stepIndex: third - 1, time: everyEvent.steps[third - 1].at, playing: true });
+    // Well into a step, it still goes back to the start of that step first.
+    run(p, 4);
+    p.getState().previousStep();
+    expect(p.getState().time).toBe(everyEvent.steps[third - 1].at);
+  });
+
   it('restart goes to the beginning and keeps playing or paused as it was', () => {
     const p = fresh();
     p.getState().seek(12);

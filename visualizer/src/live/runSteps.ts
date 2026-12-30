@@ -1,9 +1,10 @@
 import { captionFor } from './captions';
 import type { RunEvent } from './runEvents';
 
-/** One numbered line of a run's step list: what happened, when in the picture, and when it was recorded. */
+/** One line of a run's step list, numbered by the events it covers, as the caption numbers them: what happened, when in the picture, and when it was recorded. */
 export interface RunStep {
-  n: number;
+  first: number;
+  last: number;
   text: string;
   /** When it plays, in seconds into the picture. */
   at: number;
@@ -49,7 +50,7 @@ export function runSteps(events: readonly RunEvent[], times: readonly number[]):
   while (i < events.length) {
     let j = i + 1;
     while (j < events.length && Math.abs(events[j].ts - events[i].ts) < 1e-6) j += 1;
-    out.push({ n: out.length + 1, text: summarise(events.slice(i, j), gated), at: times[i], recorded: events[i].ts - first, wrong: events.slice(i, j).some(isWrong) });
+    out.push({ first: i + 1, last: j, text: summarise(events.slice(i, j), gated), at: times[i], recorded: events[i].ts - first, wrong: events.slice(i, j).some(isWrong) });
     i = j;
   }
   return out;

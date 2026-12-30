@@ -420,7 +420,7 @@ describe('the step list of a run', () => {
   const list = scriptFromRun(run, 'real').list;
 
   it('makes one numbered step of the events recorded at the same moment', () => {
-    expect(list.map((s) => s.n)).toEqual(list.map((_, i) => i + 1));
+    expect(list.map((s) => s.first)).toEqual([...list.map((s) => s.first)].sort((a, b) => a - b));
     expect(list.length).toBeLessThan(run.length);
     expect(list[0].text).toBe('Claude Code starts, with main as its main agent.');
   });
@@ -484,6 +484,46 @@ describe('the approach a run is taking', () => {
     const lab = scriptFromRun(contract.map(parseRunLine).flatMap((p) => (p.ok ? [p.event] : [])));
     expect(lab.phases.length).toBe(lab.steps.length);
     expect(lab.steps.some((s) => s.notice?.includes('work at the same time'))).toBe(false);
+  });
+
+  it('gives a run with no harness only the names that need no explaining', () => {
+    const at = (ts: number, body: EventBody): RunEvent => ({ ts, body });
+    const lab = scriptFromRun([
+      at(0, { type: 'agent_spawned', agent: 'a' }),
+      at(1, { type: 'agent_status_changed', agent: 'a', status: 'working' }),
+      at(2, { type: 'agent_spawned', agent: 'b', parent: 'a' }),
+      at(3, { type: 'tool_call', agent: 'b', tool: 'Read' }),
+      at(4, { type: 'result_returned', from: 'b', to: 'a', tokens: 5 }),
+      at(5, { type: 'agent_finished', agent: 'b' }),
+      at(6, { type: 'agent_status_changed', agent: 'a', status: 'idle' }),
+    ]);
+    expect(lab.phases).toEqual(['Start', '', 'Fan-out', '', 'Fan-in', 'Fan-in', '']);
+    expect(scriptFromRun(fanout.events).phases).toContain('Planning');
+  });
+
+  it('says a lab run works in parallel only while two subagents are working, not merely started', () => {
+    const at = (ts: number, body: EventBody): RunEvent => ({ ts, body });
+    const working = (agent: string): EventBody => ({ type: 'agent_status_changed', agent, status: 'working' });
+    const team = [at(0, { type: 'agent_spawned', agent: 'lead' }), ...['a', 'b'].map((agent, i) => at(1 + i, { type: 'agent_spawned', agent, parent: 'lead' }))];
+    const done = (agent: string): EventBody => ({ type: 'agent_finished', agent });
+    const serial = scriptFromRun([...team, at(3, { type: 'agent_status_changed', agent: 'lead', status: 'waiting' }), at(4, working('a')), at(5, done('a')), at(6, working('b')), at(7, done('b'))]);
+    expect(serial.phases).not.toContain('In parallel');
+    const together = scriptFromRun([...team, at(4, working('a')), at(5, working('b')), at(6, done('a')), at(7, done('b'))]);
+    expect(together.phases[4]).toBe('In parallel');
+  });
+
+  it('says a lab run is done only when every agent has finished and none with an error', () => {
+    const at = (ts: number, body: EventBody): RunEvent => ({ ts, body });
+    const line = [at(0, { type: 'agent_spawned', agent: 'a' }), at(1, { type: 'agent_spawned', agent: 'b' }), at(2, { type: 'result_returned', from: 'a', to: 'b', tokens: 5 }), at(3, { type: 'agent_finished', agent: 'a' })];
+    expect(scriptFromRun([...line, at(4, { type: 'agent_finished', agent: 'b' })]).phases).toEqual(['Start', 'Start', '', '', 'Done']);
+    expect(scriptFromRun([...line, at(4, { type: 'agent_finished', agent: 'b', ok: false })]).phases[4]).toBe('');
+  });
+
+  it('numbers the lines of the step list as the caption numbers the events', () => {
+    const { list, steps } = scriptFromRun(fanout.events);
+    expect(list[0].first).toBe(1);
+    list.slice(1).forEach((line, i) => expect(line.first).toBe(list[i].last + 1));
+    expect(list[list.length - 1].last).toBe(steps.length);
   });
 
   it('builds the fan-out session in, with every line, the stack and four subagents', () => {

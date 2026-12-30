@@ -21,15 +21,28 @@ export function runPhases(bodies: readonly EventBody[]): Phase[] {
   let spawned = new Set<string>();
   let finished = new Set<string>();
   let roots = 0;
+  const rootsLeft = new Set<string>();
+  // In a lab run each agent says when it starts work. A harness does not say, so there every subagent counts.
+  const working = new Set<string>();
+  let harness = false;
   let results = 0;
   return bodies.map((body, i) => {
+    if (body.type === 'harness_started') harness = true;
+    if (body.type === 'agent_status_changed') working[body.status === 'working' ? 'add' : 'delete'](body.agent);
+    if (body.type === 'agent_finished') {
+      working.delete(body.agent);
+      rootsLeft.delete(body.agent);
+    }
     if (body.type === 'request_received') {
       spawned = new Set([...spawned].filter((a) => !finished.has(a)));
       finished = new Set();
       results = 0;
     }
     if (body.type === 'agent_spawned') {
-      if (body.parent === undefined) roots += 1;
+      if (body.parent === undefined) {
+        roots += 1;
+        rootsLeft.add(body.agent);
+      }
       else {
         parentOf.set(body.agent, body.parent);
         spawned.add(body.agent);
@@ -39,6 +52,7 @@ export function runPhases(bodies: readonly EventBody[]): Phase[] {
     if (body.type === 'result_returned' && spawned.has(body.from)) results += 1;
     const started = spawned.size;
     const active = started - finished.size;
+    const atOnce = harness ? active : [...spawned].filter((a) => working.has(a)).length;
     switch (body.type) {
       case 'harness_started':
         return { label: 'Start', explain: 'The harness starts and waits for a request.' };
@@ -49,6 +63,8 @@ export function runPhases(bodies: readonly EventBody[]): Phase[] {
           ? { label: 'Answer', explain: `${body.agent} combines what its subagents found and answers on the screen.` }
           : { label: 'Answer', explain: `${body.agent} answers on the screen.` };
       case 'result_returned':
+        // Passed on to the next in a line, not back to the agent that asked for it.
+        if (!spawned.has(body.from)) return { label: '', explain: '' };
         return { label: 'Fan-in', explain: `Results come back to ${body.to} as each subagent finishes (${results} of ${plural(started, 'subagent')}).` };
       case 'context_changed':
         if (body.compacted) return { label: 'Compact', explain: `The conversation is summed up to free space in ${body.agent}'s context window. Older detail is replaced by a summary.` };
@@ -67,7 +83,7 @@ export function runPhases(bodies: readonly EventBody[]): Phase[] {
         break;
       case 'agent_finished':
         if (parentOf.has(body.agent)) return { label: 'Fan-in', explain: `${body.agent} is done. ${active === 0 ? 'Every subagent has now reported back.' : `${plural(active, 'subagent')} still working.`}` };
-        return { label: 'Done', explain: '' };
+        return { label: rootsLeft.size === 0 && body.ok !== false ? 'Done' : '', explain: '' };
       case 'agent_spawned':
         if (body.parent === undefined) return roots > 1 ? { label: 'Start', explain: `${body.agent} starts as another agent of its own.` } : { label: 'Start', explain: '' };
         return { label: 'Fan-out', explain: `${body.parent} hands part of the job to a subagent (${plural(started, 'subagent')} so far).` };
@@ -86,8 +102,8 @@ export function runPhases(bodies: readonly EventBody[]): Phase[] {
       default:
         break;
     }
-    if (active >= 2) return { label: 'In parallel', explain: `${plural(active, 'subagent')} work at the same time, each with its own context window.` };
-    if (active === 1) return { label: 'Delegated', explain: 'A subagent works on its part of the job.' };
+    if (atOnce >= 2) return { label: 'In parallel', explain: `${plural(active, 'subagent')} work at the same time, each with its own context window.` };
+    if (active > 0) return { label: 'Delegated', explain: 'A subagent works on its part of the job.' };
     if (started > 0) return { label: 'Combine', explain: 'Every subagent has reported back, so the results can be combined.' };
     if (body.type === 'tool_call') return { label: 'Working alone', explain: `${body.agent} works by itself, with no subagents.` };
     return { label: 'Planning', explain: 'The agent works out how to do the job.' };

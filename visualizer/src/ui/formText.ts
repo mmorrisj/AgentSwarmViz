@@ -18,7 +18,7 @@ export const FORM_TEXT: Record<FormId, { name: string; cue: string }> = {
   context: { name: 'Context window', cue: 'a ring that fills clockwise' },
   delegation: { name: 'Delegation', cue: 'a line from caller to agent, or parent to subagent' },
   brief: { name: 'Brief', cue: 'a document of instructions' },
-  result: { name: 'Result', cue: 'a block sent back; bigger means more' },
+  result: { name: 'Result', cue: 'a block of finished work; bigger means more' },
   summarising: { name: 'Summarising', cue: 'a big block shrinking' },
   compaction: { name: 'Compaction', cue: 'the ring squeezes in and empties as the conversation is summed up' },
   message: { name: 'Message', cue: 'a round packet on an arc' },

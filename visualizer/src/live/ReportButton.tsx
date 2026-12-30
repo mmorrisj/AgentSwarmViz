@@ -39,7 +39,7 @@ function Bar({ share, kind }: { share: number; kind: 'tool' | 'agent' }) {
 
 const Wrong = ({ n }: { n: number }) => <td className={n > 0 ? 'report-wrong' : undefined}>{n}</td>;
 
-function Report({ report }: { report: RunReport }) {
+function Report({ report, harness }: { report: RunReport; /** Recorded from a harness, which counts waiting as working. */ harness: boolean }) {
   const { seconds, calls, problems, tools, agents } = report;
   if (agents.length === 0) return <p>Nothing has been recorded in this run yet.</p>;
   const total = problems.reduce((n, p) => n + p.count, 0);
@@ -97,7 +97,7 @@ function Report({ report }: { report: RunReport }) {
           ))}
         </tbody>
       </table>
-      <p>Working time includes waiting for you to allow a tool, and an agent waiting for its subagent.</p>
+      <p>{harness ? 'Working time includes waiting for you to allow a tool, and an agent waiting for its subagent.' : 'Working time leaves out the time an agent spends waiting for another agent.'}</p>
     </>
   );
 }
@@ -129,7 +129,7 @@ export function ReportButton({ name, events, recorded }: { name: string; events:
             <button type="button" className="toggle" onClick={() => dialog.current?.close()}>Close</button>
           </div>
           <p>The whole run so far, whichever moment the picture shows.</p>
-          {found === 'loading' ? <p>Loading.</p> : found === null ? <p>The report could not be loaded. Check that swarm serve is still running, and that the lab kit is up to date.</p> : <Report report={found} />}
+          {found === 'loading' ? <p>Loading.</p> : found === null ? <p>The report could not be loaded. Check that swarm serve is still running, and that the lab kit is up to date.</p> : <Report report={found} harness={events.some((e) => e.body.type === 'harness_started')} />}
         </div>
       </dialog>
     </>
