@@ -6,6 +6,9 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
+# If you press Ctrl and C, stop the peers too. Programs started with & carry on otherwise.
+trap 'kill $(jobs -p) 2> /dev/null; exit 130' INT TERM HUP
+
 case "${1:-}" in
   rule)   script=./peer.sh ;;
   broken) script=./peer-broken.sh ;;

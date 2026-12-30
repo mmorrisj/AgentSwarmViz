@@ -50,6 +50,7 @@ class NotebooksTest(unittest.TestCase):
             self.assertRegex(out, r"lead\s+5\s+1000\s+done")
             # With no viewer running, the notebook says how to start one and carries on.
             self.assertIn("swarm serve", out)
+            self.assertIn("SWARM_PORT=8001", out)
             self.assertEqual(sorted(p.name for p in Path(runs_dir).glob("*.jsonl")), ["nb1-solo.jsonl", "nb1-team.jsonl"])
 
     def notebook(self, name, *changes):

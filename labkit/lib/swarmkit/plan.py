@@ -93,7 +93,6 @@ def _walk(tokens: List[Tuple[str, int]], i: int) -> Tuple[Node, int]:
 
 
 SYNTAX_HELP = (
-    ("Expecting ',' delimiter", "something is missing just before this point, usually a comma at the end of the line above", "add the missing comma"),
     ("Expecting property name", "a name in double quotes was expected here, which usually means there is an extra comma just before it", 'remove the extra comma, or put the name in double quotes like "name"'),
     ("trailing comma", "there is an extra comma just before this point", "remove the extra comma"),
     ("Expecting ':' delimiter", "a colon is missing between a name and its value", 'write it like "name": "value"'),
@@ -105,10 +104,32 @@ SYNTAX_HELP = (
 )
 
 
+def _comma_problem(error: json.JSONDecodeError) -> Tuple[str, str]:
+    """Python reports any surprise after a value as a missing comma. Say what it more likely is."""
+    before, after = error.doc[: error.pos], error.doc[error.pos :]
+    open_brackets: List[str] = []
+    for bracket in re.sub(r'"(\\.|[^"\\])*"', "", before):
+        if bracket in "[{":
+            open_brackets.append(bracket)
+        elif bracket in "]}" and open_brackets:
+            open_brackets.pop()
+    if open_brackets[-1:] == ["["] and re.match(r'("[^"\n]*"\s*)?:', after):
+        return "a name with a value cannot stand in a list. The list above was never closed", "add ] and a comma on a line before this one"
+    if "\n" in before[len(before.rstrip()) :]:
+        return "something is missing just before this point, usually a comma at the end of the line above", "add the missing comma"
+    return (
+        "a double quote or a comma is missing on this line, or there is one double quote too many",
+        'check that every piece of text has one double quote " at each end, and that there is a comma between the parts',
+    )
+
+
 def _syntax_problem(error: json.JSONDecodeError) -> str:
     if error.pos >= len(error.doc.rstrip()) and "Unterminated" not in error.msg:
         last = error.doc.rstrip().count("\n") + 1
         return f"Line {last}: the plan ends too early, so a closing bracket is missing. Fix: make sure every {{ has its }} and every [ has its ], and that the last line is a }} by itself."
+    if "Expecting ',' delimiter" in error.msg:
+        what, fix = _comma_problem(error)
+        return f"Line {error.lineno}: {what}. Fix: {fix}."
     for marker, what, fix in SYNTAX_HELP:
         if marker in error.msg:
             return f"Line {error.lineno}: {what}. Fix: {fix}."

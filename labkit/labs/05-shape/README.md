@@ -114,7 +114,8 @@ cd ~/swarm-labkit/labs/05-shape
    - Change the run name to `lab5-orchestrator`.
    - Change the shape to `orchestrator`.
    - Add one new line at the top of the list of agents, for the agent in
-     charge. Do not forget the comma at its end.
+     charge. Do not forget the comma at its end. In vi, move to the `"agents"`
+     line, press `A`, then `Enter` to start the new line.
 
    When you are done, the file should look like this:
 

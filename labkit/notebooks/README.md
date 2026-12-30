@@ -48,6 +48,10 @@ yet. Ask your instructor for the mirror's address.
    swarm serve
    ```
 
+   If port 8000 was taken and you used another, such as 8001, start Jupyter in
+   the next step with `SWARM_PORT=8001 python3 -m notebook` instead, so that
+   the notebooks find the viewer.
+
 2. In a second terminal, start Jupyter in the notebooks folder:
 
    ```bash

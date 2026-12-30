@@ -35,7 +35,8 @@ def viewer_is_running() -> bool:
 def show_viewer(run: str, height: int = 620):
     """The viewer, playing one run, inside the notebook."""
     if not viewer_is_running():
-        print(f"The viewer is not running. In a terminal, run:  swarm serve\nThen run this cell again. (Looked at {VIEWER})")
+        print(f"The viewer is not running. In a terminal, run:  swarm serve\nThen run this cell again. (Looked at {VIEWER})\n"
+              "If it runs on another port, such as 8001, stop Jupyter and start it again with:  SWARM_PORT=8001 python3 -m notebook")
         return None
     from IPython.display import IFrame
 

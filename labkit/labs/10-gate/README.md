@@ -94,7 +94,7 @@ cd ~/swarm-labkit/labs/10-gate
 
 9. Test the rule before you rely on it. This asks the gate about one call,
    without running anything. `echo $?` prints the exit code: 0 means allowed,
-   1 means refused, and 2 means the rules have a slip in them:
+   1 means refused, and 2 means a slip in the rules or in what you typed:
 
    ```bash
    ./gate.sh my-rules.txt delete-folder logs; echo $?

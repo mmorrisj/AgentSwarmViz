@@ -1,10 +1,13 @@
 """Walks through each lab the way a learner would, checking check.sh at every step."""
 
+import contextlib
 import os
+import re
 import shutil
 import signal
 import subprocess
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -224,6 +227,53 @@ class Lab3(LabTest):
         self.assertEqual(self.sh("./return.sh everything").returncode, 1)
 
 
+class CtrlC(LabTest):
+    """Ctrl and C stops the agents too. If they carried on, they would write into the next run."""
+
+    lab = "04-parallel"
+
+    def stop(self, lab, command, agents):
+        self.dir = self.kit / "labs" / lab
+        env = {**self.env, "WORK_SECONDS": "3", "PAUSE": "3"}
+        run = subprocess.Popen(["bash", "-c", f"exec {command}"], cwd=self.dir, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+
+        def left():
+            # The agents still running that this script started.
+            found = []
+            for folder in Path("/proc").glob("[0-9]*"):
+                with contextlib.suppress(OSError):
+                    if os.getpgid(int(folder.name)) == run.pid:
+                        found.append((folder / "cmdline").read_bytes().replace(b"\0", b" ").decode())
+            return [line for line in found if any(agent in line for agent in agents)]
+
+        until = time.time() + 20
+        while len(left()) < 2 and time.time() < until:
+            time.sleep(0.05)
+        self.assertGreaterEqual(len(left()), 2, "the agents never started")
+        os.killpg(run.pid, signal.SIGINT)
+        try:
+            run.wait(timeout=10)
+            self.assertNotEqual(run.returncode, 0)
+            time.sleep(0.3)
+            self.assertEqual(left(), [])
+        finally:
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(run.pid, signal.SIGKILL)
+
+    def test_it_stops_the_workers_of_lab_4(self):
+        (self.kit / "labs" / "04-parallel" / "parallel.sh").write_text(re.sub(r'(slow-worker.sh" worker-\d)\n', r"\1 &\n", (self.kit / "labs" / "04-parallel" / "parallel.sh").read_text()).replace("\nswarm finish lead", "\nwait\nswarm finish lead"))
+        self.stop("04-parallel", "./parallel.sh", ["slow-worker.sh"])
+
+    def test_it_stops_the_peers_of_lab_6(self):
+        self.stop("06-baton", "./run.sh rule", ["peer.sh"])
+
+    def test_it_stops_the_writers_of_lab_7(self):
+        self.stop("07-race", "./run.sh race", ["writer.sh"])
+
+    def test_it_stops_the_team_of_lab_9(self):
+        self.stop("09-cost", "./run.sh large team", ["count-errors.sh"])
+
+
 class Lab4(LabTest):
     lab = "04-parallel"
 
@@ -356,6 +406,14 @@ class Lab6(LabTest):
         self.assertNextStep("explain.txt")
         self.sh('echo "The job went wrong because two peers both did the next step" > explain.txt')
         self.assertFinished()
+
+
+class Lab6Order(LabTest):
+    lab = "06-baton"
+
+    def test_the_handoff_is_recorded_before_the_next_peer_can_start(self):
+        script = (self.dir / "peer.sh").read_text()
+        self.assertLess(script.index('swarm handoff "$next"'), script.index('mv "work/baton/$name"'))
 
 
 class Lab7(LabTest):
@@ -560,6 +618,19 @@ class Lab10(LabTest):
         self.assertEqual(self.gate("run-command", "df -h")[0], 0)
         self.assertEqual(self.gate("run-command", "rm -r logs")[0], 1)
         self.assertEqual(self.gate("list-files", "logs")[0], 0)
+
+    def test_a_call_that_makes_no_sense_is_not_called_allowed(self):
+        self.rules(self.REFUSE + "allow * *\n")
+        code, out = self.gate("delete-foldr", "logs")
+        self.assertEqual(code, 2)
+        self.assertIn("There is no tool called delete-foldr. The tools are: list-files delete-folder compress-files run-command", out)
+        code, out = self.gate("delete-folder")
+        self.assertEqual(code, 2)
+        self.assertIn("Say what the tool is used on, for example: ./gate.sh my-rules.txt delete-folder logs", out)
+        done = self.sh("./gate.sh")
+        self.assertEqual((done.returncode, done.stderr), (2, ""))
+        self.assertIn("for example: ./gate.sh my-rules.txt delete-folder logs", done.stdout)
+        self.assertIn("The rules can be read.", self.gate()[1])
 
     def test_a_rules_file_with_a_slip_stops_before_the_agent_starts(self):
         for text, told in (("alow * *\n", "line 1"), ("allow * *\nrefuse delete-folders *\n", "no tool called delete-folders"), ("refuse delete-folder\n", "three parts"), ("Refuse delete-folder *\n", "small letters")):

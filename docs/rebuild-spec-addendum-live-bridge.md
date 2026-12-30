@@ -55,6 +55,7 @@ list).
 | 56 | An observation sheet for trying the course with a beginner. Docs only. | | `docs/beginner-trial-sheet.html`, `docs/beginner-trial-sheet.pdf`, `docs/instructor-guide.md` |
 | 57 | Fixes from a student test: an unfinished lab 10 run is not counted, refused calls are "asked for" and not "used", runs are framed clear of the right-hand panels, and the introduction no longer assumes an earlier course. | 22 | `labs/10-gate/check.sh`, `labs/10-gate/run.sh`, `labs/check-lib.sh`, `live/captions.ts`, `live/runPhases.ts`, `live/runSteps.ts`, `live/runScript.ts`, `scene/freeArea.ts`, `Stage.tsx`, `useCovered.ts`, `PlayerFrame.tsx`, `Legend.tsx`, `intro.ts`, `lesson1.ts` |
 | 58 | Next in a lesson plays the step and stops at its end. | 23 | `timeline/playback.ts`, `theme/timings.ts`, `LessonPlayer.tsx`, `Transport.tsx` |
+| 59 | Lab kit and guide fixes from the full student test: Ctrl and C stops the agents too, clearer advice for plan mistakes, and the gate checks the question it is asked. | 24 | `labs/04-parallel/serial.sh`, `labs/04-parallel/parallel.sh`, `labs/06-baton/run.sh`, `labs/06-baton/peer.sh`, `labs/07-race/run.sh`, `labs/09-cost/run.sh`, `labs/10-gate/gate.sh`, `lib/swarmkit/plan.py`, `notebooks/swarmlab.py`, lab READMEs, `docs/learner-setup.md` |
 
 ## Contents
 
@@ -1592,3 +1593,18 @@ caption described something that had not happened yet.
 `stopAt` holds where Next will stop, and `hasNext()` says whether the button is
 enabled. Lab runs do not use `playSteps`: Next moves to the next event, as
 before, because new events can arrive at any time.
+
+## 24. Lab kit fixes from the full student test
+
+- **Ctrl and C.** A script's `&` programs ignore Ctrl and C, so they carried on
+  and wrote into the next run. Each lab script that starts some has a trap that
+  stops them: `kill $(jobs -p)`. Do not use `kill 0`: in a notebook or a test,
+  the process group also holds the program that started the script.
+- **Plan mistakes.** Python reports any surprise after a value as a missing
+  comma. `_comma_problem` in `plan.py` looks at the brackets still open and at
+  whether the mistake is on the same line, and says whether a quote, a `]` or a
+  comma is the likely cause.
+- **The gate.** `gate.sh` answers 2 for a tool that does not exist, a call with
+  no target and no arguments at all. Before, `allow * *` allowed a misspelt tool.
+- **The baton.** `peer.sh` records the handoff before it moves the file, so the
+  next peer cannot be recorded as working first.

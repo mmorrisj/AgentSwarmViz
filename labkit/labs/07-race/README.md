@@ -11,6 +11,10 @@ Two subagents will each write five lines to the same notes file. You will
 watch the file get damaged, then fix it with a *lock*: a way for one agent to
 say "wait until I have finished writing".
 
+Lesson 7 fixed the same problem in another way: each note has one owner, and
+only the owner writes to it. A lock is for when several agents do have to
+write to the same place.
+
 **You will practise:** adding to a file with `>>`, and locking with `flock`.
 
 ## Before you start
@@ -52,7 +56,8 @@ cd ~/swarm-labkit/labs/07-race
 
    In the viewer, the disc below the team is shared memory. Each write drops
    onto it. When both workers have finished, the picture shows that their
-   writes collided.
+   writes collided. The lead then stops with an error, because it cannot use
+   the damaged notes. Your terminal shows no error.
 
 4. Read the notes file the script printed. Find a line where one worker's
    words landed in the middle of the other's. Compare the number of whole
@@ -114,4 +119,5 @@ cd ~/swarm-labkit/labs/07-race
 Shared memory saves sending messages, but two agents writing to the same
 place at the same moment damage each other's work, and no error is printed.
 A lock makes them take turns for the short time each write lasts. The rest of
-their work still happens side by side.
+their work still happens side by side. If you can give each agent a place of
+its own to write, as in the lesson, you need no lock.
