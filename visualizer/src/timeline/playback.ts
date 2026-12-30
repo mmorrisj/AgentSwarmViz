@@ -102,10 +102,9 @@ export function createPlayback(script: Pick<LessonScript, 'duration' | 'steps'>,
         goTo(0);
       },
       nextStep: () => {
-        const { stepIndex, time, playing, stopAt } = get();
+        const { stepIndex, time, playing } = get();
         const next = steps[stepIndex + 1];
-        // Moving between steps, or skipping ahead while Play is running, which then carries on.
-        if (!playSteps || (playing && stopAt === null)) {
+        if (!playSteps) {
           if (next) goTo(next.at);
           return;
         }

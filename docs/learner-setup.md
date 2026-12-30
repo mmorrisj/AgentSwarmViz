@@ -113,7 +113,7 @@ If you saw that, you are set up.
 |---|---|
 | See what is happening now | Read the caption at the top of the page. |
 | Play or pause | Press the space bar, or use the button at the bottom. |
-| Play one step of a lesson and stop | Press the right arrow key, or **Next**. Press it again for the next step. If the lesson is already playing, this skips to the next step and keeps playing, so pause it first. |
+| Play one step of a lesson and stop | Press the right arrow key, or **Next**. Press it again for the next step. If the lesson is already playing, this plays the next step and stops there. |
 | Go back a step | Press the left arrow key, or **Previous**. |
 | Move through your own run | The same keys move to the next or previous event. |
 | Look around | Drag the picture. Scroll to move closer or further away. |

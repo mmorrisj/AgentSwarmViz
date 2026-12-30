@@ -261,13 +261,14 @@ describe('Next in a lesson', () => {
     expect(p.getState()).toMatchObject({ time: duration, playing: false });
   });
 
-  it('does not stop a lesson that is playing with Play', () => {
+  it('stops at the end of the step it goes to, even when the lesson was playing with Play', () => {
     const p = lesson();
     p.getState().play();
-    run(p, 1);
+    run(p, 3);
     p.getState().nextStep();
-    run(p, long);
-    expect(p.getState()).toMatchObject({ time: duration, playing: false });
+    expect(p.getState()).toMatchObject({ time: steps[1].at, stepIndex: 1, playing: true });
+    run(p, duration);
+    expect(p.getState()).toMatchObject({ stepIndex: 1, playing: false });
   });
 
   it('hands over to Play, which carries on past the end of the step', () => {
