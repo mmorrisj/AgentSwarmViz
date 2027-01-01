@@ -95,6 +95,11 @@ export const lesson5: LessonScript = {
       id: 'orchestrator',
       at: 37.5,
       caption: 'A second team does the same kind of job another way. One agent, the orchestrator, is in charge: it starts a subagent and hands it part of the job.',
+      predict: {
+        question: 'The subagent is doing its part. Where do you think its result will go?',
+        options: ['On to the next agent in a line', 'Back to the orchestrator', 'Straight to a person'],
+        answer: 1,
+      },
       highlight: FIRST,
       camera: front,
     },

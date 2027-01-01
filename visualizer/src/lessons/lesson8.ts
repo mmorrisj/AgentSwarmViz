@@ -91,6 +91,11 @@ export const lesson8: LessonScript = {
       at: 21.5,
       caption: 'The orchestrator sees the failure and asks the same subagent to try again. This is a retry, and the small counter shows how many there have been.',
       notice: 'This kind of failure is the easy kind, because you can see it.',
+      predict: {
+        question: 'Another subagent will soon report that it is done. Can the orchestrator be sure its result is right?',
+        options: ['Yes: a check mark means it is right', 'Yes: it would flash red if it were wrong', 'No: a mistake may not show'],
+        answer: 2,
+      },
       highlight: ['lead', 'fetcher'],
       camera: left,
     },

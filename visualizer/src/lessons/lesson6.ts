@@ -88,6 +88,11 @@ export const lesson6: LessonScript = {
       at: 34.5,
       caption: 'The planner has finished its part, so it hands the baton to the coder. This is a handoff: control of the job moves to another agent.',
       notice: "Only the baton moves. The coder still knows only what it was sent.",
+      predict: {
+        question: 'The coder has a question for the tester. How do you think it gets an answer?',
+        options: ['It asks the tester directly', 'It asks the planner, who passes the question on', 'It has to hand over the baton first'],
+        answer: 0,
+      },
       highlight: ['planner', 'coder'],
       camera: near,
     },

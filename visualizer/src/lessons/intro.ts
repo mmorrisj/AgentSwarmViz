@@ -178,6 +178,11 @@ export const intro: LessonScript = {
       at: 41,
       caption: 'Each subagent now runs the same loop, on its own and at the same time: decide, call a tool, take in the result, decide again.',
       notice: 'Same harness, same tools or fewer, a separate context window each. The searcher may only read files.',
+      predict: {
+        question: 'Both subagents have read a lot. What do you think goes back to the orchestrator?',
+        options: ['Only their results', 'Everything they read', 'Nothing at all'],
+        answer: 0,
+      },
       highlight: ['searcher', 'tester'],
       camera: loopCam,
     },

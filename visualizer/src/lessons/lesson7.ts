@@ -81,6 +81,11 @@ export const lesson7: LessonScript = {
       at: 24,
       caption: 'Subagent-2 reads the note. Nobody had to send it a message, and the orchestrator did not have to pass anything along.',
       notice: "Subagent-2's ring grows when the note arrives. Reading a note is not free.",
+      predict: {
+        question: 'Next, both subagents write a note with the same name at the same moment. What do you think will happen?',
+        options: ['Both notes are kept', 'One of the notes is lost', 'The second one waits its turn'],
+        answer: 1,
+      },
       highlight: ['w2'],
       camera: all,
     },

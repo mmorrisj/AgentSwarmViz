@@ -74,6 +74,9 @@ with their labs, then 5 to 10 and the capstone.
   what is still bright.
 - The **legend** in the corner lists only the forms shown so far. Use it as
   the recap: "what does a ring mean? what does a block going up mean?"
+- Each lesson stops once to ask what will happen next. Let the class argue for
+  an answer before you choose one: choosing plays the next step, which shows
+  what happens. The answers are [below](#questions-in-the-lessons).
 - End on the takeaway card, then send learners to the lab named on it.
 - On a slow machine, tick **Low-effects mode**. The viewer also switches by
   itself if it runs slowly for a few seconds. Nothing that carries meaning is
@@ -199,6 +202,26 @@ words. It does not mark predictions right or wrong, and neither should you: a
 wrong guess that is then corrected teaches more than a right one.
 
 ## Answers to the predict questions
+
+### Questions in the lessons
+
+Each is asked at the end of the step shown, and the next step gives the
+answer. Nothing is marked or saved.
+
+| Lesson | Step | What the question asks | What happens |
+|---|---|---|---|
+| 0 | 4 | What happens to the subagent's ring when it gets written instructions? | It starts to fill. |
+| Introduction | 5 | What goes back to the orchestrator? | Only the results, not what the subagents read. |
+| 1 | 2 | One long report is still to come. What will happen? | The ring overflows, and the job goes wrong. |
+| 2 | 3 | What will the subagent do with a one-line brief? | It guesses, and works for a long time. |
+| 3 | 5 | What happens to everything else the subagent read? | It is thrown away. |
+| 4 | 4 | Three of four results are in. What will the orchestrator do? | It waits for the last one. |
+| 5 | 4 | Where will the subagent's result go? | Back to the orchestrator, not on to a next stage. |
+| 6 | 4 | How does the coder get an answer from the tester? | It asks directly, and keeps the baton. |
+| 7 | 3 | What happens when two agents write the same note at once? | One of the notes is lost. |
+| 8 | 3 | A subagent says it is done. Is its result sure to be right? | No: a mistake may not show. |
+| 9 | 4 | What must a second subagent do before it can check the fix? | Read the same file again. |
+| 10 | 3 | What happens when the agent asks for something a rule forbids? | The call is stopped, and the agent is told why. |
 
 ### Lab 1: Overflow
 
@@ -449,8 +472,10 @@ with lab 10. Allow about 1 hour 40 minutes each, including setup.
 
 Print [beginner-trial-sheet.pdf](beginner-trial-sheet.pdf), one for each
 learner. It says when to help and has room for times, for what they said, for
-how they answered the question in lesson 1, and for four questions at the end. This short version skips lab 2, where learners
-meet `vi`, so give them the table of keys in
+how they answered the question in lesson 1, and for four questions at the end.
+The other lessons ask a question too: note anything surprising beside that
+lesson's times. This short version skips lab 2, where learners meet `vi`, so
+give them the table of keys in
 [learner-setup.md](learner-setup.md) before lab 10.
 
 To change the sheet, edit `beginner-trial-sheet.html` and print it to PDF
