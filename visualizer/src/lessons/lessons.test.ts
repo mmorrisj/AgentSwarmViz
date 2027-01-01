@@ -375,7 +375,14 @@ describe('what the lessons say about the rings', () => {
 describe('questions in lessons', () => {
   it('offer two to four different answers, and are followed by the step that shows which is right', () => {
     const asked = lessons.flatMap((l) => l.steps.map((step, i) => ({ step, last: i === l.steps.length - 1, id: `${l.id}/${step.id}` }))).filter((a) => a.step.predict);
-    expect(asked.map((a) => a.id)).toEqual(['why-subagents/filling']);
+    // Each lesson stops once, and the same place in the list is never the safe guess.
+    expect(asked.map((a) => a.id)).toEqual([
+      'reading-the-picture/delegation', 'orchestrators-and-subagents/parallel', 'why-subagents/filling', 'the-brief/blank', 'context-isolation/summary',
+      'fan-out-fan-in/fan-in', 'pipeline-vs-orchestrator/orchestrator', 'peer-swarms/handoff', 'shared-memory/read', 'failure-and-verification/retry',
+      'cost/fix', 'the-gate/allowed',
+    ]);
+    const places = asked.map((a) => a.step.predict!.answer);
+    for (const place of [0, 1, 2]) expect(places.filter((p) => p === place).length).toBe(4);
     for (const { step, last, id } of asked) {
       const { options, answer } = step.predict!;
       expect(last, id).toBe(false);

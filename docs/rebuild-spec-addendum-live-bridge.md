@@ -60,6 +60,7 @@ list).
 | 61 | Instructions for an agent that tests the course as a student. Docs only. | | `docs/student-test-agent.md`, `docs/instructor-guide.md`, `README.md` |
 | 62 | Lesson 1 stops to ask what will happen next. | 26 | `lessons/types.ts`, `lesson1.ts`, `timeline/playback.ts`, `CaptionPanel.tsx`, `LessonPlayer.tsx`, `styles.css`, `docs/student-test-agent.md` |
 | 63 | The beginner trial sheet records how the learner answered lesson 1's question. Docs only. | | `docs/beginner-trial-sheet.html`, `docs/beginner-trial-sheet.pdf`, `docs/instructor-guide.md` |
+| 64 | Every lesson stops once to ask what will happen next. | 26 | `lessons/lesson0.ts` to `lesson10.ts`, `lessons/intro.ts`, `lessons.test.ts`, `docs/instructor-guide.md`, `docs/screenshots/predict-all-lessons.jpg` |
 
 ## Contents
 
@@ -1641,7 +1642,12 @@ before, because new events can arrive at any time.
 
 A step can have `predict`: a question, two to four options, and which one comes
 true. It is asked once the step has played, and the next step shows the answer.
-Only lesson 1 has one so far, at the end of step 2.
+Every lesson asks one. `docs/instructor-guide.md` lists them with their answers.
+
+To write one: ask about something the earlier steps let a learner work out, make
+the wrong answers mistakes people really make, and pick a step whose next step
+shows the answer plainly. The right answer takes each of the three places in the
+list equally often, which `lessons.test.ts` checks.
 
 - **Stopping.** With `playSteps`, `tick` never plays past the end of a step whose
   question has not been answered. `questionNow` says what is being asked. It is

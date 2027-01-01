@@ -86,6 +86,11 @@ export const lesson3: LessonScript = {
       at: 41,
       caption: 'Before it reports back, the subagent boils its work down to a short summary. The block shrinks on the way, because only the summary is sent.',
       notice: "See how little the orchestrator's ring grows when the summary lands.",
+      predict: {
+        question: 'Only a summary went back. What do you think happens to everything else the subagent read?',
+        options: ['It is kept for the next subagent', 'It goes to the orchestrator later', 'It is thrown away'],
+        answer: 2,
+      },
       highlight: ['lead', 'first'],
       camera: left,
     },

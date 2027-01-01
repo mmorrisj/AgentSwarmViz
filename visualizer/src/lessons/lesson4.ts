@@ -80,6 +80,11 @@ export const lesson4: LessonScript = {
       id: 'fan-in',
       at: 31,
       caption: 'Results come back as each subagent finishes, not in any set order. Gathering them in one place is called fan-in.',
+      predict: {
+        question: 'Three results are in. What do you think the orchestrator will do now?',
+        options: ['Wait for the last one', 'Carry on with three results', 'Give the last file to another subagent'],
+        answer: 0,
+      },
       camera: all,
     },
     {

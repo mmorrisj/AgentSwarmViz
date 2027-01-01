@@ -81,6 +81,11 @@ export const lesson9: LessonScript = {
       at: 27,
       caption: 'The subagent starts with an empty context window, so it has to read the file for itself. It makes the fix and reports back.',
       notice: 'Watch the meter climb. The brief, the reading and the result all cost tokens.',
+      predict: {
+        question: 'Next, a second subagent will check the fix. What do you think it has to do first?',
+        options: ['Read the same file again', 'Nothing: it can see what the first one read', 'Ask the first subagent for the file'],
+        answer: 0,
+      },
       highlight: ['lead', 'w1'],
       camera: both,
     },

@@ -69,6 +69,11 @@ export const lesson2: LessonScript = {
       at: 19.5,
       caption: "The subagent's ring has hardly moved. The brief is all it knows, because it cannot see inside the orchestrator's context window.",
       notice: 'Compare the two rings: one half full, one almost empty.',
+      predict: {
+        question: 'It has one short line to work from. What do you think the subagent will do?',
+        options: ['Ask the orchestrator for more', 'Send back a quick, short answer', 'Guess, and work for a long time'],
+        answer: 2,
+      },
       highlight: ['lead', 'guesser'],
       camera: left,
     },

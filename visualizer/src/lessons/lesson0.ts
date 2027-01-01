@@ -58,6 +58,11 @@ export const lesson0: LessonScript = {
       at: 34,
       caption: 'The agent starts a helper, called a subagent, and a line joins them. The agent that hands out the work is called the orchestrator, and it is drawn larger.',
       notice: 'The orchestrator gets a thin outline that pulses. That means it is waiting.',
+      predict: {
+        question: 'Next, the subagent gets written instructions. What do you think will happen to its ring?',
+        options: ['It stays empty', 'It starts to fill', 'It fills up at once'],
+        answer: 1,
+      },
       camera: pair,
     },
     {

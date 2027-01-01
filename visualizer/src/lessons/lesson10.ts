@@ -82,6 +82,11 @@ export const lesson10: LessonScript = {
       at: 22,
       caption: 'The agent asks to list the files. A rule allows that, so the call goes straight through and the tool runs.',
       notice: 'The gate lights where the call passes.',
+      predict: {
+        question: 'Next, the agent asks to delete the whole logs folder, and a rule forbids it. What do you think will happen?',
+        options: ['It runs, and the person is told afterwards', 'The whole job stops', 'The call is stopped, and the agent is told why'],
+        answer: 2,
+      },
       highlight: ['main'],
       camera: gateCam,
     },
